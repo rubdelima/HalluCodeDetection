@@ -359,6 +359,35 @@ or update all `local_path`, `model_output_dir`, `checkpoints_path`, and
 unless the user explicitly requests it. Check free space before downloads;
 Gemma weights are large.
 
+## Methodological audit status (2026-11-13)
+
+An executable audit of the study was run against the frozen artifacts. Its
+outputs, scripts and report live **outside this repository**, in
+`~/HalluCodeDetection_metodologia/`; nothing of it is committed here.
+
+Verified findings that affect the manuscript:
+
+- Three current claims are not supported by the frozen data: (a) SLM
+  superiority over Pyright once precision and paired tests are used (on the
+  comparable population Pyright has 7 true and 20 false runtime alerts, and
+  no SLM is significantly better than it after Holm correction); (b) tool
+  feedback improving detection (DeepSeek 29 vs 31 correct decisions, p=0.90;
+  MiMo 39 vs 98, p<1e-6); (c) the fine-tuning gain read in isolation (the
+  untuned base reaches 52.9% accuracy, below the 73.4% always-correct
+  baseline).
+- One claim is strengthened once a matched control exists: iteration alone is
+  not significant (9 improved / 2 regressed, p=0.065) while tool feedback is
+  (41 / 2, p=2.2e-10) on 542 reviewer-matched pairs.
+- Label definitions need a decision: 18 of 6,193 corpus rows (3 of 1,243 test
+  rows) are format failures previously labelled `syntax`, and timeout was
+  folded into `runtime` (17 of 79 test runtime cases, concentrated in 3 tasks).
+- The `label-only` versus `label+rationale` ablation was **not executed**
+  (no GPU, no `/mnt/ssd`); no rationale benefit may be claimed without it.
+
+The journal template for Software Quality Journal is the official Springer
+Nature `sn-jnl` class, not `sbc2019`; the downloaded package is in
+`~/HalluCodeDetection_metodologia/sqj_template/`.
+
 ## Working rules for future agents
 
 - Preserve existing user changes in this dirty repository. Do not reset or
