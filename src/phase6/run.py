@@ -287,7 +287,12 @@ def _evaluate_task(
             round_row.review_thoughts = review.thoughts
             if review.decision == "submit":
                 break
-            code = review.code
+            # Uma revisão que devolve conteúdo vazio não é uma revisão: o modelo
+            # falhou em produzir texto. Substituir o candidato por vazio apagava
+            # um programa válido e a linha final ficava sem código (6 casos do
+            # muse-glimmer no modo agentic). Mantemos o último candidato real.
+            if (review.code or "").strip():
+                code = review.code
 
         # EvalPlus is deliberately called only here. No test result is ever
         # included in a generation or self-review prompt.
@@ -507,7 +512,7 @@ def run_phase6(
                 continue
             handler = get_model_handler(model)
             try:
-                if model.type == "opencode_go" and model.threads > 1:
+                if model.threads > 1:
                     # Probe one real task before creating a burst of remote
                     # requests. Its generated code is reused, so the probe is
                     # part of the experiment rather than an extra API call.

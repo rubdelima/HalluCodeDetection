@@ -1,0 +1,46 @@
+{
+  "rows": 6193,
+  "label_counts": {
+    "correct": 4486,
+    "functional": 1321,
+    "runtime": 408,
+    "syntax": 90
+  },
+  "combos": {
+    "correct": 4486,
+    "functional": 1209,
+    "runtime": 296,
+    "syntax": 90,
+    "functional+runtime": 112
+  },
+  "exception_type": {
+    "null": 5705,
+    "SyntaxError": 19,
+    "IndentationError": 75,
+    "TypeError": 74,
+    "IndexError": 57,
+    "Timeout": 65,
+    "KeyError": 69,
+    "ValueError": 62,
+    "InvalidOperation": 2,
+    "RecursionError": 3,
+    "AttributeError": 8,
+    "ZeroDivisionError": 17,
+    "ModuleNotFoundError": 7,
+    "NameError": 23,
+    "UnboundLocalError": 2,
+    "ImportError": 1,
+    "MemoryError": 2,
+    "PatternError": 1,
+    "StopIteration": 1
+  },
+  "failure_stage": {
+    "null": 4488,
+    "plus": 470,
+    "runtime": 406,
+    "syntax": 90,
+    "base": 739
+  },
+  "timeout_rows": 65,
+  "syntax_stage_rows": 90
+}

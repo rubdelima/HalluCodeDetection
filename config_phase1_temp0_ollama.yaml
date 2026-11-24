@@ -1,0 +1,56 @@
+# Phase-1 re-execution of the 11 local Ollama generators at temperature 0.0.
+#
+# Why this file exists
+# --------------------
+# The original Phase-1 corpus (`data/results/evalplus/dataset_base.json`) was
+# generated with `dataset_building.model_temperature: 1.0`, while Phase 2
+# judging, Phase 4 classification, Phase 5 static analysis, Phase 6 iteration
+# and Phase 7 tool-assisted detection all used temperature 0.0. Any comparison
+# that pairs RQ1 code quality with a downstream detector therefore confounded
+# sampling temperature with the variable under study.
+#
+# This configuration re-generates exactly the same task set (563 HumanEval+
+# and MBPP+ tasks, `dataset_load: 1.0`, seed 42) with the same prompts at
+# temperature 0.0, writing to a separate directory. The original corpus is
+# never overwritten or appended to.
+#
+# The two hosted OpenCode Go baselines live in
+# `config_phase1_temp0_hosted.yaml` so that a provider outage cannot block or
+# corrupt the long local run.
+extends: config.yaml
+
+dataset_building:
+  datasets_base:
+    - humaneval
+    - mbpp
+  dataset_load: 1.0
+  models:
+    - gpt-oss:20b
+    - gemma3:4b
+    - qwen2.5-coder:7b
+    - gemma4:31b
+    - muse-glimmer:30b
+    - qwen3.8:27b
+    - devstral-small-2:24b
+    - qwen2.5-coder:32b
+    - qwen3-coder:30b
+    - glm-4.7-flash:latest
+    - ornith-1.5:35b
+  # Deterministic decoding. This is the whole point of the re-execution.
+  model_temperature: 0.0
+  judge_models: []
+  checkpoint_interval: 1
+  overwrite: false
+  results_dir: ./data/results/evalplus/phase1_temp0/ollama/
+  judge_results_dir: ./data/results/evalplus/phase1_temp0/ollama/judge_disabled/
+
+# Defensive empty lists: invoking another phase with this configuration must
+# not add these rows to the main experiments.
+evaluation:
+  models: []
+
+phase6:
+  models: []
+
+phase7:
+  models: []

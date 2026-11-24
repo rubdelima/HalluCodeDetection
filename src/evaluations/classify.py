@@ -8,11 +8,13 @@ import re
 import subprocess
 import sys
 import tempfile
+import textwrap
 import time
 from dataclasses import dataclass
 from typing import Any
 
 from src.core.log import get_logger
+from src.evaluations.extraction import extract
 from src.schemas.dataset import Level
 from src.schemas.evalplus import EvalPlusExample
 
@@ -34,31 +36,23 @@ class ClassificationResult:
         return self.levels[0].level_name if self.levels else "correct"
 
 
-def _remove_fences(code: str) -> str:
-    lines = code.splitlines()
-    if lines and lines[0].strip().startswith("```"):
-        lines = lines[1:]
-    if lines and lines[-1].strip().startswith("```"):
-        lines = lines[:-1]
-    return "\n".join(lines)
-
-
 def _indent_body(body: str) -> str:
     return "\n".join(f"    {line}" if line.strip() else "" for line in body.splitlines())
 
 
 def _normalize_completion_body(code: str) -> str:
-    lines = _remove_fences(code).splitlines()
+    """Indent a completion fragment so it forms a valid function body."""
+    lines = code.splitlines()
     while lines and not lines[0].strip():
         lines.pop(0)
     while lines and not lines[-1].strip():
         lines.pop()
     if not lines:
         return "pass"
-    indents = [len(line) - len(line.lstrip()) for line in lines if line.strip()]
-    if min(indents) == 0:
-        return "\n".join(("    " + line if line.strip() else "") for line in lines)
-    return "\n".join(lines)
+    dedented = textwrap.dedent("\n".join(lines))
+    return "\n".join(
+        ("    " + line) if line.strip() else "" for line in dedented.splitlines()
+    )
 
 
 def _has_entry_point_definition(code: str, entry_point: str) -> bool:
@@ -70,11 +64,14 @@ def _has_entry_point_definition(code: str, entry_point: str) -> bool:
 
 
 def _build_candidate_code(example: EvalPlusExample, generated: str) -> str:
-    cleaned = _remove_fences(generated).strip()
+    extracted = extract(
+        generated, example.entry_point, trim_prose=not example.is_completion
+    )
+    cleaned = extracted.code.strip()
     if _has_entry_point_definition(cleaned, example.entry_point):
         return cleaned
     if example.is_completion:
-        body = _normalize_completion_body(generated)
+        body = _normalize_completion_body(extracted.code)
         return example.prompt.rstrip() + "\n" + body
     if example.function_signature:
         return f"{example.function_signature}\n{_indent_body(cleaned)}"
@@ -129,6 +126,18 @@ def _poly(xs, x):
     return sum(coeff * math.pow(x, i) for i, coeff in enumerate(xs))
 
 
+def _safe_repr(value, limit=200):
+    # repr() that survives values Python refuses to stringify. Python 3.11+
+    # caps int-to-str at 4300 digits, and MBPP/300 legitimately returns
+    # integers that large; formatting one raised ValueError and turned a normal
+    # mismatch into a harness crash, recorded as a runtime error of the model.
+    try:
+        text = repr(value)
+    except Exception:
+        text = "<unrepresentable value>"
+    return text if len(text) <= limit else text[:limit] + "..."
+
+
 def _allclose(a, b, atol):
     if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
         if len(a) != len(b):
@@ -137,6 +146,11 @@ def _allclose(a, b, atol):
     if isinstance(a, float) or isinstance(b, float):
         try:
             return abs(float(a) - float(b)) <= atol
+        except OverflowError:
+            # An integer with thousands of digits cannot become a float. It is
+            # still comparable exactly, and crashing here used to record a
+            # harness bug as a runtime error of the model.
+            return a == b
         except (TypeError, ValueError):
             return False
     return a == b
@@ -213,7 +227,9 @@ def run(inputs, stage):
             passed += 1
         elif len(functional_evidences) < MAX_EVIDENCES:
             functional_evidences.append(
-                "[{{}}] input={{!r}}: expected {{!r}}, got {{!r}}".format(stage, inp, expected, out)
+                "[{{}}] input={{}}: expected {{}}, got {{}}".format(
+                    stage, _safe_repr(inp), _safe_repr(expected), _safe_repr(out)
+                )
             )
     return passed, total, runtime_evidences, functional_evidences, runtime_seen
 

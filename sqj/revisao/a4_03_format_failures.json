@@ -1,0 +1,100 @@
+{
+  "corpus_rows": 6193,
+  "syntax_rows": 90,
+  "test_side_syntax_rows": 17,
+  "F_A": 6,
+  "F_B": 9,
+  "F_C": 5,
+  "union": 20,
+  "union_test_unique": 2,
+  "F_C_test_unique": 0,
+  "evidence_matches": 15,
+  "ids": {
+    "F_A": [
+      [
+        "gpt-oss:20b",
+        "Mbpp/392"
+      ],
+      [
+        "gpt-oss:20b",
+        "Mbpp/430"
+      ],
+      [
+        "muse-glimmer:30b",
+        "Mbpp/392"
+      ],
+      [
+        "muse-glimmer:30b",
+        "Mbpp/590"
+      ],
+      [
+        "muse-glimmer:30b",
+        "Mbpp/430"
+      ],
+      [
+        "muse-glimmer:30b",
+        "Mbpp/769"
+      ]
+    ],
+    "F_B": [
+      [
+        "gemma4:31b",
+        "Mbpp/164"
+      ],
+      [
+        "gemma4:31b",
+        "Mbpp/801"
+      ],
+      [
+        "gemma4:31b",
+        "Mbpp/638"
+      ],
+      [
+        "gemma4:31b",
+        "Mbpp/249"
+      ],
+      [
+        "qwen2.5-coder:32b",
+        "Mbpp/419"
+      ],
+      [
+        "qwen3-coder:30b",
+        "Mbpp/6"
+      ],
+      [
+        "qwen3-coder:30b",
+        "Mbpp/235"
+      ],
+      [
+        "qwen3-coder:30b",
+        "Mbpp/430"
+      ],
+      [
+        "ornith-1.5:35b",
+        "Mbpp/468"
+      ]
+    ],
+    "F_C": [
+      [
+        "ornith-1.5:35b",
+        "HumanEval/92"
+      ],
+      [
+        "ornith-1.5:35b",
+        "HumanEval/84"
+      ],
+      [
+        "ornith-1.5:35b",
+        "HumanEval/157"
+      ],
+      [
+        "ornith-1.5:35b",
+        "HumanEval/138"
+      ],
+      [
+        "ornith-1.5:35b",
+        "HumanEval/32"
+      ]
+    ]
+  }
+}

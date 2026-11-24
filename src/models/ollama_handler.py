@@ -11,6 +11,9 @@ from src.models.base import BaseModelHandler, GenerateResult
 
 log = get_logger("ollama")
 
+# Tentativas extras quando o servidor devolve conteúdo vazio.
+_EMPTY_RETRIES = 3
+
 
 class OllamaHandler(BaseModelHandler):
     def __init__(
@@ -52,15 +55,32 @@ class OllamaHandler(BaseModelHandler):
             options["num_ctx"] = self.num_ctx
         if self.max_tokens is not None:
             options["num_predict"] = self.max_tokens
-        stream = ollama.chat(
-            model=self.model,
-            messages=messages,
-            stream=True,
-            options=options,
-            keep_alive="-1m",
-            think=self.think,
-        )
-        chunk_iter = (chunk.model_dump() for chunk in stream)
-        result = ui.stream_chat_chunks(chunk_iter, self.spinner_length)
+
+        # Um retorno vazio não é resposta do modelo, é ruído de transporte: o
+        # mesmo prompt responde normalmente quando repetido. Sem esse retry, a
+        # linha era gravada com `raw_response=""` e contava como falha de
+        # formato (27 linhas na Phase 4 e 31 na Phase 1 T=0.0).
+        result = None
+        for attempt in range(1, _EMPTY_RETRIES + 1):
+            stream = ollama.chat(
+                model=self.model,
+                messages=messages,
+                stream=True,
+                options=options,
+                keep_alive="-1m",
+                think=self.think,
+            )
+            chunk_iter = (chunk.model_dump() for chunk in stream)
+            result = ui.stream_chat_chunks(chunk_iter, self.spinner_length)
+            if (result.content or "").strip():
+                break
+            log.warning(
+                "Model %s returned empty content (attempt %d/%d); retrying.",
+                self.model,
+                attempt,
+                _EMPTY_RETRIES,
+            )
+
+        assert result is not None
         log.info("Generated with %s in %.2fs.", self.model, time.monotonic() - t0)
         return GenerateResult(content=result.content, thoughts=result.thoughts)

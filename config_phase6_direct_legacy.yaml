@@ -1,0 +1,11 @@
+# Phase 6 (revisão direta) apontando para o diretório histórico correto.
+#
+# `config_phase6_phase7_local.yaml` grava em `phase6_local_tools`, mas o
+# experimento de revisão direta que o artigo usa está em
+# `phase6_local_tools_legacy_direct`. Sem este override, uma reexecução de
+# retomada criaria um diretório novo e refaria as 6.193 interações.
+extends: config_phase6_phase7_local.yaml
+
+phase6:
+  interaction_mode: direct
+  results_dir: /mnt/ssd/HalluCode/results/phase6_local_tools_legacy_direct

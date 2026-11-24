@@ -1,0 +1,476 @@
+{
+  "rows": 74626,
+  "per_model": {
+    "deepseek-v4.1-flash": {
+      "rows": 3730,
+      "non_error": 3729,
+      "unique_programs": 1116,
+      "acc_all": 0.7546916890080428,
+      "acc_valid": 0.7548940734781443,
+      "acc_dedup": 0.7383512544802867,
+      "macro_f1_valid": 0.5103233717901587,
+      "macro_f1_dedup": 0.5098871667140024,
+      "macro_f1_ns_valid": 0.5408962786659481,
+      "recall_dedup": {
+        "syntax": 0.35294117647058826,
+        "runtime": 0.15384615384615385,
+        "functional": 0.5416666666666666,
+        "correct": 0.8772378516624041
+      },
+      "precision_dedup": {
+        "syntax": 0.46153846153846156,
+        "runtime": 0.5454545454545454,
+        "functional": 0.5521235521235521,
+        "correct": 0.8295042321644498
+      }
+    },
+    "devstral-small-2:24b": {
+      "rows": 3729,
+      "non_error": 3729,
+      "unique_programs": 1116,
+      "acc_all": 0.5392866720300349,
+      "acc_valid": 0.5392866720300349,
+      "acc_dedup": 0.5448028673835126,
+      "macro_f1_valid": 0.38067999975641337,
+      "macro_f1_dedup": 0.39396827081910757,
+      "macro_f1_ns_valid": 0.4330391715178679,
+      "recall_dedup": {
+        "syntax": 0.35294117647058826,
+        "runtime": 0.1794871794871795,
+        "functional": 0.6515151515151515,
+        "correct": 0.5524296675191815
+      },
+      "precision_dedup": {
+        "syntax": 0.17647058823529413,
+        "runtime": 0.4,
+        "functional": 0.32452830188679244,
+        "correct": 0.8181818181818182
+      }
+    },
+    "gemma3:4b": {
+      "rows": 3729,
+      "non_error": 3729,
+      "unique_programs": 1116,
+      "acc_all": 0.3287744703673907,
+      "acc_valid": 0.3287744703673907,
+      "acc_dedup": 0.3225806451612903,
+      "macro_f1_valid": 0.2341464704659156,
+      "macro_f1_dedup": 0.23272050881400022,
+      "macro_f1_ns_valid": 0.27297960768004437,
+      "recall_dedup": {
+        "syntax": 0.17647058823529413,
+        "runtime": 0.0641025641025641,
+        "functional": 0.8522727272727273,
+        "correct": 0.20460358056265984
+      },
+      "precision_dedup": {
+        "syntax": 0.09090909090909091,
+        "runtime": 0.2,
+        "functional": 0.2508361204013378,
+        "correct": 0.8040201005025126
+      }
+    },
+    "gemma4:31b": {
+      "rows": 3729,
+      "non_error": 3729,
+      "unique_programs": 1116,
+      "acc_all": 0.7240547063555913,
+      "acc_valid": 0.7240547063555913,
+      "acc_dedup": 0.7051971326164874,
+      "macro_f1_valid": 0.4850350321841844,
+      "macro_f1_dedup": 0.48814024442318327,
+      "macro_f1_ns_valid": 0.5578244873566903,
+      "recall_dedup": {
+        "syntax": 0.8235294117647058,
+        "runtime": 0.24358974358974358,
+        "functional": 0.5113636363636364,
+        "correct": 0.819693094629156
+      },
+      "precision_dedup": {
+        "syntax": 0.1686746987951807,
+        "runtime": 0.41304347826086957,
+        "functional": 0.5793991416309013,
+        "correct": 0.8260309278350515
+      }
+    },
+    "glm-4.7-flash:latest": {
+      "rows": 3729,
+      "non_error": 3729,
+      "unique_programs": 1116,
+      "acc_all": 0.504424778761062,
+      "acc_valid": 0.504424778761062,
+      "acc_dedup": 0.47580645161290325,
+      "macro_f1_valid": 0.3725694189227508,
+      "macro_f1_dedup": 0.36402870719754715,
+      "macro_f1_ns_valid": 0.435338879740891,
+      "recall_dedup": {
+        "syntax": 0.9411764705882353,
+        "runtime": 0.2564102564102564,
+        "functional": 0.6363636363636364,
+        "correct": 0.4539641943734015
+      },
+      "precision_dedup": {
+        "syntax": 0.10738255033557047,
+        "runtime": 0.19801980198019803,
+        "functional": 0.34710743801652894,
+        "correct": 0.8452380952380952
+      }
+    },
+    "google/gemma-3-4b-it": {
+      "rows": 3729,
+      "non_error": 3729,
+      "unique_programs": 1116,
+      "acc_all": 0.3845534995977474,
+      "acc_valid": 0.3845534995977474,
+      "acc_dedup": 0.3629032258064516,
+      "macro_f1_valid": 0.2671048115718806,
+      "macro_f1_dedup": 0.2579845970657593,
+      "macro_f1_ns_valid": 0.32439371701647574,
+      "recall_dedup": {
+        "syntax": 0.058823529411764705,
+        "runtime": 0.10256410256410256,
+        "functional": 0.8257575757575758,
+        "correct": 0.25831202046035806
+      },
+      "precision_dedup": {
+        "syntax": 0.25,
+        "runtime": 0.2962962962962963,
+        "functional": 0.25707547169811323,
+        "correct": 0.8145161290322581
+      }
+    },
+    "google/gemma-4-E2B-it": {
+      "rows": 3729,
+      "non_error": 3729,
+      "unique_programs": 1116,
+      "acc_all": 0.48109412711182625,
+      "acc_valid": 0.48109412711182625,
+      "acc_dedup": 0.46236559139784944,
+      "macro_f1_valid": 0.33108677461932984,
+      "macro_f1_dedup": 0.32740945820936185,
+      "macro_f1_ns_valid": 0.4063613135275275,
+      "recall_dedup": {
+        "syntax": 0.058823529411764705,
+        "runtime": 0.16666666666666666,
+        "functional": 0.6590909090909091,
+        "correct": 0.45012787723785164
+      },
+      "precision_dedup": {
+        "syntax": 0.5,
+        "runtime": 0.2708333333333333,
+        "functional": 0.30155979202772965,
+        "correct": 0.8321513002364066
+      }
+    },
+    "google/gemma-4-E4B-it": {
+      "rows": 3729,
+      "non_error": 3726,
+      "unique_programs": 1115,
+      "acc_all": 0.4585679806918745,
+      "acc_valid": 0.45893719806763283,
+      "acc_dedup": 0.4412556053811659,
+      "macro_f1_valid": 0.3711662686332336,
+      "macro_f1_dedup": 0.36691939734557966,
+      "macro_f1_ns_valid": 0.41759367218730664,
+      "recall_dedup": {
+        "syntax": 0.5,
+        "runtime": 0.3076923076923077,
+        "functional": 0.8598484848484849,
+        "correct": 0.3491048593350384
+      },
+      "precision_dedup": {
+        "syntax": 0.1568627450980392,
+        "runtime": 0.2,
+        "functional": 0.3333333333333333,
+        "correct": 0.9191919191919192
+      }
+    },
+    "gpt-oss:20b": {
+      "rows": 3729,
+      "non_error": 3729,
+      "unique_programs": 1116,
+      "acc_all": 0.25127379994636634,
+      "acc_valid": 0.25127379994636634,
+      "acc_dedup": 0.260752688172043,
+      "macro_f1_valid": 0.3897347409631541,
+      "macro_f1_dedup": 0.3963247501449366,
+      "macro_f1_ns_valid": 0.4038403744923431,
+      "recall_dedup": {
+        "syntax": 0.7058823529411765,
+        "runtime": 0.3333333333333333,
+        "functional": 0.5909090909090909,
+        "correct": 0.17135549872122763
+      },
+      "precision_dedup": {
+        "syntax": 0.23529411764705882,
+        "runtime": 0.3132530120481928,
+        "functional": 0.6554621848739496,
+        "correct": 0.8993288590604027
+      }
+    },
+    "mimo-v2.5": {
+      "rows": 3774,
+      "non_error": 3729,
+      "unique_programs": 1116,
+      "acc_all": 0.509009009009009,
+      "acc_valid": 0.5151515151515151,
+      "acc_dedup": 0.49193548387096775,
+      "macro_f1_valid": 0.39711001963322207,
+      "macro_f1_dedup": 0.3885027985638797,
+      "macro_f1_ns_valid": 0.44677960423670116,
+      "recall_dedup": {
+        "syntax": 0.9411764705882353,
+        "runtime": 0.20512820512820512,
+        "functional": 0.803030303030303,
+        "correct": 0.4309462915601023
+      },
+      "precision_dedup": {
+        "syntax": 0.14285714285714285,
+        "runtime": 0.3333333333333333,
+        "functional": 0.33865814696485624,
+        "correct": 0.8663239074550129
+      }
+    },
+    "muse-glimmer:30b": {
+      "rows": 3729,
+      "non_error": 3729,
+      "unique_programs": 1116,
+      "acc_all": 0.7312952534191473,
+      "acc_valid": 0.7312952534191473,
+      "acc_dedup": 0.7168458781362007,
+      "macro_f1_valid": 0.538137407835662,
+      "macro_f1_dedup": 0.5423376594982465,
+      "macro_f1_ns_valid": 0.6134703010063163,
+      "recall_dedup": {
+        "syntax": 0.5294117647058824,
+        "runtime": 0.28205128205128205,
+        "functional": 0.5681818181818182,
+        "correct": 0.8209718670076727
+      },
+      "precision_dedup": {
+        "syntax": 0.225,
+        "runtime": 0.5789473684210527,
+        "functional": 0.7352941176470589,
+        "correct": 0.8458498023715415
+      }
+    },
+    "ornith-1.5:35b": {
+      "rows": 3729,
+      "non_error": 3726,
+      "unique_programs": 1115,
+      "acc_all": 0.5628854920890319,
+      "acc_valid": 0.5633387010198604,
+      "acc_dedup": 0.5443946188340807,
+      "macro_f1_valid": 0.35741102925221657,
+      "macro_f1_dedup": 0.3585736613090027,
+      "macro_f1_ns_valid": 0.4307465122853982,
+      "recall_dedup": {
+        "syntax": 0.375,
+        "runtime": 0.08974358974358974,
+        "functional": 0.7954545454545454,
+        "correct": 0.5230179028132992
+      },
+      "precision_dedup": {
+        "syntax": 0.08571428571428572,
+        "runtime": 0.35,
+        "functional": 0.36082474226804123,
+        "correct": 0.8776824034334764
+      }
+    },
+    "qwen2.5-coder:32b": {
+      "rows": 3729,
+      "non_error": 3729,
+      "unique_programs": 1116,
+      "acc_all": 0.608474121748458,
+      "acc_valid": 0.608474121748458,
+      "acc_dedup": 0.5851254480286738,
+      "macro_f1_valid": 0.40997598927428613,
+      "macro_f1_dedup": 0.4061117541734159,
+      "macro_f1_ns_valid": 0.4330975344617847,
+      "recall_dedup": {
+        "syntax": 0.7647058823529411,
+        "runtime": 0.10256410256410256,
+        "functional": 0.39015151515151514,
+        "correct": 0.6879795396419437
+      },
+      "precision_dedup": {
+        "syntax": 0.23214285714285715,
+        "runtime": 0.5,
+        "functional": 0.356401384083045,
+        "correct": 0.7674750356633381
+      }
+    },
+    "qwen2.5-coder:7b": {
+      "rows": 3729,
+      "non_error": 3729,
+      "unique_programs": 1116,
+      "acc_all": 0.6245642263341379,
+      "acc_valid": 0.6245642263341379,
+      "acc_dedup": 0.6057347670250897,
+      "macro_f1_valid": 0.33713596135679974,
+      "macro_f1_dedup": 0.338224854110488,
+      "macro_f1_ns_valid": 0.3939590595868441,
+      "recall_dedup": {
+        "syntax": 0.17647058823529413,
+        "runtime": 0.02564102564102564,
+        "functional": 0.4772727272727273,
+        "correct": 0.7058823529411765
+      },
+      "precision_dedup": {
+        "syntax": 0.17647058823529413,
+        "runtime": 0.4,
+        "functional": 0.32727272727272727,
+        "correct": 0.7774647887323943
+      }
+    },
+    "qwen3-coder:30b": {
+      "rows": 3729,
+      "non_error": 3729,
+      "unique_programs": 1116,
+      "acc_all": 0.6057924376508448,
+      "acc_valid": 0.6057924376508448,
+      "acc_dedup": 0.5833333333333334,
+      "macro_f1_valid": 0.37791112230686724,
+      "macro_f1_dedup": 0.3711057918069451,
+      "macro_f1_ns_valid": 0.4406631056045586,
+      "recall_dedup": {
+        "syntax": 0.17647058823529413,
+        "runtime": 0.10256410256410256,
+        "functional": 0.6628787878787878,
+        "correct": 0.6099744245524297
+      },
+      "precision_dedup": {
+        "syntax": 0.15789473684210525,
+        "runtime": 0.36363636363636365,
+        "functional": 0.3424657534246575,
+        "correct": 0.8383128295254832
+      }
+    },
+    "qwen3.8:27b": {
+      "rows": 3729,
+      "non_error": 3729,
+      "unique_programs": 1116,
+      "acc_all": 0.6264414052024672,
+      "acc_valid": 0.6264414052024672,
+      "acc_dedup": 0.6048387096774194,
+      "macro_f1_valid": 0.42632513205042083,
+      "macro_f1_dedup": 0.42331497637222826,
+      "macro_f1_ns_valid": 0.48572674248326786,
+      "recall_dedup": {
+        "syntax": 0.6470588235294118,
+        "runtime": 0.1282051282051282,
+        "functional": 0.7689393939393939,
+        "correct": 0.5959079283887468
+      },
+      "precision_dedup": {
+        "syntax": 0.15492957746478872,
+        "runtime": 0.37037037037037035,
+        "functional": 0.4176954732510288,
+        "correct": 0.8825757575757576
+      }
+    },
+    "trained/gemma-4-e4b-balanced-accuracy-retrained": {
+      "rows": 3729,
+      "non_error": 3726,
+      "unique_programs": 1115,
+      "acc_all": 0.6781979082864039,
+      "acc_valid": 0.678743961352657,
+      "acc_dedup": 0.6547085201793722,
+      "macro_f1_valid": 0.381424375917768,
+      "macro_f1_dedup": 0.37843522950318476,
+      "macro_f1_ns_valid": 0.508565834557024,
+      "recall_dedup": {
+        "syntax": 0.0,
+        "runtime": 0.15384615384615385,
+        "functional": 0.6742424242424242,
+        "correct": 0.7135549872122762
+      },
+      "precision_dedup": {
+        "syntax": 0.0,
+        "runtime": 0.3,
+        "functional": 0.44168734491315137,
+        "correct": 0.8519083969465648
+      }
+    },
+    "trained/gemma-4-e4b-balanced-macro-f1-best": {
+      "rows": 3729,
+      "non_error": 3726,
+      "unique_programs": 1115,
+      "acc_all": 0.6371681415929203,
+      "acc_valid": 0.6376811594202898,
+      "acc_dedup": 0.610762331838565,
+      "macro_f1_valid": 0.3596698422174607,
+      "macro_f1_dedup": 0.35522699804595825,
+      "macro_f1_ns_valid": 0.4795597896232809,
+      "recall_dedup": {
+        "syntax": 0.0,
+        "runtime": 0.14102564102564102,
+        "functional": 0.678030303030303,
+        "correct": 0.6470588235294118
+      },
+      "precision_dedup": {
+        "syntax": 0.0,
+        "runtime": 0.3142857142857143,
+        "functional": 0.38913043478260867,
+        "correct": 0.8419301164725458
+      }
+    },
+    "trained/gemma-4-e4b-best": {
+      "rows": 3729,
+      "non_error": 3726,
+      "unique_programs": 1115,
+      "acc_all": 0.7779565567176187,
+      "acc_valid": 0.7785829307568438,
+      "acc_dedup": 0.7614349775784753,
+      "macro_f1_valid": 0.5099630987867174,
+      "macro_f1_dedup": 0.5084433133740546,
+      "macro_f1_ns_valid": 0.6305680823329071,
+      "recall_dedup": {
+        "syntax": 0.125,
+        "runtime": 0.28205128205128205,
+        "functional": 0.7007575757575758,
+        "correct": 0.8350383631713555
+      },
+      "precision_dedup": {
+        "syntax": 0.18181818181818182,
+        "runtime": 0.7096774193548387,
+        "functional": 0.5640243902439024,
+        "correct": 0.8800539083557951
+      }
+    },
+    "trained/gemma-4-e4b-weighted-macro-f1-best": {
+      "rows": 3729,
+      "non_error": 3726,
+      "unique_programs": 1115,
+      "acc_all": 0.7353177795655672,
+      "acc_valid": 0.7359098228663447,
+      "acc_dedup": 0.7201793721973094,
+      "macro_f1_valid": 0.5430911606427525,
+      "macro_f1_dedup": 0.542112377222304,
+      "macro_f1_ns_valid": 0.6288834522855749,
+      "recall_dedup": {
+        "syntax": 0.6875,
+        "runtime": 0.3333333333333333,
+        "functional": 0.7803030303030303,
+        "correct": 0.7391304347826086
+      },
+      "precision_dedup": {
+        "syntax": 0.18032786885245902,
+        "runtime": 0.5416666666666666,
+        "functional": 0.5674931129476584,
+        "correct": 0.903125
+      }
+    }
+  },
+  "union_sample_index": 3729,
+  "intersection_sample_index": 3729,
+  "duplicate_keys": 46,
+  "test_rows": 3729,
+  "test_unique_programs": 1116,
+  "phase7_rows": 2486,
+  "phase7_models": [
+    "deepseek-v4.1-flash",
+    "mimo-v2.5"
+  ],
+  "phase7_union_sample_ids": 1243
+}

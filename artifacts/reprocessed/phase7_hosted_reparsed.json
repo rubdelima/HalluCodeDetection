@@ -1,0 +1,140 @@
+{
+  "source": "data/results/evalplus/phase7/classification_with_tools.jsonl",
+  "rows_raw": 3725,
+  "rows_deduped": 3725,
+  "duplicates_removed": 0,
+  "models": {
+    "deepseek-v4.1-flash": {
+      "rows_present": 1243,
+      "rows_expected": 1243,
+      "presence": 1.0,
+      "coverage": 1.0,
+      "status": {
+        "stored": 1243
+      },
+      "valid_only": {
+        "n": 1243,
+        "accuracy": 0.7674979887369268,
+        "macro_f1": 0.6430501078707629,
+        "f1_correct": 0.8663393344244408,
+        "f1_functional": 0.5474452554744526,
+        "f1_runtime": 0.15841584158415842,
+        "f1_syntax": 1.0,
+        "precision_correct": 0.8510182207931404,
+        "precision_functional": 0.5434782608695652,
+        "precision_runtime": 0.36363636363636365,
+        "precision_syntax": 1.0,
+        "recall_correct": 0.8822222222222222,
+        "recall_functional": 0.5514705882352942,
+        "recall_runtime": 0.10126582278481013,
+        "recall_syntax": 1.0
+      },
+      "invalid_as_empty": {
+        "n": 1243,
+        "accuracy": 0.7674979887369268,
+        "macro_f1": 0.6430501078707629,
+        "f1_correct": 0.8663393344244408,
+        "f1_functional": 0.5474452554744526,
+        "f1_runtime": 0.15841584158415842,
+        "f1_syntax": 1.0,
+        "precision_correct": 0.8510182207931404,
+        "precision_functional": 0.5434782608695652,
+        "precision_runtime": 0.36363636363636365,
+        "precision_syntax": 1.0,
+        "recall_correct": 0.8822222222222222,
+        "recall_functional": 0.5514705882352942,
+        "recall_runtime": 0.10126582278481013,
+        "recall_syntax": 1.0
+      },
+      "invalid_breakdown": {}
+    },
+    "mimo-v2.5": {
+      "rows_present": 1239,
+      "rows_expected": 1243,
+      "presence": 0.996781979082864,
+      "coverage": 1.0,
+      "status": {
+        "stored": 1239
+      },
+      "valid_only": {
+        "n": 1239,
+        "accuracy": 0.47538337368845845,
+        "macro_f1": 0.4747817248664591,
+        "f1_correct": 0.5359683794466403,
+        "f1_functional": 0.44283121597096187,
+        "f1_runtime": 0.12962962962962962,
+        "f1_syntax": 0.7906976744186046,
+        "precision_correct": 0.9211956521739131,
+        "precision_functional": 0.29362214199759323,
+        "precision_runtime": 0.23333333333333334,
+        "precision_syntax": 0.6538461538461539,
+        "recall_correct": 0.3779264214046823,
+        "recall_functional": 0.9003690036900369,
+        "recall_runtime": 0.08974358974358974,
+        "recall_syntax": 1.0
+      },
+      "invalid_as_empty": {
+        "n": 1239,
+        "accuracy": 0.47538337368845845,
+        "macro_f1": 0.4747817248664591,
+        "f1_correct": 0.5359683794466403,
+        "f1_functional": 0.44283121597096187,
+        "f1_runtime": 0.12962962962962962,
+        "f1_syntax": 0.7906976744186046,
+        "precision_correct": 0.9211956521739131,
+        "precision_functional": 0.29362214199759323,
+        "precision_runtime": 0.23333333333333334,
+        "precision_syntax": 0.6538461538461539,
+        "recall_correct": 0.3779264214046823,
+        "recall_functional": 0.9003690036900369,
+        "recall_runtime": 0.08974358974358974,
+        "recall_syntax": 1.0
+      },
+      "invalid_breakdown": {}
+    },
+    "mimo-v2.6-flash": {
+      "rows_present": 1243,
+      "rows_expected": 1243,
+      "presence": 1.0,
+      "coverage": 1.0,
+      "status": {
+        "stored": 1243
+      },
+      "valid_only": {
+        "n": 1243,
+        "accuracy": 0.7152051488334674,
+        "macro_f1": 0.5724246842060444,
+        "f1_correct": 0.8226950354609929,
+        "f1_functional": 0.5454545454545454,
+        "f1_runtime": 0.1320754716981132,
+        "f1_syntax": 0.7894736842105263,
+        "precision_correct": 0.8787878787878788,
+        "precision_functional": 0.45365853658536587,
+        "precision_runtime": 0.25925925925925924,
+        "precision_syntax": 0.7142857142857143,
+        "recall_correct": 0.7733333333333333,
+        "recall_functional": 0.6838235294117647,
+        "recall_runtime": 0.08860759493670886,
+        "recall_syntax": 0.8823529411764706
+      },
+      "invalid_as_empty": {
+        "n": 1243,
+        "accuracy": 0.7152051488334674,
+        "macro_f1": 0.5724246842060444,
+        "f1_correct": 0.8226950354609929,
+        "f1_functional": 0.5454545454545454,
+        "f1_runtime": 0.1320754716981132,
+        "f1_syntax": 0.7894736842105263,
+        "precision_correct": 0.8787878787878788,
+        "precision_functional": 0.45365853658536587,
+        "precision_runtime": 0.25925925925925924,
+        "precision_syntax": 0.7142857142857143,
+        "recall_correct": 0.7733333333333333,
+        "recall_functional": 0.6838235294117647,
+        "recall_runtime": 0.08860759493670886,
+        "recall_syntax": 0.8823529411764706
+      },
+      "invalid_breakdown": {}
+    }
+  }
+}

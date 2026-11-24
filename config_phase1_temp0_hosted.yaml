@@ -1,0 +1,40 @@
+# Phase-1 re-execution of the two hosted OpenCode Go baselines at temperature 0.0.
+#
+# Companion to `config_phase1_temp0_ollama.yaml`. Kept separate for three
+# reasons: (1) a provider outage must not block the long local run; (2) the
+# hosted backend uses threaded requests while Ollama is GPU-bound and serial;
+# (3) provider deprecations are frequent and have to be documented per run.
+#
+# Model substitution, recorded deliberately
+# -----------------------------------------
+# `mimo-v2.5`, used by the original baseline in
+# `config_phase1_opencode_baselines.yaml`, is retired by the provider: the
+# endpoint answers `ModelDeprecated` (verified 2026-11-22). This run uses
+# `mimo-v2.6-flash`, its successor. The manuscript must name the substituted
+# model and the substitution date; v2.5 and v2.6 measurements must not be
+# presented as the same condition.
+extends: config.yaml
+
+dataset_building:
+  datasets_base:
+    - humaneval
+    - mbpp
+  dataset_load: 1.0
+  models:
+    - deepseek-v4.1-flash
+    - mimo-v2.6-flash
+  model_temperature: 0.0
+  judge_models: []
+  checkpoint_interval: 1
+  overwrite: false
+  results_dir: ./data/results/evalplus/phase1_temp0/hosted/
+  judge_results_dir: ./data/results/evalplus/phase1_temp0/hosted/judge_disabled/
+
+evaluation:
+  models: []
+
+phase6:
+  models: []
+
+phase7:
+  models: []

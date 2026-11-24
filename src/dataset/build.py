@@ -306,8 +306,13 @@ def build_dataset(config: DatasetBuildingConfig) -> None:
                 handler = get_model_handler(model_info)
                 active_handler[0] = handler
 
-                if model_info.type == "opencode_go" and model_info.threads > 1:
-                    log.info("Running %s with %d OpenCode Go threads.", model_id, model_info.threads)
+                # Concorrência vale para qualquer provedor: no Ollama, o
+                # servidor serializa internamente quando `num_parallel=1`, mas
+                # com `num_parallel>1` as requisições paralelas aceleram modelos
+                # pequenos. No provedor hospedado é o que permite 12 chamadas
+                # simultâneas.
+                if model_info.threads > 1:
+                    log.info("Running %s with %d threads.", model_id, model_info.threads)
                     executor = ThreadPoolExecutor(
                         max_workers=model_info.threads,
                         thread_name_prefix=f"opencode-{model_id}",

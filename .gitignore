@@ -30,3 +30,10 @@ generated_models/
 .codex
 data/results/training_runs/
 .uv-cache
+
+# Saídas intermediárias de agentes de auditoria e execução local
+sqj/revisao/out/
+sqj/revisao/output/
+sqj/revisao/venv_tools/
+sqj/revisao/__pycache__/
+tmp/

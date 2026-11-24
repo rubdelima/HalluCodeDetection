@@ -1,0 +1,239 @@
+{
+  "target": "phase4",
+  "path": "data/results/evalplus/evaluation_results.jsonl",
+  "rows_before": 78303,
+  "rows_after": 78275,
+  "stats": {
+    "already_valid": 78191,
+    "dropped_no_valid_payload": 28,
+    "recovered_from_raw": 84
+  },
+  "dropped_rows": [
+    {
+      "model_id": "muse-glimmer:30b",
+      "sample_index": 539,
+      "expected_levels": [
+        "correct"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "muse-glimmer:30b",
+      "sample_index": 770,
+      "expected_levels": [
+        "correct"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "muse-glimmer:30b",
+      "sample_index": 782,
+      "expected_levels": [
+        "correct"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "muse-glimmer:30b",
+      "sample_index": 1088,
+      "expected_levels": [
+        "correct"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "muse-glimmer:30b",
+      "sample_index": 1471,
+      "expected_levels": [
+        "correct"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "muse-glimmer:30b",
+      "sample_index": 1715,
+      "expected_levels": [
+        "correct"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "muse-glimmer:30b",
+      "sample_index": 1722,
+      "expected_levels": [
+        "correct"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "muse-glimmer:30b",
+      "sample_index": 3113,
+      "expected_levels": [
+        "correct"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "muse-glimmer:30b",
+      "sample_index": 3128,
+      "expected_levels": [
+        "correct"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "muse-glimmer:30b",
+      "sample_index": 3637,
+      "expected_levels": [
+        "correct"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "devstral-small-2:24b",
+      "sample_index": 1194,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "devstral-small-2:24b",
+      "sample_index": 1870,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "devstral-small-2:24b",
+      "sample_index": 2364,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "google/gemma-4-E4B-it",
+      "sample_index": 1194,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "google/gemma-4-E4B-it",
+      "sample_index": 1870,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "google/gemma-4-E4B-it",
+      "sample_index": 2364,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "trained/gemma-4-e4b-best",
+      "sample_index": 1194,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "trained/gemma-4-e4b-best",
+      "sample_index": 1870,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "trained/gemma-4-e4b-best",
+      "sample_index": 2364,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "trained/gemma-4-e4b-weighted-macro-f1-best",
+      "sample_index": 1194,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "trained/gemma-4-e4b-weighted-macro-f1-best",
+      "sample_index": 1870,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "trained/gemma-4-e4b-weighted-macro-f1-best",
+      "sample_index": 2364,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "trained/gemma-4-e4b-balanced-macro-f1-best",
+      "sample_index": 1194,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "trained/gemma-4-e4b-balanced-macro-f1-best",
+      "sample_index": 1870,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "trained/gemma-4-e4b-balanced-macro-f1-best",
+      "sample_index": 2364,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "trained/gemma-4-e4b-balanced-accuracy-retrained",
+      "sample_index": 1194,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "trained/gemma-4-e4b-balanced-accuracy-retrained",
+      "sample_index": 1870,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "trained/gemma-4-e4b-balanced-accuracy-retrained",
+      "sample_index": 2364,
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    }
+  ],
+  "applied": true,
+  "backup": "data/results/evalplus/evaluation_results.jsonl.bak-migration-20261123-144958"
+}

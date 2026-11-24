@@ -107,6 +107,18 @@ models:
       retry_base_delay: 2.0
       reasoning_effort: none
 
+    # mimo-v2.5 was retired by the provider ("ModelDeprecated" as of
+    # 2026-11-22). This entry is the documented successor used by the
+    # temperature-0.0 re-execution. Never mix v2.5 and v2.6 rows in the same
+    # comparison table without stating the substitution.
+    - id: mimo-v2.6-flash
+      name: MiMo-V2.6 Flash (OpenCode Go)
+      size: 0
+      threads: 12
+      max_retries: 4
+      retry_base_delay: 2.0
+      reasoning_effort: none
+
   
 dataset_building:
   dataset_load: 1.0
@@ -117,7 +129,14 @@ dataset_building:
   
   spinner_length: 600
 
-  model_temperature: 1.0
+  # Deterministic decoding for code generation. The original corpus was generated
+  # at 1.0 and is frozen at `data/results/evalplus/dataset_base.json`; the
+  # canonical corpus is the temperature-0.0 build in
+  # `data/results/evalplus/phase1_temp0/ollama/`. Do not set this back to 1.0:
+  # a Phase-1 rebuild would produce a corpus that is not comparable to the
+  # detector experiments. To reproduce the historical 1.0 corpus on purpose,
+  # use `config_phase1_opencode_baselines.yaml`, which pins it explicitly.
+  model_temperature: 0.0
 
   judge_temperature: 0.0
 

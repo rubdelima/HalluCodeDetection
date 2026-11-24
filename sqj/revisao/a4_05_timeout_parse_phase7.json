@@ -1,0 +1,122 @@
+{
+  "timeout_corpus": 65,
+  "timeout_test_rows": 17,
+  "timeout_test_units": 17,
+  "timeout_tasks": [
+    "HumanEval/163",
+    "Mbpp/260",
+    "Mbpp/620"
+  ],
+  "runtime_corpus": 408,
+  "runtime_test_units": 79,
+  "evaluation_rows": 74626,
+  "evaluation_error_rows": 64,
+  "unparsed_rows": 3281,
+  "empty_prediction_rows": 3345,
+  "oom_indices": {
+    "trained/gemma-4-e4b-weighted-macro-f1-best": [
+      1194,
+      1870,
+      2364
+    ],
+    "ornith-1.5:35b": [
+      1194,
+      1870,
+      2364
+    ],
+    "mimo-v2.5": [
+      371,
+      372,
+      373,
+      461,
+      737,
+      805,
+      810,
+      814,
+      1291,
+      1294,
+      1295,
+      1296,
+      1746,
+      1752,
+      2058,
+      2610,
+      2973,
+      2974,
+      3249,
+      3467,
+      3468,
+      3479,
+      3480,
+      3481,
+      3483,
+      3484,
+      3485,
+      3486,
+      3490,
+      3491,
+      3492,
+      3493,
+      3494,
+      3495,
+      3496,
+      3497,
+      3498,
+      3499,
+      3500,
+      3502,
+      3503,
+      3504,
+      3505,
+      3507,
+      3508
+    ],
+    "trained/gemma-4-e4b-best": [
+      1194,
+      1870,
+      2364
+    ],
+    "deepseek-v4.1-flash": [
+      2625
+    ],
+    "trained/gemma-4-e4b-balanced-accuracy-retrained": [
+      1194,
+      1870,
+      2364
+    ],
+    "google/gemma-4-E4B-it": [
+      1194,
+      1870,
+      2364
+    ],
+    "trained/gemma-4-e4b-balanced-macro-f1-best": [
+      1194,
+      1870,
+      2364
+    ]
+  },
+  "phase7": {
+    "deepseek-v4.1-flash": {
+      "n": 1243
+    },
+    "mimo-v2.5": {
+      "n": 1243
+    }
+  },
+  "phase4_vs_phase7": [
+    {
+      "model": "deepseek-v4.1-flash",
+      "p4_acc": 0.7383512544802867,
+      "p4_mf1": 0.5098871667140024,
+      "p7_acc": 0.7642799678197908,
+      "p7_mf1": 0.6436905155585684
+    },
+    {
+      "model": "mimo-v2.5",
+      "p4_acc": 0.4910394265232975,
+      "p4_mf1": 0.3880028610560682,
+      "p7_acc": 0.47224456958970235,
+      "p7_mf1": 0.4734883111266315
+    }
+  ]
+}

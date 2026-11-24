@@ -1,0 +1,13 @@
+{
+  "target": "phase7_hosted",
+  "path": "data/results/evalplus/phase7/classification_with_tools.jsonl",
+  "rows_before": 3725,
+  "rows_after": 3725,
+  "stats": {
+    "already_valid": 3681,
+    "recovered_from_raw": 44
+  },
+  "dropped_rows": [],
+  "applied": true,
+  "backup": "data/results/evalplus/phase7/classification_with_tools.jsonl.bak-migration-20261123-144958"
+}

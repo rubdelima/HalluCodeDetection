@@ -1,0 +1,63 @@
+{
+  "target": "phase7_local",
+  "path": "/mnt/ssd/HalluCode/results/phase7_local_tools/classification_with_tools.jsonl",
+  "rows_before": 22374,
+  "rows_after": 22368,
+  "stats": {
+    "already_valid": 22346,
+    "dropped_no_valid_payload": 6,
+    "recovered_from_raw": 22
+  },
+  "dropped_rows": [
+    {
+      "model_id": "muse-glimmer:30b",
+      "sample_id": "mbpp:260:qwen2.5-coder:32b",
+      "expected_levels": [
+        "runtime"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "google/gemma-4-E4B-it",
+      "sample_id": "mbpp:638:glm-4.7-flash:latest",
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "trained/gemma-4-e4b-best",
+      "sample_id": "mbpp:638:glm-4.7-flash:latest",
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "trained/gemma-4-e4b-weighted-macro-f1-best",
+      "sample_id": "mbpp:638:glm-4.7-flash:latest",
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "trained/gemma-4-e4b-balanced-macro-f1-best",
+      "sample_id": "mbpp:638:glm-4.7-flash:latest",
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    },
+    {
+      "model_id": "trained/gemma-4-e4b-balanced-accuracy-retrained",
+      "sample_id": "mbpp:638:glm-4.7-flash:latest",
+      "expected_levels": [
+        "syntax"
+      ],
+      "raw_len": 0
+    }
+  ],
+  "applied": true,
+  "backup": "/mnt/ssd/HalluCode/results/phase7_local_tools/classification_with_tools.jsonl.bak-migration-20261123-144959"
+}

@@ -207,6 +207,7 @@ Assume that the code has a sequential line, that is, if it is at a lower level (
 # Output Instructions
 
 You should return a JSON with the field 'levels', which is a list of objects, each with the keys 'level' and 'explanation'.
+The 'levels' list must never be empty. When the code is correct, return exactly one entry whose 'level' is "correct".
 For every error type present in the code, write a GENERAL explanation of why it can fail that way (do NOT mention specific test cases or specific inputs). A code can have more than one error type.
 
 Ex:

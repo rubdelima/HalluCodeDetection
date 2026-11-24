@@ -1,0 +1,17 @@
+# Phase 5 (análise estática) sobre o corpus gerado a temperatura 0.0.
+#
+# O Phase 5 não chama modelo nenhum: ele executa compile, Ruff, Pyright,
+# Pylint, Semgrep e CrossHair sobre o código já persistido. Por isso "temperatura
+# do Phase 5" não existe — o que muda é de qual corpus ele lê. O experimento
+# original leu o corpus T=1.0.
+#
+# `load_hallucination_dataset` exige o arquivo de juiz para reconstruir a
+# atribuição de tarefas ao conjunto de teste. A configuração de T=0.0 desabilita
+# o juiz (`judge_disabled/`), então aqui apontamos de volta para o juiz real: a
+# divisão é por `task_id` e não depende da temperatura, apenas das mesmas 563
+# tarefas.
+extends: config_phase1_temp0_ollama.yaml
+
+dataset_building:
+  results_dir: ./data/results/evalplus/phase1_temp0/ollama/
+  judge_results_dir: ./data/results/evalplus/judge/

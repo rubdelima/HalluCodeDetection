@@ -30,6 +30,29 @@ class SolveExample(Protocol):
     function_signature: str | None
     is_completion: bool
 
+
+def _normalise_empty_levels(
+    levels: list[JudgeExplanation],
+    extracted: dict[str, object] | None,
+) -> list[JudgeExplanation]:
+    """Map an explicitly empty ``levels`` list to the ``correct`` label.
+
+    The classification prompt presents ``correct`` as one of the classes but
+    also says to describe "every error type present in the code". Models
+    legitimately read that as "return an empty list when there is no error"
+    and answer ``{"levels": []}``. Scoring that empty list as "predicted
+    nothing" turns a correct abstention into a detection failure, which is how
+    gpt-oss:20b appeared to answer only 40% of Phase 4.
+
+    Only an *explicit* empty list is normalised. A response with no parsable
+    payload at all stays invalid, so genuine format failures remain visible.
+    """
+    if levels:
+        return levels
+    if isinstance(extracted, dict) and extracted.get("levels") == []:
+        return [JudgeExplanation(level="correct", explanation="")]
+    return levels
+
 @dataclass
 class GenerateResult:
     content: str
@@ -318,9 +341,9 @@ class BaseModelHandler(ABC):
                         explanation=explanation if isinstance(explanation, str) else "",
                     ))
 
-        analysis = JudgeAnalysis(levels=levels) if levels else None
+        normalised = _normalise_empty_levels(levels, extracted_dict)
         return JudgeResponse(
-            analysis=analysis,
+            analysis=JudgeAnalysis(levels=normalised) if normalised else None,
             raw_response=text,
             thoughts=response.thoughts,
         )
@@ -359,26 +382,171 @@ class BaseModelHandler(ABC):
                         level=level.lower(),
                         explanation=explanation if isinstance(explanation, str) else "",
                     ))
+        normalised = _normalise_empty_levels(levels, extracted_dict)
         return JudgeResponse(
-            analysis=JudgeAnalysis(levels=levels) if levels else None,
+            analysis=JudgeAnalysis(levels=normalised) if normalised else None,
             raw_response=text,
             thoughts=response.thoughts,
         )
     
     @staticmethod
-    def _extract_json_payload(text: str) -> dict[str, object] | None:
-        cleaned = text.strip()
-        fenced = re.search(r"```(?:json)?\s*(.*?)```", cleaned, re.DOTALL | re.IGNORECASE)
-        if fenced:
-            cleaned = fenced.group(1).strip()
-        try:
-            payload = json.loads(cleaned)
-        except json.JSONDecodeError:
+    def _repair_json_escapes(text: str) -> str:
+        """Escape backslash sequences that are invalid in JSON.
+
+        Generated explanations sometimes quote LaTeX (``$2^n \\pmod{p}$``) or
+        Windows paths. ``\\p`` is not a valid JSON escape, so ``json.loads``
+        rejects an otherwise well-formed payload. Doubling only the invalid
+        backslashes keeps the text intact and makes the payload parseable.
+        """
+        return re.sub(r'\\(?!["\\/bfnrtu])', r"\\\\", text)
+
+    @staticmethod
+    def _wrap_levels_payload(payload: object) -> dict[str, object] | None:
+        """Normalize the shapes a judge answer can take into ``{"levels": [...]}``.
+
+        Some responses omit the outer object and return a bare level entry or a
+        bare list of entries. Losing those cost 43 Phase-7 rows that had a
+        perfectly readable answer.
+        """
+        if isinstance(payload, dict):
+            if "levels" in payload:
+                return payload
+            if "level" in payload:
+                return {"levels": [payload]}
+            return payload
+        if isinstance(payload, list) and payload and all(
+            isinstance(item, dict) and "level" in item for item in payload
+        ):
+            return {"levels": payload}
+        return None
+
+    @staticmethod
+    def _close_truncated_json(text: str) -> str | None:
+        """Close brackets left open by a truncated response.
+
+        Models occasionally drop the final ``}``. Appending the missing
+        closers recovers the payload; if the result still does not parse the
+        caller keeps the row as invalid.
+        """
+        stack: list[str] = []
+        in_string = False
+        escaped = False
+        for char in text:
+            if in_string:
+                if escaped:
+                    escaped = False
+                elif char == "\\":
+                    escaped = True
+                elif char == '"':
+                    in_string = False
+                continue
+            if char == '"':
+                in_string = True
+            elif char in "{[":
+                stack.append("}" if char == "{" else "]")
+            elif char in "}]":
+                if stack and stack[-1] == char:
+                    stack.pop()
+        if in_string:
+            text += '"'
+        if not stack:
             return None
-        return payload if isinstance(payload, dict) else None
+        return text + "".join(reversed(stack))
+
+    @staticmethod
+    def _parse_candidate(candidate: str) -> dict[str, object] | None:
+        """Try every repair known to be needed, in increasing cost order."""
+        attempts = [
+            candidate,
+            BaseModelHandler._repair_json_escapes(candidate),
+        ]
+        closed = BaseModelHandler._close_truncated_json(
+            BaseModelHandler._repair_json_escapes(candidate)
+        )
+        if closed is not None:
+            attempts.append(closed)
+        for attempt in attempts:
+            try:
+                # strict=False allows literal control characters inside
+                # strings, which models emit for multi-line explanations.
+                payload = json.loads(attempt, strict=False)
+            except json.JSONDecodeError:
+                continue
+            wrapped = BaseModelHandler._wrap_levels_payload(payload)
+            if wrapped is not None:
+                return wrapped
+        return None
+
+    @staticmethod
+    def _extract_json_payload(text: str) -> dict[str, object] | None:
+        """Extract the first JSON object from a model response.
+
+        Models answer in at least three shapes: a bare object, a ```json fence,
+        or a prose preamble followed by a ```python block with the analysed
+        code and then the ```json block. Trying only the *first* fence picked
+        the Python block and discarded a valid answer, so every fenced block is
+        a candidate here.
+        """
+        cleaned = text.strip()
+        candidates: list[str] = [
+            match.group(1).strip()
+            for match in re.finditer(
+                r"```(?:json)?\s*(.*?)```", cleaned, re.DOTALL | re.IGNORECASE
+            )
+        ]
+        # The last fence is the most likely to hold the answer; the whole text
+        # and the unfenced tail are fallbacks for prose-style responses.
+        candidates.reverse()
+        candidates.append(cleaned)
+
+        for candidate in candidates:
+            payload = BaseModelHandler._parse_candidate(candidate)
+            if payload is not None:
+                return payload
+
+        # Penalty fallback: decode the first balanced object in the text, which
+        # handles a preamble that the fence pattern does not match.
+        decoder = json.JSONDecoder()
+        for index, char in enumerate(cleaned):
+            if char != "{":
+                continue
+            for attempt in (
+                cleaned[index:],
+                BaseModelHandler._repair_json_escapes(cleaned[index:]),
+            ):
+                try:
+                    payload, _ = decoder.raw_decode(attempt)
+                except json.JSONDecodeError:
+                    continue
+                wrapped = BaseModelHandler._wrap_levels_payload(payload)
+                if wrapped is not None:
+                    return wrapped
+
+        # Last resort: salvage the labels from malformed JSON.
+        #
+        # The most common irreparable defect is an unescaped double quote
+        # inside the explanation, which truncates the string and desynchronises
+        # the whole document. The explanation is not needed for scoring, so the
+        # label fields are recovered structurally. A response with no
+        # `"level": "..."` pattern at all (prose, refusal) stays invalid.
+        salvaged = re.findall(r'"level"\s*:\s*"([A-Za-z_]+)"', cleaned)
+        if salvaged:
+            return {
+                "levels": [
+                    {"level": name.lower(), "explanation": ""} for name in salvaged
+                ]
+            }
+        return None
 
     @staticmethod
     def _strip_markdown_fence(text: str) -> str:
-        cleaned = text.strip()
-        fenced = re.search(r"```(?:python)?\s*(.*?)```", cleaned, re.DOTALL | re.IGNORECASE)
-        return (fenced.group(1) if fenced else cleaned).strip()
+        """Extract code from a response using the shared extractor.
+
+        Phases 6 and 7 store the code they extract here, and every later phase
+        re-verifies it with ``build_candidate_code``. Both must use the same
+        rule, otherwise a block that Phase 6 executed is not the block Phase 4
+        would execute.
+        """
+        from src.evaluations.extraction import extract
+
+        return extract(text).code.strip()

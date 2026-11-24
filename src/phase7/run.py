@@ -250,7 +250,7 @@ def run_phase7(
                     )
 
                 with progress:
-                    if model.type == "opencode_go" and model.threads > 1:
+                    if model.threads > 1:
                         executor = ThreadPoolExecutor(
                             max_workers=model.threads,
                             thread_name_prefix=f"phase7-{model.id}",

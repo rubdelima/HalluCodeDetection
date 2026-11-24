@@ -1,0 +1,180 @@
+{
+  "deepseek-v4.1-flash": {
+    "shared_units": 0,
+    "p4": {
+      "n": 0,
+      "acc": 0.0,
+      "macro_f1": 0.0,
+      "macro_f1_ns": 0.0,
+      "macro_recall": 0.0,
+      "precision": {
+        "syntax": 0.0,
+        "runtime": 0.0,
+        "functional": 0.0,
+        "correct": 0.0
+      },
+      "recall": {
+        "syntax": 0.0,
+        "runtime": 0.0,
+        "functional": 0.0,
+        "correct": 0.0
+      },
+      "f1": {
+        "syntax": 0.0,
+        "runtime": 0.0,
+        "functional": 0.0,
+        "correct": 0.0
+      },
+      "tp": {
+        "syntax": 0,
+        "runtime": 0,
+        "functional": 0,
+        "correct": 0
+      },
+      "fp": {
+        "syntax": 0,
+        "runtime": 0,
+        "functional": 0,
+        "correct": 0
+      },
+      "fn": {
+        "syntax": 0,
+        "runtime": 0,
+        "functional": 0,
+        "correct": 0
+      }
+    },
+    "p7": {
+      "n": 0,
+      "acc": 0.0,
+      "macro_f1": 0.0,
+      "macro_f1_ns": 0.0,
+      "macro_recall": 0.0,
+      "precision": {
+        "syntax": 0.0,
+        "runtime": 0.0,
+        "functional": 0.0,
+        "correct": 0.0
+      },
+      "recall": {
+        "syntax": 0.0,
+        "runtime": 0.0,
+        "functional": 0.0,
+        "correct": 0.0
+      },
+      "f1": {
+        "syntax": 0.0,
+        "runtime": 0.0,
+        "functional": 0.0,
+        "correct": 0.0
+      },
+      "tp": {
+        "syntax": 0,
+        "runtime": 0,
+        "functional": 0,
+        "correct": 0
+      },
+      "fp": {
+        "syntax": 0,
+        "runtime": 0,
+        "functional": 0,
+        "correct": 0
+      },
+      "fn": {
+        "syntax": 0,
+        "runtime": 0,
+        "functional": 0,
+        "correct": 0
+      }
+    }
+  },
+  "mimo-v2.5": {
+    "shared_units": 0,
+    "p4": {
+      "n": 0,
+      "acc": 0.0,
+      "macro_f1": 0.0,
+      "macro_f1_ns": 0.0,
+      "macro_recall": 0.0,
+      "precision": {
+        "syntax": 0.0,
+        "runtime": 0.0,
+        "functional": 0.0,
+        "correct": 0.0
+      },
+      "recall": {
+        "syntax": 0.0,
+        "runtime": 0.0,
+        "functional": 0.0,
+        "correct": 0.0
+      },
+      "f1": {
+        "syntax": 0.0,
+        "runtime": 0.0,
+        "functional": 0.0,
+        "correct": 0.0
+      },
+      "tp": {
+        "syntax": 0,
+        "runtime": 0,
+        "functional": 0,
+        "correct": 0
+      },
+      "fp": {
+        "syntax": 0,
+        "runtime": 0,
+        "functional": 0,
+        "correct": 0
+      },
+      "fn": {
+        "syntax": 0,
+        "runtime": 0,
+        "functional": 0,
+        "correct": 0
+      }
+    },
+    "p7": {
+      "n": 0,
+      "acc": 0.0,
+      "macro_f1": 0.0,
+      "macro_f1_ns": 0.0,
+      "macro_recall": 0.0,
+      "precision": {
+        "syntax": 0.0,
+        "runtime": 0.0,
+        "functional": 0.0,
+        "correct": 0.0
+      },
+      "recall": {
+        "syntax": 0.0,
+        "runtime": 0.0,
+        "functional": 0.0,
+        "correct": 0.0
+      },
+      "f1": {
+        "syntax": 0.0,
+        "runtime": 0.0,
+        "functional": 0.0,
+        "correct": 0.0
+      },
+      "tp": {
+        "syntax": 0,
+        "runtime": 0,
+        "functional": 0,
+        "correct": 0
+      },
+      "fp": {
+        "syntax": 0,
+        "runtime": 0,
+        "functional": 0,
+        "correct": 0
+      },
+      "fn": {
+        "syntax": 0,
+        "runtime": 0,
+        "functional": 0,
+        "correct": 0
+      }
+    }
+  }
+}

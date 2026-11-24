@@ -1,0 +1,30 @@
+# MiMo condition for the detector phases, using the successor model.
+#
+# `mimo-v2.5` — the model behind every existing MiMo row in Phase 4 and Phase 7
+# — is retired by OpenCode Go: the endpoint answers `ModelDeprecated`
+# (verified 2026-11-22). Six Phase-4 samples and four Phase-7 samples were
+# therefore unrecoverable.
+#
+# This configuration runs the *whole* MiMo condition again on `mimo-v2.6-flash`
+# instead of patching the missing rows into the v2.5 condition. Mixing two model
+# versions inside one row of a results table would silently compare different
+# systems, so v2.5 and v2.6 are kept as separate conditions.
+#
+# `reasoning_effort: none` is inherited from the model definition in
+# `config.yaml`. Without it the model spends its budget on reasoning and can
+# return an empty answer, which is the same failure mode that made gpt-oss look
+# like it answered 40% of the test set.
+extends: config.yaml
+
+evaluation:
+  models:
+    - mimo-v2.6-flash
+  overwrite: false
+
+phase6:
+  models: []
+
+phase7:
+  models:
+    - mimo-v2.6-flash
+  overwrite: false
