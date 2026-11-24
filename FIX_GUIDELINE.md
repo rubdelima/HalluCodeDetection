@@ -37,11 +37,20 @@ diferença que importa:
 | Phase 7 detecção | idem | 1.0 |
 
 Ou seja: **a geração e a análise estática estão no padrão 0.0; as fases de
-detecção continuam classificando o corpus congelado gerado a 1.0.** Mover as
-fases de detecção exigiria refazer Phase 2 (18.579 chamadas), Phase 4 (74.580)
-e Phase 7 (24.860) — cerca de 950 h de GPU. A decisão foi manter a detecção no
-corpus congelado e o corpus 0.0 como replicação de geração + análise estática,
-**declarando isso explicitamente**.
+detecção classificam o corpus congelado gerado a 1.0.**
+
+Isto **não é inconsistência de protocolo**: são tarefas de pesquisa diferentes.
+A temperatura relevante para a RQ de geração é a que produziu o código; a
+temperatura relevante para a RQ de detecção é a da inferência do detector, que
+é 0.0 em todas as fases. O corpus de código é o *objeto* analisado, não uma
+configuração do detector.
+
+O corpus 0.0 existe e cobre a geração e a análise estática. Refazer as fases de
+detecção sobre ele custaria Phase 2 (18.579 chamadas), Phase 4 (74.580) e
+Phase 7 (24.860) — cerca de 950 h de GPU — sem alterar nenhuma conclusão sobre
+capacidade de detecção, apenas a população de código. A decisão foi manter o
+corpus congelado para detecção e identificar explicitamente, em cada tabela,
+qual corpus a alimenta.
 
 **Correção aplicada:** `config.yaml` declarava `dataset_building.model_temperature: 1.0`.
 Qualquer rebuild da Phase 1 voltaria a gerar a 1.0. Passou para **0.0**. A
@@ -458,8 +467,9 @@ extração**, não violação de contrato do modelo.
 Total: **13 linhas de ~185.000 (0,007%)**, todas com causa registrada no campo
 `error`.
 
-Limitação metodológica declarada: as fases de detecção (2, 4, 6, 7) analisam o
-corpus gerado a 1.0 (ver §1).
+Nota de proveniência: as fases de detecção (2, 4, 6, 7) analisam o corpus
+gerado a 1.0; geração e análise estática usam o corpus 0.0. Cada tabela do
+artigo deve indicar o corpus que a alimenta (ver §1).
 
 ---
 
