@@ -1,0 +1,1091 @@
+000001	                                         Published as a conference paper at COLM 2024
+000002	
+000003	
+000004	
+000005	
+000006	                                         Evaluating Language Models for Efficient Code Generation
+000007	
+000008	                                              Jiawei Liu                         Songrun Xie                                         Junhao Wang
+000009	                                              Yuxiang Wei                        Yifeng Ding                                         Lingming Zhang
+000010	                                              University of Illinois Urbana-Champaign                        Tongji University
+000011	                                              {jiawei6, lingming}@illinois.edu
+000012	
+000013	                                                                                             Abstract
+000014	                                                   We introduce Differential Performance Evaluation (DPE), a framework de-
+000015	arXiv:2408.06450v1 [cs.SE] 12 Aug 2024
+000016	
+000017	
+000018	
+000019	
+000020	                                                   signed to reliably evaluate Large Language Models (LLMs) for efficient code
+000021	                                                   generation. Traditional coding benchmarks often fail to provide reliable
+000022	                                                   insights into code efficiency, due to their reliance on simplistic test inputs and
+000023	                                                   the absence of effective compound metrics. DPE addresses these issues by
+000024	                                                   focusing on efficiency-demanding programming tasks and establishing an in-
+000025	                                                   sightful compound metric for performance evaluation. DPE operates in two
+000026	                                                   phases: To curate efficiency datasets, it selects efficiency-demanding tasks
+000027	                                                   from existing coding benchmarks and generates computationally expensive
+000028	                                                   inputs to stress the efficiency of LLM solutions. To assess the code efficiency,
+000029	                                                   DPE profiles the new solution and compares it globally against a set of ref-
+000030	                                                   erence solutions that exhibit distinct efficiency levels, where the matched
+000031	                                                   level defines its efficiency score. As a proof of concept, we use DPE to create
+000032	                                                   E VAL P ERF, a benchmark with 121 performance-challenging coding tasks.
+000033	                                                   Our comprehensive evaluation draws interesting findings on the efficiency
+000034	                                                   impact of model sizes, instruction tuning, and prompting. For example,
+000035	                                                   while the scaling law fails to account for code efficiency, general instruction
+000036	                                                   tuning benefits both code correctness and efficiency. We also evaluate the
+000037	                                                   evaluation by examining the effectiveness of DPE, showing that E VAL P ERF
+000038	                                                   is reliable and convenient to use even across platforms.
+000039	
+000040	
+000041	                                         1     Introduction
+000042	                                         With the increasing usage (GitHub, 2023; Amazon Web Services, 2023) of Large Language
+000043	                                         Models (LLMs) for code generation, comprehensively evaluating these LLMs is crucial for
+000044	                                         finding the next advancements. As such, the functional correctness in code generation (Chen
+000045	                                         et al., 2021; Austin et al., 2021) has been well-studied, where given a coding instruction in nat-
+000046	                                         ural language, LLMs produce solutions whose correctness is assessed through test execution.
+000047	                                         While code correctness ensures the program performs its intended behaviors accurately,
+000048	                                         code efficiency is equally crucial for building high-quality software. With the massive
+000049	
+000050	                                                                                Synthesizing a Synthesizer                                    Profiling
+000051	                                               Task Prompt                       Perf-Exercising                   a, b = 0, 1
+000052	                                             def fib(n):                                  Inputs                   for _ in range(n):
+000053	                                              """Return n-th Fibonacci number                                         a, b = b, a+b
+000054	                                              >>> fib(10) = 55                                                     return a
+000055	                                              >>> fib(1) = 1"""                                                      New Solution             Perf Matching
+000056	
+000057	                                                                                   { n = 1024 }
+000058	                                                     Validated Solutions                                                                30%    50%    80%     100%
+000059	                                                                                                         Perf-Exercising
+000060	                                                                                                         Task Selection
+000061	                                                if n <= 1:
+000062	                                                  return n
+000063	                                                return fib(n-1) + fib(n-2)
+000064	                                                                                                                Enough compute.
+000065	                                                                                      Profiling
+000066	                                                 Old Solutions                                               Performance diversity
+000067	                                                                                                                                        Performance Clustering
+000068	                                                                                                                      ...
+000069	
+000070	
+000071	
+000072	                                                             Figure 1: Overview of Differential Performance Evaluation
+000073	
+000074	
+000075	                                                                                                     1
+000076	
+000077	Published as a conference paper at COLM 2024
+000078	
+000079	
+000080	
+000081	
+000082	deployment of coding copilots, these assistants can help developers write low-latency,
+000083	scalable, and cost-effective code by suggesting efficient algorithms, data structures, and
+000084	coding patterns. More importantly, code execution can be a bottleneck for running the
+000085	emerging Program-aided Language Models (Gao et al., 2023) (e.g., GPT-4), motivating the
+000086	generation of efficient code toward a smooth user experience.
+000087	Reasonably evaluating the code efficiency is important yet challenging. A naı̈ve evaluation
+000088	approach may simply record the execution runtime of validated solutions from existing bench-
+000089	marks. However, such a strategy fails to provide reliable performance insights for two reasons:
+000090	Limitation #1: Light computation. Existing coding tasks commonly involve minimal
+000091	computation, caused by small test inputs and simplistic control flow (e.g., adding two
+000092	numbers). However, it is not evaluation-friendly regarding code efficiency because lighter
+000093	computation can incur larger result flakiness at orders of magnitude (Appendix A.1) due to its
+000094	sensitivity to system noises. Meanwhile, code efficiency becomes less important at a tiny scale
+000095	since all complexities are “equal” when N is small. For example, a recursive implementation
+000096	can be no slower than an efficient iterative solution when computing the first few Fibonacci
+000097	numbers. Consequently, it is more meaningful to study code efficiency over large-scale data.
+000098	Limitation #2: Inadequate metric. Runtime speedup has been the de facto compound metric
+000099	in the literature (Mendis et al., 2019; Zheng et al., 2020; Baghdadi et al., 2021) of efficiency
+000100	optimization. While speedup is straightforward when studying a single optimization subject,
+000101	averaging speedups over multiple tasks is confusing when interpreting the overall code
+000102	efficiency of an LLM. For example, assuming model A is slower than B by 2× on 99 tasks
+000103	while outperforming B on the only task by 100×, the average speedup says code from A
+000104	is generally faster than that of B by 0.5×99100
+000105	                                             +100×1 = 1.495×, which may not align with general
+000106	user perception. While we defer detailed discussions in Appendix A.2, the misperception
+000107	comes from the huge scale variation of speedups across different tasks, calling for a more
+000108	insightful compound metric for code efficiency.
+000109	To this end, we propose Differential Performance Evaluation (DPE), a general framework to
+000110	curate performance-exercising programming challenges and perform effective code efficiency
+000111	evaluation. From the data and metric perspective, DPE argues that effective performance
+000112	benchmarking requires: (i) efficiency-challenging programming tasks to differentiate code
+000113	solutions, and (ii) an unsightly metric to tell how far an LLM is to generate empirically optimal
+000114	code. At dataset curation time, DPE takes a set of coding tasks as input and transforms them
+000115	into tasks worth practicing for efficiency. Specifically, DPE generates performance-exercising
+000116	test inputs for each task by Synthesizing a Synthesizer (S A S). S A S prompts an LLM with
+000117	Chain-of-Thought (Wei et al., 2022) (CoT) few-shot learning to produce a scale-controllable test
+000118	input sampler. Next, we tune the sampler to generate challenging yet computable inputs via
+000119	exponential input sampling. Furthermore, we design filtering strategies to pick reliable tasks
+000120	for performance evaluation. For each performance-exercising task, DPE samples a rich set
+000121	of valid solutions and clusters them by performance characteristics. At evaluation time, DPE
+000122	profiles a given new solution along with reference solutions and the ranking of the matched
+000123	performance cluster determines its score. Below summarizes the contributions of this paper:
+000124	1. Dimension: While the correctness evaluation of code generation has been well studied,
+000125	   we deliver a new and important aspect to the community by studying the data curation
+000126	   and assessment for the efficiency evaluation of LLM-generated code.
+000127	2. Technique: We propose Differential Performance Evaluation (DPE) for effective efficiency
+000128	   evaluation. DPE curates performance-demanding coding tasks by sampling synthesized
+000129	   test input generators and using filters to ensure evaluator quality. A solution’s efficiency
+000130	   is then globally assessed by referencing representative solutions.
+000131	3. Benchmark: Using DPE we create E VAL P ERF, including 121 performance-exercising
+000132	   programming tasks and test inputs. We also fully open-source and maintain the data
+000133	   curation pipeline and evaluator at github.com/evalplus/evalplus as part of EvalPlus.
+000134	4. Study: We extensively study the code efficiency of popular LLMs and draw interesting
+000135	   findings regarding the efficiency impact of model sizes, instruction tuning, and prompt-
+000136	   ings. We also show that DPE can create inputs that are more performance-exercising
+000137	   than prior art by 4.8× and E VAL P ERF can lead to consistent performance evaluation even
+000138	   across various platforms.
+000139	
+000140	
+000141	                                               2
+000142	
+000143	Published as a conference paper at COLM 2024
+000144	
+000145	
+000146	
+000147	
+000148	2     Differential Performance Evaluation
+000149	
+000150	Figure 1 illustrates the overview of Differential Performance Evaluation (DPE), including
+000151	(i) how to create a performance evaluation dataset to differentiate code performance (§§2.1
+000152	to 2.4); and (ii) how to evaluate new code solutions using the created dataset (§2.5).
+000153	At the high level, the input to the dataset creation phase is a set of programming tasks, e.g.,
+000154	from HumanEval (Chen et al., 2021) and MBPP (Austin et al., 2021). As output, DPE produces
+000155	a subset of performance-exercising tasks equipped with challenging test inputs. Specifically,
+000156	we follow the steps below to transform and select performance-exercising tasks:
+000157	1. Valid solution curation: Given a programming task, we collect a rich set of correct
+000158	   solutions by sampling various LLMs and test execution.
+000159	2. Performance-exercising input generation: We maximize the performance difficulty of
+000160	   a coding task by synthesizing a test generator aiming to produce costly test inputs.
+000161	3. Performance-exercising task selection: We profile validated solutions using performance-
+000162	   exercising inputs and filter out tasks using various quality criteria.
+000163	4. Performance clustering: Based on the profiled performance, solutions for each task are
+000164	   partitioned into several clusters for performance reference at evaluation time.
+000165	During evaluation, if passing the correctness tests, the new solutions are profiled to compare
+000166	against the reference solutions. Specifically, from slow to fast, the cumulative ratio of the
+000167	cluster that includes the matched reference solution is the efficiency score of the evaluated
+000168	solution. For example, in Figure 1 the new solution (the green box) matches the efficiency
+000169	of the representative solution of the “100%” cluster, leading to a score of 100 (%) for this task.
+000170	
+000171	
+000172	2.1   Valid Solution Curation
+000173	
+000174	To start with, DPE takes a set of programming tasks as inputs and assumes such tasks are
+000175	equipped with task descriptions (i.e., base prompts for the LLMs) and correctness tests. For ex-
+000176	ample, these tasks can come from existing coding benchmarks such as HumanEval and MBPP.
+000177	Next, we sample plausible solutions from diverse code LLMs and validate these solutions via
+000178	test execution. Because correctness is the prerequisite for performance, we comprehensively
+000179	validate plausible solutions using the rigorous tests from EvalPlus (Liu et al., 2023a).
+000180	
+000181	
+000182	2.2   Synthesizing a Synthesizer: Performance-Exercising Input Generation
+000183	
+000184	While performance-exercising inputs
+000185	are crucial, automating their creation          Instruction
+000186	                                             Generate function `perf_input_gen(scale: int)` to produce a "large"
+000187	can be challenging, as it is not always      input to exercise the efficiency of the `prime_num` function:
+000188	as simple as producing large integers.          Ground-truth Solution
+000189	This is because these programming            """Write a function to check if a number is prime"""
+000190	problems can define “large” inputs           import math
+000191	                                             def prime_num(num):
+000192	differently and require various struc-           if num < 2: return False
+000193	tural and semantic constraints. For              for i in range(2, math.isqrt(num)):
+000194	                                                     if num % i == 0: return False
+000195	instance, when testing is prime(n),              return True
+000196	a randomly large n often leads to a             Chain of Thoughts
+000197	quick path of False since most num-          Analysis:
+000198	                                             1. Input format: An integer `n`
+000199	bers are divisible by smaller numbers        2. Time complexity: O(n)
+000200	                                             3. Space complexity: O(1)
+000201	(e.g., half of the integers are divisible    4. What kind of input can exercise its perf? Large prime numbers
+000202	by two). Instead, the desirable test            Input Generator
+000203	inputs are large prime numbers.              # can reuse the `prime_num` function
+000204	                                             # larger `scale` means larger input
+000205	                                             # use case: prime_num(*perf_input_gen(scale))
+000206	To this end, we propose Synthesizing         def perf_input_gen(scale: int):
+000207	a Synthesizer (S A S) to automatically           for i in range(scale, 2, -1):
+000208	produce performance-exercising in-                   if prime_num(i): return (i,)
+000209	                                                 return (2,)
+000210	puts of different programming tasks
+000211	by prompting powerful code LLMs
+000212	to generate test generators. Further-       Figure 2: Exemplifying Synthesizing a Synthesizer.
+000213	
+000214	
+000215	                                                 3
+000216	
+000217	Published as a conference paper at COLM 2024
+000218	
+000219	
+000220	
+000221	
+000222	more, the generator function is controllable through a scale factor, allowing for tuning the
+000223	complexity of generated test inputs.
+000224	Generating input generator. S A S applies few-shot prompting with Chain of Thoughts (CoT)
+000225	for input generator synthesis, exemplified in Figure 2. Specifically, the end goal of prompting
+000226	is to obtain the generator function (i.e., perf input gen) illustrated in the “Input Generator”
+000227	block (at the bottom). The generator function takes a scale factor as input and outputs
+000228	performance-exercising test inputs according to the scale. The generator is expected to
+000229	respect monotonicity over the scale factor, i.e., a larger scale factor should lead the generator
+000230	to produce a more challenging input. The context for generating the generator includes
+000231	three parts: (i) an instruction clarifying the goal of code generation; (ii) a ground-truth
+000232	solution helping the LLM understand the overall semantic and complexity; and (iii) a few
+000233	question-answer pairs to activate CoT reasoning of the task complexity. By initializing the
+000234	prompt using such few-shot samples, we further load the “instruction” and “ground-truth
+000235	solution” block for a programming task under test synthesis and let a generative LLM follow
+000236	the few-shot demonstration and produce a test input sampler.
+000237	Exponential input sampling. For each coding task, we sample performance-exercising inputs
+000238	by running the generator function (i.e., perf input gen) using different scale factors (i.e.,
+000239	scale). Specifically, we start by setting the scale factor to 1 and sample test inputs by doubling
+000240	the factor round by round. The sampled test inputs are evaluated through execution, and we
+000241	stop generation when an input hits a time or memory limit on any validated solution (§2.1).
+000242	By expanding the scale factor exponentially, we obtain the most performance-exercising
+000243	input within our computational limits. Meanwhile, we use test execution to drop ill-formed
+000244	generators and retry another sample of input generators at failure.
+000245	Insight. Prior work (Liu et al., 2023a; Li et al., 2022) also prompts LLMs to generate test inputs
+000246	directly. However, such an approach is inapplicable for generating challenging inputs whose
+000247	text representation can be huge, blowing up the context limits of LLMs. Meanwhile, it is also
+000248	hard for LLMs to strictly follow the structural requirements and diversify the inputs during
+000249	long-context generation. Hence, we highlight the indirect generation of complex test inputs
+000250	via input generator synthesis. Recently, Zhang et al. (2023) proposed ALGO which uses
+000251	ChatGPT Code Interpreter to create input generators for exhaustive validation. Different
+000252	than ALGO, S A S aims for performance-exercising inputs via few-shot CoT and scale tuning,
+000253	which does not rely on the powerful ChatGPT Code Interpreter.
+000254	
+000255	2.3   Performance-Exercising Task Selection
+000256	
+000257	Even with the most challenging test input, a programming task might not meet the
+000258	requirement of performance diversity and runtime variation (e.g., add two numbers). Con-
+000259	sequently, we propose filtering strategies to drop undesired programming tasks. For every
+000260	programming task, we profile all valid solutions {s1 ,s2 ,···,sn } curated in §2.1 multiple times.
+000261	Therefore, for solution si we profile its execution for k times and obtain a list of execution
+000262	time1 Ti = [t1 ,···,tk ]. As such, a selected programming task must meet the following criteria:
+000263	1. Sufficient computation: A performance-exercising task must experience a reasonably
+000264	   long execution. As such, we require min{mean ( Ti ) | i ∈ [1,n]} > tthresh , meaning that the
+000265	   execution of any solution must run longer than tthresh .
+000266	2. Low performance variation: We require P99 {CV( Ti ) | i ∈ [1, n]} < CVthresh , where
+000267	   CV( Ti ) = std(Ti )/mean(Ti ), i.e., coefficient of variation, and P99 is the 99% largest variation.
+000268	3. Performance diversity: We apply a clustering method (to be discussed in §2.4) to
+000269	   adaptively cluster the solutions into several groups at different levels of efficiency.
+000270	   Therefore, we require the number of output clusters to be greater than K where K > 1.
+000271	
+000272	2.4   Adaptive Performance Clustering
+000273	
+000274	Given a performance-exercising task, we cluster its reference solutions by their performance
+000275	characteristics and use them to differentiate new solutions at evaluation time.
+000276	  1 For clarity, in this section, we use “execution time” or “runtime” to refer to the execution cost,
+000277	which in practice can be generalized to other metrics such as the number of instructions.
+000278	
+000279	
+000280	                                                  4
+000281	
+000282	Published as a conference paper at COLM 2024
+000283	
+000284	
+000285	
+000286	
+000287	      1: def thresh(t): # smaller runtime :> higher variation, needs larger thresh
+000288	      2:   return BIAS + math.sqrt(WEIGHT / t)
+000289	      3:
+000290	      4: def cluster1d(time1d: List[float]) :> List[List[float]]:
+000291	      5:   time1d = np.sort(time1d)[::-1]             # slow to fast
+000292	      6:   rdiff = -np.diff(time1d) / time1d[:-1]     # relative drop in 0-100%
+000293	      7:   splitters = [i+1 for i, r in enumerate(rdiff) if r > thresh(time1d[i])]
+000294	      8:   return np.split(time1d, splitters)         # return a list of clusters
+000295	
+000296	
+000297	Figure 3: The algorithm to adaptively segment solutions for each task based on their efficiency.
+000298	
+000299	
+000300	Figure 3 elucidates our adaptive clustering algorithm. Commencing from Line 4, the cluster-
+000301	ing algorithm takes a list of mean execution time (i.e., 1-dimension) as input and dynamically
+000302	partitions them into clusters based on their relative scale. Subsequently, we sort the execution
+000303	time from slow to fast in Line 5. Denoting the sorted time1d as T̄ = [t̄1 ,t̄2 ,···,t̄k ], in Line 6, we
+000304	                                                           t̄ −t̄
+000305	compute the relative difference in percentage, i.e., δt̄i = i t̄ i+1 . Following this, in Line 7, the al-
+000306	                                                                i
+000307	gorithm employs an adaptive thresholding mechanism to determine the segmentation points
+000308	over the sorted T̄. Considering Figure 6, which indicates that smaller executions often exhibit
+000309	larger variations, Line 7 calls the adaptive thresholding function in Line 1 which produces
+000310	                                                 √ to build a segmentation point at ti (left inclu-
+000311	larger thresholds for smaller runtime. Specifically,
+000312	sive), the algorithm mandates that δt̄i > bias + w/t̄i , where bias and w are hyper-parameters
+000313	of the threshold minima and scale, respectively. Therefore, in Line 8, the algorithm returns
+000314	the runtime clusters for each task by splitting them over the provided segmentation points.
+000315	
+000316	
+000317	2.5   Efficiency Scoring by References
+000318	
+000319	In the final stage of dataset curation, we retain the slowest solution per cluster along with its cu-
+000320	mulative percentage in each task. These solutions serve as benchmarks for efficiency scoring.
+000321	During evaluation, both the reference solutions and the new solution are profiled in the same
+000322	environment for performance assessment. Notably, we opt for a single representative solution
+000323	per cluster as profiling all solutions during evaluation would be extremely time-consuming.
+000324	Differential Performance Score. For each task, we denote the reference solutions from the
+000325	m clusters as [s1 ,s2 ,···,sm ] and their corresponding cumulative ratios [r1 ,r2 ,···,rm ] (r1 > 0 and
+000326	rm = 100%). Meanwhile, we profile each reference point multiple times and obtain its mean
+000327	runtime t̄i . Given a new and validated solution s∗ to evaluate, we use the same profiling pro-
+000328	cedure and obtain amean runtime of t̄∗ . As such,   we compute a Differential Performance Score
+000329	(DPS) for s∗ as max {0}∪{ri | t̄i > t̄∗ }i∈[1,m] , i.e., the cumulative ratio of the reference that
+000330	is immediately slower than s∗ . In addition, we also provide a normalized
+000331	                                                                                version of DPS by
+000332	                                                                                                 
+000333	ablating the volume of solutions at each level, i.e., DPSnorm = max {0}∪{ mi | t̄i > t̄∗ }i∈[1,m] .
+000334	The above discusses how to compute the performance score for one coding task, to compute
+000335	the dataset-wise performance score we simply average over all passed tasks.
+000336	Exemplification. For example, a DPS of 80% implies that overall the LLM generates code
+000337	whose efficiency can match or improve 80% of all LLM-generated solutions. Similarly, a
+000338	DPSnorm of 80% indicates that the code efficiency of the LLM can overall match or improve
+000339	80% of performance clusters, by ignoring the size of each cluster.
+000340	Lastly, DPS is not free as it requires to collect reference solutions of diverse efficiency levels.
+000341	
+000342	
+000343	3     E VAL P ERF: A Benchmark for Code Efficiency Evaluation
+000344	
+000345	Based on Differential Performance Evaluation, we build E VAL P ERF, a new dataset with 121
+000346	performance-exercising programming tasks, for effective evaluation of code efficiency.
+000347	
+000348	
+000349	                                                   5
+000350	
+000351	Published as a conference paper at COLM 2024
+000352	
+000353	
+000354	
+000355	
+000356	We put HumanEval+ (164 tasks) and MBPP+ (399 tasks) together as the initial tasks to DPE,
+000357	given their more rigorous tests (Liu et al., 2023a) to safeguard correctness. To echo §2.1, we
+000358	sample and test code solutions from 21 open LLMs that achieve over a pass@1 score of 50 on the
+000359	EvalPlus leaderboard (Xie et al., 2024), where we sample 50 solutions for each model at a tem-
+000360	perature of 0.8 for diversified generation. Next, we generate test input samplers (§2.2) using
+000361	two few-shot samples and we start the generation at the “Chain of Thoughts” block in Figure 2
+000362	right after providing the ground-truth solution. Specifically, we use AWQ-quantized (Lin
+000363	et al., 2024) DeepSeekCoder-instruct-33B (DeepSeek AI, 2023) as the generative LLM to
+000364	produce 16 input generator samples for each task at a temperature of 0.8. We then sample
+000365	concrete test inputs from these generators, starting with a scale factor of 21 and increasing it
+000366	exponentially until hitting the 20-second time wall or the 16GB memory wall. Of course, some
+000367	generators could be broken and we filter them out via the running itself and its generated tests.
+000368	Task selection and clustering require profiling of these solutions. Specifically, we use the
+000369	number of executed assembly instructions as the profile metric. This profile can be easily and
+000370	natively obtained by querying the Performance Monitoring Units (PMU) of modern CPUs
+000371	through system calls, such as perf event (Weaver, 2013a) in Linux, which is pervasively
+000372	available on most platforms. Compared to physical runtime, the #instruction is much more
+000373	stable, resulting in negligible variation. Compared to software profilers such as architecture
+000374	simulators, hardware counters provide low overhead (Wikipedia, 2024) and are easy to use
+000375	through simple system calls. As such, we profile the #instructions for each solution over
+000376	the performance-exercising input and filter the tasks using the criteria in §2.3. Specifically,
+000377	we filter out tasks whose solutions can finish in tthresh = 10k instructions which is the scale of
+000378	instructions for printing “hello world”. We omit the variation criterion as we use the hardware
+000379	performance counters for cost measurement. For clustering (§2.4), we set the base threshold
+000380	(i.e., bias) as 20% and the weight (i.e., w) as 10k instructions for the adaptive threshold function
+000381	in Figure 3, and for diversity require each task to have at least K = 4 performance clusters. As
+000382	such, we build E VAL P ERF, a dataset with 121 performance-exercising coding tasks, equipped
+000383	with computationally challenging inputs and solutions for performance reference.
+000384	Lastly, our future efforts will continuously extend E VAL P ERF using more coding tasks.
+000385	
+000386	4     Evaluation
+000387	In §4.1 we study the code efficiency of recent code LLMs on E VAL P ERF and in §4.2 we
+000388	evaluate the effectiveness of Differential Performance Evaluation.
+000389	
+000390	4.1   Evaluating Code Efficiency
+000391	
+000392	Setup. Following recent work (Lozhkov et al., 2024), we evaluate the performance as well as
+000393	the correctness of programs synthesized by a series of open model families, including C ODE L-
+000394	LAMA (Rozière et al., 2023), DeepSeekCoder (DeepSeek AI, 2023), StarCoder (Li et al., 2023),
+000395	and StarCoder2 (Lozhkov et al., 2024). For proprietary models, we evaluate GPT-4 Turbo (Ope-
+000396	nAI, 2023) (i.e., gpt-4-0125-preview) which is to date the leading model on the EvalPlus
+000397	leaderboard (Xie et al., 2024). Specifically, we use up to four variants for each model type:
+000398	1. base: the base pre-trained model without instruction tuning.
+000399	2. instruct: the instruction-tuned model using its specialized instruction format.
+000400	3. perf-instruct: the instruction-tuned model using a prompt asking the model to “solve
+000401	   the programming task efficiently by writing a fast implementation”.
+000402	4. perf-CoT: the instruction-tuned model with a zero-shot chain-of-thought prompt (Kojima
+000403	   et al., 2022) by adding “Think step by step” before the perf-instruct prompt.
+000404	By default, we generate 50 samples at a temperature of 0.2 for each programming task
+000405	following Lozhkov et al. (2024). Yet, for cost mitigation, we limit it to 10 samples for GPT-4
+000406	Turbo. This approach is justified by the GPT-4 Turbo’s higher accuracy in generating correct
+000407	code. For correctness evaluation, we compute a comprehensive pass@1 on the sum of 164
+000408	HumanEval+ tasks and 399 MBPP+ tasks. For code efficiency analysis, for each task, we
+000409	compute the average DPS and DPSnorm values for the first 10 correct solutions in the 50
+000410	samples and report the score averaged across all tasks. Notably, we compare models in a
+000411	
+000412	
+000413	                                                 6
+000414	
+000415	Published as a conference paper at COLM 2024
+000416	
+000417	
+000418	
+000419	
+000420	                                       uct                        uct                          uct                        uct                        uct
+000421	                            oT     str ct              oT     str ct                oT     str ct              oT     str ct              oT     str ct
+000422	                         f-C erf-in stru ase        f-C erf-in stru ase          f-C erf-in stru ase        f-C erf-in stru ase        f-C erf-in stru ase
+000423	                   per       p      in     b     per    p      in     b       per    p      in     b     per    p      in     b     per    p      in     b
+000424	                           80.8 82.7 77.2                82.2 85.8 77.3               80.7 78.9 75.4             80.3 82.0 76.6             85.8 87.0 79.4
+000425	    perf-CoT
+000426	                         81.7 82.2 81.2                85.6 85.8 86.5               76.3 76.4 78.0             78.9 79.9 78.4             80.0 79.7 78.8
+000427	                                 81.7 77.0                     85.1 76.2                    79.4 75.4                  82.4 76.9                  86.8 79.7
+000428	 perf-instruct
+000429	                               80.9 81.7                     81.4 81.8                    81.2 82.6                  81.8 80.3                  85.5 85.2
+000430	                                       77.8                          76.5                         75.4                       77.5                       79.2
+000431	     instruct
+000432	                                     82.8                          85.4                         81.6                       80.5                       86.8
+000433	
+000434	         base
+000435	
+000436	                   CodeLlama (13B)               CodeLlama (34B)              CodeLlama (70B)            CodeLlama (7B)             CodeQwen1.5 (7B)
+000437	                           80.8 78.0 75.5                86.2 85.3 79.0               89.0 88.9 73.3             91.2 89.7                  82.2 82.0 83.5
+000438	    perf-CoT
+000439	                         76.7 76.4 77.6                83.0 81.9 83.0               82.1 83.4 82.5             91.7 91.7                  83.3 83.3 82.5
+000440	                                 79.9 74.7                     85.7 78.8                    89.1 73.4                  89.7                       81.5 83.7
+000441	 perf-instruct
+000442	                               82.1 82.9                     86.2 85.8                    89.5 88.8                  91.2                       82.3 82.4
+000443	                                       75.1                          79.5                         75.0                                                  83.0
+000444	     instruct
+000445	                                     79.4                          86.1                         89.5                                                  80.9
+000446	
+000447	         base
+000448	
+000449	                 DeepSeek-Coder (1.3B)         DeepSeek-Coder (33B)         DeepSeek-Coder (6.7B)          GPT-4-Turbo              StarCoder2 (15B)
+000450	
+000451	
+000452	
+000453	Figure 4: Pairwise comparison of DPS with model variant pairs. Each pair of variants is com-
+000454	pared over the common set of passing solutions. Within each block, the bottom-left number
+000455	comes from the corresponding variant in the y-axis and the top-right number is for the x-axis.
+000456	
+000457	
+000458	
+000459	pairwise fashion and compute the efficiency scores over the common set of passing solutions
+000460	to eliminate correctness inconsistency.
+000461	Impact of instruction tuning. Code instruction tuning finetunes the base model over
+000462	high-quality code which can significantly improve the correctness in code generation (Wei
+000463	et al., 2024; DeepSeek AI, 2023). Surprisingly, as is suggested by Figure 4, correct code
+000464	generated by instruction-tuned models also tends to be more efficient than that of the base
+000465	model (except for StarCoder2-15B). For example, instruction-tuned DeepSeekCoder-6.7B
+000466	improves the base model by 19% regarding DPS. This interesting finding implies that general
+000467	instruction tuning methods can improve multiple code quality aspects beyond correctness,
+000468	even if the existing instruction tuning methods were not designed to optimize code efficiency.
+000469	Impact of prompting. For instruction-following models, besides the general chat template
+000470	(i.e., instruct), we also use two performance-encouraging zero-shot prompting methods
+000471	(i.e., perf-instruct and perf-CoT). Overall the performance-encouraging prompts neither
+000472	consistently nor noticeably improve the code efficiency compared to using the basic
+000473	prompting method. This shows that existing models are still weak in following such
+000474	instructions, calling for future work to improve the instruction-following abilities of
+000475	code LLMs. In the Appendix, Table 3 also shows that performance-encouraging prompts
+000476	commonly lead to correctness degradation in code generation.
+000477	Impact of model sizes. It has been
+000478	                                                                                        B        B
+000479	a general conclusion that larger               70B 34B 13B 7B                33B    6.7      1.3        15B    7B     3B
+000480	models within a model family can 70B                83.9 80.6 81.8                 89.6     78.4              75.0   80.3
+000481	                                                  81.0 81.7 81.7      33B                          15B
+000482	often generate more accurate code.                        82.2 81.5
+000483	                                                                                 88.6     84.6              81.5   82.9
+000484	                                         34B                                                78.9                     79.7
+000485	Figure 5 explores how parameter                         86.8 83.7
+000486	                                                                82.3
+000487	                                                                     6.7B                           7B
+000488	                                                                                          90.0                     74.9
+000489	sizes within the same model family 13B                        80.7
+000490	impact the overall code efficiency.       7B                         1.3B                           3B
+000491	
+000492	Within the 12 pairs in Figure 5,             CodeLlama (instruct)       DeepSeek-Coder (instruct)      StarCoder2 (base)
+000493	there are seven cases where a larger
+000494	model in the family outperforms
+000495	                                        Figure 5: Pairwise DPS comparison with models of
+000496	the smaller one regarding code ef-
+000497	                                        different parameter sizes.
+000498	ficiency, e.g.,DeepSeekCoder-6.7B-
+000499	Instruct improves the DPS of the 1.3B version by 14% and there is an 8.7% improvement from
+000500	StarCoder2 7B to 15B. However, performance degradation with > 1% loss also happens 4
+000501	times, e.g., in the worst case, there is a 6% degradation between the 3B and 7B versions of
+000502	StarCoder2 base models. This underscores a new finding – the scaling law (Kaplan et al., 2020)
+000503	persists for code correctness but does not seem explicit for code efficiency, calling for future
+000504	research in modeling and data curation to improve efficiency in code generation models.
+000505	
+000506	
+000507	                                                                                7
+000508	
+000509	Published as a conference paper at COLM 2024
+000510	
+000511	
+000512	
+000513	
+000514	Lastly, we defer more evaluation details in Appendix A.3.
+000515	
+000516	
+000517	4.2     Evaluating the Evaluation
+000518	
+000519	S A S vs. EvalPlus. EvalPlus (Liu et al., 2023a) generates an abundance of test cases, some
+000520	of which could be already performance-exercising. Therefore, we use EvalPlus as a baseline
+000521	to evaluate the performance difficulty of test inputs generated by S A S. Specifically, we use
+000522	the filtering criteria in §2.3 as the evaluator and compare the number of retained tasks using
+000523	the most challenging inputs of both methods, i.e., more is better.
+000524	Table 1 shows the results. We start
+000525	                                                           Total              Filtering
+000526	with a total of 563 tasks from Hu-
+000527	manEval+ and MBPP+. Of these,                             (C ≥ 10)  > 10k instr. + # Cluster > 1
+000528	for 342 tasks, we are able to obtain         EvalPlus                      204                25
+000529	at least 10 validated solutions (§3).                     563 (342)
+000530	                                             S A S (Ours)                  271               121
+000531	Using the criteria of “enough com-
+000532	putation” which asks for test execu-
+000533	tion of over 10k instructions, the most Table 1: Retained tasks after different filtering phases
+000534	performance-challenging EvalPlus in- using inputs from EvalPlus and S A S. C ≥ 10 refers to
+000535	puts pass 204 out of 342 tasks (i.e., tasks with at least 10 correct solutions from sampling.
+000536	60%), whereas S A S improves it by 1.3× for enabling 271 tasks (i.e., 79%) with inputs that
+000537	exhibit larger computation. Meanwhile, since our cost measurement is based on hardware
+000538	counters (§3), the variation-related criterion does not apply here. The clustering criterion
+000539	allows tasks with at least 4 clusters of different performance characteristics. By applying this,
+000540	EvalPlus-enabled tasks further reduce to 25 out of 204 (i.e., 88% drop), whereas S A S stands
+000541	out by passing 121 tasks, resulting in a relative improvement of 4.8×.
+000542	Cross-platform variation. A usable and reliable benchmark must easily run on various plat-
+000543	forms and draw consistent conclusions. As such, we study the result consistency of E VAL P ERF
+000544	over different test beds. Table 2 lists the DPS and DPSnorm of three instruction-tuned models
+000545	over 4 test-beds, covering a wide range of configurations covering desktop-, workstation-, and
+000546	server-scenarios. With the emergence of heterogeneous CPUs, we also include a desktop using
+000547	a heterogeneous architecture, i.e., i9-12900K with 8 performance cores and 8 efficiency cores.
+000548	All of these test beds are equipped with hardware counters (which are widely available), allow-
+000549	ing for efficient profiling of #instructions. Specifically, Table 2 demonstrates that E VAL P ERF
+000550	overall leads to very consistent conclusions, with a maximum coefficient of variation at 0.4%.
+000551	Meanwhile, the evaluation takes approximately no more than 15 minutes for most evaluated
+000552	models (i.e., up to 10 profiled solutions for each of 121 tasks). This highlights the reliability and
+000553	usability of the E VAL P ERF dataset as well as the DPE methodology. The low cross-platform
+000554	variation comes from two major design choices: (i) Differential evaluation: in DPE the score is
+000555	determined by the relative position compared against reference solutions which differentiate
+000556	each other significantly; and (ii) Hardware performance counters: using hardware counters we
+000557	can efficiently obtain reliable #instructions of profiled execution despite system noises.
+000558	
+000559	
+000560	                                      Desktop           Desktop     Workstation         Server
+000561	                                       i7-10700K        i9-12900K   TR Pro 5975WX     Xeon 6442Y   CV
+000562	                                          8 Cores   8P & 8E Cores         32 Cores      48 Cores   (%)
+000563	                                      64GB RAM        64GB RAM        256GB RAM      512GB RAM
+000564	
+000565	        C ODE L LAMA-70B    DPS             79.2            79.4             79.4          78.8    0.3
+000566	                 instruct   DPSnorm         75.4            75.9             75.2          75.1    0.4
+000567	      DeepSeekCoder-33B     DPS             85.4            85.6             85.5          85.4    0.1
+000568	               instruct     DPSnorm         78.6            78.5             78.6          78.4    0.1
+000569	                            DPS             90.5            90.0             90.7          89.9    0.4
+000570	          GPT-4 instruct
+000571	                            DPSnorm         79.9            79.8             79.9          79.9    0.1
+000572	
+000573	         Table 2: Cross-platform variation of the mean Differential Performance Score.
+000574	
+000575	
+000576	                                                    8
+000577	
+000578	Published as a conference paper at COLM 2024
+000579	
+000580	
+000581	
+000582	
+000583	5   Related Work
+000584	
+000585	
+000586	The correctness of general code generation is one of the most studied evaluation aspects.
+000587	APPS (Hendrycks et al., 2021) and MBPP (Austin et al., 2021) curate Python problems
+000588	with tests from coding websites. Meanwhile, HumanEval (Chen et al., 2021) includes 164
+000589	Python programming tasks manually designed from scratch. Yet, Liu et al. (2023a) shows
+000590	that existing benchmarks have limited tests and proposes to extend the test coverage using
+000591	automated test generation, creating HumanEval+ and MBPP+. Meanwhile, these Python
+000592	tasks are translated to other languages for multilingual evaluation (Cassano et al., 2022;
+000593	Athiwaratkun et al., 2022; Zheng et al., 2023). Furthermore, benchmarks also cover important
+000594	domains such as data science (Lai et al., 2022; Yin et al., 2022; Zan et al., 2022), repository-level
+000595	generation (Ding et al., 2023; Liu et al., 2023b), software development (Jimenez et al., 2023),
+000596	security (Pearce et al., 2022), open-domain generation (Wang et al., 2023; Zhuo et al., 2024),
+000597	and code understanding (Gu et al., 2024; Muennighoff et al., 2023; Liu et al., 2024). It is also
+000598	important to avoid contamination in evaluation (Jain et al., 2024).
+000599	In terms of code efficiency, recent work PIE (Shypula et al., 2023) creates a benchmark to eval-
+000600	uate the program optimization capability of LLMs given base C++ programs. Furthermore,
+000601	PIE (Shypula et al., 2023) employs CPU simulators to profile code execution to address the
+000602	reproducibility concern. As a general evaluation mechanism, DPE (ours) as a meta technique
+000603	can be applied to evaluating code generation and optimization, and also use CPU simulators
+000604	for measurements. More concretely, our E VAL P ERF dataset based on DPE focuses on
+000605	evaluating the code efficiency of the setting of direct code generation, which is more realistic
+000606	in daily software development where oftentimes a base reference program is not available.
+000607	Meanwhile, for measurement of computational cost, E VAL P ERF uses hardware performance
+000608	counters that are low-overhead, reliable, and easy to use, explained in Appendix A.2.
+000609	At the time when the paper is accepted, there have been emerging sibling benchmarks for eval-
+000610	uating efficiency in code generation (Huang et al., 2024; Qiu et al., 2024; Waghjale et al., 2024).
+000611	While these benchmarks consider additional source tasks (e.g., those from LeetCode) and effi-
+000612	ciency aspects (e.g., memory usage), they still suffer from limitations including test computa-
+000613	tion insufficiency and relying on variation-sensitive compound metrics like average speedups.
+000614	DPE as a meta-evaluation framework complements these new works and addresses these
+000615	limitations by automatically creating performance-exercising test inputs and a stable com-
+000616	pound metric mechanism for code efficiency. In addition, we suggest ablating impacts of
+000617	the correctness dimension in efficiency evaluation, by comparing different models over a
+000618	common set of passing tasks rather than the unaligned whole test suite (Huang et al., 2024).
+000619	
+000620	
+000621	
+000622	
+000623	6   Conclusion
+000624	
+000625	
+000626	This paper presents Differential Performance Evaluation (DPE), a novel framework to
+000627	effectively assess the efficiency of code generated by Large Language Models (LLMs).
+000628	By improving the computational complexity and metric mechanism of existing program
+000629	synthesis benchmarks, DPE provides a general and robust approach to reasonably evaluate
+000630	code efficiency. DPE includes two phases: (i) making a performance-exercising benchmark;
+000631	and (ii) evaluating the global performance of new solutions. In the data curation phase, DPE
+000632	transforms tasks into challenges that rigorously test code efficiency. In the evaluation phase,
+000633	DPE profiles new solutions against reference solutions with representative performance
+000634	characteristics. DPE is general, and based on it we create E VAL P ERF, a benchmark with 121
+000635	performance-challenging coding tasks.
+000636	Our evaluation based on E VAL P ERF reveals new insights into the impact of instruction
+000637	tuning, promptings, and model sizes on code efficiency. Meanwhile, the evaluation of DPE
+000638	itself showcases its effectiveness, reliability, and simplicity in performance benchmarking,
+000639	even across various platforms.
+000640	
+000641	
+000642	                                                 9
+000643	
+000644	Published as a conference paper at COLM 2024
+000645	
+000646	
+000647	
+000648	
+000649	Acknowledgment
+000650	
+000651	This work was partially supported by NSF grant CCF-2131943 and Kwai Inc, as well as API
+000652	credits from the OpenAI Researcher Access Program.
+000653	
+000654	
+000655	References
+000656	Amazon Web Services. AI Code Generator - Amazon CodeWhisperer - AWS. https://aws.
+000657	 amazon.com/codewhisperer/, 2023.
+000658	
+000659	Ben Athiwaratkun, Sanjay Krishna Gouda, Zijian Wang, Xiaopeng Li, Yuchen Tian, Ming
+000660	  Tan, Wasi Uddin Ahmad, Shiqi Wang, Qing Sun, Mingyue Shang, et al. Multi-lingual
+000661	  evaluation of code generation models. In The Eleventh International Conference on Learning
+000662	  Representations, 2022.
+000663	
+000664	Jacob Austin, Augustus Odena, Maxwell I. Nye, Maarten Bosma, Henryk Michalewski,
+000665	  David Dohan, Ellen Jiang, Carrie J. Cai, Michael Terry, Quoc V. Le, and Charles Sutton.
+000666	  Program synthesis with large language models. CoRR, abs/2108.07732, 2021. URL
+000667	  https://arxiv.org/abs/2108.07732.
+000668	
+000669	Riyadh Baghdadi, Massinissa Merouani, Mohamed-Hicham Leghettas, Kamel Abdous, Taha
+000670	  Arbaoui, Karima Benatchba, et al. A deep learning based cost model for automatic code
+000671	  optimization. Proceedings of Machine Learning and Systems, 3:181–193, 2021.
+000672	
+000673	Nathan Binkert, Bradford Beckmann, Gabriel Black, Steven K Reinhardt, Ali Saidi, Arkaprava
+000674	 Basu, Joel Hestness, Derek R Hower, Tushar Krishna, Somayeh Sardashti, et al. The gem5
+000675	 simulator. ACM SIGARCH computer architecture news, 39(2):1–7, 2011.
+000676	
+000677	Federico Cassano, John Gouwar, Daniel Nguyen, Sydney Nguyen, Luna Phipps-Costin,
+000678	  Donald Pinckney, Ming-Ho Yee, Yangtian Zi, Carolyn Jane Anderson, Molly Q Feldman,
+000679	  Arjun Guha, Michael Greenberg, and Abhinav Jangda. Multipl-e: A scalable and extensible
+000680	  approach to benchmarking neural code generation, 2022.
+000681	
+000682	Mark Chen, Jerry Tworek, Heewoo Jun, Qiming Yuan, Henrique Ponde de Oliveira Pinto,
+000683	 Jared Kaplan, Harri Edwards, Yuri Burda, Nicholas Joseph, Greg Brockman, Alex Ray,
+000684	 Raul Puri, Gretchen Krueger, Michael Petrov, Heidy Khlaaf, Girish Sastry, Pamela Mishkin,
+000685	 Brooke Chan, Scott Gray, Nick Ryder, Mikhail Pavlov, Alethea Power, Lukasz Kaiser, Mo-
+000686	 hammad Bavarian, Clemens Winter, Philippe Tillet, Felipe Petroski Such, Dave Cummings,
+000687	 Matthias Plappert, Fotios Chantzis, Elizabeth Barnes, Ariel Herbert-Voss, William Hebgen
+000688	 Guss, Alex Nichol, Alex Paino, Nikolas Tezak, Jie Tang, Igor Babuschkin, Suchir Balaji, Shan-
+000689	 tanu Jain, William Saunders, Christopher Hesse, Andrew N. Carr, Jan Leike, Josh Achiam,
+000690	 Vedant Misra, Evan Morikawa, Alec Radford, Matthew Knight, Miles Brundage, Mira
+000691	 Murati, Katie Mayer, Peter Welinder, Bob McGrew, Dario Amodei, Sam McCandlish, Ilya
+000692	 Sutskever, and Wojciech Zaremba. Evaluating large language models trained on code, 2021.
+000693	
+000694	DeepSeek AI. Deepseek coder: Let the code write itself. https://github.com/deepseek-ai/
+000695	 DeepSeek-Coder, 2023.
+000696	
+000697	Yangruibo Ding, Zijian Wang, Wasi Uddin Ahmad, Hantian Ding, Ming Tan, Nihal Jain,
+000698	  Murali Krishna Ramanathan, Ramesh Nallapati, Parminder Bhatia, Dan Roth, and
+000699	  Bing Xiang. Crosscodeeval: A diverse and multilingual benchmark for cross-file code
+000700	  completion. In Thirty-seventh Conference on Neural Information Processing Systems Datasets
+000701	  and Benchmarks Track, 2023. URL https://openreview.net/forum?id=wgDcbBMSfh.
+000702	
+000703	Luyu Gao, Aman Madaan, Shuyan Zhou, Uri Alon, Pengfei Liu, Yiming Yang, Jamie Callan,
+000704	  and Graham Neubig. Pal: Program-aided language models. In International Conference
+000705	  on Machine Learning, pp. 10764–10799. PMLR, 2023.
+000706	
+000707	GitHub. GitHub Copilot – Your AI pair programmer. https://github.com/features/
+000708	  copilot, 2023.
+000709	
+000710	
+000711	                                             10
+000712	
+000713	Published as a conference paper at COLM 2024
+000714	
+000715	
+000716	
+000717	
+000718	Alex Gu, Baptiste Rozière, Hugh Leather, Armando Solar-Lezama, Gabriel Synnaeve, and
+000719	  Sida I Wang. Cruxeval: A benchmark for code reasoning, understanding and execution.
+000720	  arXiv preprint arXiv:2401.03065, 2024.
+000721	
+000722	Dan Hendrycks, Steven Basart, Saurav Kadavath, Mantas Mazeika, Akul Arora, Ethan Guo,
+000723	 Collin Burns, Samir Puranik, Horace He, Dawn Song, and Jacob Steinhardt. Measuring
+000724	 coding challenge competence with apps. NeurIPS, 2021.
+000725	
+000726	Dong Huang, Jie M Zhang, Yuhao Qing, and Heming Cui. Effibench: Benchmarking the
+000727	 efficiency of automatically generated code. arXiv preprint arXiv:2402.02037, 2024.
+000728	
+000729	Naman Jain, King Han, Alex Gu, Wen-Ding Li, Fanjia Yan, Tianjun Zhang, Sida Wang, Ar-
+000730	 mando Solar-Lezama, Koushik Sen, and Ion Stoica. Livecodebench: Holistic and contamina-
+000731	 tion free evaluation of large language models for code. arXiv preprint arXiv:2403.07974, 2024.
+000732	
+000733	Carlos E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, and
+000734	  Karthik Narasimhan. Swe-bench: Can language models resolve real-world github issues?,
+000735	  2023.
+000736	
+000737	Jared Kaplan, Sam McCandlish, Tom Henighan, Tom B Brown, Benjamin Chess, Rewon
+000738	  Child, Scott Gray, Alec Radford, Jeffrey Wu, and Dario Amodei. Scaling laws for neural
+000739	  language models. arXiv preprint arXiv:2001.08361, 2020.
+000740	
+000741	Takeshi Kojima, Shixiang Shane Gu, Machel Reid, Yutaka Matsuo, and Yusuke Iwasawa.
+000742	  Large language models are zero-shot reasoners. Advances in neural information processing
+000743	  systems, 35:22199–22213, 2022.
+000744	
+000745	Yuhang Lai, Chengxi Li, Yiming Wang, Tianyi Zhang, Ruiqi Zhong, Luke Zettlemoyer,
+000746	  Scott Wen tau Yih, Daniel Fried, Sida Wang, and Tao Yu. Ds-1000: A natural and reliable
+000747	  benchmark for data science code generation, 2022.
+000748	
+000749	Raymond Li, Loubna Ben Allal, Yangtian Zi, Niklas Muennighoff, Denis Kocetkov, Chenghao
+000750	  Mou, Marc Marone, Christopher Akiki, Jia Li, Jenny Chim, Qian Liu, Evgenii Zheltonozh-
+000751	  skii, Terry Yue Zhuo, Thomas Wang, Olivier Dehaene, Mishig Davaadorj, Joel Lamy-Poirier,
+000752	  João Monteiro, Oleh Shliazhko, Nicolas Gontier, Nicholas Meade, Armel Zebaze, Ming-Ho
+000753	  Yee, Logesh Kumar Umapathi, Jian Zhu, Benjamin Lipkin, Muhtasham Oblokulov, Zhiruo
+000754	  Wang, Rudra Murthy, Jason Stillerman, Siva Sankalp Patel, Dmitry Abulkhanov, Marco
+000755	  Zocca, Manan Dey, Zhihan Zhang, Nour Fahmy, Urvashi Bhattacharyya, Wenhao Yu,
+000756	  Swayam Singh, Sasha Luccioni, Paulo Villegas, Maxim Kunakov, Fedor Zhdanov, Manuel
+000757	  Romero, Tony Lee, Nadav Timor, Jennifer Ding, Claire Schlesinger, Hailey Schoelkopf,
+000758	  Jan Ebert, Tri Dao, Mayank Mishra, Alex Gu, Jennifer Robinson, Carolyn Jane Anderson,
+000759	  Brendan Dolan-Gavitt, Danish Contractor, Siva Reddy, Daniel Fried, Dzmitry Bahdanau,
+000760	  Yacine Jernite, Carlos Muñoz Ferrandis, Sean Hughes, Thomas Wolf, Arjun Guha, Leandro
+000761	  von Werra, and Harm de Vries. Starcoder: may the source be with you!, 2023.
+000762	
+000763	Yujia Li, David Choi, Junyoung Chung, Nate Kushman, Julian Schrittwieser, Rémi Leblond,
+000764	  Tom Eccles, James Keeling, Felix Gimeno, Agustin Dal Lago, Thomas Hubert, Peter
+000765	  Choy, Cyprien de Masson d’Autume, Igor Babuschkin, Xinyun Chen, Po-Sen Huang,
+000766	  Johannes Welbl, Sven Gowal, Alexey Cherepanov, James Molloy, Daniel J. Mankowitz,
+000767	  Esme Sutherland Robson, Pushmeet Kohli, Nando de Freitas, Koray Kavukcuoglu,
+000768	  and Oriol Vinyals. Competition-level code generation with alphacode. Science, 378
+000769	  (6624):1092–1097, December 2022. ISSN 1095-9203. doi: 10.1126/science.abq1158. URL
+000770	  http://dx.doi.org/10.1126/science.abq1158.
+000771	
+000772	Ji Lin, Jiaming Tang, Haotian Tang, Shang Yang, Wei-Ming Chen, Wei-Chen Wang,
+000773	   Guangxuan Xiao, Xingyu Dang, Chuang Gan, and Song Han. Awq: Activation-aware
+000774	   weight quantization for llm compression and acceleration. In MLSys, 2024.
+000775	
+000776	Changshu Liu, Shizhuo Dylan Zhang, and Reyhaneh Jabbarvand. Codemind: A framework to
+000777	  challenge large language models for code reasoning. arXiv preprint arXiv:2402.09664, 2024.
+000778	
+000779	
+000780	                                              11
+000781	
+000782	Published as a conference paper at COLM 2024
+000783	
+000784	
+000785	
+000786	
+000787	Jiawei Liu, Chunqiu Steven Xia, Yuyao Wang, and Lingming Zhang. Is your code generated
+000788	   by chatGPT really correct? rigorous evaluation of large language models for code
+000789	   generation. In Thirty-seventh Conference on Neural Information Processing Systems, 2023a.
+000790	   URL https://openreview.net/forum?id=1qvx610Cu7.
+000791	Tianyang Liu, Canwen Xu, and Julian McAuley. Repobench: Benchmarking repository-level
+000792	  code auto-completion systems. arXiv preprint arXiv:2306.03091, 2023b.
+000793	Anton Lozhkov, Raymond Li, Loubna Ben Allal, Federico Cassano, Joel Lamy-Poirier,
+000794	 Nouamane Tazi, Ao Tang, Dmytro Pykhtar, Jiawei Liu, Yuxiang Wei, et al. Starcoder 2
+000795	 and the stack v2: The next generation. arXiv preprint arXiv:2402.19173, 2024.
+000796	Charith Mendis, Cambridge Yang, Yewen Pu, Dr Saman Amarasinghe, and Michael Carbin.
+000797	 Compiler auto-vectorization with imitation learning. Advances in Neural Information
+000798	 Processing Systems, 32, 2019.
+000799	Azalia Mirhoseini, Hieu Pham, Quoc V Le, Benoit Steiner, Rasmus Larsen, Yuefeng Zhou,
+000800	 Naveen Kumar, Mohammad Norouzi, Samy Bengio, and Jeff Dean. Device placement
+000801	 optimization with reinforcement learning. In International conference on machine learning,
+000802	 pp. 2430–2439. PMLR, 2017.
+000803	Niklas Muennighoff, Qian Liu, Armel Zebaze, Qinkai Zheng, Binyuan Hui, Terry Yue Zhuo,
+000804	  Swayam Singh, Xiangru Tang, Leandro Von Werra, and Shayne Longpre. Octopack:
+000805	  Instruction tuning code large language models. In NeurIPS 2023 Workshop on Instruction
+000806	 Tuning and Instruction Following, 2023.
+000807	OpenAI. Gpt-4 technical report, 2023.
+000808	Hammond Pearce, Baleegh Ahmad, Benjamin Tan, Brendan Dolan-Gavitt, and Ramesh Karri.
+000809	 Asleep at the keyboard? assessing the security of github copilot’s code contributions. In
+000810	 2022 IEEE Symposium on Security and Privacy (SP), pp. 754–768. IEEE, 2022.
+000811	Ruizhong Qiu, Weiliang Will Zeng, Hanghang Tong, James Ezick, and Christopher Lott. How
+000812	  efficient is llm-generated code? a rigorous & high-standard benchmark. arXiv preprint
+000813	  arXiv:2406.06647, 2024.
+000814	Baptiste Rozière, Jonas Gehring, Fabian Gloeckle, Sten Sootla, Itai Gat, Xiaoqing Ellen Tan,
+000815	  Yossi Adi, Jingyu Liu, Tal Remez, Jérémy Rapin, Artyom Kozhevnikov, Ivan Evtimov,
+000816	  Joanna Bitton, Manish Bhatt, Cristian Canton Ferrer, Aaron Grattafiori, Wenhan Xiong,
+000817	  Alexandre Défossez, Jade Copet, Faisal Azhar, Hugo Touvron, Louis Martin, Nicolas
+000818	  Usunier, Thomas Scialom, and Gabriel Synnaeve. Code llama: Open foundation models
+000819	  for code, 2023.
+000820	Alexander Shypula, Aman Madaan, Yimeng Zeng, Uri Alon, Jacob Gardner, Milad Hashemi,
+000821	  Graham Neubig, Parthasarathy Ranganathan, Osbert Bastani, and Amir Yazdanbakhsh.
+000822	  Learning performance-improving code edits. arXiv preprint arXiv:2302.07867, 2023.
+000823	Siddhant Waghjale, Vishruth Veerendranath, Zora Zhiruo Wang, and Daniel Fried. Ecco: Can
+000824	  we improve model-generated code efficiency without sacrificing functional correctness?
+000825	  arXiv preprint arXiv:2407.14044, 2024.
+000826	Zhiruo Wang, Shuyan Zhou, Daniel Fried, and Graham Neubig. Execution-based evaluation
+000827	  for open-domain code generation. In The 2023 Conference on Empirical Methods in Natural
+000828	  Language Processing, 2023.
+000829	Vincent M Weaver. Linux perf event features and overhead. In The 2nd international workshop
+000830	  on performance analysis of workload optimized systems, FastPath, volume 13, pp. 5, 2013a.
+000831	Vincent M Weaver. Linux perf event features and overhead. In The 2nd international workshop
+000832	  on performance analysis of workload optimized systems, FastPath, volume 13, pp. 5, 2013b.
+000833	Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Fei Xia, Ed Chi, Quoc V Le,
+000834	  Denny Zhou, et al. Chain-of-thought prompting elicits reasoning in large language models.
+000835	  Advances in neural information processing systems, 35:24824–24837, 2022.
+000836	
+000837	
+000838	                                             12
+000839	
+000840	Published as a conference paper at COLM 2024
+000841	
+000842	
+000843	
+000844	
+000845	Yuxiang Wei, Zhe Wang, Jiawei Liu, Yifeng Ding, and Lingming Zhang. Magicoder:
+000846	  Empowering code generation with oss-instruct. In Forty-first International Conference on
+000847	  Machine Learning, 2024.
+000848	Wikipedia.   Hardware performance counter - wikipedia, 2024.                     URL https:
+000849	 //en.wikipedia.org/wiki/Hardware performance counter.
+000850	Songrun Xie, Junhao Wang, and Jiawei Liu. Evalplus leaderboard, 2024.                    URL
+000851	  https://evalplus.github.io/leaderboard.html.
+000852	Pengcheng Yin, Wen-Ding Li, Kefan Xiao, Abhishek Rao, Yeming Wen, Kensen Shi, Joshua
+000853	  Howland, Paige Bailey, Michele Catasta, Henryk Michalewski, et al. Natural language to
+000854	  code generation in interactive data science notebooks. arXiv preprint arXiv:2212.09248, 2022.
+000855	Daoguang Zan, Bei Chen, Dejian Yang, Zeqi Lin, Minsu Kim, Bei Guan, Yongji Wang, Weizhu
+000856	 Chen, and Jian-Guang Lou. Cert: continual pre-training on sketches for library-oriented
+000857	 code generation. arXiv preprint arXiv:2206.06888, 2022.
+000858	Kexun Zhang, Danqing Wang, Jingtao Xia, William Yang Wang, and Lei Li.
+000859	 ALGO: Synthesizing algorithmic programs with generated oracle verifiers.   In
+000860	 Thirty-seventh Conference on Neural Information Processing Systems, 2023. URL
+000861	  https://openreview.net/forum?id=JolrEmMim6.
+000862	Lianmin Zheng, Chengfan Jia, Minmin Sun, Zhao Wu, Cody Hao Yu, Ameer Haj-Ali,
+000863	  Yida Wang, Jun Yang, Danyang Zhuo, Koushik Sen, et al. Ansor: Generating {High-
+000864	  Performance} tensor programs for deep learning. In 14th USENIX symposium on operating
+000865	  systems design and implementation (OSDI 20), pp. 863–879, 2020.
+000866	Qinkai Zheng, Xiao Xia, Xu Zou, Yuxiao Dong, Shan Wang, Yufei Xue, Zihan Wang, Lei
+000867	  Shen, Andi Wang, Yang Li, et al. Codegeex: A pre-trained model for code generation with
+000868	  multilingual evaluations on humaneval-x. arXiv preprint arXiv:2303.17568, 2023.
+000869	Yanqi Zhou, Sudip Roy, Amirali Abdolrashidi, Daniel Wong, Peter Ma, Qiumin Xu, Hanxiao
+000870	  Liu, Phitchaya Phothilimtha, Shen Wang, Anna Goldie, et al. Transferable graph optimizers
+000871	  for ml compilers. Advances in Neural Information Processing Systems, 33:13844–13855, 2020.
+000872	Terry Yue Zhuo, Minh Chien Vu, Jenny Chim, Han Hu, Wenhao Yu, Ratnadira Widyasari,
+000873	  Imam Nur Bani Yusuf, Haolan Zhan, Junda He, Indraneil Paul, et al. Bigcodebench:
+000874	  Benchmarking code generation with diverse function calls and complex instructions. arXiv
+000875	  preprint arXiv:2406.15877, 2024.
+000876	
+000877	
+000878	
+000879	
+000880	                                              13
+000881	
+000882	Published as a conference paper at COLM 2024
+000883	
+000884	
+000885	
+000886	
+000887	A     Appendix
+000888	
+000889	A.1   Runtime Variation at Different Runtime Scales
+000890	
+000891	We profile each validated solution sample from §3 5 times and draw the relation of its runtime
+000892	variation and mean runtime in Figure 6, on the i7-10700K desktop (Table 2) without any other
+000893	mandatory processes running. Specifically, the X-axis presents the mean runtime and the
+000894	Y-axis presents the Coefficient of Variation (CV). Each blue dot in Figure 6 corresponds to
+000895	a data point of one profiled solution and the purple bars draw the mean variation for each
+000896	runtime magnitude at the scale of 10×. Figure 6 shows that in practice smaller executions
+000897	are more sensitive to system noise despite using a clean test bed. This motivates the necessity
+000898	of using large computations for robust and meaningful performance benchmarking.
+000899	           Coefficient of Variation (CV)
+000900	
+000901	
+000902	
+000903	
+000904	                                            100                                                       Mean CV
+000905	                                                −1
+000906	                                           10
+000907	
+000908	                                           10−2
+000909	
+000910	                                           10−3
+000911	
+000912	                                           10−4
+000913	                                                       10−6         10−4         10−2          100          102
+000914	                                                                    Mean Runtime in Seconds
+000915	
+000916	                                           Figure 6: Distribution of runtime variation over the runtime scale.
+000917	
+000918	
+000919	A.2   Discussion of Performance Measurement and Metrics
+000920	
+000921	In this section, we discuss the pros and cons of different performance measurement methods
+000922	as well as the commonly used metric of relative speedup.
+000923	Measurements. There are three primary measurements in the context of machine learning
+000924	for code performance.
+000925	1. Physical runtime is the most commonly used metric for performance comparison (Mendis
+000926	   et al., 2019; Zheng et al., 2020; Zhou et al., 2020; Baghdadi et al., 2021; Mirhoseini et al., 2017).
+000927	   While physical runtime is easy to measure and can reflect physical differences, it can incur
+000928	   high variation in repetitive executions, especially in noisy environments (e.g., shared cloud
+000929	   platforms that run various applications). As it is difficult to control the system noise when
+000930	   running performance benchmarking in the wild, it oftentimes challenges reproducibility.
+000931	2. Architecture simulator is used by Shypula et al. (2023) to address the cross-platform
+000932	   reproducibility issue. Architecture simulators such as Gem5 (Binkert et al., 2011) use
+000933	   software to simulate the CPU behaviors when executing a program and therefore its
+000934	   reproducibility is guaranteed by software. However, also because it is a software-based
+000935	   approach, simulating the program execution is oftentimes much slower than native
+000936	   execution and does not necessarily reflect the physical performance. Meanwhile, it is also
+000937	   not user-friendly to set up and run such simulators for interpreter-based programming
+000938	   languages such as the commonly used Python.
+000939	3. Hardware performance counter (Wikipedia, 2024) is used by E VAL P ERF (ours) to natively
+000940	   record the number of executed instructions between two program points. There are
+000941	   several benefits of using hardware counters: (i) Usability: performance counters are easy
+000942	   to use that one can simply query system calls between two program points to obtain the
+000943	   profile; (ii) Efficiency: performance counters only incur light-weight overheads (Weaver,
+000944	   2013b); (iii) Reproducibility: the reported #instructions are highly reproducible that the
+000945	   observed variance of repeated executions are at most a few hundred instructions (e.g.,
+000946	   caused by context switch), whereas most computations in our benchmark can use billions
+000947	   of instructions. Note that #instructions might vary across platforms due to different
+000948	
+000949	
+000950	                                                                           14
+000951	
+000952	Published as a conference paper at COLM 2024
+000953	
+000954	
+000955	
+000956	
+000957	   hardware and software settings. However, because E VAL P ERF follows DPE to determine
+000958	   performance ranking by referencing representative solutions, such inconsistency becomes
+000959	   invisible when computing DPS on different test beds, shown in Table 2. Last but not least,
+000960	   it does not mean that hardware counter can always replace simulators given that one of its
+000961	   major use cases is to mimic the behaviors of certain CPUs without having them physically.
+000962	Relative speedup is also a commonly used compound metric that is agnostic to the
+000963	measurements mentioned above. Although straightforward for direct comparisons between
+000964	two programs, its applicability becomes less clear across a broad range of tasks. This is
+000965	because the degree of speedup varies significantly across different tasks, with the average
+000966	speedup often skewed by tasks that allow for substantial improvements, such as optimizing
+000967	an iterative solution over a recursive one for the n-th Fibonacci number calculation. This
+000968	variability can lead to confusion, making it challenging to discern whether observed
+000969	efficiency gains reflect a holistic improvement or are merely the result of optimizations for
+000970	a narrow set of highly improvable tasks.
+000971	To overcome these limitations, Differential Performance Evaluation (DPE) defines a new
+000972	metric, termed Differential Performance Score (DPS). Specifically, DPS for each task has a
+000973	consistent range from 0 to 100% which stands for its empirical global performance position.
+000974	This metric allows for an immediate understanding of a solution’s effectiveness and the
+000975	distance to optimal performance by comparison with benchmark solutions, providing a more
+000976	nuanced and scalable approach to evaluating program efficiency improvements.
+000977	
+000978	A.3   Extended Results of Code Correctness and Efficiency
+000979	
+000980	In this section, we complement §4.1 to show more result details in the code efficiency
+000981	evaluation of LLMs. Specifically, Table 3 lists the detailed correctness on three sets of tasks
+000982	and the performance scores of both DPS and DPSnorm on E VAL P ERF. The sample-wise
+000983	performance scores are consolidated by calculating the average, maximum, and minimum
+000984	scores within the initial 10 samples of each task and then we aggregate the task-wise score by
+000985	computing the average. Notably, different than the main evaluations in §4.1, efficiency scores
+000986	in this section are computed over all passing tasks within each model for global comparison,
+000987	i.e., the correctness can impact the set of tasks that are used to compute the efficiency scores.
+000988	Moreover, Figure 8 offers a side-by-side comparison with Figure 7, illustrating DPSnorm
+000989	against DPS. Compared to DPS, DPSnorm on E VAL P ERF tasks tend to be lower, indicating
+000990	that the distribution of correct LLM samples is skewed to slower implementation. This is
+000991	expected, as crafting efficient code often presents a greater challenge. Interestingly, while
+000992	GPT-4 Turbo achieves the best DPS in Figure 7, using DPSnorm the best-performing model
+000993	becomes DeepSeekCoder-6.7B-instruct. This indicates that GPT-4 Turbo can generate code
+000994	that is faster than the majority while DeepSeekCoder-6.7B-instruct tends to generate code
+000995	that is on top of various efficiency levels.
+000996	Additionally, Figure 9 and Figure 10 show the correctness scores by computing pass@1 for
+000997	the 121 EvalPerf tasks. Interestingly, we see a trend of reversed scaling law on C ODE L LAMA
+000998	model family that smaller C ODE L LAMA models even achieve better pass rate. Despite this,
+000999	other findings are overall consistent with that of Figure 7 and Figure 8.
+001000	
+001001	
+001002	
+001003	
+001004	                                               15
+001005	
+001006	Published as a conference paper at COLM 2024
+001007	
+001008	
+001009	
+001010	
+001011	                                Correctness (pass@1)              DPS                  DPSnorm
+001012	                              HE+    MBPP+   E VAL P ERF   Avg    Max    Min    Avg      Max     Min
+001013	 C ODE L LAMA-7B       base   35.9    46.4         72.8    79.3   85.8   71.4   75.6    80.2     69.5
+001014	                   instruct   36.8    44.5         86.9    80.6   80.7   80.2   77.3    77.5     77.1
+001015	           perf-instruct      33.0    44.1         90.5    80.1   80.2   79.8   77.3    77.3     77.0
+001016	                   perf-CoT   32.5    44.1         91.3    77.8   78.3   77.4   74.5    74.9     74.3
+001017	 C ODE L LAMA-13B      base   38.7    50.4         76.7    75.6   80.6   67.7   74.5    77.2     70.0
+001018	                   instruct   40.2    50.6         88.9    80.3   80.7   78.7   75.8    76.3     75.2
+001019	           perf-instruct      37.4    49.4         82.0    80.9   82.2   79.4   76.5    77.3     75.7
+001020	                   perf-CoT   36.4    49.1         85.9    78.7   80.9   75.5   75.5    76.8     73.5
+001021	 C ODE L LAMA-34B      base   44.0    53.4         71.6    73.0   80.6   64.2   72.0    76.0     67.7
+001022	                   instruct   45.1    53.0         88.1    81.9   82.6   79.5   78.6    79.0     77.7
+001023	           perf-instruct      43.3    50.7         87.1    79.8   82.0   78.3   78.5    79.2     77.8
+001024	                   perf-CoT   41.7    49.7         85.1    81.8   83.8   80.2   79.6    81.2     78.7
+001025	 C ODE L LAMA-70B      base   50.2    52.9         75.5    75.9   84.8   65.8   73.8    79.3     68.6
+001026	                   instruct   62.5    60.2         81.7    79.2   85.4   71.2   75.4    79.3     70.1
+001027	           perf-instruct      59.3    59.0         77.1    79.5   82.6   72.2   76.4     78.1    72.4
+001028	                   perf-CoT   60.2    58.6         78.8    76.9   82.2   71.3   74.6    78.6     70.8
+001029	 DeepSeekCoder-1.3B base      25.6    45.9         74.3    74.7   79.4   69.6   74.6    78.0     71.1
+001030	                   instruct   59.0    50.7         84.5    80.0   83.6   76.2   75.5    77.9     73.9
+001031	           perf-instruct      59.4    49.5         84.2    82.0   84.5   79.2   76.7    77.9     75.6
+001032	                   perf-CoT   60.3    47.0         75.4    77.1   82.6   69.5   74.1     77.7    69.9
+001033	 DeepSeekCoder-6.7B base      36.3    55.2         71.3    73.3   80.9   64.2   70.6    74.8     65.9
+001034	                   instruct   74.9    63.2         92.9    89.9   90.7   88.5   81.4    81.6     80.9
+001035	           perf-instruct      74.4    60.7         87.2    86.3   87.9   84.2   79.3    80.2     78.0
+001036	                   perf-CoT   70.5    59.9         83.4    81.8   88.5   74.5   78.1    82.0     74.6
+001037	 DeepSeekCoder-33B base       42.3    60.6         80.5    79.2   84.2   72.1   74.2    77.6     70.2
+001038	                   instruct   74.6    67.5         92.2    85.4   87.4   82.3   78.6     79.7    76.7
+001039	           perf-instruct      71.6    66.5         85.3    86.3   87.9   84.3   79.1    80.3     77.9
+001040	                   perf-CoT   73.2    64.4         84.2    82.4   86.0   76.2   78.6    81.8     75.0
+001041	 StarCoder-3B          base   17.1    35.4         59.3    80.3   86.1   71.5   77.9    82.3     72.4
+001042	 StarCoder-7B          base   24.0    40.5         63.3    83.2   87.0   77.1   78.3     80.7    74.8
+001043	 StarCoder-15B         base   28.7    48.1         66.7    80.4   85.0   76.3   75.6    78.3     73.4
+001044	 StarCoder2-3B         base   26.1    45.7         69.4    80.5   84.1   76.5   77.6     80.1    74.9
+001045	 StarCoder2-7B         base   29.4    45.4         68.3    73.8   81.6   65.3   73.6    77.9     69.5
+001046	 StarCoder2-15B        base   37.8    54.2         74.0    82.1   88.2   73.8   77.2     80.7    73.2
+001047	 GPT-4 Turbo       instruct   81.7    73.0         97.1    88.5   89.8   86.3   76.3    78.2     74.6
+001048	           perf-instruct      82.3    71.2         94.9    90.5   92.2   87.5   79.9    81.3     77.4
+001049	                   perf-CoT   83.5    71.2         96.7    91.5   94.6   90.3   79.7    82.6     77.7
+001050	
+001051	Table 3: Overall correctness and efficiency using 10 samples with temperature=0.2. Scores
+001052	within one point of the best score per model are highlighted.
+001053	
+001054	
+001055	
+001056	
+001057	                                              16
+001058	
+001059	Published as a conference paper at COLM 2024
+001060	
+001061	
+001062	
+001063	
+001064	          Figure 7: DPS on E VAL P ERF v.s. pass@1 on HumanEval+ and MBPP+.
+001065	
+001066	
+001067	
+001068	
+001069	        Figure 8: DPSnorm on E VAL P ERF v.s. pass@1 on HumanEval+ and MBPP+.
+001070	
+001071	
+001072	
+001073	
+001074	             Figure 9: DPS on E VAL P ERF v.s. pass@1 on 121 E VAL P ERF tasks.
+001075	
+001076	
+001077	
+001078	                                            17
+001079	
+001080	Published as a conference paper at COLM 2024
+001081	
+001082	
+001083	
+001084	
+001085	          Figure 10: DPSnorm on E VAL P ERF v.s. pass@1 on 121 E VAL P ERF tasks.
+001086	
+001087	
+001088	
+001089	
+001090	                                            18
+001091	

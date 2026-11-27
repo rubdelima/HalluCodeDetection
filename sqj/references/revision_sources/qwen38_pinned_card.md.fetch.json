@@ -1,0 +1,10 @@
+{
+  "requested_url": "https://huggingface.co/Qwen/Qwen3.8-27B/raw/37561816e66b5b9153b1b64c10968c18c1e6f4a0/README.md",
+  "retrieved_utc": "2026-11-27T14:12:35.434552+00:00",
+  "final_url": "https://huggingface.co/Qwen/Qwen3.8-27B/raw/37561816e66b5b9153b1b64c10968c18c1e6f4a0/README.md",
+  "http_status": 200,
+  "content_type": "text/plain; charset=utf-8",
+  "file": "qwen38_pinned_card.md",
+  "bytes": 65056,
+  "sha256": "7c24f46af1e0024e6ce9b799df6f4865f9200acf3b6f92b6530c37248cc9e821"
+}

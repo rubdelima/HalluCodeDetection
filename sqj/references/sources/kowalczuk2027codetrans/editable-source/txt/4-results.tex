@@ -1,0 +1,392 @@
+\section{Results}\label{cap:results}
+
+\subsection{RQ1: How Effective Are Smaller Open-Source LLMs in Translating Code?}\label{sec:results-rq1}
+
+To answer RQ1, we first evaluate the impact of different prompt strategies, then compare different post-processing approaches based on the best prompt before analysing the effect of the involved programming languages and finally considering the distribution of translation errors.
+
+\subsubsection{RQ1.1: What Is the Impact of Various Prompt Strategies on Translation Accuracy?}\label{sec:results-rq1.1}
+
+\autoref{tab:prompt_templates_success} demonstrates the results of the four evaluated models (Dolphin-Mistral, Dolphin-Phi-2, Mistral, and Mixtral) for the four prompt strategies in terms of CA.
+These are average values for the aggregation over all language pairs in the AVATAR and CodeNet datasets.
+The simple RP prompt establishes a baseline to compare the other prompts against with 17.15\myPercent{} and 7.03\myPercent{} for Dolphin-Mistral and Mistral, respectively.
+For both models, the RM prompt improves the CA, and the more sophisticated MD prompt gives the best success rate at 22.66\myPercent{} and 8.53\myPercent{} for the two models, corresponding to a relative increase of 32\myPercent{} and 21\myPercent{} compared to RP.
+For three models, the MD prompt leads to a slight absolute rise of 1\myPercent{} except for the smaller Dolphin-Phi-2, where the RM prompt is better.
+\changed{Overall, the trend remains consistent across the evaluated models, with MD performing best in nearly all cases and only the smallest model deviating from this pattern.}
+Finally, the prompt chaining method of translating code via an intermediate textual description leads to a more significant error rate with only 12.66\myPercent{} and 4.81\myPercent{} success, which is only around 55\myPercent{} of the CA of the MD prompt. 
+These numbers suggest that this layer of abstraction does not result in improved results but instead introduces an additional source of error.
+Based on this observation, we choose not to evaluate the other models on the VT prompt.
+
+\input{tables/prompr_temp_succes}
+
+\begin{tcolorbox}[boxrule=0pt,sharp corners,boxsep=2pt,left=2pt,right=2pt,top=2.5pt,bottom=2pt]
+\begin{center}
+\begin{minipage}[t]{0.99\linewidth}
+\textbf{RQ1.1}: \textit{
+Prompt design substantially affects translation accuracy. Among all evaluated strategies, the MD prompt yields the highest success rates for most models, improving translation accuracy by up to one-third compared to the baseline RP prompt. \changed{The overall trend is stable across the evaluated models, with only the smallest model favoring a different prompt.} The VT prompt chaining approach performs notably worse, indicating that translating via textual descriptions introduces additional errors rather than improving accuracy.
+}
+\end{minipage}
+\end{center}
+\end{tcolorbox}
+
+\subsubsection{RQ1.2: How Well Does Post-Processing Generalise across Different Models?}\label{sec:results-rq1.2}
+
+To assess whether the devised post-processing strategy generalises well for all models in our evaluation, we compare it with three simpler methods.
+Since the MD prompt reached the best results for most models in RQ1.1, it is used in this comparison.
+
+\input{txt/misc/postprocessing_tables}
+
+\autoref{tab:comparison_postprocessing} displays the variance in CA for all eight models in our study based on all possible translations of all three datasets cleaned with the respective post-processing approaches.
+The table shows that the simple removal of Markdown (MD) code formatting results in a relatively low success rate across all models.
+While for two models, Dolphin-Mistral and Phi-3, there is no difference between only removing Markdown code fences and additionally using known prefixes of natural language, all other models have comments or explanations in their outputs to some extent.
+This effect is the strongest for Codestral since more than half of its successful translations contain natural language text.
+So, it has a CA below 25\myPercent.
+This outcome suggests that only removing the code fences alone is insufficient to accurately extract code snippets from LLM outputs.
+In contrast, the addition of prefix detection and removal significantly improved results for six models, with an average absolute increase of 5.94\myPercent. 
+Relative to the numbers of the baseline, this makes up 42.7\myPercent.
+This indicates that identifying and removing natural text based on a known list of line beginnings can be valuable in improving the automated evaluation of code translation quality.
+
+The MD Assumption strategy assumes a specific format of the output, always prepends the opening code fence from the end of the prompt to the generation and applies a RegEx to extract code inside the resulting Markdown code blocks of the target programming language. 
+The resulting CA values show that making the wrong assumptions about the structure of the output text based on the prompt can be a problem when comparing various LLMs, especially those with superficial instruction tuning.
+While some models follow the assumed output format of this approach, others generate outputs that do not contain code directly followed by a closing Markdown code fence but rather make an opening remark about the code at the beginning of the generated output.
+Hence, we see a reduction of the samples evaluated as successful for five of the models.
+While this is only an absolute decrease of 0.75\myPercent{} compared to the combination of Markdown removal and prefix usage for Dolphin-Mixtral, this post-processing method fails to correctly extract the code from outputs of the four models that are not trained or fine-tuned for coding.
+For Llama 3 and Phi-3, the resulting CA is reduced to nothing and for Mistral, only a few samples can be extracted correctly and pass their tests.
+So, this approach makes assumptions that do not generalise for all benchmarked models.
+
+Notably, Flexible Extraction outperforms the other strategies across all models, indicating that its ability to adaptively extract code from LLM outputs effectively improves the measurement of translation accuracy.
+This approach applies our sophisticated multi-step strategy, which includes a scoring system to distinguish between code and additional text, automated fixing of missing Markdown code fences, and code block extraction.
+The results show that the average CA improves by an absolute margin of 7.31\myPercent{} and a relative margin of approximately 53\myPercent, demonstrating a significant increase over the baseline performance.
+So, the best model, Codestral, achieves an average CA of 56.29\myPercent{}.
+This highlights the importance of adaptability and flexibility in post-processing and code extraction techniques.
+
+The reasons behind these improved results lie in the steps taken during the flexible multi-step post-processing approach.
+
+\begin{tcolorbox}[boxrule=0pt,sharp corners,boxsep=2pt,left=2pt,right=2pt,top=2.5pt,bottom=2pt]
+\begin{center}
+\begin{minipage}[t]{0.99\linewidth}
+\textbf{RQ1.2}: \textit{
+Post-processing strongly influences measured translation accuracy, and its effectiveness varies across models. Simple Markdown removal is insufficient, while adding prefix detection substantially improves results by filtering natural language text. The MD Assumption approach fails to generalize because it relies on rigid output structure assumptions. In contrast, the Flexible Extraction method consistently achieves the best performance, increasing accuracy by over 50\myPercent{} on average. This demonstrates that adaptive, model-agnostic post-processing is essential for reliable code extraction and fair evaluation across diverse LLMs.
+}
+\end{minipage}
+\end{center}
+\end{tcolorbox}
+
+\subsubsection{RQ1.3: To What Extent Do Different Programming Languages Affect the Translation Success?}\label{sec:results-rq1.3}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{txt/img/codestral_lanugage_pairs.pdf}
+\caption{Codestral's translation success by source and target programming language}
+\label{fig:codestral_pl_combinations}
+\end{figure}
+
+To answer RQ1.3, we analyse the translation capabilities of eight LLMs across three datasets and examine how different source–target programming language combinations influence performance. The combined results are shown in \autoref{tab:iteration_1_stats_percent_total}. For each dataset, the table reports the percentage of correctly translated samples (CA) per model, along with total averages.
+
+The results reveal substantial variation in translation success among models. The lowest-performing model, Dolphin-Phi-2, reaches only 3.77\myPercent{} CA with the MD prompt and 6.13\myPercent{} with the RM prompt, while the top-performing model, Codestral, achieves 56.29\myPercent{}, outperforming the second-best model by nearly 29 percentage points. Dolphin-Mixtral is the only other model surpassing 25\myPercent{} CA (27.53\myPercent{}). Despite its smaller size, Dolphin-Mistral performs comparably to the much larger Mixtral, suggesting that size alone does not determine translation quality.
+
+Across datasets, all models perform worst on AVATAR, which features the highest test coverage per sample. CodeNet yields the highest success rates due to fewer tests per task, while BitHacks results lie in between. Codestral's CA varies across datasets, from 49.66\myPercent{} (AVATAR) to 61.31\myPercent{} (CodeNet). The overall ranking of average CA is: Codestral, Dolphin-Mixtral, Mixtral, Dolphin-Mistral, Llama 3, Phi-3, Mistral, and Dolphin-Phi-2.
+
+\autoref{fig:codestral_pl_combinations} illustrates Codestral's translation success by language pair. The results show clear variation depending on both source and target languages. Translations to Java achieve the highest accuracy (around 77\myPercent{}), while those to Go are the most difficult (around 42\myPercent{}). Translating from Python tends to yield strong results, particularly for Python-to-C\# (over 74\myPercent{}).
+
+Other models exhibit similar relative patterns but with lower overall accuracy. Dolphin-Mixtral, Mixtral, and Dolphin-Mistral follow Codestral's distribution, with Dolphin-Mixtral slightly outperforming the other two across most pairs. However, all models struggle when generating Go code, suggesting difficulties with Go's strict syntax and language rules. 
+\changed{The appendix reports the corresponding per-language-pair
+matrices for all eight models on all datasets. They confirm that the pattern of \autoref{fig:codestral_pl_combinations} is not specific to Codestral: Dolphin-Mixtral, Mixtral, and Dolphin-Mistral follow the same source--target distribution at lower absolute levels, and the weakest models (Llama~3, Phi-3, Dolphin-Phi-2) collapse on nearly all Go and Rust targets while retaining their best results on Java and Python targets.}
+
+In contrast, models such as Llama 3, Phi-3, and Dolphin-Phi-2 perform poorly on nearly all Go and Rust translations. They achieve their best results when generating Java or Python code, and particularly when translating Python to C\#. These results indicate that Java and Python are generally easier target languages, while Go and Rust remain the most challenging for current LLMs.
+
+\begin{comment}
+    \input{txt/misc/iteration_1_stats_total_table}
+To answer RQ1.3, we first look at the general capabilities of eight LLMs in translating code samples of three datasets before focusing on the influence of different combinations of programming languages.
+The combined results for all language pairs are shown in \autoref{tab:iteration_1_stats_percent_total}.
+For each dataset, it reports the CA of all translations per model in the corresponding first line (success).
+Total averages across all datasets are also provided.
+It shows that the average translation success rate varies significantly across different LLMs. 
+While the lowest-performing model, Dolphin-Phi-2, has a CA of only 3.77\myPercent{} for the MD prompt and 6.13\myPercent{} for the RM prompt, the top-performing model, Codestral, achieves a success rate of 56.29\myPercent{}, outperforming the second-best model by a 28.76\myPercent{} large margin. 
+The Dolphin-fine-tuned version of Mixtral is the only other model besides Codestral that correctly translates more than 25\myPercent{} of the samples, namely 27.53\myPercent{}.
+Despite its smaller size, the best average CA for Dolphin-Mistral is less than 1\myPercent{} lower than of the eight times larger Mixtral with the third-best result. 
+When looking at the average CA for the different datasets, we see that the amount of translations passing all their tests is the lowest with AVATAR for all models compared to the other datasets.
+Since this dataset has the most test cases per sample, it has the highest test coverage.
+In comparison, the CodeNet dataset, which has only one test case per task, exhibits the highest success rate for all models except RM-prompted Dolphin-Phi-2, Mistral, and Mixtral, as well as the MD-prompted Llama 3.
+The CA of Codestral varies significantly across the three datasets, ranging from 49.66\myPercent{} (AVATAR) to 61.31\myPercent{} (CodeNet).
+The results for BitHacks fall in between at 55.36\myPercent.
+The ranking from the highest to the lowest average CA is Codestral, Dolphin-Mixtral, Mixtral, Dolphin-Mistral, Llama 3, Phi-3, Mistral, and at last, Dolphin-Phi-2.
+So, the performance does not directly improve with an increase in parameter size.
+
+% higher / lower / (Min-max) / all models similar??? 
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{txt/img/codestral_lanugage_pairs.pdf}
+\caption{Codestral's translation success by source and target programming language}
+\label{fig:codestral_pl_combinations}
+\end{figure}
+
+% \input{txt/misc/iteration_1_stats_tables}
+
+% \autoref{tab:iteration_1_stats_percent_Go_Csharp}-\autoref{tab:iteration_1_stats_percent_Python_Rust} break down these results in terms of the combinations of source and target programming languages.
+% Each table follows the same structure as\autoref{tab:iteration_1_stats_percent_total} and demonstrates the translation evaluation results for a specific language pair.
+% Depending on the source programming language, a different subset of the datasets is included in the tables corresponding to their samples.
+% Examining these tables shows that the models perform differently depending on the source and target programming language combination.
+
+\Vera{Two figures }
+Codestral, as the best model, is exemplary for how the translation success varies for the source and target programming language combinations.
+
+\autoref{fig:codestral_pl_combinations} visualises the differences between the language pairs for this model. 
+The bars are grouped by source programming language, and the colours depict the target languages.
+Translations from Go and Java to C\#, Go, and Rust reach similar accuracy levels, ranging from 43.33\myPercent{} to 49.78\myPercent{} for Codestral.
+Translating to Python and from Python to Rust is successful for around 60\myPercent{} of the samples.
+The highest accuracy is achieved with translations to Java (77\myPercent{} on average) and from Python to C\# (over 74\myPercent).
+Due to only 36\myPercent{} successful Python-to-Go translations, Go is the target language with the lowest average CA at 42\myPercent{} for Codestral.
+
+% \begin{figure}[h]
+% \centering
+% \includegraphics[width=0.8\textwidth]{txt/img/codestral_lanugage_pairs.pdf}
+% \caption{Codestral's translation success by source and target programming language}
+% \label{fig:codestral_pl_combinations}
+% \end{figure}
+
+
+While the other models perform much worse in general, most have only slight changes to the shape of this distribution.
+When comparing the CA results for Dolphin-Mixtral, Mixtral and Dolphin-Mistral, we notice that the variance in the success rate is nearly identical.
+The fine-tuned MoE model, however, shows higher CA values by a few percentage points across all language pairs than the other two models.
+The exceptions are Dolphin-Mistral translations from Go and Java to C\# and all generated Go code.
+Upon examining the produced translations, we see that Mixtral struggles to complete generating translations to Go and the Dolphin-fine-tuned version with the rules of the Go language, so the overall success rate there is lower than for other target languages.
+The tables demonstrate that Llama 3 fails to translate nearly all Go and Java samples to C\# or Rust and is unable to translate to Go.
+The only language pairs where Dolphin-Phi-2 can translate at all are those with C\#, Java and Python as the target language, for the other two languages less than 1\myPercent{} of the samples are successful.
+The results show a similar pattern for the other Microsoft model, Phi-3, except for CodeNet Python-to-Rust translations.
+For all these models, one can see that they reach the highest success rates when generating Java and Python code and translating Python samples to C\#. 
+Go and Rust are the most challenging programming languages to translate into.
+
+\Vera{ put this in the quanlitative analysis with the statisics}
+Comparing AVATAR translations between Java and Python in \autoref{tab:iteration_1_stats_percent_Java_Python} \Oliver{fix this} and\autoref{tab:iteration_1_stats_percent_Python_Java}  \Oliver{fix this}, reveals that not only are the success rates not identical for both directions per model, but the direction with more correct samples also differs per model.
+For example, Codestral has an approximately 15\myPercent{} higher CA for Java-to-Pyton translations, while Dolphin-Mistral and the two Mixtral models are more successful in translating Python samples to Java.
+
+
+% Depends on the training data of the model, for example, Codestral
+% Strict compiler rules (Go), syntax complexity
+% Source and target language influence the outcome
+
+% Go as source language is only in CodeNet.
+% Only CodeNet: real success rate a bit lower because of more test cases
+
+The different skills in translating bit manipulations from Python to the other languages are presented in \autoref{tab:iteration_1_stats_percent_Python_Csharp}-\autoref{tab:iteration_1_stats_percent_Python_Rust} \Oliver{fix this}.
+For Codestral, this is the easiest for C\# with nearly 75\myPercent{} of the samples correct.
+Converting to Java and Rust is successful half the time and approximately 43\myPercent{} for Go.
+This highlights that although Java is the target programming language with the highest CA for Codestral overall, the translation success also depends on the translation tasks.
+
+% summary!!!
+To summarise, the translation success rate varies significantly across the LLMs, with some models performing better than others in translating code from one programming language to another. 
+Codestral performs the best overall by a large margin.
+The results show that the programming languages affect the translation success, with some languages being harder to translate into than others.
+Go and Rust are the most problematic programming languages to translate into with current pre-trained LLMs, while Java and Python are generally easier to translate from.
+\end{comment}
+
+\begin{tcolorbox}[boxrule=0pt,sharp corners,boxsep=2pt,left=2pt,right=2pt,top=2.5pt,bottom=2pt]
+\begin{center}
+\begin{minipage}[t]{0.99\linewidth}
+\textbf{RQ1.3}: \textit{
+Translation success varies considerably across models and programming languages. Codestral achieves the highest accuracy overall, while Go and Rust are the most difficult target languages due to their stricter syntax and type systems. In contrast, Java and Python are generally easier to translate from and into, likely reflecting their simpler syntax and greater representation in model training data. These results indicate that both model proficiency and language characteristics substantially influence translation performance.
+}
+\end{minipage}
+\end{center}
+\end{tcolorbox}
+
+%\begin{comment}
+\input{txt/misc/iteration_1_stats_total_table}
+\subsubsection{RQ1.4: How Are Translation Errors Distributed?}\label{sec:results-rq1.4}
+\autoref{tab:iteration_1_stats_percent_total} shows how translation errors are distributed across compilation, runtime, and functional categories. Functional errors occur when translated programs fail tests due to changed behaviour. As described in \autoref{sec:results-rq1.3}, Codestral performs best overall, producing syntactically valid code and achieving the lowest rate of compilation errors (13.89\myPercent{}).
+
+For most other models, compilation errors dominate. As translation success decreases, compile errors rise accordingly (for both MD and RM prompts), indicating weaker command of target language syntax. Mixtral and Dolphin-Mistral are the only exceptions, showing similar success but reversed compile error rates. Across all models, compile errors range from under 14\myPercent{} to about 75\myPercent{}, while runtime and functional errors remain stable (roughly 11–20\myPercent{} and 9–15\myPercent{}). Thus, overall success mainly depends on avoiding compile errors. For instance, Dolphin-Mixtral fails compilation nearly three times as often as Codestral.
+
+Comparing datasets, AVATAR's lower success rate relative to CodeNet stems not only from its higher test coverage but also from more frequent compilation failures. All models show significantly more compile errors on AVATAR, which tests do not influence, and higher rates of functional errors except for the weakest models that already fail during compilation. Hence, AVATAR's lower success results from both more compilation errors and stricter test detection of semantic issues.
+
+The prompt-chaining approach (VT) reduces compilation errors but increases logical and behavioural mismatches.
+
+Error patterns are also language-dependent. Codestral shows high syntactic accuracy but more semantic issues: for Java, nearly all code compiles ($<4$\myPercent{} errors) yet fails at runtime (6.8\myPercent{}) or in tests (12.5\myPercent{}). Python's dynamic typing yields almost no compile errors ($<0.2$\myPercent{}) but many runtime ones (31.6\myPercent{}), often due to input parsing or API misuse. Go's strict compiler leads to 34.2\myPercent{} compile errors, Rust has a balanced split (19\myPercent{} compile, 22\myPercent{} runtime), and C\# shows mainly runtime issues (28.8\myPercent{}).
+
+Dolphin-Mixtral produces many more compile-time errors, especially in Go (72\myPercent{}) and Rust (53\myPercent{}), while Java errors are balanced ($\sim15$\myPercent{} per category). In C\#, errors are evenly spread but more severe for Go and Java sources; for Python, compile errors are rare but runtime ones frequent.
+
+\begin{comment}
+    In addition to reporting translation successes,\autoref{tab:iteration_1_stats_percent_total} also provides insights into the distribution of errors the different LLMs make in their generated translations.
+We categorise these errors into compilation, runtime, and functional errors. 
+The latter type of error refers to failed tests because the behaviour of the source program is not preserved, and its output is not as expected.
+As mentioned in RQ1.3 (\autoref{sec:results-rq1.3}), Codestral stands out as a top performer, successfully translating more than half of the samples in our evaluation.
+Its remarkable success can be attributed to its ability to generate syntactically correct code in the respective target language during translation.
+Less than one-third of its mistakes lead to compilation errors such as syntax, type, scoping, import, and declaration errors.
+So, this LLM has only 13.89\myPercent{} compilation errors on average, which is the lowest (and best) rate of compile errors among all evaluated models.
+For the remaining models, most errors occur while compiling the translated code.
+With decreasing translation success, the rate of compile errors increases for all models (for the MD and RM prompts).
+Hence, there are more mistakes connected to breaking the rules of the target language the further down an LLM is in the performance ranking of the models in \autoref{sec:results-rq1.3}.
+The only exceptions to this trend are Mixtral and Dolphin-Mistral, whose success rates are so close together that Mixtral exhibits slightly more compile errors than the smaller model.
+While these errors range from less than 14\myPercent{} to around 75\myPercent{} over all models, the runtime errors vary between approximately 11\myPercent{} and 20\myPercent{} and the functional errors from around 9\myPercent{} to 15\myPercent{} for the respective best-performing prompt.
+Since the amount of runtime and functional errors is nearly the same for all models, the high variance in the success rate depends mainly on compile errors.
+For instance, translations generated by Dolphin-Mixtral fail at the compilation stage nearly three times as often as those of Codestral. 
+So, it produces more syntactically wrong programs than those passing all tests.
+Without these errors, its success rate would fall within the range of Codestral's.
+
+% higher lower value, 
+
+% compile errors: violate the rules of the language: syntax errors, type errors, scope errors, declaration errors
+
+
+The comparison of the overall success rates for the different datasets may suggest that AVATAR's higher test coverage is the sole reason why the translation of its samples is less successful than can be observed for CodeNet.
+However, categorising the erroneous samples into the three classes reveals this is not the case.
+As the error outcomes in \autoref{tab:iteration_1_stats_percent_total} demonstrate, all models exhibit a significantly higher rate of compilation errors for AVATAR than CodeNet.
+The test cases do not influence the compilation stage as they are only applied afterwards. 
+Nevertheless, the amount of unsuccessful translations due to test failures is higher for AVATAR than CodeNet samples for all models except the three with the highest overall compile error rates (Dolphin-Phi-2, Mistral, Phi-3) exceeding 60\myPercent{}.
+Hence, the higher test coverage only has an influence if a program is compilable.
+Therefore, two effects contribute to the lower success rate for the AVATAR dataset: (1) the increased compilation errors and (2) the decreased successful translation outcomes due to functional and logical errors detected by the more comprehensive test suite.
+
+Furthermore, \autoref{tab:iteration_1_stats_percent_total} also shows that the prompt chaining approach VT, which generates translations from textual descriptions, not only decreases compilation errors compared to the other methods but also produces more code that fails to mimic the functionality and behaviour of the original code or contains other logical errors.
+
+% runtime errors: most common runtime errors are indices that are out of the range of an array, scalar range violations, overflows in computations, divisions by zero, incorrect input reading/ parsing
+
+% Most errors occur during compilation
+% Runtime and failed tests are nearly the same for all models
+% -> Difference of success rate depends on compile errors
+% Codestral as best model: Distribution very language-specific
+% Python (no CE), Go (very strict compiler), semantical errors that lead to RT, e.g. input parsing
+
+% Most errors occur during compilation (imports, types, syntax)
+% Runtime errors for incorrect input parsing
+% Exception: Python
+% If models internalised the language better, more semantical errors (input, logic)
+
+Similar to the overall translation effectiveness, the distribution of the errors is also very programming language-specific.
+As described in \autoref{sec:results-rq1.3}, each model has a varying level of skills in the different programming languages.
+We exemplarily focus on the distribution of errors for the two most successful models: Codestral and Dolphin-Mixtral.
+As a model that internalized the rules and specifics of the programming languages during training, Codestral not only produces code with a lower number of compile errors but also more errors about semantics.
+The best example of this are translations to Java, of which nearly all are syntactically correct (< 4\myPercent{} compilation errors), and most of them fail during at runtime (6.8\myPercent) or because of incorrect test outputs (12.5\myPercent).
+Since Python is an interpreted language with dynamic typing, its compiler only catches the most severe errors, namely those regarding the syntax of the source code.
+For Python, in particular, the model makes one error that the compiler catches ($<$ 0.2\myPercent{}); instead, most errors become apparent at the runtime stage. 
+Thus, compared to the other languages, this rate is the highest at 31.6\myPercent{}.
+The error messages reveal that most runtime errors are due to incorrect input parsing, types or API usage.
+The former can be attributed to the semantic errors.
+The remainder of the programs fail during testing due to wrong semantics.
+In contrast, Go's compiler is very strict and raises 34.2\myPercent{} errors on average, of which the large majority (53.8\myPercent) are due to unused imports or variables.
+All but two of around 9\myPercent{} runtime errors are index or slices out of range errors.
+It is not apparent from the corresponding error messages if these also occur in relation to parsing inputs.
+With its type safety, Rust has around the same number of compile errors (19\myPercent) as runtime errors (22\myPercent).
+In comparison, the most common errors in C\# are runtime errors (28.8\myPercent) due to incorrect input parsing.
+
+Dolphin-Mixtral, the second-best performing model, makes significantly more mistakes concerning language rules than Codestral. 
+This trend is particularly prominent in Go and Rust, where the compile error rates (72\myPercent{} and 53\myPercent) vastly outweigh the success rates (12\myPercent{} and 21\myPercent) as well as the other error categories.
+Translations to Java have around 15\myPercent{} errors in every error category.
+For C\#, errors are nearly evenly distributed on average, leaning towards the more severe ones for translations from Go and Java to C\#.
+For this model, we see a mix of a few compilation errors and much more runtime errors for Python.
+So, we can conclude that the distribution of errors flows mostly from semantic errors for LLMs who learned how to write correct code to syntactic errors for those with only a superficial understanding of the different programming languages. 
+Hence, depending on the combination of programming languages, the distribution of errors varies for each model.
+\end{comment}
+
+\begin{tcolorbox}[boxrule=0pt,sharp corners,boxsep=2pt,left=2pt,right=2pt,top=2.5pt,bottom=2pt]
+\begin{center}
+\begin{minipage}[t]{0.99\linewidth}
+\textbf{RQ1.4}: \textit{
+Most translation errors occur during compilation, with runtime and functional errors remaining comparatively stable across models. Stronger models such as Codestral make fewer syntactic mistakes but more semantic ones, while weaker models fail primarily due to syntax violations. The overall success rate is therefore largely determined by how well a model can produce compilable code. Error patterns also depend on the target language: dynamically typed languages like Python show more runtime issues, whereas stricter languages like Go and Rust result in more compile-time errors.
+}
+\end{minipage}
+\end{center}
+\end{tcolorbox}
+
+%\end{comment}
+
+\subsection{RQ2: How Effective Are the Translation Error-Fixing Skills of LLMs?}\label{sec:results-rq2}
+
+
+To address RQ2, we evaluate five of the LLMs and their capabilities to repair the mistakes they made in their translations in RQ1. 
+To guide this process, they receive automated feedback based on the error messages collected during the evaluation and testing stage of \ctb.
+We investigate not only the final success rate (\changed{Debugging Success Rate at 1, DSR@1}) but also the rate of improvements and analyse this in terms of the resulting and shifting distribution of errors.
+
+\input{txt/misc/iteration_2_table}
+\autoref{tab:stats_rq2} demonstrates the results of RQ2 after one round of repair, providing both the final success and error rates and the absolute improvement in per cent.
+
+Overall, all models show an improvement in the translation success rate of over 3\myPercent. 
+The LLM with the highest DSR@1 is Codestral at 70.33\myPercent, with an average improvement of over 14\myPercent{}. 
+This is followed by Mixtral, which increases its success rate by 10\myPercent. 
+Because this is nearly twice the repair rate of Dolphin-Mixtral, it can overtake its Dolphin-fine-tuned version by 0.5\myPercent in terms of DSR@1 (33.2\myPercent vs. 32.7\myPercent).
+The models with the lowest improvement rates are Dolphin-Mistral and Mistral, with an average repair success of 3.41\myPercent{} and 3.15\myPercent{}, respectively.
+While Dolphin-Mistral and Mixtral have similar success rates for the initial translation, the smaller model falls behind the larger one in DSR@1 by around 7\myPercent.
+
+A closer look at the shifting distribution of errors can help to understand the impact of the error-fixing on the success rate.
+While Codestral and the two Mixtral models can reduce all types' final number of errors, Dolphin-Mistral introduces additional compilation errors.
+Mitigating an error does not necessarily lead to an increase in the success rate.
+If a model manages to fix a compilation error and the translation also contains a semantic error, its error classification shifts towards a runtime or functional error.
+For instance, the errors collected after the repair round reveal that many of the Go compiler errors about unused imports and variables can be mitigated by Codestral, but some programs still have logical errors.
+Hence, these improvements are not directly reflected in \autoref{tab:stats_rq2}.
+
+Part of the issue here is not only new syntactic errors introduced during the regeneration of the translation but also the token limit of the context window for the respective models.
+The repair step needs an even larger context size than the initial translation; otherwise, the prompt, including the original code, translation, and error messages, exceeds this limit, and the LLM cannot generate a refined translation.
+
+
+\begin{tcolorbox}[boxrule=0pt,sharp corners,boxsep=2pt,left=2pt,right=2pt,top=2.5pt,bottom=2pt]
+\begin{center}
+\begin{minipage}[t]{0.99\linewidth}
+\textbf{RQ2}: \textit{
+All evaluated models improve after one automated repair round, demonstrating that feedback-based refinement can enhance translation accuracy. Codestral achieves the largest gain, increasing its success rate by over 14\myPercent{} to 70.33\myPercent{}, while Mixtral also shows strong improvement. Smaller or less capable models such as Dolphin-Mistral and Mistral achieve only modest gains of around 3–4\myPercent{}. Error analysis reveals that repairs often shift issues from syntax to semantics rather than fully resolving them, and limited context windows can hinder effective correction. Overall, automated repair improves success but remains constrained by model capacity and context size.
+}
+\end{minipage}
+\end{center}
+\end{tcolorbox}
+
+% dataset
+
+% Look at the presentation slides for this section
+% only because a compile error is fixed does not mean the translation is correct.
+
+\subsection{Threats to Validity}\label{sec:threats-to-validity}
+
+% % This section discusses potential threats to the validity of our findings and describes the steps taken to mitigate them. We group these threats into internal, external, and evaluation-related concerns.
+
+% \subsubsection{Internal Threats}
+% Implementation issues may affect measured model performance. While CodeTransBenchmark—including translation extraction and test execution—follows established setups~\cite{pan_lost_2024} and has undergone manual and unit testing with popular libraries like LangChain, latent bugs or limitations remain possible. We used llama.cpp-based runtimes (Llamafile and Ollama) instead of raw PyTorch \code{transformers}, which may influence results. Rapid tool evolution, quantised models, and limited prompt variations may also slightly underestimate model capabilities and translation correctness.
+
+% \subsubsection{External Threats}
+% The datasets—CodeNet, AVATAR, and BitHacks—may not fully reflect real-world code. CodeNet and AVATAR focus on algorithmic contest solutions, while real code often involves complex APIs and dependencies. BitHacks adds diversity but cannot cover all scenarios. Data leakage is possible, as benchmark datasets may overlap with LLM training data~\cite{yan_codescope_2023,jiao_evaluation_2023}. Our manually curated BitHacks samples mitigate this risk but cannot fully eliminate it. Additionally, our open-source LLM selection may not represent all architectures or training regimes, limiting generalisability.
+
+% \subsubsection{Evaluation and Reproducibility Threats}
+% Compiler- and execution-based metrics may not fully capture translation quality if tests are incomplete. While AVATAR and BitHacks include multiple and edge-case tests, additional coverage and code-style metrics could strengthen evaluation. Reproducibility may be affected by updates to models, libraries, and runtimes. To support transparency, all code and artifacts are publicly available~\cite{replication-package}.
+
+\subsubsection{Internal Threats} % keep existing text, then ADD:
+\changed{Two further internal threats deserve emphasis. First, all experiments
+use Q5\_K\_M-quantized weights (a mixed 5/6-bit format, $\approx$5.5 bits per
+weight). This choice matches the paper's target scenario of sustainable,
+reproducible local inference, and Q5\_K\_M is generally regarded as close to
+full precision; nevertheless, prior work shows that accuracy can vary across
+quantization levels and full precision without an obvious winning
+configuration, so absolute accuracies reported here may
+shift under FP16 inference~\cite{Alizadeh}. We expect relative model rankings and the
+qualitative error-distribution findings to be more robust than absolute CA,
+but this remains an empirical question; a systematic quantization-sensitivity
+study is future work. Second, generation is stochastic (temperature 0.7 with
+the top-$k$/top-$p$/min-$p$ constraints of \autoref{tab:hyperparameters}), and we did not perform
+repeated sampled runs per task; consequently we report point estimates without
+confidence intervals or significance tests. Given the scale of the study
+(67,071 translations aggregated over hundreds of samples per cell), we expect
+aggregate rates to be stable, but per-pair values for small datasets (notably
+BitHacks, $n$=14) should be read with caution. Adding repeated generations
+with interval estimates on CA and DSR@1 is the most important methodological
+extension of this work.}
+
+\subsubsection{External Threats} % keep existing text, then ADD:
+\changed{Moreover, our tasks are at function/snippet granularity. Recent evidence
+shows that LLMs perform dramatically worse on class-level translation and that
+method-level benchmarks may not even differentiate models'
+capabilities~\cite{10.1145/3728940}; our results should therefore be read as
+an upper bound on practical translation capability for this model class.
+Similarly, we evaluate functional correctness only: execution efficiency of
+translated code~\cite{gong-etal-2026-trace}, code style and idiomatic
+quality~\cite{zhang_instruction_2024}, and semantic equivalence beyond test
+adequacy~\cite{chen_unleashing_2024} are complementary quality dimensions that our
+study does not capture. Finally, the RQ2 repair findings are established for
+the Mistral model family only; their transfer to other
+architectures is not demonstrated here.}
+
+\subsubsection{Evaluation and Reproducibility Threats} % keep existing text, then ADD:
+\changed{Testing-based verification cannot certify full semantic equivalence even
+with adequate test suites~\cite{chen_evaluating_2021}; our CA and DSR@1 figures
+are therefore relative to the datasets' test cases. Data leakage between the
+public benchmark datasets and model training corpora remains possible
+despite CodeNet's and AVATAR's curation; our hand-written BitHacks set (14
+tasks) reduces but---given its size---cannot eliminate this risk. Constructing
+larger contamination-resistant sets from recent programming tasks, as done by
+recent benchmarks~\cite{yuan2024transagent}, is a stronger mitigation we plan
+to adopt.}

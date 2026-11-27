@@ -1,0 +1,7 @@
+stratum,static_state,reference_class,cells,corrected,regressed,note
+compile,compile_failed,syntax,333,170,1,"per detector-candidate Phase 7 compile status; 6 Phase 7 error rows excluded"
+compile,static_clean,syntax,2,0,1,"both cells MiMo V2.6; Mbpp/638 bb4c and Mbpp/249; class-level only"
+pyright,pyright_diagnostic,runtime,140,49,8,"class-level runtime match, not specific exception"
+pyright,static_clean,runtime,1435,9,83,"absence of warning is not protective"
+pyright,pyright_diagnostic,other,320,1,136,"false alert relative to reference"
+pyright,static_clean,other,22605,1402,1667,"no warning; includes collateral changes"

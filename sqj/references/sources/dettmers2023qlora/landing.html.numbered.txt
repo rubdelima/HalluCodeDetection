@@ -1,0 +1,185 @@
+00001 [2305.14314] QLoRA: Efficient Finetuning of Quantized LLMs
+00002 Skip to main content
+00003 Search arXiv
+00004 Press Enter to search ·
+00005 Advanced search
+00006 Computer Science > Machine Learning
+00007 arXiv:2305.14314
+00008 (cs)
+00009 [Submitted on 23 May 2023]
+00010 Title:
+00011 QLoRA: Efficient Finetuning of Quantized LLMs
+00012 Authors:
+00013 Tim Dettmers
+00014 ,
+00015 Artidoro Pagnoni
+00016 ,
+00017 Ari Holtzman
+00018 ,
+00019 Luke Zettlemoyer
+00020 View a PDF of the paper titled QLoRA: Efficient Finetuning of Quantized LLMs, by Tim Dettmers and 3 other authors
+00021 View PDF
+00022 HTML (experimental)
+00023 Abstract:
+00024 We present QLoRA, an efficient finetuning approach that reduces memory usage enough to finetune a 65B parameter model on a single 48GB GPU while preserving full 16-bit finetuning task performance. QLoRA backpropagates gradients through a frozen, 4-bit quantized pretrained language model into Low Rank Adapters~(LoRA). Our best model family, which we name Guanaco, outperforms all previous openly released models on the Vicuna benchmark, reaching 99.3% of the performance level of ChatGPT while only requiring 24 hours of finetuning on a single GPU. QLoRA introduces a number of innovations to save memory without sacrificing performance: (a) 4-bit NormalFloat (NF4), a new data type that is information theoretically optimal for normally distributed weights (b) double quantization to reduce the average memory footprint by quantizing the quantization constants, and (c) paged optimziers to manage memory spikes. We use QLoRA to finetune more than 1,000 models, providing a detailed analysis of instruction following and chatbot performance across 8 instruction datasets, multiple model types (LLaMA, T5), and model scales that would be infeasible to run with regular finetuning (e.g. 33B and 65B parameter models). Our results show that QLoRA finetuning on a small high-quality dataset leads to state-of-the-art results, even when using smaller models than the previous SoTA. We provide a detailed analysis of chatbot performance based on both human and GPT-4 evaluations showing that GPT-4 evaluations are a cheap and reasonable alternative to human evaluation. Furthermore, we find that current chatbot benchmarks are not trustworthy to accurately evaluate the performance levels of chatbots. A lemon-picked analysis demonstrates where Guanaco fails compared to ChatGPT. We release all of our models and code, including CUDA kernels for 4-bit training.
+00025 Comments:
+00026 Extended NeurIPS submission
+00027 Subjects:
+00028 Machine Learning (cs.LG)
+00029 Cite as:
+00030 arXiv:2305.14314
+00031 [cs.LG]
+00032 (or
+00033 arXiv:2305.14314v1
+00034 [cs.LG]
+00035 for this version)
+00036 https://doi.org/10.48550/arXiv.2305.14314
+00037 Focus to learn more
+00038 arXiv-issued DOI via DataCite
+00039 Submission history
+00040 From: Tim Dettmers [
+00041 view email
+00042 ]
+00043 [v1]
+00044 Tue, 23 May 2023 17:50:33 UTC (568 KB)
+00045 Full-text links:
+00046 Access Paper:
+00047 View a PDF of the paper titled QLoRA: Efficient Finetuning of Quantized LLMs, by Tim Dettmers and 3 other authors
+00048 View PDF
+00049 HTML (experimental)
+00050 TeX Source
+00051 view license
+00052 Additional Features
+00053 Audio Summary
+00054 Current browse context:
+00055 cs.LG
+00056 < prev
+00057 |
+00058 next >
+00059 new
+00060 |
+00061 recent
+00062 |
+00063 2023-05
+00064 Change to browse by:
+00065 cs
+00066 References & Citations
+00067 SciX
+00068 Google Scholar
+00069 Semantic Scholar
+00070 6 blog links
+00071 (
+00072 what is this?
+00073 )
+00074 export BibTeX citation
+00075 Loading...
+00076 BibTeX formatted citation
+00077 ×
+00078 loading...
+00079 Data provided by:
+00080 Bookmark
+00081 Bibliographic Tools
+00082 Bibliographic and Citation Tools
+00083 Bibliographic Explorer Toggle
+00084 Bibliographic Explorer
+00085 (
+00086 What is the Explorer?
+00087 )
+00088 Connected Papers Toggle
+00089 Connected Papers
+00090 (
+00091 What is Connected Papers?
+00092 )
+00093 Litmaps Toggle
+00094 Litmaps
+00095 (
+00096 What is Litmaps?
+00097 )
+00098 scite.ai Toggle
+00099 scite Smart Citations
+00100 (
+00101 What are Smart Citations?
+00102 )
+00103 Code, Data, Media
+00104 Code, Data and Media Associated with this Article
+00105 alphaXiv Toggle
+00106 alphaXiv
+00107 (
+00108 What is alphaXiv?
+00109 )
+00110 Links to Code Toggle
+00111 CatalyzeX Code Finder for Papers
+00112 (
+00113 What is CatalyzeX?
+00114 )
+00115 DagsHub Toggle
+00116 DagsHub
+00117 (
+00118 What is DagsHub?
+00119 )
+00120 GotitPub Toggle
+00121 Gotit.pub
+00122 (
+00123 What is GotitPub?
+00124 )
+00125 Huggingface Toggle
+00126 Hugging Face
+00127 (
+00128 What is Huggingface?
+00129 )
+00130 ScienceCast Toggle
+00131 ScienceCast
+00132 (
+00133 What is ScienceCast?
+00134 )
+00135 Demos
+00136 Demos
+00137 Replicate Toggle
+00138 Replicate
+00139 (
+00140 What is Replicate?
+00141 )
+00142 Spaces Toggle
+00143 Hugging Face Spaces
+00144 (
+00145 What is Spaces?
+00146 )
+00147 Spaces Toggle
+00148 TXYZ.AI
+00149 (
+00150 What is TXYZ.AI?
+00151 )
+00152 Related Papers
+00153 Recommenders and Search Tools
+00154 Link to Influence Flower
+00155 Influence Flower
+00156 (
+00157 What are Influence Flowers?
+00158 )
+00159 Core recommender toggle
+00160 CORE Recommender
+00161 (
+00162 What is CORE?
+00163 )
+00164 IArxiv recommender toggle
+00165 IArxiv Recommender
+00166 (
+00167 What is IArxiv?
+00168 )
+00169 Author
+00170 Venue
+00171 Institution
+00172 Topic
+00173 About arXivLabs
+00174 arXivLabs: experimental projects with community collaborators
+00175 arXivLabs is a framework that allows collaborators to develop and share new arXiv features directly on our website.
+00176 Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.
+00177 Have an idea for a project that will add value for arXiv's community?
+00178 Learn more about arXivLabs
+00179 .
+00180 Which authors of this paper are endorsers?
+00181 |
+00182 Disable MathJax
+00183 (
+00184 What is MathJax?
+00185 )

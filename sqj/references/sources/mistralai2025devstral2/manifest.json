@@ -1,0 +1,25 @@
+{
+  "key": "mistralai2025devstral2",
+  "captures": [
+    {
+      "requested_url": "https://mistral.ai/news/devstral-2-vibe-cli/",
+      "file": "release.html",
+      "retrieved_utc": "2026-11-27T13:34:20.326591+00:00",
+      "final_url": "https://mistral.ai/news/devstral-2-vibe-cli/",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "bytes": 186889,
+      "sha256": "5f1cb5aeea031c69928b51ae4eda0705ca8f7de4aa9be1d69eb4dbc15c16488e"
+    },
+    {
+      "requested_url": "https://huggingface.co/mistralai/Devstral-Small-2-24B-Instruct-2512/raw/main/README.md",
+      "file": "checkpoint.md",
+      "retrieved_utc": "2026-11-27T13:34:21.099346+00:00",
+      "final_url": "https://huggingface.co/mistralai/Devstral-Small-2-24B-Instruct-2512/raw/main/README.md",
+      "http_status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 61545,
+      "sha256": "e1aa7a24bc4845a11cf8defacd723a67fe5cc551ca9311e0276933d9176f55d7"
+    }
+  ]
+}

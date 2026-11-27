@@ -1,0 +1,9 @@
+stage,artifact,field,rows,unit,representation,provenance,hash_or_pointer
+task_spec,EvalPlus release,problem,563,task,prompt text,HumanEval+ 164 / Mbpp+ 378 currently cached,~/.cache/evalplus/*
+generation,dataset_base.json,code,6193,candidate,raw provider response (no normalization in generate_code),Phase 1 frozen 2026-09-08,0a85fdc4a0bc2730
+judging,judge/dataset_judge.jsonl,explanation,18579,candidate x judge,teacher sees labels+code+problem,Phase 2,na
+reference,dataset_base.json,levels,6193,candidate,EvalPlus oracle on normalized candidate,historical extractor (pre-fix),0a85fdc4a0bc2730
+split,sqj/revisao/a4_split_dump.json,code_sha/levels,3729,judgment slot,3 repeated detector calls per candidate,built from dataset_base,na
+detector_input,evaluation_results.jsonl,judge_response,74580,detector-candidate,raw code + problem,Phase 4 (2026-11-24),0983f945910550a5
+phase7_input,phase7*/classification_with_tools.jsonl,predicted_levels,24860,detector-candidate,raw code + problem + tool text,Phase 7,local+hosted separate
+phase6_input,phase6*/generation_with_tools.jsonl,rounds/final_code,13512,model-task,generated code + tool text,Phase 6 direct/agentic/hosted,3 files

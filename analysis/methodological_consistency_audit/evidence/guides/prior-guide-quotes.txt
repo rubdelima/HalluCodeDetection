@@ -1,0 +1,48 @@
+## Guide 12 (V05) lines 120-140
+
+**Why:** revise the final presentation to distinguish **all attempted runs** from **evaluable paired initial/final outcomes**, and to avoid claiming Pyright caused the observed improvement.
+
+Tasks:
+
+1. Verify counts by cohort, separately: **6,193 direct, 6,193 agentic, 1,126 hosted** attempted runs; identify missing/non-evaluable results, including **21 MBPP tasks** absent from the local cached reference set. Report all evaluable denominators per cohort, not one combined number.
+2. Reconcile the direct condition's reported **472 initially failing → correct** and **255 correct → failing**, net **+217**, as well as the corresponding **+3.64 pp** against the actual evaluable denominator (previously 5,962).
+3. Verify final outcomes, cycle counts, early stops, revisions after clean diagnostics and any identifiable model-level regressions (including the reported Gemma 3 4B net -97), using stored trajectories only.
+4. Confirm cluster unit and confidence interval implementation for direct, agentic, hosted comparisons; **corrected** statistical outputs must supersede the earlier superseded files. Check the relevant test-task count (held-out feedback 113, revision coverage approximately 542), bootstrap resampling definition, uncertainty and multiplicity.
+5. Clearly distinguish an observed **change under the whole iterative protocol** from the **causal effect of static feedback**. There is no no-tool iteration-only control. No claims about latency/tokens/cost unless those values are actually recorded.
+6. Check that the rule for timeout under the EvalPlus harness remains **30 seconds per launched execution process**, not per test case or per full suite, and that missing canonical inputs for timeouts are not invented.
+
+Deliver `V05-revision-and-uncertainty.md`, denominator audit and checked summary of revision transitions and intervals.
+
+### V06 — Independent claim-level and arithmetic check
+
+**Why:** the final writer must have one internally consistent source of truth.
+
+Independently recompute, by a different implementation or a clearly separate route, the core arithmetic for:
+
+- Standalone compilation and Pyright TP/FP/FN/TN, Precision, Recall, FPR.
+
+## Guide 13 lines 210-220
+**Question:** Does the tool-assisted iterative protocol make generated code more correct?
+
+Compare initial versus final **within each protocol**. Show correction and regression counts and task-clustered confidence intervals, with the direct/agentic/hosted denominators and 542-task scope. Highlight that positive net changes coexist with model-level regressions, especially the -97 direct result of `gemma3:4b`.
+
+Use a concrete successful revision and a concrete static-clean-yet-functionally-failing revision. The latter is important because the revisions receive no functional test feedback: eliminating visible static diagnostics need not satisfy the task specification.
+
+**Preferred synthesis:** The evaluated revision workflows yield positive net changes within their eligible cohorts, but regressions and residual functional defects remain. As the design lacks an iteration-only control, the contribution of static feedback cannot be isolated from the iterative process itself.
+
+**Do not write:** 'Pyright caused a 6.51 pp improvement', 'agentic is conclusively superior to direct', 'all failures were corrected by five iterations', or 'static-clean means correct'.
+
+### RQ3 answer paragraph
+
+## Guide 13 lines 280-290
+**Evidence:** `tables/V05-revision-cohorts.csv`, `tables/V05-transition-checks.csv`, and validated bootstrap output.
+
+Required columns: protocol, **evaluable** runs, task count, failing-to-correct, correct-to-failing, net change, task-clustered CI, and optional mean cycles. Distinguish attempted counts separately in a note. The model-specific negative case may appear in prose or a compact supplementary table.
+
+Do not compare direct/agentic/hosted as if they were controlled interventions on identical cohorts. Do not use their cycle counts to claim speed or inference-cost savings.
+
+### 6.5 Qualitative panel E
+
+**Evidence:** `tables/V04-case-audit.csv` and verified case Markdown files.
+
+Preferred format is **one concise case table** (task, observable defect, static evidence, model/revision transition, limitation), supported by at most one or two short code listings at points where the code makes the inference clear. A code listing that does not add insight beyond the case table is redundant. S4 and R3 are strong complements because they demonstrate different failure mechanisms.

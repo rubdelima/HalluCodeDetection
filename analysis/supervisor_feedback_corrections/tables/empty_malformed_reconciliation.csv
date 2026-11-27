@@ -1,0 +1,11 @@
+category,count,denominator,definition,source
+individual_empty_prediction,0,74580,stored predicted_levels is empty,canonical_rq1_rows.csv
+per_label_empty_aggregate,9,24860,all three individual sets nonempty but no label reaches 2/3,canonical_rq1_rows.csv
+whole_set_tie,19,24860,all three predicted sets distinct (modal set undefined),V01-pair-status.csv
+phase4_error_flagged,18,74580,error field truthy; predictions nonempty,data/results/evalplus/evaluation_results.jsonl
+phase4_inference_error_rows,18,74580,6 models x 3 indices (OOM/token repeat),same
+phase7_missing_response,6,24860,error truthy and empty prediction,same
+invalid_output,0,74580,canonical invalid_output flag,canonical_rq1_rows.csv
+parse_recovery,0,74580,canonical parse_recovery flag,canonical_rq1_rows.csv
+off_vocabulary_label,0,74580,canonical off_vocabulary flag,canonical_rq1_rows.csv
+correct_plus_error_contradiction,13,24860,candidate prediction contains correct and an error label,canonical_rq1_rows.csv

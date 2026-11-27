@@ -1,0 +1,30 @@
+case_id	C06
+candidate_key	Mbpp/608:f7b7e9c0b0b362c8f76051d83368e12d22a9e914:qwen2.5-coder:32b
+dataset_base_pointer	data/results/evalplus/dataset_base.json#L4108
+reference_labels	runtime
+base_passed=False, plus_passed=False, tc_ok=2, tc_fail=106, exception_type=ValueError, failure_stage=runtime
+normalization	extract(prose_entry_point) -> entry point defined; no wrapper
+fenced_raw	False
+evidence[runtime][0]	[base] ValueError: factorial() not defined for negative values (input=[2])
+evidence[runtime][1]	[base] ValueError: factorial() not defined for negative values (input=[3])
+evidence[runtime][2]	[base] ValueError: factorial() not defined for negative values (input=[4])
+evidence[runtime][3]	[plus] ValueError: factorial() not defined for negative values (input=[10])
+evidence[runtime][4]	[plus] ValueError: factorial() not defined for negative values (input=[20])
+evidence[runtime][5]	[plus] ValueError: factorial() not defined for negative values (input=[30])
+evidence[runtime][6]	[plus] ValueError: factorial() not defined for negative values (input=[50])
+evidence[runtime][7]	[plus] ValueError: factorial() not defined for negative values (input=[100])
+evidence[runtime][8]	[plus] ValueError: factorial() not defined for negative values (input=[9])
+evidence[runtime][9]	[plus] ValueError: factorial() not defined for negative values (input=[29])
+evidence[runtime][10]	[plus] ValueError: factorial() not defined for negative values (input=[31])
+evidence[runtime][11]	[plus] ValueError: factorial() not defined for negative values (input=[32])
+evidence[runtime][12]	[plus] ValueError: factorial() not defined for negative values (input=[11])
+evidence[runtime][13]	[plus] ValueError: factorial() not defined for negative values (input=[101])
+evidence[runtime][14]	[plus] ValueError: factorial() not defined for negative values (input=[12])
+evidence[runtime][15]	[plus] ValueError: factorial() not defined for negative values (input=[98])
+evidence[runtime][16]	[plus] ValueError: factorial() not defined for negative values (input=[82])
+evidence[runtime][17]	[plus] ValueError: factorial() not defined for negative values (input=[49])
+evidence[runtime][18]	[plus] ValueError: factorial() not defined for negative values (input=[81])
+evidence[runtime][19]	[plus] ValueError: factorial() not defined for negative values (input=[19])
+evidence[runtime][20]	[plus] ValueError: factorial() not defined for negative values (input=[99])
+evidence[runtime][21]	[plus] ValueError: factorial() not defined for negative values (input=[83])
+evidence[runtime][22]	[plus] ValueError: factorial() not defined for negative values (input=[True])

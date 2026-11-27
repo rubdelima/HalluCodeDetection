@@ -1,0 +1,342 @@
+{
+  "created_utc": "2026-11-27T14:31:09.314713+00:00",
+  "references": 36,
+  "references_confirmed_primary": 36,
+  "indexed_references": 26,
+  "official_web_references": 10,
+  "invalid_references": 0,
+  "pending_references": 0,
+  "citation_groups": 35,
+  "source_associations": 57,
+  "literal_source_quotes_verified": 36,
+  "independent_skeptic_confirmed": 36,
+  "raw_index_verdict_line": "PARTIAL-PASS: 26/36 verified, 0 errors, 6 warnings (0 checks skipped) — 3 MISSING_DOI, 2 CANONICAL_INSTANCE, 1 AUTHOR_LIST_DIFFERS, 1 ENTRY_TYPE_MISMATCH, 1 VENUE_MISMATCH",
+  "raw_index_summary": {
+    "total": 36,
+    "verified": 26,
+    "errors": 0,
+    "warnings_only": 6,
+    "warnings_by_flag": {
+      "MISSING_DOI": 3,
+      "CANONICAL_INSTANCE": 2,
+      "AUTHOR_LIST_DIFFERS": 1,
+      "ENTRY_TYPE_MISMATCH": 1,
+      "VENUE_MISMATCH": 1
+    },
+    "unresolved": 0,
+    "retracted": 0,
+    "canonical_instance": 6,
+    "low_relevance": 0,
+    "checks_skipped": 0
+  },
+  "raw_index_skipped_checks": [
+    "title fallback, citation counts & co-citation (Semantic Scholar)"
+  ],
+  "manuscript_modified": true,
+  "original_research_results_modified": false,
+  "ref_bib_sha256": "684093127b6b3146abdc5c3808f5d20200acde6c3bf54e1b42e0e988df31b613",
+  "group_verdicts": [
+    {
+      "occurrence": "C001",
+      "keys": [
+        "tian2025codehalu",
+        "liu2023evalplus"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C002",
+      "keys": [
+        "tong2024codejudge"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C003",
+      "keys": [
+        "jin2026reviewers",
+        "zhan2026judge"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C004",
+      "keys": [
+        "andriushchenko2026efficient"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C005",
+      "keys": [
+        "hsieh2023distilling"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C006",
+      "keys": [
+        "dolcetti2026feedback"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C007",
+      "keys": [
+        "chen2024selfdebug"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C008",
+      "keys": [
+        "liu2023evalplus",
+        "liu2024evalperf"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C009",
+      "keys": [
+        "liu2023evalplus",
+        "liu2024evalperf"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C010",
+      "keys": [
+        "tian2025codehalu",
+        "dou2026wrongcode",
+        "lee2025hallucination"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C011",
+      "keys": [
+        "liu2024evalperf",
+        "kowalczuk2027codetrans",
+        "patcas2026codequality",
+        "huang2024effibench"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C012",
+      "keys": [
+        "tong2024codejudge",
+        "jin2026reviewers",
+        "zhan2026judge"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C013",
+      "keys": [
+        "hu2022lora",
+        "dettmers2023qlora"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C014",
+      "keys": [
+        "akiba2019optuna"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C015",
+      "keys": [
+        "andriushchenko2026efficient"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C016",
+      "keys": [
+        "hsieh2023distilling"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C017",
+      "keys": [
+        "pythoncompile",
+        "microsoftpyright"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C018",
+      "keys": [
+        "dolcetti2026feedback"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C019",
+      "keys": [
+        "chen2024selfdebug"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C020",
+      "keys": [
+        "chen2021humaneval",
+        "austin2021mbpp",
+        "liu2023evalplus",
+        "liu2024evalperf"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C021",
+      "keys": [
+        "gemmateam2025gemma3",
+        "gemmateam2026gemma4"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C022",
+      "keys": [
+        "openai2025gptoss"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C023",
+      "keys": [
+        "rastogi2025devstral",
+        "mistralai2025devstral2"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C024",
+      "keys": [
+        "zai2026glm47flash"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C025",
+      "keys": [
+        "meta2026museglimmer"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C026",
+      "keys": [
+        "ornithteam2026ornith15"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C027",
+      "keys": [
+        "hui2024qwen25coder"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C028",
+      "keys": [
+        "qwenteam2026qwen38"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C029",
+      "keys": [
+        "qwenteam2025qwen3coder30b"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C030",
+      "keys": [
+        "deepseekai2026deepseekv41flash"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C031",
+      "keys": [
+        "xiaomimimo2026mimov26flash"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C032",
+      "keys": [
+        "giagnorio2026quantization"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C033",
+      "keys": [
+        "chen2021humaneval",
+        "austin2021mbpp",
+        "liu2023evalplus",
+        "liu2024evalperf"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C034",
+      "keys": [
+        "dettmers2023qlora",
+        "hu2022lora"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    },
+    {
+      "occurrence": "C035",
+      "keys": [
+        "akiba2019optuna"
+      ],
+      "verdict": "CONFIRMED_AS_GROUP",
+      "basis": "Independent final skeptical review; source roles and literal evidence are recorded per reference."
+    }
+  ]
+}

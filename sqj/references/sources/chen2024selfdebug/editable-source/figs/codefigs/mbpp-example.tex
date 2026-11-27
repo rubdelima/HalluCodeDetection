@@ -1,0 +1,36 @@
+\begin{figure}[h!]
+\begin{tcbitemize}[raster columns=2, raster equal height=rows,
+size=small]
+\tcbitem[title=Original Python code,colback=white]
+\begin{lstlisting}[style=plain]
+assert encode_list([1,1,2,3,4,4.3,5,1])==[[2, 1], [1, 2], [1, 3], [1, 4], [1, 4.3], [1, 5], [1, 1]
+
+Write a function to reflect the run-length encoding from a list.
+\end{lstlisting}
+\tcblower
+\begin{lstlisting}[style=python]
+def encode_list(nums):
+    res = []
+    for i in nums:
+        if i not in res:
+            res.append([nums.count(i),i])
+    return res
+\end{lstlisting}
+\tcbitem[title=Prediction after self-debugging,colback=white,colframe=green!50!black]
+\begin{lstlisting}[style=python]
+def encode_list(nums):
+  res = []
+  count = 1
+  for i in range(1, len(nums)):
+    if nums[i] == nums[i-1]:
+      count += 1
+    else:
+      res.append([count, nums[i-1]])
+      count = 1
+  res.append([count, nums[-1]])
+  return res
+\end{lstlisting}
+\end{tcbitemize}
+\caption{An example on MBPP where the prediction after \ours{} is very different from the initial code.}
+\label{fig:mbpp-ex}
+\end{figure}

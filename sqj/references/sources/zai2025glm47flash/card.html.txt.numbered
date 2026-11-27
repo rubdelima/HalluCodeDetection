@@ -1,0 +1,352 @@
+00001	zai-org/GLM-4.7-Flash · Hugging Face
+00002	Hugging Face
+00003	Search models, datasets, users... Ctrl K
+00004	Models
+00005	Datasets
+00006	Spaces
+00007	Buckets
+00008	Docs
+00009	Enterprise
+00010	Pricing
+00011	More
+00012	Website
+00013	Tasks
+00014	HuggingChat
+00015	Collections
+00016	Languages
+00017	Organizations
+00018	Community
+00019	Blog
+00020	Posts
+00021	Daily Papers
+00022	Hardware
+00023	Learn
+00024	Discord
+00025	Forum
+00026	GitHub
+00027	Solutions
+00028	Team & Enterprise
+00029	Hugging Face PRO
+00030	Enterprise Support
+00031	Inference Providers
+00032	Inference Endpoints
+00033	Storage Buckets
+00034	Log In
+00035	Sign Up
+00036	zai-org
+00037	/
+00038	GLM-4.7-Flash
+00039	Like 1.92k
+00040	Follow
+00041	Z.ai 23.9k
+00042	Text Generation
+00043	Transformers
+00044	Safetensors
+00045	English
+00046	Chinese
+00047	glm4_moe_lite
+00048	conversational
+00049	Eval Results
+00050	arxiv: 2508.06471
+00051	License: mit
+00052	Model card Files Files and versions
+00053	xet
+00054	Community
+00055	73
+00056	More actions
+00057	Deploy
+00058	Copy to bucket
+00059	Use this model
+00060	Instructions to use zai-org/GLM-4.7-Flash with libraries, inference providers, notebooks, and local apps. Follow these links to get started.
+00061	Libraries
+00062	Transformers
+00063	How to use zai-org/GLM-4.7-Flash with Transformers:
+00064	# Use a pipeline as a high-level helper
+00065	from transformers import pipeline
+00066	pipe = pipeline("text-generation", model="zai-org/GLM-4.7-Flash")
+00067	messages = [
+00068	{"role": "user", "content": "Who are you?"},
+00069	]
+00070	pipe(messages) # pip install -U transformers accelerate
+00071	# Load model directly
+00072	from transformers import AutoTokenizer, AutoModelForCausalLM
+00073	tokenizer = AutoTokenizer.from_pretrained("zai-org/GLM-4.7-Flash")
+00074	model = AutoModelForCausalLM.from_pretrained("zai-org/GLM-4.7-Flash", device_map="auto")
+00075	messages = [
+00076	{"role": "user", "content": "Who are you?"},
+00077	]
+00078	inputs = tokenizer.apply_chat_template(
+00079	messages,
+00080	add_generation_prompt=True,
+00081	tokenize=True,
+00082	return_dict=True,
+00083	return_tensors="pt",
+00084	).to(model.device)
+00085	outputs = model.generate(**inputs, max_new_tokens=256)
+00086	print(tokenizer.decode(outputs[0][inputs["input_ids"].shape[-1]:]))
+00087	Notebooks
+00088	Google Colab
+00089	Kaggle
+00090	AMD Developer Cloud
+00091	Local Apps Settings
+00092	vLLM
+00093	How to use zai-org/GLM-4.7-Flash with vLLM:
+00094	Install from pip and serve model # Install vLLM from pip:
+00095	pip install vllm
+00096	# Start the vLLM server:
+00097	vllm serve "zai-org/GLM-4.7-Flash"
+00098	# Call the server using curl (OpenAI-compatible API):
+00099	curl -X POST "http://localhost:8000/v1/chat/completions" \
+00100	-H "Content-Type: application/json" \
+00101	--data '{
+00102	"model": "zai-org/GLM-4.7-Flash",
+00103	"messages": [
+00104	{
+00105	"role": "user",
+00106	"content": "What is the capital of France?"
+00107	}
+00108	]
+00109	}'Use Docker docker model run hf.co/zai-org/GLM-4.7-Flash
+00110	SGLang
+00111	How to use zai-org/GLM-4.7-Flash with SGLang:
+00112	Install from pip and serve model # Install SGLang from pip:
+00113	pip install sglang
+00114	# Start the SGLang server:
+00115	python3 -m sglang.launch_server \
+00116	--model-path "zai-org/GLM-4.7-Flash" \
+00117	--host 0.0.0.0 \
+00118	--port 30000
+00119	# Call the server using curl (OpenAI-compatible API):
+00120	curl -X POST "http://localhost:30000/v1/chat/completions" \
+00121	-H "Content-Type: application/json" \
+00122	--data '{
+00123	"model": "zai-org/GLM-4.7-Flash",
+00124	"messages": [
+00125	{
+00126	"role": "user",
+00127	"content": "What is the capital of France?"
+00128	}
+00129	]
+00130	}'Use Docker images docker run --gpus all \
+00131	--shm-size 32g \
+00132	-p 30000:30000 \
+00133	-v ~/.cache/huggingface:/root/.cache/huggingface \
+00134	--env "HF_TOKEN=<secret>" \
+00135	--ipc=host \
+00136	lmsysorg/sglang:latest \
+00137	python3 -m sglang.launch_server \
+00138	--model-path "zai-org/GLM-4.7-Flash" \
+00139	--host 0.0.0.0 \
+00140	--port 30000
+00141	# Call the server using curl (OpenAI-compatible API):
+00142	curl -X POST "http://localhost:30000/v1/chat/completions" \
+00143	-H "Content-Type: application/json" \
+00144	--data '{
+00145	"model": "zai-org/GLM-4.7-Flash",
+00146	"messages": [
+00147	{
+00148	"role": "user",
+00149	"content": "What is the capital of France?"
+00150	}
+00151	]
+00152	}'
+00153	Docker Model Runner
+00154	How to use zai-org/GLM-4.7-Flash with Docker Model Runner:
+00155	docker model run hf.co/zai-org/GLM-4.7-Flash
+00156	Browse
+00157	Quantizations to use this model in llama.cpp, Ollama, LM Studio, or any compatible app.
+00158	GLM-4.7-Flash
+00159	Introduction
+00160	Performances on Benchmarks
+00161	Evaluation Parameters
+00162	Serve GLM-4.7-Flash Locally
+00163	vLLM
+00164	SGLang
+00165	transformers
+00166	vLLM
+00167	SGLang
+00168	Citation
+00169	GLM-4.7-Flash
+00170	👋 Join our Discord community.
+00171	📖 Check out the GLM-4.7 technical blog, technical report(GLM-4.5).
+00172	📍 Use GLM-4.7-Flash API services on Z.ai API Platform.
+00173	👉 One click to GLM-4.7.
+00174	Introduction
+00175	GLM-4.7-Flash is a 30B-A3B MoE model. As the strongest model in the 30B class, GLM-4.7-Flash offers a new option for lightweight deployment that balances performance and efficiency.
+00176	Performances on Benchmarks
+00177	Benchmark
+00178	GLM-4.7-Flash
+00179	Qwen3-30B-A3B-Thinking-2507
+00180	GPT-OSS-20B
+00181	AIME 25
+00182	91.6
+00183	85.0
+00184	91.7
+00185	GPQA
+00186	75.2
+00187	73.4
+00188	71.5
+00189	LCB v6
+00190	64.0
+00191	66.0
+00192	61.0
+00193	HLE
+00194	14.4
+00195	9.8
+00196	10.9
+00197	SWE-bench Verified
+00198	59.2
+00199	22.0
+00200	34.0
+00201	τ²-Bench
+00202	79.5
+00203	49.0
+00204	47.7
+00205	BrowseComp
+00206	42.8
+00207	2.29
+00208	28.3
+00209	Evaluation Parameters
+00210	Default Settings (Most Tasks)
+00211	temperature: 1.0
+00212	top-p: 0.95
+00213	max new tokens: 131072
+00214	For multi-turn agentic tasks (τ²-Bench and Terminal Bench 2), please turn on Preserved Thinking mode.
+00215	Terminal Bench, SWE Bench Verified
+00216	temperature: 0.7
+00217	top-p: 1.0
+00218	max new tokens: 16384
+00219	τ^2-Bench
+00220	Temperature: 0
+00221	Max new tokens: 16384
+00222	For τ^2-Bench evaluation, we added an additional prompt to the Retail and Telecom user interaction to avoid failure modes caused by users ending the interaction incorrectly. For the Airline domain, we applied the domain fixes as proposed in the Claude Opus 4.5 release report.
+00223	Serve GLM-4.7-Flash Locally
+00224	For local deployment, GLM-4.7-Flash supports inference frameworks including vLLM and SGLang. Comprehensive deployment
+00225	instructions are available in the official Github repository.
+00226	vLLM and SGLang only support GLM-4.7-Flash on their main branches.
+00227	vLLM
+00228	using pip (must use pypi.org as the index url):
+00229	pip install -U vllm --pre --index-url https://pypi.org/simple --extra-index-url https://wheels.vllm.ai/nightly
+00230	pip install git+https://github.com/huggingface/transformers.git
+00231	SGLang
+00232	Install the supported versions of SGLang and Transformers (using uv is recommended):
+00233	uv pip install sglang==0.3.2.dev9039+pr-17247.g90c446848 --extra-index-url https://sgl-project.github.io/whl/pr/
+00234	uv pip install git+https://github.com/huggingface/transformers.git@76732b4e7120808ff989edbd16401f61fa6a0afa
+00235	transformers
+00236	using with transformers as
+00237	pip install git+https://github.com/huggingface/transformers.git
+00238	and then run:
+00239	import torch
+00240	from transformers import AutoModelForCausalLM, AutoTokenizer
+00241	MODEL_PATH = "zai-org/GLM-4.7-Flash"
+00242	messages = [{"role": "user", "content": "hello"}]
+00243	tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
+00244	inputs = tokenizer.apply_chat_template(
+00245	messages,
+00246	tokenize=True,
+00247	add_generation_prompt=True,
+00248	return_dict=True,
+00249	return_tensors="pt",
+00250	)
+00251	model = AutoModelForCausalLM.from_pretrained(
+00252	pretrained_model_name_or_path=MODEL_PATH,
+00253	torch_dtype=torch.bfloat16,
+00254	device_map="auto",
+00255	)
+00256	inputs = inputs.to(model.device)
+00257	generated_ids = model.generate(**inputs, max_new_tokens=128, do_sample=False)
+00258	output_text = tokenizer.decode(generated_ids[0][inputs.input_ids.shape[1]:])
+00259	print(output_text)
+00260	vLLM
+00261	vllm serve zai-org/GLM-4.7-Flash \
+00262	--tensor-parallel-size 4 \
+00263	--speculative-config.method mtp \
+00264	--speculative-config.num_speculative_tokens 1 \
+00265	--tool-call-parser glm47 \
+00266	--reasoning-parser glm45 \
+00267	--enable-auto-tool-choice \
+00268	--served-model-name glm-4.7-flash
+00269	SGLang
+00270	python3 -m sglang.launch_server \
+00271	--model-path zai-org/GLM-4.7-Flash \
+00272	--tp-size 4 \
+00273	--tool-call-parser glm47 \
+00274	--reasoning-parser glm45 \
+00275	--speculative-algorithm EAGLE \
+00276	--speculative-num-steps 3 \
+00277	--speculative-eagle-topk 1 \
+00278	--speculative-num-draft-tokens 4 \
+00279	--mem-fraction-static 0.8 \
+00280	--served-model-name glm-4.7-flash \
+00281	--host 0.0.0.0 \
+00282	--port 8000
+00283	For Blackwell GPUs, include --attention-backend triton --speculative-draft-attention-backend triton in your SGLang launch command.
+00284	Citation
+00285	If you find our work useful in your research, please consider citing the following paper:
+00286	@misc{5team2025glm45agenticreasoningcoding,
+00287	title={GLM-4.5: Agentic, Reasoning, and Coding (ARC) Foundation Models},
+00288	author={GLM Team and Aohan Zeng and Xin Lv and Qinkai Zheng and Zhenyu Hou and Bin Chen and Chengxing Xie and Cunxiang Wang and Da Yin and Hao Zeng and Jiajie Zhang and Kedong Wang and Lucen Zhong and Mingdao Liu and Rui Lu and Shulin Cao and Xiaohan Zhang and Xuancheng Huang and Yao Wei and Yean Cheng and Yifan An and Yilin Niu and Yuanhao Wen and Yushi Bai and Zhengxiao Du and Zihan Wang and Zilin Zhu and Bohan Zhang and Bosi Wen and Bowen Wu and Bowen Xu and Can Huang and Casey Zhao and Changpeng Cai and Chao Yu and Chen Li and Chendi Ge and Chenghua Huang and Chenhui Zhang and Chenxi Xu and Chenzheng Zhu and Chuang Li and Congfeng Yin and Daoyan Lin and Dayong Yang and Dazhi Jiang and Ding Ai and Erle Zhu and Fei Wang and Gengzheng Pan and Guo Wang and Hailong Sun and Haitao Li and Haiyang Li and Haiyi Hu and Hanyu Zhang and Hao Peng and Hao Tai and Haoke Zhang and Haoran Wang and Haoyu Yang and He Liu and He Zhao and Hongwei Liu and Hongxi Yan and Huan Liu and Huilong Chen and Ji Li and Jiajing Zhao and Jiamin Ren and Jian Jiao and Jiani Zhao and Jianyang Yan and Jiaqi Wang and Jiayi Gui and Jiayue Zhao and Jie Liu and Jijie Li and Jing Li and Jing Lu and Jingsen Wang and Jingwei Yuan and Jingxuan Li and Jingzhao Du and Jinhua Du and Jinxin Liu and Junkai Zhi and Junli Gao and Ke Wang and Lekang Yang and Liang Xu and Lin Fan and Lindong Wu and Lintao Ding and Lu Wang and Man Zhang and Minghao Li and Minghuan Xu and Mingming Zhao and Mingshu Zhai and Pengfan Du and Qian Dong and Shangde Lei and Shangqing Tu and Shangtong Yang and Shaoyou Lu and Shijie Li and Shuang Li and Shuang-Li and Shuxun Yang and Sibo Yi and Tianshu Yu and Wei Tian and Weihan Wang and Wenbo Yu and Weng Lam Tam and Wenjie Liang and Wentao Liu and Xiao Wang and Xiaohan Jia and Xiaotao Gu and Xiaoying Ling and Xin Wang and Xing Fan and Xingru Pan and Xinyuan Zhang and Xinze Zhang and Xiuqing Fu and Xunkai Zhang and Yabo Xu and Yandong Wu and Yida Lu and Yidong Wang and Yilin Zhou and Yiming Pan and Ying Zhang and Yingli Wang and Yingru Li and Yinpei Su and Yipeng Geng and Yitong Zhu and Yongkun Yang and Yuhang Li and Yuhao Wu and Yujiang Li and Yunan Liu and Yunqing Wang and Yuntao Li and Yuxuan Zhang and Zezhen Liu and Zhen Yang and Zhengda Zhou and Zhongpei Qiao and Zhuoer Feng and Zhuorui Liu and Zichen Zhang and Zihan Wang and Zijun Yao and Zikang Wang and Ziqiang Liu and Ziwei Chai and Zixuan Li and Zuodong Zhao and Wenguang Chen and Jidong Zhai and Bin Xu and Minlie Huang and Hongning Wang and Juanzi Li and Yuxiao Dong and Jie Tang},
+00289	year={2025},
+00290	eprint={2508.06471},
+00291	archivePrefix={arXiv},
+00292	primaryClass={cs.CL},
+00293	url={https://arxiv.org/abs/2508.06471},
+00294	}
+00295	Downloads last month 1,026,062
+00296	Safetensors
+00297	Model size
+00298	31B params
+00299	Tensor type
+00300	BF16
+00301	·
+00302	F32
+00303	·
+00304	Chat template
+00305	Files info
+00306	Inference Providers NEW
+00307	Text Generation
+00308	This model isn't deployed by any Inference Provider. 🙋 Ask for provider support
+00309	Model tree for zai-org/GLM-4.7-Flash
+00310	Adapters
+00311	22 models
+00312	Finetunes
+00313	87 models
+00314	Quantizations
+00315	118 models
+00316	Spaces using zai-org/GLM-4.7-Flash 100
+00317	💥
+00318	pliny-the-prompter/obliteratus
+00319	📈
+00320	ginigen-ai/smol-worldcup
+00321	🔍
+00322	Sdm0/opencodereview
+00323	🎯
+00324	quaedra/best-local-llm-for-your-gpu
+00325	🏆
+00326	akhaliq/anycoder
+00327	🟩
+00328	embedl/hfviewer
+00329	🌌
+00330	hfmlsoc/different-flops
+00331	😻
+00332	SpyC0der77/zai-org-GLM-4.7-Flash
+00333	+ 95 Spaces + 92 Spaces
+00334	Collection including zai-org/GLM-4.7-Flash
+00335	GLM-4.7
+00336	Collection
+00337	3 items • Updated Jan 19 • 73
+00338	Paper for zai-org/GLM-4.7-Flash
+00339	GLM-4.5: Agentic, Reasoning, and Coding (ARC) Foundation Models
+00340	Paper • 2508.06471 • Published Aug 8, 2025 • 219
+00341	Evaluation results
+00342	Idavidrein/gpqa · Diamond View evaluation results leaderboard
+00343	75.2
+00344	SWE-bench/SWE-bench_Verified · Swe Bench Resolved View evaluation results leaderboard
+00345	59.2
+00346	cais/hle · Hle View evaluation results
+00347	14.4
+00348	System theme
+00349	Company
+00350	TOS Privacy About Careers
+00351	Website
+00352	Models Datasets Spaces Pricing Docs

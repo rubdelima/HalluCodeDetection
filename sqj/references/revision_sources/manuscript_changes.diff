@@ -1,0 +1,349 @@
+--- before/main.tex
++++ after/main.tex
+@@ -30,7 +30,7 @@
+ \hypersetup{hidelinks}
+ % APA-style abbreviated citations from the first mention. Add new multi-author
+ % references here when extending refs.bib. Bibliography names remain unchanged.
+-\AtBeginDocument{\shortcites{liu2023evalplus,tian2025codehalu,dou2026wrongcode,lee2025hallucination,liu2024evalperf,kowalczuk2027codetrans,zhan2026judge,andriushchenko2026efficient,hsieh2023distilling,dolcetti2026feedback,chen2024selfdebug,huang2024effibench,rastogi2025devstral,gemmateam2025gemma3,gemmateam2026gemma4,openai2025gptoss,hui2024qwen25coder,yang2025qwen3,hu2022lora,dettmers2023qlora,akiba2019optuna,chen2021humaneval,austin2021mbpp,giagnorio2026quantization}}
++\AtBeginDocument{\shortcites{liu2023evalplus,tian2025codehalu,dou2026wrongcode,lee2025hallucination,liu2024evalperf,kowalczuk2027codetrans,zhan2026judge,andriushchenko2026efficient,hsieh2023distilling,dolcetti2026feedback,chen2024selfdebug,huang2024effibench,rastogi2025devstral,gemmateam2025gemma3,gemmateam2026gemma4,openai2025gptoss,hui2024qwen25coder,qwenteam2026qwen38,hu2022lora,dettmers2023qlora,akiba2019optuna,chen2021humaneval,austin2021mbpp,giagnorio2026quantization}}
+ 
+ \begin{document}
+ 
+--- before/sections/00_introduction.tex
++++ after/sections/00_introduction.tex
+@@ -56,7 +56,7 @@
+ \end{itemize}
+ 
+ EvalPlus supplies 563 Python tasks from HumanEval+ and MBPP+ with executable
+-reference tests \citep{liu2023evalplus}; detector comparisons use 1,243
++reference tests \citep{liu2023evalplus,liu2024evalperf}; detector comparisons use 1,243
+ candidates from a task-held-out subset of 113 tasks. Each judgment assigns a
+ set of four labels (Syntax, Runtime, Functional, Correct), where Correct means
+ the candidate passed the available tests rather than that it holds for every
+--- before/sections/01_background_related_work.tex
++++ after/sections/01_background_related_work.tex
+@@ -6,14 +6,14 @@
+ 
+ \subsection{Code Failure Detection and Execution-Based Validation}\label{sec:bg-validation}
+ 
+-Generated code is usually judged by executing it. EvalPlus augments HumanEval
++Execution-based benchmarks judge generated code against finite tests. EvalPlus augments HumanEval
+ and MBPP with additional tests and reports pass or fail per candidate
+-\citep{liu2023evalplus}, and execution-derived outcomes have become the
+-reference for studying hallucinated or incorrect code
++\citep{liu2023evalplus,liu2024evalperf}, and execution-derived outcomes are used
++to study hallucinated or incorrect code
+ \citep{tian2025codehalu,dou2026wrongcode,lee2025hallucination}. Execution is
+ also the basis of performance and quality studies of generated programs
+-\citep{liu2024evalperf,kowalczuk2027codetrans,patcas2026codequality,
+-huang2024effibench}. The reference is finite: it records whether a candidate
++\citep{liu2024evalperf,kowalczuk2027codetrans,patcas2026codequality,huang2024effibench}.
++The reference is finite: it records whether a candidate
+ passed the available tests, not whether it is correct for every input.
+ 
+ A pre-test validator is a different instrument. It sees the specification and
+@@ -22,8 +22,8 @@
+ can disagree. A detector may alert on a failing program while naming the wrong
+ category, or stay silent on a program that fails a test it never saw. Work on
+ LLM code review and judgment shows that models can reason about code but are
+-sensitive to presentation and may over-reject \citep{tong2024codejudge,
+-jin2026reviewers,zhan2026judge}. We therefore report exact-set agreement,
++sensitive to presentation and may over-reject
++\citep{tong2024codejudge,jin2026reviewers,zhan2026judge}. We therefore report exact-set agreement,
+ binary interception, category recall, and unsupported alerts separately rather
+ than collapsing them.
+ 
+@@ -47,9 +47,9 @@
+ 
+ Compilation and type checking provide deterministic, partial evidence about
+ source text \citep{pythoncompile,microsoftpyright}. Compilation answers a
+-grammar and import-level question; a type checker reports possible faults
++compilability question; a type checker reports possible faults
+ without observing execution. Static analysis has been combined with model
+-judgment and repair in agentic workflows \citep{dolcetti2026feedback}, and
++judgment and repair in iterative workflows \citep{dolcetti2026feedback}, and
+ execution feedback can improve self-debugging \citep{chen2024selfdebug}. The
+ evidence is incomplete in a specific way: a clean static report does not
+ establish functional correctness, and a warning may be unsupported by the
+--- before/sections/02_methodology.tex
++++ after/sections/02_methodology.tex
+@@ -7,7 +7,7 @@
+ \subsection{Research Design and Benchmark}\label{sec:design-benchmark}
+ 
+ The study uses EvalPlus tasks from HumanEval+ and MBPP+
+-\citep{chen2021humaneval,austin2021mbpp,liu2023evalplus}. The corpus contains
++\citep{chen2021humaneval,austin2021mbpp,liu2023evalplus,liu2024evalperf}. The corpus contains
+ 6,193 execution-verified candidates from 11 local generators and 563 tasks.
+ A deterministic, task-grouped split assigns whole tasks to training,
+ validation, and test; the test side has 113 tasks and 1,243 unique candidates
+--- before/sections/03_experimental_setup.tex
++++ after/sections/03_experimental_setup.tex
+@@ -16,8 +16,9 @@
+ 
+ \begin{table}[htbp]
+ \centering
+-\caption{Models and roles. Sizes are total parameter counts reported by the
+-model sources; E2B and E4B are checkpoint designations.}
++\caption{Models and roles. Sizes are nominal or approximate parameter counts
++reported by the model sources; E2B and E4B are checkpoint designations.
++DeepSeek's 552B denotes backbone parameters.}
+ \label{tab:models}
+ \footnotesize
+ \setlength{\tabcolsep}{2pt}
+@@ -64,12 +65,13 @@
+ Gemma 4 \citep{gemmateam2025gemma3,gemmateam2026gemma4}, GPT-OSS
+ \citep{openai2025gptoss}, Devstral
+ \citep{rastogi2025devstral,mistralai2025devstral2}, GLM 4.7 Flash
+-\citep{zai2025glm47flash}, Muse Glimmer \citep{meta2026museglimmer}, Ornith 1.5
+-\citep{ornithteam2026ornith15}, Qwen 2.5 Coder \citep{hui2024qwen25coder}, Qwen 3
+-\citep{yang2025qwen3}, Qwen 3 Coder \citep{qwenteam2025qwen3coder}, DeepSeek
++\citep{zai2026glm47flash}, Muse Glimmer \citep{meta2026museglimmer}, Ornith 1.5
++\citep{ornithteam2026ornith15}, Qwen 2.5 Coder \citep{hui2024qwen25coder},
++Qwen 3.8 27B \citep{qwenteam2026qwen38}, Qwen 3 Coder 30B
++\citep{qwenteam2025qwen3coder30b}, DeepSeek
+ V4.1 Flash \citep{deepseekai2026deepseekv41flash}, and MiMo V2.6 Flash
+-\citep{xiaomimimo2026mimov26flash}. Qwen 3.8 27B is identified by the stored
+-evaluation records; no checkpoint-specific public card is asserted.
++\citep{xiaomimimo2026mimov26flash}. The MiMo reference describes the public
++Flash-RL model card; inference used the provider alias \texttt{mimo-v2.6-flash}.
+ 
+ Local models used 4-bit quantized weights, a setting evaluated for code
+ generation in prior work \citep{giagnorio2026quantization}. Gemma base and
+@@ -90,7 +92,7 @@
+ \subsection{Dataset Construction and Detection}\label{sec:generation}
+ 
+ Generation used HumanEval+ and MBPP+ task specifications
+-\citep{chen2021humaneval,austin2021mbpp}. HumanEval+ prompts supplied the
++\citep{chen2021humaneval,austin2021mbpp,liu2023evalplus,liu2024evalperf}. HumanEval+ prompts supplied the
+ target signature and requested the body; MBPP+ requested a complete function.
+ A system instruction asked for Python code without explanations, tests, or
+ usage examples. Responses were stored as delivered. The oracle recovered a
+--- before/refs.bib
++++ after/refs.bib
+@@ -9,10 +9,10 @@
+   url       = {\url{https://doi.org/10.52202/075280-0943}},
+ }
+ 
+-@inproceedings{tian2025codehalu,
++@article{tian2025codehalu,
+   author    = {Tian, Yuchen and Yan, Weixiang and Yang, Qian and Zhao, Xuandong and Chen, Qian and Wang, Wen and Luo, Ziyang and Ma, Lei and Song, Dawn},
+   title     = {{CodeHalu}: Investigating Code Hallucinations in {LLMs} via Execution-Based Verification},
+-  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
++  journal   = {Proceedings of the AAAI Conference on Artificial Intelligence},
+   volume    = {39},
+   number    = {24},
+   pages     = {25300--25308},
+@@ -139,7 +139,7 @@
+ }
+ 
+ @inproceedings{chen2024selfdebug,
+-  author    = {Chen, Xinyun and Lin, Maxwell and Schaerli, Nathanael and Zhou, Denny},
++  author    = {Chen, Xinyun and Lin, Maxwell and Sch{\"a}rli, Nathanael and Zhou, Denny},
+   title     = {Teaching Large Language Models to Self-Debug},
+   booktitle = {International Conference on Learning Representations ({ICLR})},
+   year      = {2024},
+@@ -171,11 +171,11 @@
+ 
+ @misc{rastogi2025devstral,
+   title         = {{Devstral}: Fine-tuning Language Models for Coding Agent Applications},
+-  author        = {Rastogi, Abhinav and Yang, Adam and Jiang, Albert Q. and Liu, Alexander H. and Sablayrolles, Alexandre and others},
++  author        = {Abhinav Rastogi and Adam Yang and Albert Q. Jiang and Alexander H. Liu and Alexandre Sablayrolles and Amélie Héliou and Amélie Martin and Anmol Agarwal and Andy Ehrenberg and Andy Lo and Antoine Roux and Arthur Darcet and Arthur Mensch and Baptiste Bout and Baptiste Rozière and Baudouin De Monicault and Chris Bamford and Christian Wallenwein and Christophe Renaudin and Clémence Lanfranchi and Clément Denoix and Corentin Barreau and Darius Dabert Devon Mizelle and Diego de las Casas and Elliot Chane-Sane and Emilien Fugier and Emma Bou Hanna and Gabrielle Berrada and Gauthier Delerce and Gauthier Guinet and Georgii Novikov and Graham Neubig and Guillaume Lample and Guillaume Martin and Himanshu Jaju and Jan Ludziejewski and Jason Rute and Jean-Malo Delignon and JeanHadrien Chabran and Joachim Studnia and Joep Barmentlo and Jonas Amar and Josselin Somerville Roberts and Julien Denize and Karan Saxena and Karmesh Yadav and Kartik Khandelwal and Khyathi Raghavi Chandu and Kush Jain and Lélio Renard Lavaud and Léonard Blier and Lingxiao Zhao and Louis Martin and Lucile Saulnier and Luyu Gao and Marie Pellat and Mathilde Guillaumin and Mathis Felardos and Matthieu Dinot and Maxime Darrin and Maximilian Augustin and Mickaël Seznec and Neha Gupta and Nikhil Raghuraman and Olivier Duchenne and Patricia Wang and Patrick von Platen and Patryk Saffer and Paul Jacob and Paul Wambergue and Paula Kurylowicz and Philomène Chagniot and Pierre Stock and Pravesh Agrawal and Rémi Delacourt and Roman Soletskyi and Romain Sauvestre and Sagar Vaze and Sanchit Gandhi and Sandeep Subramanian and Shashwat Dalal and Siddharth Gandhi and Soham Ghosh and Srijan Mishra and Sumukh Aithal and Szymon Antoniak and Teven Le Scao and Thibaut Lavril and Thibault Schueller and Thomas Foubert and Thomas Robert and Thomas Wang and Timothée Lacroix and Tom Bewley and Valeriia Nemychnikova and Victor Paltz and Virgile Richard and Wen-Ding Li and William Marshall and Xingyao Wang and Xuanyu Zhang and Yihan Wan and Yunhao Tang},
+   year          = {2025},
+   eprint        = {2509.25193},
+   archiveprefix = {arXiv},
+-  primaryclass  = {cs.CL},
++  primaryclass  = {cs.SE},
+   doi           = {10.48550/arXiv.2509.25193},
+   url       = {\url{https://doi.org/10.48550/arXiv.2509.25193}},
+ }
+@@ -186,20 +186,22 @@
+   year         = {2025},
+   month        = dec,
+   howpublished = {Official model release},
+-  url          = {\url{https://mistral.ai/news/devstral-2-vibe-cli/}}
+-}
+-
+-@misc{zai2025glm47flash,
++  url          = {\url{https://mistral.ai/news/devstral-2-vibe-cli/}},
++  note         = {Accessed 27 November 2026}
++}
++
++@misc{zai2026glm47flash,
+   title        = {{GLM-4.7-Flash} Model Card},
+   author       = {{Z.ai}},
+-  year         = {2025},
++  year         = {2026},
+   howpublished = {Hugging Face model card},
+-  url          = {\url{https://huggingface.co/zai-org/GLM-4.7-Flash}}
++  url          = {\url{https://huggingface.co/zai-org/GLM-4.7-Flash}},
++  note         = {Accessed 27 November 2026}
+ }
+ 
+ @misc{gemmateam2025gemma3,
+   title         = {{Gemma 3 Technical Report}},
+-  author        = {{Gemma Team} and Kamath, Aishwarya and Ferret, Johan and Pathak, Shreya and Vieillard, Nino and Merhej, Ramona and others},
++  author        = {{Gemma Team} and Aishwarya Kamath and Johan Ferret and Shreya Pathak and Nino Vieillard and Ramona Merhej and Sarah Perrin and Tatiana Matejovicova and Alexandre Ramé and Morgane Rivière and Louis Rouillard and Thomas Mesnard and Geoffrey Cideron and Jean-bastien Grill and Sabela Ramos and Edouard Yvinec and Michelle Casbon and Etienne Pot and Ivo Penchev and Gaël Liu and Francesco Visin and Kathleen Kenealy and Lucas Beyer and Xiaohai Zhai and Anton Tsitsulin and Robert Busa-Fekete and Alex Feng and Noveen Sachdeva and Benjamin Coleman and Yi Gao and Basil Mustafa and Iain Barr and Emilio Parisotto and David Tian and Matan Eyal and Colin Cherry and Jan-Thorsten Peter and Danila Sinopalnikov and Surya Bhupatiraju and Rishabh Agarwal and Mehran Kazemi and Dan Malkin and Ravin Kumar and David Vilar and Idan Brusilovsky and Jiaming Luo and Andreas Steiner and Abe Friesen and Abhanshu Sharma and Abheesht Sharma and Adi Mayrav Gilady and Adrian Goedeckemeyer and Alaa Saade and Alex Feng and Alexander Kolesnikov and Alexei Bendebury and Alvin Abdagic and Amit Vadi and András György and André Susano Pinto and Anil Das and Ankur Bapna and Antoine Miech and Antoine Yang and Antonia Paterson and Ashish Shenoy and Ayan Chakrabarti and Bilal Piot and Bo Wu and Bobak Shahriari and Bryce Petrini and Charlie Chen and Charline Le Lan and Christopher A. Choquette-Choo and CJ Carey and Cormac Brick and Daniel Deutsch and Danielle Eisenbud and Dee Cattle and Derek Cheng and Dimitris Paparas and Divyashree Shivakumar Sreepathihalli and Doug Reid and Dustin Tran and Dustin Zelle and Eric Noland and Erwin Huizenga and Eugene Kharitonov and Frederick Liu and Gagik Amirkhanyan and Glenn Cameron and Hadi Hashemi and Hanna Klimczak-Plucińska and Harman Singh and Harsh Mehta and Harshal Tushar Lehri and Hussein Hazimeh and Ian Ballantyne and Idan Szpektor and Ivan Nardini and Jean Pouget-Abadie and Jetha Chan and Joe Stanton and John Wieting and Jonathan Lai and Jordi Orbay and Joseph Fernandez and Josh Newlan and Ju-yeong Ji and Jyotinder Singh and Kat Black and Kathy Yu and Kevin Hui and Kiran Vodrahalli and Klaus Greff and Linhai Qiu and Marcella Valentine and Marina Coelho and Marvin Ritter and Matt Hoffman and Matthew Watson and Mayank Chaturvedi and Michael Moynihan and Min Ma and Nabila Babar and Natasha Noy and Nathan Byrd and Nick Roy and Nikola Momchev and Nilay Chauhan and Noveen Sachdeva and Oskar Bunyan and Pankil Botarda and Paul Caron and Paul Kishan Rubenstein and Phil Culliton and Philipp Schmid and Pier Giuseppe Sessa and Pingmei Xu and Piotr Stanczyk and Pouya Tafti and Rakesh Shivanna and Renjie Wu and Renke Pan and Reza Rokni and Rob Willoughby and Rohith Vallu and Ryan Mullins and Sammy Jerome and Sara Smoot and Sertan Girgin and Shariq Iqbal and Shashir Reddy and Shruti Sheth and Siim Põder and Sijal Bhatnagar and Sindhu Raghuram Panyam and Sivan Eiger and Susan Zhang and Tianqi Liu and Trevor Yacovone and Tyler Liechty and Uday Kalra and Utku Evci and Vedant Misra and Vincent Roseberry and Vlad Feinberg and Vlad Kolesnikov and Woohyun Han and Woosuk Kwon and Xi Chen and Yinlam Chow and Yuvein Zhu and Zichuan Wei and Zoltan Egyed and Victor Cotruta and Minh Giang and Phoebe Kirk and Anand Rao and Kat Black and Nabila Babar and Jessica Lo and Erica Moreira and Luiz Gustavo Martins and Omar Sanseviero and Lucas Gonzalez and Zach Gleicher and Tris Warkentin and Vahab Mirrokni and Evan Senter and Eli Collins and Joelle Barral and Zoubin Ghahramani and Raia Hadsell and Yossi Matias and D. Sculley and Slav Petrov and Noah Fiedel and Noam Shazeer and Oriol Vinyals and Jeff Dean and Demis Hassabis and Koray Kavukcuoglu and Clement Farabet and Elena Buchatskaya and Jean-Baptiste Alayrac and Rohan Anil and Dmitry and Lepikhin and Sebastian Borgeaud and Olivier Bachem and Armand Joulin and Alek Andreev and Cassidy Hardin and Robert Dadashi and Léonard Hussenot},
+   year          = {2025},
+   eprint        = {2503.19786},
+   archiveprefix = {arXiv},
+@@ -210,7 +212,7 @@
+ 
+ @misc{gemmateam2026gemma4,
+   title         = {{Gemma 4 Technical Report}},
+-  author        = {{Gemma Team} and El Abd, Sherif and Aggarwal, Vaibhav and Algayres, Robin and Andreev, Alek and Bachem, Olivier and others},
++  author        = {{Gemma Team} and Sherif El Abd and Vaibhav Aggarwal and Robin Algayres and Alek Andreev and Olivier Bachem and Ian Ballantyne and Cormac Brick and Victor Cărbune and Michelle Casbon and Mayank Chaturvedi and Aditya Chawla and Victor Cotruta and Alice Coucke and Phil Culliton and Robert Dadashi and Lucas Dixon and Mohamed Elhawaty and Utku Evci and Clément Farabet and Johan Ferret and Filippo Galgani and Sertan Girgin and Jean-Bastien Grill and Maarten Grootendorst and Jiaxian Guo and Cassidy Hardin and Yanzhang He and Steven M. Hernandez and Omri Homburger and Léonard Hussenot and Juyeong Ji and Armand Joulin and Aishwarya Kamath and Parnian Kassraie and Olivier Lacombe and Preethi Lahoti and Gaël Liu and Gus Martins and Luciano Martins and Tatiana Matejovicova and Ramona Merhej and Nikola Momchev and Sneha Mondal and Ryan Mullins and Sindhu Raghuram Panyam and Shreya Pathak and Sarah Perrin and André Susano Pinto and Etienne Pot and Angéline Pouget and Alexandre Ramé and Sabela Ramos and Douglas Reid and David Rim and Morgane Rivière and Karsten Roth and Louis Rouillard and Omar Sanseviero and Pier Giuseppe Sessa and Shane Settle and Danila Sinopalnikov and Sara Smoot and Piotr Stanczyk and Andreas Steiner and Lawrence Stewart and Ilya Tolstikhin and Michael Tschannen and Anton Tsitsulin and Nino Vieillard and Renjie Wu and Pingmei Xu and Haichuan Yang and Edouard Yvinec and Biao Zhang and Li Zhang and Joe Zou and Nicolas Aagnes and Abdelrahman Abdelhamed and Jakub Adamek and Shivani Agrawal and Shubham Agrawal and Ibrahim Alabdulmohsin and Jean Baptiste Alayrac and Uri Alon and Chandramouli Amarnath and Ankesh Anand and Chrysovalantis Anastasiou and Setareh Ariafar and François-Xavier Aubet and Kyriakos Axiotis and Federico Barbero and Joelle Barral and Alexei Bendebury and Urs Bergmann and Stanley Bileschi and Kat Black and Mathieu Blondel and Sebastian Borgeaud and Arthur Bražinskas and Ryan Burnell and Robert Busa-Fekete and Mu Cai and Daniele Calandriello and Glenn Cameron and Charlotte Caucheteux and Rahma Chaabouni and Garima Chadha and Jetha Chan and Blake Jianhang Chen and Jesse Chen and Lin Chen and Xu Chen and Derek Cheng and Tzu-hsiang Chien and Nikolai Chinaev and Yi Chou and Zhaohui Chu and Benjamin Coleman and Pooja Consul and Sam Conway-Rahman and Scott Crowell and Dylan Cutler and Vivek Dani and Samira Daruki and Anil Das and Daniel Deutsch and Nishanth Dikkala and Li Ding and Qiuhan Ding and Shenil Dodhia and Konstantin Donhauser and Tulsee Doshi and Anca Dragan and Alex Druinsky and Sahil Dua and Zoltan Egyed and Danielle Eisenbud and Daniel Eppens and Cindy Fan and Bahare Fatemi and Yassir Fathullah and Vlad Feinberg and Milen Ferev and Sebastian Flennerhag and Takumi Fujimoto and João Gabriel Oliveira and Isaac Galatzer-Levy and João Gante and Simon Geisler and Soham Ghosal and Antonious M. Girgis and Tamara von Glehn and Alec Go and Alhaad Gokhale and Alex Grills and Yiming Gu and Mayank Gupta and Pramod Gupta and Guru Guruganesh and Raia Hadsell and Hamza Harkous and Jitendra Harlalka and Demis Hassabis and Anja Hauth and Joe Heyward and Arian Hosseini and Chih-Yang Hsia and I-Hung Hsu and Xiaopeng Huang and Yangsibo Huang and Kevin Hui and Adrian Hutter and Te I and Fotis Iliopoulos and Advait Jain and Ganesh Jawahar and Ziwei Ji and Qilin Jin and Melvin Johnson and Kandarp Joshi and Arun Kandoor and Wang-Cheng Kang and Koray Kavukcuoglu and Mehran Kazemi and Kathleen Kenealy and Amr Khalifa and Phoebe Kirk and Ivan Korotkov and Suraj Kothawade and Vitaly Kovalev and Neel Kovelamudi and Adam Kraft and Ravin Kumar and Vivek Kumar and Harish Kuppam and Justin Lannin and Chen-Yu Lee and Seungji Lee and Dmitry Lepikhin and Alon Levkovitch and Dongdong Li and Qiujia Li and Valentin Liévin and Ethan Lin and Ziqian Lin and Casper Liu and Tianlin Liu and Tianqi Liu and Xin Liu and Ivan Lobov and Mayank Lunayach and Min Ma and Gagan Madan and Andrii Maksai and Eric Malmi and Michal Matuszak and Daniel McDuff and Gaurav Menghani and Maciej Mikuła and Daniil Mirylenka and Karolis Misiunas and Vedant Misra and Andreea Mitran and Kareem Mohamed and Maksim Mukha and Eric Noland and James O'Donnell and Brendan O'Donoghue and Kate Olszewska and Bernett Orlando and Wanqiong Pan and Rina Panigrahy and Unnati Parekh and Nicolas Perez-Nieves and Chunjong Park and Eric Paskie and Liqian Peng and Bryce Petrini and Slav Petrov and Jonas Pfeiffer and Bilal Piot and Martyna Plomecka and Siim Poder and Octavio Ponce and Arijit Pramanik and David Racz and Anish Rajan and Michelle Ramanovich and Anand Rao and Marvin Ritter and Vitor Rodrigues and Evan Rosen and Mikołaj Rybiński and Noveen Sachdeva and Michaël E. Sander and Rohit Sathyanarayana and Sagar Savla and Samuel Schmidgall and Tal Schuster and George Scrivener and Benoit Seguin and Andrew Sellergren and Aliaksei Severyn and Izhak Shafran and Dhruv Shah and Bobak Shahriari and Yuan Shangguan and Ashish Shenoy and Pradeep Shenoy and Rakesh Shivanna and Pauline Sho and Lucas Spangher and Wojciech Stokowiec and Tim Strother and Yao Su and Yinghao Sun and Mukund Sundararajan and Andrea Tacchetti and Mor Hazan Taege and Pouya Tafti and Jean Tarbouriech and Chetan Tekur and Shantanu Thakoor and Rahul Thapa and Madeleine Traverse and Lenart Treven and Tao Tu and Chien Te Tung and Çağlar Ünlü and Petar Veličković and Malini Pooni Venkat and Sagar Gubbi Venkatesh and Vidya Venkiteswaran and Francesco Visin and Alex Vitvitskyi and Kiran Vodrahalli and Weiyi Wang and Xin Wang and Tris Warkentin and Jan Wassenberg and John Wieting and Cindy Wu and Lechao Xiao and Hao Xu and Yuhui Xu and Fuzhao Xue and Arun Yadav and Jun Yan and Antoine Yang and Lin Yang and Ming-Hsuan Yang and Ziyu Ying and Jae Hyeon Yoo and Morteza Zadimoghaddam and Sajjad Zafar and Fred Zhang and Jiageng Zhang and Jianyi Zhang and Xiaofan Zhang and Chao Zhao and David Zhou and Chen Zou},
+   year          = {2026},
+   eprint        = {2607.02770},
+   archiveprefix = {arXiv},
+@@ -221,7 +223,7 @@
+ 
+ @misc{openai2025gptoss,
+   title         = {{gpt-oss-120b} \,\& {gpt-oss-20b} Model Card},
+-  author        = {{OpenAI} and Agarwal, Sandhini and Ahmad, Lama and Ai, Jason and Altman, Sam and Applebaum, Andy and others},
++  author        = {{OpenAI} and Sandhini Agarwal and Lama Ahmad and Jason Ai and Sam Altman and Andy Applebaum and Edwin Arbus and Rahul K. Arora and Yu Bai and Bowen Baker and Haiming Bao and Boaz Barak and Ally Bennett and Tyler Bertao and Nivedita Brett and Eugene Brevdo and Greg Brockman and Sebastien Bubeck and Che Chang and Kai Chen and Mark Chen and Enoch Cheung and Aidan Clark and Dan Cook and Marat Dukhan and Casey Dvorak and Kevin Fives and Vlad Fomenko and Timur Garipov and Kristian Georgiev and Mia Glaese and Tarun Gogineni and Adam Goucher and Lukas Gross and Katia Gil Guzman and John Hallman and Jackie Hehir and Johannes Heidecke and Alec Helyar and Haitang Hu and Romain Huet and Jacob Huh and Saachi Jain and Zach Johnson and Chris Koch and Irina Kofman and Dominik Kundel and Jason Kwon and Volodymyr Kyrylov and Elaine Ya Le and Guillaume Leclerc and James Park Lennon and Scott Lessans and Mario Lezcano-Casado and Yuanzhi Li and Zhuohan Li and Ji Lin and Jordan Liss and Lily and Liu and Jiancheng Liu and Kevin Lu and Chris Lu and Zoran Martinovic and Lindsay McCallum and Josh McGrath and Scott McKinney and Aidan McLaughlin and Song Mei and Steve Mostovoy and Tong Mu and Gideon Myles and Alexander Neitz and Alex Nichol and Jakub Pachocki and Alex Paino and Dana Palmie and Ashley Pantuliano and Giambattista Parascandolo and Jongsoo Park and Leher Pathak and Carolina Paz and Ludovic Peran and Dmitry Pimenov and Michelle Pokrass and Elizabeth Proehl and Huida Qiu and Gaby Raila and Filippo Raso and Hongyu Ren and Kimmy Richardson and David Robinson and Bob Rotsted and Hadi Salman and Suvansh Sanjeev and Max Schwarzer and D. Sculley and Harshit Sikchi and Kendal Simon and Karan Singhal and Yang Song and Dane Stuckey and Zhiqing Sun and Philippe Tillet and Sam Toizer and Foivos Tsimpourlas and Nikhil Vyas and Eric Wallace and Xin Wang and Miles Wang and Olivia Watkins and Kevin Weil and Amy Wendling and Kevin Whinnery and Cedric Whitney and Hannah Wong and Lin Yang and Yu Yang and Michihiro Yasunaga and Kristen Ying and Wojciech Zaremba and Wenting Zhan and Cyril Zhang and Brian Zhang and Eddie Zhang and Shengjia Zhao},
+   year          = {2025},
+   eprint        = {2508.10925},
+   archiveprefix = {arXiv},
+@@ -236,7 +238,8 @@
+   year         = {2026},
+   month        = aug,
+   howpublished = {Hugging Face model card},
+-  url          = {\url{https://huggingface.co/meta-models/Muse-Glimmer-30B}}
++  url          = {\url{https://huggingface.co/meta-models/Muse-Glimmer-30B}},
++  note         = {Accessed 27 November 2026}
+ }
+ 
+ @misc{ornithteam2026ornith15,
+@@ -244,12 +247,13 @@
+   author       = {{Ornith Team}},
+   year         = {2026},
+   howpublished = {Official model report},
+-  url          = {\url{https://ornith.ai/ornith_1_5.html}}
++  url          = {\url{https://ornith.ai/ornith_1_5.html}},
++  note         = {Accessed 27 November 2026}
+ }
+ 
+ @misc{hui2024qwen25coder,
+   title         = {{Qwen2.5-Coder Technical Report}},
+-  author        = {Hui, Binyuan and Yang, Jian and Cui, Zeyu and Yang, Jiaxi and Liu, Dayiheng and Zhang, Lei and others},
++  author        = {Binyuan Hui and Jian Yang and Zeyu Cui and Jiaxi Yang and Dayiheng Liu and Lei Zhang and Tianyu Liu and Jiajun Zhang and Bowen Yu and Keming Lu and Kai Dang and Yang Fan and Yichang Zhang and An Yang and Rui Men and Fei Huang and Bo Zheng and Yibo Miao and Shanghaoran Quan and Yunlong Feng and Xingzhang Ren and Xuancheng Ren and Jingren Zhou and Junyang Lin},
+   year          = {2024},
+   eprint        = {2409.12186},
+   archiveprefix = {arXiv},
+@@ -258,24 +262,23 @@
+   url       = {\url{https://doi.org/10.48550/arXiv.2409.12186}},
+ }
+ 
+-@misc{yang2025qwen3,
+-  title         = {{Qwen3 Technical Report}},
+-  author        = {Yang, An and Li, Anfeng and Yang, Baosong and Zhang, Beichen and Hui, Binyuan and Zheng, Bo and others},
+-  year          = {2025},
+-  eprint        = {2505.09388},
+-  archiveprefix = {arXiv},
+-  primaryclass  = {cs.CL},
+-  doi           = {10.48550/arXiv.2505.09388},
+-  url       = {\url{https://doi.org/10.48550/arXiv.2505.09388}},
+-}
+-
+-@misc{qwenteam2025qwen3coder,
+-  title        = {{Qwen3-Coder}: Agentic Coding in the World},
++@misc{qwenteam2026qwen38,
++  title        = {{Qwen3.8-27B}},
++  author       = {{Qwen Team}},
++  year         = {2026},
++  howpublished = {Hugging Face model card},
++  url          = {\url{https://huggingface.co/Qwen/Qwen3.8-27B}},
++  note         = {Accessed 27 November 2026}
++}
++
++@misc{qwenteam2025qwen3coder30b,
++  title        = {{Qwen3-Coder-30B-A3B-Instruct}},
+   author       = {{Qwen Team}},
+   year         = {2025},
+   month        = jul,
+-  howpublished = {Official model release},
+-  url          = {\url{https://qwenlm.github.io/blog/qwen3-coder/}}
++  howpublished = {Hugging Face model card},
++  url          = {\url{https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct}},
++  note         = {Accessed 27 November 2026}
+ }
+ 
+ 
+@@ -284,15 +287,17 @@
+   author       = {{DeepSeek-AI}},
+   year         = {2026},
+   howpublished = {Technical report},
+-  url          = {\url{https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash}}
++  url          = {\url{https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash}},
++  note         = {Accessed 27 November 2026}
+ }
+ 
+ @misc{xiaomimimo2026mimov26flash,
+-  title        = {{MiMo-V2.6-Flash}},
++  title        = {{MiMo-V2.6-Flash-RL}},
+   author       = {{Xiaomi MiMo Team}},
+   year         = {2026},
+   howpublished = {Official model card},
+-  url          = {\url{https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL}}
++  url          = {\url{https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL}},
++  note         = {Accessed 27 November 2026}
+ }
+ 
+ @inproceedings{hu2022lora,
+@@ -309,7 +314,8 @@
+   booktitle = {Advances in Neural Information Processing Systems},
+   volume    = {36},
+   year      = {2023},
+-  url       = {\url{https://arxiv.org/abs/2305.14314}},
++  doi       = {10.52202/075280-0441},
++  url       = {\url{https://doi.org/10.52202/075280-0441}},
+   eprint    = {2305.14314},
+   archiveprefix = {arXiv},
+   primaryclass  = {cs.LG}
+@@ -327,7 +333,7 @@
+ 
+ @misc{chen2021humaneval,
+   title         = {Evaluating Large Language Models Trained on Code},
+-  author        = {Chen, Mark and Tworek, Jerry and Jun, Heewoo and Yuan, Qiming and Pinto, Henrique Ponde de Oliveira and Kaplan, Jared and others},
++  author        = {Mark Chen and Jerry Tworek and Heewoo Jun and Qiming Yuan and Henrique Ponde de Oliveira Pinto and Jared Kaplan and Harri Edwards and Yuri Burda and Nicholas Joseph and Greg Brockman and Alex Ray and Raul Puri and Gretchen Krueger and Michael Petrov and Heidy Khlaaf and Girish Sastry and Pamela Mishkin and Brooke Chan and Scott Gray and Nick Ryder and Mikhail Pavlov and Alethea Power and Lukasz Kaiser and Mohammad Bavarian and Clemens Winter and Philippe Tillet and Felipe Petroski Such and Dave Cummings and Matthias Plappert and Fotios Chantzis and Elizabeth Barnes and Ariel Herbert-Voss and William Hebgen Guss and Alex Nichol and Alex Paino and Nikolas Tezak and Jie Tang and Igor Babuschkin and Suchir Balaji and Shantanu Jain and William Saunders and Christopher Hesse and Andrew N. Carr and Jan Leike and Josh Achiam and Vedant Misra and Evan Morikawa and Alec Radford and Matthew Knight and Miles Brundage and Mira Murati and Katie Mayer and Peter Welinder and Bob McGrew and Dario Amodei and Sam McCandlish and Ilya Sutskever and Wojciech Zaremba},
+   year          = {2021},
+   eprint        = {2107.03374},
+   archiveprefix = {arXiv},
+@@ -338,7 +344,7 @@
+ 
+ @misc{austin2021mbpp,
+   title         = {Program Synthesis with Large Language Models},
+-  author        = {Austin, Jacob and Odena, Augustus and Nye, Maxwell and Bosma, Maarten and Michalewski, Henryk and Dohan, David and others},
++  author        = {Jacob Austin and Augustus Odena and Maxwell Nye and Maarten Bosma and Henryk Michalewski and David Dohan and Ellen Jiang and Carrie Cai and Michael Terry and Quoc Le and Charles Sutton},
+   year          = {2021},
+   eprint        = {2108.07732},
+   archiveprefix = {arXiv},
+@@ -352,7 +358,8 @@
+   author       = {{Python Software Foundation}},
+   year         = {2026},
+   howpublished = {Python 3.13 documentation},
+-  url          = {\url{https://docs.python.org/3.13/library/functions.html#compile}}
++  url          = {\url{https://docs.python.org/3.13/library/functions.html#compile}},
++  note         = {Accessed 27 November 2026}
+ }
+ 
+ @misc{microsoftpyright,
+@@ -360,7 +367,8 @@
+   author       = {{Microsoft}},
+   year         = {2026},
+   howpublished = {Software repository},
+-  url          = {\url{https://github.com/microsoft/pyright}}
++  url          = {\url{https://github.com/microsoft/pyright}},
++  note         = {Accessed 27 November 2026}
+ }
+ 
+ @inproceedings{giagnorio2026quantization,
+@@ -373,7 +381,7 @@
+   url       = {\url{https://doi.org/10.1145/3794763.3794810}},
+ doi = {10.1145/3794763.3794810},
+ booktitle = {Proceedings of the 2026 34th IEEE/ACM International Conference on Program Comprehension},
+-pages = {195–206},
++pages = {195--206},
+ numpages = {12},
+ keywords = {Empirical Software Engineering, Green AI},
+ location = {Rio de Janeiro, Brazil},

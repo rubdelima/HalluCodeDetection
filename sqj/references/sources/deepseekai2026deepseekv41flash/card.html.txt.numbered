@@ -1,0 +1,639 @@
+00001	deepseek-ai/DeepSeek-V4.1-Flash · Hugging Face
+00002	Hugging Face
+00003	Search models, datasets, users... Ctrl K
+00004	Models
+00005	Datasets
+00006	Spaces
+00007	Buckets
+00008	Docs
+00009	Enterprise
+00010	Pricing
+00011	More
+00012	Website
+00013	Tasks
+00014	HuggingChat
+00015	Collections
+00016	Languages
+00017	Organizations
+00018	Community
+00019	Blog
+00020	Posts
+00021	Daily Papers
+00022	Hardware
+00023	Learn
+00024	Discord
+00025	Forum
+00026	GitHub
+00027	Solutions
+00028	Team & Enterprise
+00029	Hugging Face PRO
+00030	Enterprise Support
+00031	Inference Providers
+00032	Inference Endpoints
+00033	Storage Buckets
+00034	Log In
+00035	Sign Up
+00036	deepseek-ai
+00037	/
+00038	DeepSeek-V4.1-Flash
+00039	Like 5.12k
+00040	Follow
+00041	DeepSeek 156k
+00042	Image-Text-to-Text
+00043	Transformers
+00044	Safetensors
+00045	deepseek_v41
+00046	text-generation
+00047	conversational
+00048	Eval Results
+00049	8-bit precision
+00050	fp8
+00051	License: mit
+00052	Model card Files Files and versions
+00053	xet
+00054	Community
+00055	87
+00056	More actions
+00057	Deploy
+00058	Copy to bucket
+00059	Use this model
+00060	Instructions to use deepseek-ai/DeepSeek-V4.1-Flash with libraries, inference providers, notebooks, and local apps. Follow these links to get started.
+00061	Libraries
+00062	Transformers
+00063	How to use deepseek-ai/DeepSeek-V4.1-Flash with Transformers:
+00064	# Use a pipeline as a high-level helper
+00065	from transformers import pipeline
+00066	pipe = pipeline("image-text-to-text", model="deepseek-ai/DeepSeek-V4.1-Flash")
+00067	messages = [
+00068	{
+00069	"role": "user",
+00070	"content": [
+00071	{"type": "image", "url": "https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/p-blog/candy.JPG"},
+00072	{"type": "text", "text": "What animal is on the candy?"}
+00073	]
+00074	},
+00075	]
+00076	pipe(text=messages) # pip install -U transformers accelerate
+00077	# Load model directly
+00078	from transformers import AutoModelForCausalLM
+00079	model = AutoModelForCausalLM.from_pretrained("deepseek-ai/DeepSeek-V4.1-Flash", device_map="auto")
+00080	Inference
+00081	Inference Providers
+00082	HuggingChat
+00083	Notebooks
+00084	Google Colab
+00085	Kaggle
+00086	Local Apps Settings
+00087	vLLM
+00088	How to use deepseek-ai/DeepSeek-V4.1-Flash with vLLM:
+00089	Install from pip and serve model # Install vLLM from pip:
+00090	pip install vllm
+00091	# Start the vLLM server:
+00092	vllm serve "deepseek-ai/DeepSeek-V4.1-Flash"
+00093	# Call the server using curl (OpenAI-compatible API):
+00094	curl -X POST "http://localhost:8000/v1/chat/completions" \
+00095	-H "Content-Type: application/json" \
+00096	--data '{
+00097	"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+00098	"messages": [
+00099	{
+00100	"role": "user",
+00101	"content": [
+00102	{
+00103	"type": "text",
+00104	"text": "Describe this image in one sentence."
+00105	},
+00106	{
+00107	"type": "image_url",
+00108	"image_url": {
+00109	"url": "https://cdn.britannica.com/61/93061-050-99147DCE/Statue-of-Liberty-Island-New-York-Bay.jpg"
+00110	}
+00111	}
+00112	]
+00113	}
+00114	]
+00115	}'Use Docker docker model run hf.co/deepseek-ai/DeepSeek-V4.1-Flash
+00116	SGLang
+00117	How to use deepseek-ai/DeepSeek-V4.1-Flash with SGLang:
+00118	Install from pip and serve model # Install SGLang from pip:
+00119	pip install sglang
+00120	# Start the SGLang server:
+00121	python3 -m sglang.launch_server \
+00122	--model-path "deepseek-ai/DeepSeek-V4.1-Flash" \
+00123	--host 0.0.0.0 \
+00124	--port 30000
+00125	# Call the server using curl (OpenAI-compatible API):
+00126	curl -X POST "http://localhost:30000/v1/chat/completions" \
+00127	-H "Content-Type: application/json" \
+00128	--data '{
+00129	"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+00130	"messages": [
+00131	{
+00132	"role": "user",
+00133	"content": [
+00134	{
+00135	"type": "text",
+00136	"text": "Describe this image in one sentence."
+00137	},
+00138	{
+00139	"type": "image_url",
+00140	"image_url": {
+00141	"url": "https://cdn.britannica.com/61/93061-050-99147DCE/Statue-of-Liberty-Island-New-York-Bay.jpg"
+00142	}
+00143	}
+00144	]
+00145	}
+00146	]
+00147	}'Use Docker images docker run --gpus all \
+00148	--shm-size 32g \
+00149	-p 30000:30000 \
+00150	-v ~/.cache/huggingface:/root/.cache/huggingface \
+00151	--env "HF_TOKEN=<secret>" \
+00152	--ipc=host \
+00153	lmsysorg/sglang:latest \
+00154	python3 -m sglang.launch_server \
+00155	--model-path "deepseek-ai/DeepSeek-V4.1-Flash" \
+00156	--host 0.0.0.0 \
+00157	--port 30000
+00158	# Call the server using curl (OpenAI-compatible API):
+00159	curl -X POST "http://localhost:30000/v1/chat/completions" \
+00160	-H "Content-Type: application/json" \
+00161	--data '{
+00162	"model": "deepseek-ai/DeepSeek-V4.1-Flash",
+00163	"messages": [
+00164	{
+00165	"role": "user",
+00166	"content": [
+00167	{
+00168	"type": "text",
+00169	"text": "Describe this image in one sentence."
+00170	},
+00171	{
+00172	"type": "image_url",
+00173	"image_url": {
+00174	"url": "https://cdn.britannica.com/61/93061-050-99147DCE/Statue-of-Liberty-Island-New-York-Bay.jpg"
+00175	}
+00176	}
+00177	]
+00178	}
+00179	]
+00180	}'
+00181	Docker Model Runner
+00182	How to use deepseek-ai/DeepSeek-V4.1-Flash with Docker Model Runner:
+00183	docker model run hf.co/deepseek-ai/DeepSeek-V4.1-Flash
+00184	Browse
+00185	Quantizations to use this model in llama.cpp, Ollama, LM Studio, or any compatible app.
+00186	DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression
+00187	Introduction
+00188	Evaluation Results
+00189	Base Model
+00190	Instruct Model
+00191	Prompt Encoding
+00192	Minimal Inference
+00193	Reproducing DeepSWE Benchmark Results
+00194	License
+00195	Citation
+00196	Contact
+00197	DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression
+00198	Technical Report 👁️
+00199	Introduction
+00200	We introduce DeepSeek-V4.1-Flash, a multimodal Mixture-of-Experts (MoE) model with 552B backbone parameters and support for contexts of up to one million tokens. The model natively processes images and text, and generates text autoregressively.
+00201	Architecture. DeepSeek-V4.1-Flash adopts a Causal Encoder-Decoder (CED) architecture: a 40-layer Transformer organized as a 20-layer causal encoder followed by a 20-layer decoder. With CED, the decoder's global KV cache is projected from the final encoder hidden states rather than derived from each decoder layer's own hidden states. This allows the model to activate only 8B parameters per token during prefill and 16B during decode, substantially improving cost efficiency for input-heavy agentic workloads. SWA Bounded Replay reconstructs missing SWA KV states by replaying only the most recent n_win tokens, avoiding the need to persist SWA KV to SSD and reducing the persistent KV cache footprint to roughly 1/8 of that of DeepSeek-V4-Flash.
+00202	Compressed Sparse Attention 2 (CSA2). DeepSeek-V4.1-Flash uses CSA2, which assigns each attention layer one of three static modes — Full, Reindex, or Reuse — to share main KV and indexer K across layers and reuse Top-K sparse-attention indices. In the decoder, a Hierarchical Sparse Indexer further restricts later indexing layers to a candidate pool constructed by the first Full Mode layer, bounding deeper indexer cost independently of context length. Combined with FP4 main KV caching (E2M1 format, one E4M3 scale per 16 channels), these designs reduce the global KV cache footprint to 890 bytes per token — roughly 1/4 of DeepSeek-V4-Flash.
+00203	Additional architectural components include Single-Pass mHC (revised residual-stream mixing with an efficient Mega-mHC kernel), Engram conditional memory (196B parameters, sparsely accessed via token-based lookup), and DSpark speculative decoding (semi-autoregressive draft generation with confidence-scheduled verification). The model uses 1 shared expert and 384 routed experts per MoE layer, activating 6 routed experts per token.
+00204	Multimodal architecture. A vision encoder (DeepSeek-ViT, trained from scratch with 2D-RoPE and 3×3 pixel-unshuffle downsampling) and a two-layer MLP projector convert images into visual embeddings, processed jointly with text embeddings from the start of language-model pre-training.
+00205	Pre-training. DeepSeek-V4.1-Flash is trained from scratch on a multimodal corpus comprising 45T tokens, with sparse attention trained at a sequence length of 64K and context extended to 1M tokens at 34T tokens.
+00206	Post-training. The post-training recipe follows the standard SFT → RL → on-policy distillation (OPD) paradigm without algorithmic modifications. All substantive changes lie instead in the data pipeline: large-scale automated synthesis of agent tasks and environments with progressive scaling of data, tasks, and rollouts. The model supports a continuously controllable reasoning effort setting (integer 1–100) that trades inference cost for accuracy.
+00207	Figure 1. (a) Performance of DeepSeek-V4.1-Flash and counterparts on agentic benchmarks. (b) Global KV cache size per token (bytes) across generations of DeepSeek models. DeepSeek-V4.1-Flash achieves approximately 4-fold and 437-fold reductions relative to DeepSeek-V4-Flash and DeepSeek-V1, respectively.
+00208	Evaluation Results
+00209	Base Model
+00210	All base models are evaluated in our internal framework under the same evaluation settings. Scores within 0.3 of each other are considered equivalent.
+00211	Benchmark (Metric)
+00212	# Shots
+00213	DeepSeek-V4-Flash-Base
+00214	DeepSeek-V4-Pro-Base
+00215	DeepSeek-V4.1-Flash-Base
+00216	Architecture
+00217	—
+00218	MoE
+00219	MoE
+00220	MoE
+00221	# Backbone Params
+00222	—
+00223	284B
+00224	1.6T
+00225	552B
+00226	# Activated Params
+00227	—
+00228	13B
+00229	49B
+00230	8B / 16B
+00231	World Knowledge
+00232	AGIEval (EM)
+00233	3–5-shot
+00234	83.9
+00235	84.4
+00236	83.4
+00237	MMLU-Pro (EM)
+00238	5-shot
+00239	68.3
+00240	73.5
+00241	74.1
+00242	C-Eval (EM)
+00243	5-shot
+00244	92.1
+00245	93.1
+00246	92.1
+00247	MultiLoKo (LLM-Judge)
+00248	5-shot
+00249	42.6
+00250	50.9
+00251	45.5
+00252	SimpleQA-Verified (EM)
+00253	25-shot
+00254	30.1
+00255	55.2
+00256	42.3
+00257	SuperGPQA (EM)
+00258	5-shot
+00259	46.5
+00260	53.9
+00261	53.1
+00262	Language & Reasoning
+00263	BBH (EM)
+00264	3-shot
+00265	86.9
+00266	87.5
+00267	86.1
+00268	BBEH (EM)
+00269	1-shot
+00270	25.4
+00271	29.8
+00272	27.2
+00273	DROP (F1)
+00274	1-shot
+00275	88.6
+00276	88.7
+00277	87.9
+00278	HellaSwag (EM)
+00279	0-shot
+00280	85.7
+00281	88.0
+00282	87.2
+00283	Code & Math
+00284	BigCodeBench (Pass@1)
+00285	3-shot
+00286	56.8
+00287	59.2
+00288	60.6
+00289	HumanEval (Pass@1)
+00290	0-shot
+00291	69.5
+00292	76.8
+00293	79.4
+00294	GSM8K (EM)
+00295	8-shot
+00296	90.8
+00297	92.6
+00298	93.0
+00299	MATH (EM)
+00300	4-shot
+00301	57.4
+00302	64.5
+00303	61.1
+00304	MGSM (EM)
+00305	8-shot
+00306	85.7
+00307	84.4
+00308	80.2
+00309	Long Context
+00310	LongBench-V2 (EM)
+00311	1-shot
+00312	44.7
+00313	51.5
+00314	45.2
+00315	Multimodal
+00316	MMMU-Pro (EM)
+00317	4-shot
+00318	—
+00319	—
+00320	56.5
+00321	CVBench (EM)
+00322	4-shot
+00323	—
+00324	—
+00325	77.9
+00326	DocVQA (LLM-Judge)
+00327	4-shot
+00328	—
+00329	—
+00330	95.6
+00331	RefCOCO-avg (Acc@0.5)
+00332	0-shot
+00333	—
+00334	—
+00335	86.0
+00336	Instruct Model
+00337	DeepSeek-V4.1-Flash supports a continuously controllable reasoning effort from 1 to 100. All instruct results below use the maximum effort setting (reasoning_effort=100). Evaluations use temperature=1.0, top_p=0.95.
+00338	For code agent benchmarks (Terminal-Bench 2.1/3.0/4.0, DeepSWE v1.1, NL2Repo-Bench, ProgramBench), the model is evaluated with the Minimal mode of DeepSeek Harness and a 1M-token context window. To align with official setup requirements, the mini-SWE harness is used for DeepSWE v1.1, and the Claude Code harness for SEC-Bench Pro. Visual agent benchmarks (Chartography, BabyVision, ZeroBench) use the Claude Code harness with a 512k-token context window. Agent's Last Exam and AutomationBench use their official scaffolds. All agentic evaluations use temperature=1.0, top_p=0.95.
+00339	Comparison with frontier models (Max reasoning effort)
+00340	Benchmark (Metric)
+00341	Opus-5.0
+00342	GPT-5.6 Sol
+00343	K3
+00344	GLM-5.3
+00345	DS-V4-Pro
+00346	DS-V4-Flash
+00347	DS-V4.1-Flash
+00348	Reasoning
+00349	GPQA Diamond (Pass@1)
+00350	93.4
+00351	94.1
+00352	92.9
+00353	88.1
+00354	92.4
+00355	89.9
+00356	90.9
+00357	HLE (Pass@1)
+00358	56.3
+00359	44.5
+00360	43.5
+00361	42.0†
+00362	42.7†
+00363	37.8†
+00364	36.8 (39.1†)
+00365	Codeforces (Rating)
+00366	—
+00367	—
+00368	—
+00369	—
+00370	3348
+00371	3289
+00372	3471
+00373	MathArena Apex (Pass@1)
+00374	—
+00375	—
+00376	65.6
+00377	—
+00378	65.3
+00379	58.6
+00380	65.6
+00381	Agentic
+00382	Terminal-Bench 2.1 (Pass@1)
+00383	89.1
+00384	88.8
+00385	88.3
+00386	88.2
+00387	87.9
+00388	82.7
+00389	90.6
+00390	Terminal-Bench 3.0 (Pass@1)
+00391	43.3
+00392	34.4
+00393	17.7
+00394	28.3
+00395	11.8
+00396	7.6
+00397	30.0
+00398	Terminal-Bench 4.0 (Pass@1)
+00399	51.8
+00400	39.9
+00401	12.6
+00402	37.9
+00403	12.4
+00404	7.0
+00405	31.2
+00406	DeepSWE v1.1 (Resolved)
+00407	74.0
+00408	73.0
+00409	67.5
+00410	66.9
+00411	62.7
+00412	54.4
+00413	74.2
+00414	ProgramBench (Almost@1)
+00415	37.0
+00416	23.0
+00417	17.5
+00418	19.0
+00419	15.5
+00420	—
+00421	20.3
+00422	NL2Repo-Bench (Score)
+00423	75.3
+00424	56.8
+00425	58.0
+00426	58.0
+00427	61.5
+00428	54.2
+00429	64.0
+00430	CyberGym (Pass@1)
+00431	—
+00432	84.5
+00433	80.0
+00434	84.5
+00435	83.3
+00436	76.7
+00437	88.1
+00438	SEC-Bench Pro (Pass@1)
+00439	—
+00440	74.3
+00441	—
+00442	—
+00443	56.4
+00444	30.9
+00445	62.8
+00446	ExploitGym (Pass@1)
+00447	22.1
+00448	33.7
+00449	—
+00450	15.0
+00451	5.4
+00452	1.8
+00453	15.3
+00454	HLE w/ tools (Pass@1)
+00455	63.6
+00456	—
+00457	59.8
+00458	62.5
+00459	60.0
+00460	51.5
+00461	63.9
+00462	AutomationBench (Pass@1)
+00463	50.3
+00464	45.8
+00465	46.7
+00466	48.8
+00467	43.2
+00468	37.7
+00469	54.8
+00470	Agent's Last Exam (Pass@1)
+00471	28.6
+00472	26.7
+00473	27.6
+00474	28.5
+00475	25.7
+00476	25.2
+00477	31.8
+00478	Chartography w/ tools (Pass@1)
+00479	84.0
+00480	79.9
+00481	68.1
+00482	—
+00483	—
+00484	—
+00485	78.9
+00486	BabyVision w/ tools (Pass@1)
+00487	94.1
+00488	88.9
+00489	85.7
+00490	—
+00491	—
+00492	—
+00493	89.6
+00494	ZeroBench-main w/ tools (Pass@5)
+00495	52.0
+00496	53.0
+00497	41.0
+00498	—
+00499	—
+00500	—
+00501	49.0
+00502	† Text-only subset of HLE.
+00503	Performance across agent scaffolds (DeepSWE v1.1 and Terminal-Bench 2.1, Max reasoning effort)
+00504	All scaffolds use N=8 samples per task on DeepSWE v1.1 and N=3 on Terminal-Bench 2.1, with Linux containers, temperature=1.0, top_p=0.95, a 1M-token context limit, and max_steps=500 per agent. Terminal-Bench 2.1 is evaluated without network access.
+00505	Benchmark (Metric)
+00506	Claude Code
+00507	Codex
+00508	OpenCode
+00509	Pi
+00510	mini-SWE
+00511	DSH Minimal
+00512	DSH Standard
+00513	DSH PTC
+00514	DeepSWE v1.1 (Resolved)
+00515	69.8
+00516	65.6
+00517	65.5
+00518	66.2
+00519	74.2
+00520	72.6
+00521	70.5
+00522	67.6
+00523	Terminal-Bench 2.1 (Pass@1)
+00524	88.0
+00525	84.1
+00526	85.0
+00527	86.1
+00528	90.3
+00529	90.6
+00530	85.8
+00531	85.8
+00532	Prompt Encoding
+00533	This release does not include a Jinja-format chat template. The encoding folder contains a self-contained Python reference implementation (encoding.py) with test cases for multi-turn conversations, tool calling, thinking mode, numeric reasoning effort, mid-conversation system messages, and interleaved image content.
+00534	For production use, we additionally release deepseek-recipe, a set of Rust libraries with Python bindings that provides the same prompt format as a maintained, protocol-aware toolkit. It converts Messages, Chat Completions, and Responses API requests into the Conversation format, encodes them into DeepSeek V4 and V4.1 prompts or token IDs, and parses model output back into complete or streamed responses — covering thinking, tool calls, images, and generation settings. Model inference, tool execution, and HTTP transport are left to the caller.
+00535	Minimal Inference
+00536	Please refer to the inference folder for instructions on weight conversion and running inference locally.
+00537	Recommended sampling parameters:
+00538	Parameter
+00539	Value
+00540	temperature
+00541	1.0
+00542	top_p
+00543	0.95 or 1.0
+00544	context_window
+00545	1M tokens
+00546	max_tokens
+00547	≥ 256K
+00548	Reproducing DeepSWE Benchmark Results
+00549	The evaluation folder contains step-by-step instructions for reproducing the DeepSWE v1.1 benchmark results, covering both the dsh-minimal agent and the official mini-swe-agent. The patch required to integrate dsh-minimal with Pier is also included there.
+00550	License
+00551	This repository and the model weights are licensed under the MIT License.
+00552	Citation
+00553	@misc{deepseekai2026deepseekv41flash,
+00554	title={DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression},
+00555	author={DeepSeek-AI},
+00556	year={2026},
+00557	}
+00558	Contact
+00559	If you have any questions, please raise an issue or contact us at service@deepseek.com.
+00560	Downloads last month 957,631
+00561	Safetensors
+00562	Model size
+00563	763B params
+00564	Tensor type
+00565	BF16
+00566	·
+00567	F32
+00568	·
+00569	F8_E4M3
+00570	·
+00571	I8
+00572	·
+00573	Chat template
+00574	Files info
+00575	Inference Providers NEW
+00576	Image-Text-to-Text
+00577	Examples
+00578	Chat ChatProviders (11) Providers (11)Metrics Metrics
+00579	Getting started
+00580	Input a message to start chatting with deepseek-ai/DeepSeek-V4.1-Flash.
+00581	Send
+00582	Powered by OpenRouter
+00583	Maximize
+00584	Model tree for deepseek-ai/DeepSeek-V4.1-Flash
+00585	Adapters
+00586	2 models
+00587	Finetunes
+00588	28 models
+00589	Quantizations
+00590	140 models
+00591	Spaces using deepseek-ai/DeepSeek-V4.1-Flash 94
+00592	🧭
+00593	joelniklaus/harness-leaderboard
+00594	🎧
+00595	eustlb/state-of-open-audio
+00596	🛡️
+00597	FINAL-Bench/ViKernel-Scanner
+00598	🚀
+00599	irenesolaiman/flagship-model-drops
+00600	🎯
+00601	quaedra/best-local-llm-for-your-gpu
+00602	🏆
+00603	quantid/huggingface-official-benchmark-leaderboards
+00604	📐
+00605	quantid/measurement-lab
+00606	🤗
+00607	FineEnvs/RL-Explorer
+00608	+ 89 Spaces + 86 Spaces
+00609	Collection including deepseek-ai/DeepSeek-V4.1-Flash
+00610	DeepSeek-V4
+00611	Collection
+00612	11 items • Updated Oct 17 • 963
+00613	Evaluation results
+00614	google/physical-engineerings-last-exam · Overall Score View evaluation results source leaderboard
+00615	17 *
+00616	Idavidrein/gpqa · Diamond View evaluation results leaderboard
+00617	90.9
+00618	MathArena/aime_2026 · MathArena Aime 2026 View evaluation results leaderboard
+00619	100
+00620	llamaindex/ExtractBench leaderboard
+00621	Mean View evaluation results
+00622	source
+00623	Pipeline name: deepseek_v4_1_flash_extract_oneshot_structured_output_file (served via the DeepSeek API, thinking disabled)
+00624	87.11 *
+00625	Short View evaluation results
+00626	source
+00627	Pipeline name: deepseek_v4_1_flash_extract_oneshot_structured_output_file (served via the DeepSeek API, thinking disabled)
+00628	94.44 *
+00629	Medium View evaluation results
+00630	source
+00631	Pipeline name: deepseek_v4_1_flash_extract_oneshot_structured_output_file (served via the DeepSeek API, thinking disabled)
+00632	81.49 *
+00633	+1 more
+00634	Expand 7 benchmarks
+00635	System theme
+00636	Company
+00637	TOS Privacy About Careers
+00638	Website
+00639	Models Datasets Spaces Pricing Docs

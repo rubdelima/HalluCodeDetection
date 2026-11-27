@@ -1,0 +1,45 @@
+[
+  {
+    "requested_url": "https://api.crossref.org/works/10.52202/075280-0441",
+    "retrieved_utc": "2026-11-27T14:14:20.304926+00:00",
+    "file": "qlora-crossref.json",
+    "http_status": 200,
+    "final_url": "https://api.crossref.org/works/10.52202/075280-0441",
+    "sha256": "6742684e076bb98a430ac02a65bbc9d4db82f9e4f55089e84a0099cd9076ddf1",
+    "bytes": 2116
+  },
+  {
+    "requested_url": "https://api.crossref.org/works/10.1609/aaai.v39i24.34717/transform/application/x-bibtex",
+    "retrieved_utc": "2026-11-27T14:14:20.885870+00:00",
+    "file": "codehalu-crossref.bib",
+    "http_status": 200,
+    "final_url": "https://api.crossref.org/works/10.1609/aaai.v39i24.34717/transform/application/x-bibtex",
+    "sha256": "5b3a1e1710692ffc9ac424cd0c813a721db9d24bf82a91b30b9101a7eb923949",
+    "bytes": 590
+  },
+  {
+    "requested_url": "https://api2.openreview.net/notes?id=IBCBMeAhmC",
+    "retrieved_utc": "2026-11-27T14:14:21.380735+00:00",
+    "file": "evalperf-openreview.json",
+    "http_status": 403,
+    "final_url": "https://api2.openreview.net/notes?id=IBCBMeAhmC",
+    "error": "403 Client Error: Forbidden for url: https://api2.openreview.net/notes?id=IBCBMeAhmC"
+  },
+  {
+    "requested_url": "https://api.openreview.net/notes?id=nZeVKeeFYf9",
+    "retrieved_utc": "2026-11-27T14:14:21.831134+00:00",
+    "file": "lora-openreview.json",
+    "http_status": 403,
+    "final_url": "https://api.openreview.net/notes?id=nZeVKeeFYf9",
+    "error": "403 Client Error: Forbidden for url: https://api.openreview.net/notes?id=nZeVKeeFYf9"
+  },
+  {
+    "requested_url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/2460396f2d0d421885997dd1612ac56b-Abstract-Conference.html",
+    "retrieved_utc": "2026-11-27T14:14:22.267101+00:00",
+    "file": "chen-iclr.html",
+    "http_status": 200,
+    "final_url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/2460396f2d0d421885997dd1612ac56b-Abstract-Conference.html",
+    "sha256": "03093959b053b3daec06e12ca18caf88bd5d147f79860c1a9d4e59fda72bc790",
+    "bytes": 9726
+  }
+]

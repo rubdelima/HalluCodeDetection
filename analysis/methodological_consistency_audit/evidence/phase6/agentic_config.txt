@@ -1,0 +1,9 @@
+config_phase6_agentic_local.yaml:6:  interaction_mode: agentic
+config_phase6_agentic_local.yaml-7-  results_dir: /mnt/ssd/HalluCode/results/phase6_local_agentic
+config_phase6_agentic_local.yaml-8-
+config_phase6_agentic_local.yaml-9-# Phase 7 evaluates the same held-out Phase-1 code with every available local
+config_phase6_agentic_local.yaml-10-# judge: Ollama baselines, Hugging Face base Gemmas, and retained fine-tunes.
+config_phase6_agentic_local.yaml-11-phase7:
+config_phase6_agentic_local.yaml-12-  models:
+config_phase6_agentic_local.yaml-13-    - gpt-oss:20b
+config_phase6_agentic_local.yaml-14-    - gemma3:4b

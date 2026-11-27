@@ -1,0 +1,107 @@
+\section{Efficient Sampling and Pruning Mechanism}
+In general, the cost-effectiveness of hyperparameter optimization framework is determined by the efficiency of (1) \textit{searching strategy} that determines the set of parameters that shall be investigated, and (2) \textit{performance estimation strategy }that estimates the value of currently investigated parameters from learning curves and determines the set of parameters that shall be discarded.
+As we will experimentally show later, the efficiency of both
+searching strategy and performance estimation strategy is necessary for cost-effective optimization method.
+
+The strategy for the termination of unpromising \emph{trials} is often referred to as \emph{pruning} in many literatures, and
+it is also well known as {\it automated early stopping}~\cite{Golovin2017}~\cite{Liaw2018-Tune-hyperparameter-optimization}. We, however, refer to this functionality as {\it pruning} in order to distinguish it from the \textit{early stopping regularization} in machine learning that exists as a countermeasure against overfitting.
+As shown in table \ref{tbl:oss-comparison}, many existing frameworks do not provide efficient pruning strategies.
+In this section we will provide our design for both \emph{sampling} and \emph{pruning}.
+
+
+
+\subsection{Sampling Methods on Dynamically Constructed Parameter Space}
+
+There are generally two types of sampling method: \emph{relational sampling} that exploits the correlations among the parameters and \emph{independent sampling} that samples each parameter independently.
+The \emph{independent sampling} is not necessarily a naive option, because some sampling algorithms like TPE~\cite{Bergstra:2011:AHO:2986459.2986743} are known to perform well even without using the parameter correlations, and the cost effectiveness for both relational and independent sampling depends on environment and task.
+Our \emph{Optuna} features both, and it can handle various independent sampling methods including TPE as well as relational sampling methods like CMA-ES.
+However, some words of caution are in order for the implementation of \emph{relational sampling} in \emph{define-by-run} framework.
+
+\subsubsection*{Relational sampling in define-by-run frameworks}
+One valid claim about the advantage of the old  \emph{define-and-run} optimization design is that the program is given the knowledge of the concurrence relations among the hyperparamters from the beginning of the optimization process.
+Implementing of optimization methods that takes the concurrence relations among the parameters into account is a nontrivial challenge when the search spaces are dynamically constructed.
+To overcome this challenge, \emph{Optuna} features an ability to identify \emph{trial} results that are informative about the concurrence relations.
+This way, the framework can identify the underlying concurrence relations after some number of independent samplings, and use the inferred concurrence relation to conduct user-selected relational sampling algorithms like CMA-ES~\cite{Hansen-cmaes:doi:10.1162/106365601750190398} and GP-BO~\cite{shahriari2016taking}.
+Being an open source software, \emph{Optuna} also allows the user to use his/her own customized sampling procedure.
+
+
+
+
+\subsection{Efficient Pruning Algorithm}
+
+\begin{figure}[t]
+\begin{python}
+import ...
+
+def objective(trial):
+    ...
+
+    lr = trial.suggest_loguniform('lr', 1e-5, 1e-1)
+    clf = sklearn.linear_model.SGDClassifier(learning_rate=lr)
+    for step in range(100):
+        clf.partial_fit(x_train, y_train, classes)
+
+        # Report intermediate objective value.
+        intermediate_value = clf.score(x_val, y_val)
+        trial.report(intermediate_value, step=step)
+
+        # Handle pruning based on the intermediate value.
+        if trial.should_prune(step):
+            raise TrialPruned()
+
+    return 1.0 - clf.score(x_val, y_val)
+
+study = optuna.create_study()
+study.optimize(objective)
+\end{python}
+\caption{An example of implementation of a pruning algorithm with \emph{Optuna}. An intermediate value is reported at each step of iterative training. The \texttt{Pruner} class stops unpromising \emph{trials} based on the history of reported values.}
+\label{pruning fig}
+\end{figure}
+
+Pruning algorithm is essential in ensuring the "cost" part of the cost-effectiveness.
+Pruning mechanism in general works in two phases. It \emph{(1)} periodically monitors the intermediate objective values, and \emph{(2)} terminates the \emph{trial} that does not meet the predefined condition.
+In \emph{Optuna}, `\texttt{report API}' is responsible for the monitoring functionality, and `\texttt{should\_prune API}' is responsible for the premature termination of the unpromising \emph{trials} (see Figure~\ref{pruning fig}).
+The background algorithm of `\texttt{should\_prune}' method is implemented by the family of \emph{pruner} classes.
+\emph{Optuna} features a variant of Asynchronous Successive Halving algorithm \cite{Li2018massively} , a recently developed \textit{state of the art} method that scales linearly with the number of workers in distributed environment.
+
+Asynchronous Successive Halving(ASHA) is an extension of Successive Halving~\cite{Jamieson2016non} in which each worker is allowed to asynchronously execute aggressive early stopping based on provisional ranking of \emph{trials}.
+The most prominent advantage of asynchronous pruning is that it is particularly well suited for applications in distributional environment; because each worker does not have to wait for the results from other workers at each round of the pruning, the parallel computation can process multiple \emph{trials} simultaneously without delay.
+
+Algorithm \ref{alg:asha_pruning} is the actual pruning algorithm implemented in \emph{Optuna}.
+Inputs to the algorithm include the \emph{trial} that is subject to pruning, number of steps, reducing factor, minimum resource to be used before the pruning, and minimum early stopping rate.
+Algorithm begins by computing the current \emph{rung} for the \emph{trial}, which is the number of times the \emph{trial} has survived the pruning.
+The \emph{trial} is allowed to enter the next round of the competition if its provisional ranking is within top $1/ \eta$.
+If the number of \emph{trials} with the same rung is less than $\eta$, the best \emph{trial} among the \emph{trials} with the same \emph{rung} becomes promoted.
+In order to avoid having to record massive number of checkpointed configurations(snapshots), our implementation does not allow repechage.
+As experimentally verify in the next section,  our modified implementation of Successive Halving scales linearly with the number of workers without any problem.
+We will present the details of our optimization performance in  Section~\ref{Performance Evaluation of Pruning}.
+
+
+
+
+
+\begin{algorithm}[t]
+\KwIn{target trial $\mathtt{trial}$, current step $\mathtt{step}$, minimum resource $r$, reduction factor $\eta$, minimum early-stopping rate $s$.}
+\KwOut{{\bf true} if the trial should be pruned, {\bf false} otherwise.}
+
+$\mathtt{rung} \gets \max(0, \log{\eta}(\lfloor \mathtt{step}/r \rfloor) - s)$
+
+\If{$\mathtt{step} \neq r\eta^{s+\mathtt{rung}}$} {
+  \Return{\bf false}
+}
+
+$\mathtt{value} \gets $get\_trial\_intermediate\_value$(\mathtt{trial}, \mathtt{step})$
+
+$\mathtt{values} \gets $get\_all\_trials\_intermediate\_values$(\mathtt{step})$
+
+$\mathtt{top\_k\_values} \gets $top\_k$(\mathtt{values}, \lfloor |\mathtt{values}| / \eta \rfloor)$
+
+\If{$\mathtt{top\_k\_values} = \emptyset$} {
+  $\mathtt{top\_k\_values} \gets $top\_k$(\mathtt{values}, 1)$
+}
+
+\Return{$\mathtt{value} \notin \mathtt{top\_k\_values}$}
+
+\caption{Pruning algorithm based on Successive Halving} \label{alg:asha_pruning}
+
+\end{algorithm}

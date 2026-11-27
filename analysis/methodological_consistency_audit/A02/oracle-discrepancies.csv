@@ -1,0 +1,9 @@
+id,issue,evidence,affected,status,impact
+O1,current cache lacks 21 MBPP tasks,dataset tasks minus cache task ids; list in coverage-and-split.md,231 direct / 236 agentic / 42 hosted paired derivations,UNVERIFIED_RISK (reanalysis limitation),paired analysis covers 542/563 tasks; original final labels exist for all runs
+O2,Phase 7 processed Mbpp/249 although current cache lacks it,18 phase7 rows for mbpp:249:gemma4:31b; current cache 378 MBPP tasks,benchmark cache drift,CONFIRMED_DIVERGENCE,current reproduction cannot reproduce those rows without the older cache
+O3,MBPP set-equivalence unresolved,local _match has no set-equality branch; A07 claims official SET_EQ for intersection_array; cached evalplus special oracle has no SET_EQ constant,Mbpp/249 functional evidence is order-only,UNVERIFIED_RISK,stored label may differ from official EvalPlus; no re-execution
+O4,error rows carry predictions,18 Phase 4 rows (6 models x 3 indices) have predicted ['syntax'] despite error,RQ1/RQ3 include; RQ2 excludes 3 indices,CONFIRMED_DIVERGENCE,0.024% of rows; policy inconsistency
+O5,Syntax precedence described inconsistently,02_methodology says Syntax prevents execution; 1 contract case has executable recovered code; oracle labels frozen,17 syntax positives,REPORTING_AMBIGUITY,description only; labels unchanged
+O6,temperature-0.0 corpus not the reported corpus,dataset_base T=1.0 (900/1243); phase1_temp0 T=0.0 (904/1243),all reported results,CONFIRMED_DIVERGENCE,manuscript global 0.0 sentence
+O7,timeout inputs absent,17 runtime timeout positives have no stored failing input,17/79 runtime positives,KNOWN_LIMITATION,timeout subtype cannot be inspected
+O8,fences in stored code,3440/2307 direct initial/final; 2941/2245 agentic; 579/551 hosted,all revision runs,CONFIRMED_DIVERGENCE,raw vs normalized oracle asymmetry bounded (3-63 at-risk shapes)

@@ -1,0 +1,87 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/evalplus/evalplus/master/README.md",
+    "retrieved_utc": "2026-11-27T13:36:58.649307+00:00",
+    "file": "evalplus-readme.md",
+    "status": 200,
+    "final_url": "https://raw.githubusercontent.com/evalplus/evalplus/master/README.md",
+    "content_type": "text/plain; charset=utf-8",
+    "bytes": 15259,
+    "sha256": "667f3f937cf8dfa67dd6624c24c22cb0e938c9b31179cf2e40457d2708ff2260"
+  },
+  {
+    "url": "https://arxiv.org/abs/2305.01210",
+    "retrieved_utc": "2026-11-27T13:36:58.650021+00:00",
+    "file": "liu2023.html",
+    "status": 200,
+    "final_url": "https://arxiv.org/abs/2305.01210",
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 45000,
+    "sha256": "5dd841605fa43f04952043399635f2fbdeefbda5c706e2d73c5d92b18f20d316"
+  },
+  {
+    "url": "https://arxiv.org/abs/2603.00539",
+    "retrieved_utc": "2026-11-27T13:36:58.651803+00:00",
+    "file": "jin2026.html",
+    "status": 200,
+    "final_url": "https://arxiv.org/abs/2603.00539",
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 41891,
+    "sha256": "58e05d91f5646fbe54ea56f3c766ea8363c970dba6dd141c904adc7f2eaf2e11"
+  },
+  {
+    "url": "https://arxiv.org/pdf/2603.00539",
+    "retrieved_utc": "2026-11-27T13:36:58.652237+00:00",
+    "file": "jin2026.pdf",
+    "status": 200,
+    "final_url": "https://arxiv.org/pdf/2603.00539",
+    "content_type": "application/pdf",
+    "bytes": 2267257,
+    "sha256": "abea36e3c42bb2b72dde6cee5a5d1fbf04d33feb5f7903a8df9bd4681541f349"
+  },
+  {
+    "url": "https://huggingface.co/Qwen/Qwen3.8-27B/raw/main/README.md",
+    "retrieved_utc": "2026-11-27T13:36:58.652514+00:00",
+    "file": "qwen38-card.md",
+    "status": 200,
+    "final_url": "https://huggingface.co/Qwen/Qwen3.8-27B/raw/main/README.md",
+    "content_type": "text/plain; charset=utf-8",
+    "bytes": 65056,
+    "sha256": "7c24f46af1e0024e6ce9b799df6f4865f9200acf3b6f92b6530c37248cc9e821"
+  },
+  {
+    "url": "https://docs.python.org/3.13/library/functions.html",
+    "retrieved_utc": "2026-11-27T13:36:58.652822+00:00",
+    "file": "pythoncompile.html",
+    "status": 200,
+    "final_url": "https://docs.python.org/3.13/builtins/functions.html",
+    "content_type": "text/html",
+    "bytes": 314465,
+    "sha256": "a1937b3e13873a6357ef413590113b9d61413cf2772c87635bda15fd47d4b5df"
+  },
+  {
+    "url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/2460396f2d0d421885997dd1612ac56b-Abstract-Conference.html",
+    "retrieved_utc": "2026-11-27T13:36:58.653038+00:00",
+    "file": "chen2024.html",
+    "error": "<urlopen error _ssl.c:983: The handshake operation timed out>"
+  },
+  {
+    "url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESEM.2026.21",
+    "retrieved_utc": "2026-11-27T13:36:58.653205+00:00",
+    "file": "zhan2026.html",
+    "status": 200,
+    "final_url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESEM.2026.21",
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 142311,
+    "sha256": "6c029745540420714f6da04b7258c7eda937a544cca6a391b6ea545e05f1ad17"
+  },
+  {
+    "url": "https://huggingface.co/api/models/zai-org/GLM-4.7-Flash",
+    "file": "glm47-metadata.json",
+    "retrieved_utc": "2026-11-27T13:38:28.666117+00:00",
+    "status": 200,
+    "final_url": "https://huggingface.co/api/models/zai-org/GLM-4.7-Flash",
+    "bytes": 9931,
+    "sha256": "8911f641bd8bfc725ee9c384f26b3aaee99668c68a94dfcf5fdaf246f4fc0c67"
+  }
+]

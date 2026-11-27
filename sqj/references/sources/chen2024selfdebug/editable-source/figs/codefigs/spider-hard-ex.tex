@@ -1,0 +1,41 @@
+\begin{figure}[h!]
+\begin{tcolorbox}[title=Original SQL, left=2mm,right=1mm,top=0.5mm, bottom=0mm,colback=white]
+\begin{lstlisting}[style=plain]
+Question: Give the names of countries with English and French as official languages.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+SELECT country.name FROM country
+JOIN countrylanguage ON country.code = countrylanguage.countrycode
+WHERE countrylanguage.language = "English"
+INTERSECT SELECT country.name FROM country
+JOIN countrylanguage ON country.code = countrylanguage.countrycode
+WHERE countrylanguage.language = "French"
+\end{lstlisting}
+\end{tcolorbox}
+\begin{tcolorbox}[title=Code explanation, left=2mm,right=1mm,top=0.5mm,bottom=0mm, colback=white,colframe=green!50!black]
+\begin{lstlisting}[style=plain]
+The execution of the SQL query above would return a table with 1 column.
+The first column, ``country.name'' would contain the country name.
+With ``country JOIN countrylanguage'', the table would contain the data about countries and languages.
+With ``WHERE countrylanguage.language = 'English''', the table filters the records to only include countries with the language ``English''.
+With ``WHERE countrylanguage.language = 'French''', the table filters the records to only include countries with the language ``French''.
+With ``INTERSECT'', the table would be filtered to only include countries with both ``English'' and ``French'' as languages.
+So the SQL query returns a table with 1 column, the country name of countries with both ``English'' and ``French'' as languages.
+\end{lstlisting}
+\end{tcolorbox}
+\begin{tcolorbox}[title=Self-debugging with explanation, left=2mm,right=1mm,top=0.5mm,bottom=0mm, colback=white,colframe=green!50!black]
+\begin{lstlisting}[style=plain]
+As in your explanation, the SQL query returns a table with 1 column, the country name of countries with both ``English'' and ``French'' as languages. The question returns the names of countries with English and French as (*@\codehl{official}@*) languages. So the SQL prediction above is wrong. Please fix the SQL.
+\end{lstlisting}
+\tcblower
+\begin{lstlisting}[style=sql]
+SELECT country.name FROM country JOIN countrylanguage ON country.code = countrylanguage.countrycode
+WHERE countrylanguage.language = "English"
+(*@\codehl{AND countrylanguage.isofficial = "T"}@*)
+INTERSECT SELECT country.name FROM country JOIN countrylanguage ON country.code = countrylanguage.countrycode WHERE countrylanguage.language = "French"
+(*@\codehl{AND countrylanguage.isofficial = "T"}@*)
+\end{lstlisting}
+\end{tcolorbox}
+\caption{An example on the Spider benchmark, where \ours{} fixes the prediction for an extra hard problem. Database information is omitted in the figure for clarity.}
+\label{fig:spider-hard-ex}
+\end{figure}

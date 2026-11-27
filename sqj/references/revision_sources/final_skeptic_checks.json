@@ -1,0 +1,510 @@
+[
+  {
+    "key": "liu2023evalplus",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/liu2023evalplus/alternative.numbered.txt",
+        "lines": "351–357; 939–945",
+        "quote": "80× unique test-cases",
+        "source_url": "https://arxiv.org/abs/2305.01210"
+      }
+    ],
+    "note": "C001, C008, C009, C020, C033. HumanEval+, testes adicionais e timeout. Nos grupos com MBPP+ e 563 tarefas, EvalPerf fornece a evidência complementar; não se atribui tudo ao artigo de 2023."
+  },
+  {
+    "key": "tian2025codehalu",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/tian2025codehalu/alternative.numbered.txt",
+        "lines": "19–40; 179–190",
+        "quote": "syntactically correct",
+        "source_url": "https://doi.org/10.1609/aaai.v39i24.34717"
+      },
+      {
+        "file": "revision_sources/methods_metadata/codehalu-crossref.bib",
+        "scope": "Canonical publisher-deposited BibTeX metadata."
+      }
+    ],
+    "note": "C001, C010. Código sintaticamente correto pode falhar em execução ou requisitos. Tipo article e metadados editoriais coincidem com o BibTeX canônico Crossref arquivado."
+  },
+  {
+    "key": "dou2026wrongcode",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/dou2026wrongcode/paper.numbered.txt",
+        "lines": "5–15; 30–45; 77–85",
+        "quote": "passing rate",
+        "source_url": "https://doi.org/10.1007/s11432-025-4632-8"
+      }
+    ],
+    "note": "C010. Estudo empírico de código incorreto com testes de execução. Metadados editoriais conferidos em crossref.json; o texto primário lido é o preprint."
+  },
+  {
+    "key": "lee2025hallucination",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/lee2025hallucination/paper.numbered.txt",
+        "lines": "1–18; 28–35; 72–77",
+        "quote": "specific execution paths",
+        "source_url": "https://arxiv.org/abs/2504.20799"
+      }
+    ],
+    "note": "C010. Survey real com seis autores, benchmarks e avaliação dinâmica. Com Tian e Dou, sustenta o grupo sem atribuir ao survey a taxonomia deste estudo."
+  },
+  {
+    "key": "liu2024evalperf",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/liu2024evalperf/alternative.numbered.txt",
+        "lines": "6–9; 20–38; 356–357; 407–408; 588–591",
+        "quote": "HumanEval+ (164 tasks) and MBPP+ (399 tasks)",
+        "source_url": "https://arxiv.org/abs/2408.06450"
+      },
+      {
+        "file": "sources/liu2024evalperf/fallback-provenance.json",
+        "scope": "Successful primary preprint retrieval; OpenReview challenge page is not used as full text."
+      }
+    ],
+    "note": "C008, C009, C011, C020, C033. COLM 2024, seis autores e título conferem. Documenta explicitamente 164 + 399 = 563, testes ampliados e avaliação de eficiência."
+  },
+  {
+    "key": "kowalczuk2027codetrans",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/kowalczuk2027codetrans/published.numbered.txt",
+        "lines": "1–13; 171–180",
+        "quote": "compiles, executes, and tests these translations",
+        "source_url": "https://doi.org/10.1007/s10664-026-10968-3"
+      }
+    ],
+    "note": "C011. PDF editorial real: volume 32, artigo 55, ano editorial 2027. A nota distingue a publicação online em 2026. Compila e executa testes das traduções."
+  },
+  {
+    "key": "tong2024codejudge",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/tong2024codejudge/paper.numbered.txt",
+        "lines": "220–233; 545–554",
+        "quote": "Analyze then Summarize",
+        "source_url": "https://aclanthology.org/2024.emnlp-main.1118/"
+      }
+    ],
+    "note": "C002, C012. Autores, título, EMNLP 2024 e páginas conferem. Sustenta raciocínio estruturado e, no grupo com Jin/Zhan, conservadorismo por requisitos indevidos."
+  },
+  {
+    "key": "jin2026reviewers",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/jin2026reviewers/published.numbered.txt",
+        "lines": "1–12; 23–29",
+        "quote": "leads to higher misjudgment rates",
+        "source_url": "https://doi.org/10.1007/s10515-026-00638-5"
+      }
+    ],
+    "note": "C003, C012. PDF editorial obtido e lido: dois autores, ASE 33:90 (2026), DOI e data conferem. Sustenta falsas rejeições e dependência das exigências do prompt."
+  },
+  {
+    "key": "zhan2026judge",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/zhan2026judge/landing.numbered.txt",
+        "lines": "136–140",
+        "quote": "providing a developer reference patch",
+        "source_url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESEM.2026.21"
+      }
+    ],
+    "note": "C003, C012. Página primária Dagstuhl confirma quatro autores, ESEM 2026, LIPIcs 394 e páginas 21:1–21:20. Sustenta efeitos da evidência; não implica que toda apresentação tenha efeito."
+  },
+  {
+    "key": "andriushchenko2026efficient",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/andriushchenko2026efficient/paper.numbered.txt",
+        "lines": "1–4; 23–39; 71–88",
+        "quote": "line-level hallucinations",
+        "source_url": "https://aclanthology.org/2026.findings-acl.2143/"
+      }
+    ],
+    "note": "C004, C015. Título, cinco autores, ACL 2026 e páginas conferem. Especialização usa representações internas e localização por linha; a redação conserva esse escopo."
+  },
+  {
+    "key": "hsieh2023distilling",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/hsieh2023distilling/paper.numbered.txt",
+        "lines": "21–42",
+        "quote": "rationales as additional supervision",
+        "source_url": "https://aclanthology.org/2023.findings-acl.507/"
+      }
+    ],
+    "note": "C005, C016. Título, nove autores, ACL Findings 2023 e páginas conferem. Benefício de rationales em tarefas externas/NLP; não constitui uma ablação local."
+  },
+  {
+    "key": "dolcetti2026feedback",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/dolcetti2026feedback/published.numbered.txt",
+        "lines": "1–12; 28–40; 86–97",
+        "quote": "code generation, self-evaluation and repair",
+        "source_url": "https://doi.org/10.1007/s44163-026-01009-5"
+      }
+    ],
+    "note": "C006, C018. PDF editorial confirma seis autores e DAI 6:314 (2026). Integra geração, avaliação, análise estática e reparo repetido, sustentando a descrição como workflow iterativo."
+  },
+  {
+    "key": "chen2024selfdebug",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/chen2024selfdebug/paper.numbered.txt",
+        "lines": "1–11; 21–31; 69–80",
+        "quote": "utilizing unit tests along with code explanation",
+        "source_url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/2460396f2d0d421885997dd1612ac56b-Abstract-Conference.html"
+      }
+    ],
+    "note": "C007, C019. ICLR 2024 e quatro autores conferem. Schärli é a grafia do PDF. Sustenta self-debugging com execução; não implica benefício universal de feedback estático."
+  },
+  {
+    "key": "patcas2026codequality",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/patcas2026codequality/alternative.numbered.txt",
+        "lines": "1–8; 19–29; 944–968",
+        "quote": "test-suite-based validation protocol",
+        "source_url": "https://doi.org/10.1007/s10664-026-10858-8"
+      }
+    ],
+    "note": "C011. Metadados de EMSE 31:118 (2026) conferem. Além de SonarQube, há protocolo explícito de execução de suítes para avaliar os reparos."
+  },
+  {
+    "key": "huang2024effibench",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/huang2024effibench/alternative.numbered.txt",
+        "lines": "1–15; 22–38; 59",
+        "quote": "execution time and total memory usage",
+        "source_url": "https://doi.org/10.52202/079017-0367"
+      }
+    ],
+    "note": "C011. NeurIPS 2024 e cinco autores conferem; Jie M. Zhang aparece no PDF. Tempo de execução e memória sustentam o componente de desempenho."
+  },
+  {
+    "key": "rastogi2025devstral",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/rastogi2025devstral/paper.txt.numbered",
+        "lines": "1–19",
+        "quote": "Devstral-Small",
+        "source_url": "https://arxiv.org/abs/2509.25193"
+      },
+      {
+        "file": "revision_sources/author_lists/rastogi2025devstral.bib",
+        "scope": "Author list: 103 names; exact after braces/whitespace normalization."
+      }
+    ],
+    "note": "C023. Relatório de família real; a referência Mistral completa a identidade do Small 2. Lista integral de 103 autores e classe cs.SE coincidem com a exportação oficial arXiv."
+  },
+  {
+    "key": "mistralai2025devstral2",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/mistralai2025devstral2/release.html.txt.numbered",
+        "lines": "51–64",
+        "quote": "Devstral Small 2 (24B)",
+        "source_url": "https://mistral.ai/news/devstral-2-vibe-cli/"
+      }
+    ],
+    "note": "C023. Release oficial de 9 de dezembro de 2025 e card do Small 2 24B confirmam a versão exata. O grupo distribui os papéis de família e versão."
+  },
+  {
+    "key": "zai2026glm47flash",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "revision_sources/glm_release_summary.pdf.txt",
+        "lines": "15–22",
+        "quote": "GLM-4.7-Flash — January 2026",
+        "source_url": "https://cdn.bigmodel.cn/static/platform/files/docs/GLM-4%20family%20Training%20Data%20Summary.pdf"
+      }
+    ],
+    "note": "C024. Resumo oficial comprova lançamento em janeiro de 2026; card confirma a designação 30B-A3B. Ano corrigido e tamanho nominal são válidos."
+  },
+  {
+    "key": "gemmateam2025gemma3",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/gemmateam2025gemma3/paper.txt.numbered",
+        "lines": "6–23",
+        "quote": "Gemma 3 Technical Report",
+        "source_url": "https://arxiv.org/abs/2503.19786"
+      },
+      {
+        "file": "revision_sources/author_lists/gemmateam2025gemma3.bib",
+        "scope": "Author list: 216 names; exact after braces/whitespace normalization."
+      }
+    ],
+    "note": "C021. Família 4B confirmada. Lista integral de 216 autores coincide com a exportação oficial arXiv após normalizar apenas chaves e espaços."
+  },
+  {
+    "key": "gemmateam2026gemma4",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/gemmateam2026gemma4/paper.txt.numbered",
+        "lines": "6–12; 72–99",
+        "quote": "5B and 8B total parameters",
+        "source_url": "https://arxiv.org/abs/2607.02770"
+      },
+      {
+        "file": "revision_sources/author_lists/gemmateam2026gemma4.bib",
+        "scope": "Author list: 323 names; exact after braces/whitespace normalization."
+      }
+    ],
+    "note": "C021. Família 31B, E2B e E4B confirmada; a legenda declara as designações. Lista integral de 323 autores coincide com a exportação oficial arXiv."
+  },
+  {
+    "key": "openai2025gptoss",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/openai2025gptoss/card.md.numbered",
+        "lines": "25–32",
+        "quote": "gpt-oss-20b",
+        "source_url": "https://arxiv.org/abs/2508.10925"
+      },
+      {
+        "file": "revision_sources/author_lists/openai2025gptoss.bib",
+        "scope": "Author list: 126 names; exact after braces/whitespace normalization."
+      }
+    ],
+    "note": "C022. Identidade e designação nominal 20B são válidas sob a legenda revisada. Lista integral de 126 autores coincide com a exportação oficial arXiv."
+  },
+  {
+    "key": "meta2026museglimmer",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/meta2026museglimmer/card.md.numbered",
+        "lines": "6–12; 25–32",
+        "quote": "August 2026",
+        "source_url": "https://huggingface.co/meta-models/Muse-Glimmer-30B"
+      }
+    ],
+    "note": "C025. Card oficial declara Meta Superintelligence Lab, agosto de 2026 e aproximadamente 29,6B parâmetros, compatíveis com a designação 30B."
+  },
+  {
+    "key": "ornithteam2026ornith15",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/ornithteam2026ornith15/release.html.txt.numbered",
+        "lines": "1–10",
+        "quote": "397B MoE, 35B MoE, and 9B Dense",
+        "source_url": "https://ornith.ai/ornith_1_5.html"
+      }
+    ],
+    "note": "C026. Título oficial, instituição e data de agosto de 2026 conferem. A escala 35B é identificada e distinta dos produtos 397B/9B e dos parâmetros ativos."
+  },
+  {
+    "key": "hui2024qwen25coder",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/hui2024qwen25coder/paper.txt.numbered",
+        "lines": "6–26",
+        "quote": "Qwen2.5-Coder-(0.5B/1.5B/3B/7B/14B/32B)",
+        "source_url": "https://arxiv.org/abs/2409.12186"
+      },
+      {
+        "file": "revision_sources/author_lists/hui2024qwen25coder.bib",
+        "scope": "Author list: 24 names; exact after braces/whitespace normalization."
+      }
+    ],
+    "note": "C027. Relatório identifica as escalas 7B e 32B da tabela. Lista integral de 24 autores coincide com a exportação oficial arXiv."
+  },
+  {
+    "key": "qwenteam2026qwen38",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "revision_sources/qwen38_pinned_card.md",
+        "lines": "7–20; 32–40",
+        "quote": "Number of Parameters: 27B",
+        "source_url": "https://huggingface.co/Qwen/Qwen3.8-27B"
+      }
+    ],
+    "note": "C028. Card oficial exato Qwen3.8-27B; revision 37561816e66b5b9153b1b64c10968c18c1e6f4a0 arquivada. Metadados primários confirmam o ano 2026."
+  },
+  {
+    "key": "qwenteam2025qwen3coder30b",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "revision_sources/qwen30_pinned_card.md",
+        "lines": "8–28",
+        "quote": "Number of Parameters: 30.5B in total and 3.3B activated",
+        "source_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct"
+      }
+    ],
+    "note": "C029. Card oficial exato Qwen3-Coder-30B-A3B-Instruct; revision b2cff646eb4bb1d68355c01b18ae02e7cf42d120 arquivada. Ano 2025 e tamanho nominal 30B são válidos."
+  },
+  {
+    "key": "deepseekai2026deepseekv41flash",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/deepseekai2026deepseekv41flash/card.md.numbered",
+        "lines": "45–51; 188–191",
+        "quote": "552B backbone parameters",
+        "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash"
+      }
+    ],
+    "note": "C030. Autor, título e ano coincidem com a citação recomendada no card. A legenda define 552B como backbone, sem o confundir com um total completo incluindo memória condicional."
+  },
+  {
+    "key": "xiaomimimo2026mimov26flash",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/xiaomimimo2026mimov26flash/card.md.numbered",
+        "lines": "59–80",
+        "quote": "MiMo-V2.6-Flash-RL",
+        "source_url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL"
+      }
+    ],
+    "note": "C031. Título corresponde ao card público Flash-RL. O texto distingue o alias hospedado mimo-v2.6-flash; não promete identidade não demonstrada de pesos. O card documenta 309B totais."
+  },
+  {
+    "key": "hu2022lora",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/hu2022lora/paper.numbered.txt",
+        "lines": "4–5; 22–34",
+        "quote": "rank decomposition matrices",
+        "source_url": "https://openreview.net/forum?id=nZeVKeeFYf9"
+      }
+    ],
+    "note": "C013, C034. Método real, autores, título e registro ICLR 2022 conferem. Sustenta adaptação por baixo posto e eficiência, sem prometer ganhos locais independentemente do treino."
+  },
+  {
+    "key": "dettmers2023qlora",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/dettmers2023qlora/published-paper.numbered.txt",
+        "lines": "1–6; 14–25; 55",
+        "quote": "4-bit NormalFloat (NF4)",
+        "source_url": "https://doi.org/10.52202/075280-0441"
+      },
+      {
+        "file": "revision_sources/methods_metadata/qlora-crossref.json",
+        "scope": "Title, authors, NeurIPS 2023 publication, publisher and DOI."
+      }
+    ],
+    "note": "C013, C034. PDF NeurIPS 2023, quatro autores e metadados editoriais/DOI conferem. NF4, quantização de 4 bits e adaptadores sustentam o grupo com LoRA."
+  },
+  {
+    "key": "akiba2019optuna",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/akiba2019optuna/reproducibility.html.numbered.txt",
+        "lines": "563–609",
+        "quote": "To make the parameters suggested by Optuna reproducible",
+        "source_url": "https://doi.org/10.1145/3292500.3330701"
+      }
+    ],
+    "note": "C014, C035. Metadados do artigo conferem. A capacidade reprodutível tem condições explícitas na FAQ; TPE consta do paper. A frase não garante determinismo universal do treino."
+  },
+  {
+    "key": "chen2021humaneval",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/chen2021humaneval/paper.numbered.txt",
+        "lines": "1–18; 31–37",
+        "quote": "synthesizing programs from docstrings",
+        "source_url": "https://arxiv.org/abs/2107.03374"
+      },
+      {
+        "file": "revision_sources/author_lists/chen2021humaneval.bib",
+        "scope": "Author list: 58 names; exact after braces/whitespace normalization."
+      }
+    ],
+    "note": "C020, C033. Fonte original de HumanEval no grupo com Austin e EvalPlus. Os 58 autores completos coincidem com a exportação oficial arXiv."
+  },
+  {
+    "key": "austin2021mbpp",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/austin2021mbpp/paper.numbered.txt",
+        "lines": "1–10; 22–28",
+        "quote": "short Python programs from natural language descriptions",
+        "source_url": "https://arxiv.org/abs/2108.07732"
+      },
+      {
+        "file": "revision_sources/author_lists/austin2021mbpp.bib",
+        "scope": "Author list: 11 names; exact after braces/whitespace normalization."
+      }
+    ],
+    "note": "C020, C033. Fonte original de MBPP; os trabalhos EvalPlus do grupo cobrem a extensão. Os 11 autores completos coincidem com a exportação oficial arXiv."
+  },
+  {
+    "key": "pythoncompile",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/pythoncompile/landing.html.numbered.txt",
+        "lines": "677–721; 796–805",
+        "quote": "into a code or AST object",
+        "source_url": "https://docs.python.org/3.13/library/functions.html#compile"
+      }
+    ],
+    "note": "C017. Documentação oficial Python 3.13. A redação atual se limita a compilabilidade; a alegação anterior de resolução de imports foi removida."
+  },
+  {
+    "key": "microsoftpyright",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/microsoftpyright/README.md",
+        "lines": "1–7",
+        "quote": "static type checker for Python",
+        "source_url": "https://github.com/microsoft/pyright"
+      }
+    ],
+    "note": "C017. Repositório oficial Microsoft confirma análise estática de tipos. No grupo, Python sustenta compilação e Pyright sustenta tipos; os componentes não precisam de fontes idênticas."
+  },
+  {
+    "key": "giagnorio2026quantization",
+    "verdict": "CONFIRMED",
+    "evidence": [
+      {
+        "file": "sources/giagnorio2026quantization/paper.numbered.txt",
+        "lines": "1–12; 30–44",
+        "quote": "4-bit precision",
+        "source_url": "https://doi.org/10.1145/3794763.3794810"
+      }
+    ],
+    "note": "C032. Cinco autores, título, ICPC 2026, páginas 195–206 e DOI conferem. Estuda quantização de 4 bits para geração; a frase apenas atribui esse precedente."
+  }
+]

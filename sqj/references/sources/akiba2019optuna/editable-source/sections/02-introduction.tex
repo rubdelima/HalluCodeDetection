@@ -1,0 +1,55 @@
+\section{Introduction}
+
+\begin{sloppypar}  % keep lines inside the border.
+Hyperparameter search is one of the most cumbersome tasks in machine learning projects.
+The complexity of deep learning method is growing with its popularity, and the framework of efficient automatic hyperparameter tuning is in higher demand than ever.
+Hyperparameter optimization softwares
+such as \emph{Hyperopt}~\cite{1749-4699-8-1-014008},
+\emph{Spearmint}~\cite{Snoek:2012:PBO:2999325.2999464},
+\emph{SMAC}~\cite{Hutter:2011:SMO:2177360.2177404},
+\emph{Autotune}~\cite{Koch2018autotune}, and
+\emph{Vizier}~\cite{Golovin2017}
+were all developed in order to meet this need.
+
+
+The choice of the parameter-sampling algorithms varies across frameworks.
+\emph{Spearmint}~\cite{Snoek:2012:PBO:2999325.2999464} and \emph{GPyOpt} use Gaussian Processes, and \emph{Hyperopt}~\cite{1749-4699-8-1-014008} employs \emph{tree-structured Parzen estimator} (TPE)~\cite{Bergstra:2011:AHO:2986459.2986743}.
+Hutter~et~al. proposed \emph{SMAC}~\cite{Hutter:2011:SMO:2177360.2177404} that uses random forests.
+Recent frameworks such as \emph{Google Vizier}~\cite{Golovin2017}, \emph{Katib} and \emph{Tune}~\cite{Liaw2018-Tune-hyperparameter-optimization} also support \emph{pruning} algorithms,
+which monitor the intermediate result of each trial and kills the unpromising trials prematurely in order to  speed up the exploration.
+There is an active research field for the pruning algorithm in hyperparameter optimization.
+Domhan~et~al. proposed a method that uses parametric models to predict the learning curve~\cite{Domhan:2015:SUA:2832581.2832731}.
+Klein~et~al. constructed Bayesian neural networks to predict the expected
+learning curve~\cite{klein-iclr17}.
+Li~et~al. employed a bandit-based algorithm and proposed Hyperband~\cite{Li2018-hyperband}.
+
+A still another way to accelerate the optimization process is to use distributed computing, which enables parallel processing of multiple trials.
+\emph{Katib} is built on \emph{Kubeflow}, which is a computing platform for machine learning services that is based on \emph{Kubernetes}.
+\emph{Tune} also supports parallel optimization, and uses the \emph{Ray} distributed computing platform~\cite{moritz2017-ray}.
+\end{sloppypar}
+
+However, there are several serious problems that are being overlooked in many of these existing optimization frameworks.
+Firstly, all previous hyperparameter optimization frameworks to date require the user to statically construct the parameter-search-space for each model,
+and the search space can be extremely hard to describe in these frameworks for large-scale experiments that involve massive number of candidate models of different types with large parameter spaces and many conditional variables.
+When the parameter space is not appropriately described by the user, application of advanced optimization method can be in vain.
+Secondly, many existing frameworks do not feature efficient pruning strategy, when in fact
+both \emph{parameter searching strategy} and \emph{performance estimation strategy} are important for high-performance optimization under limited resource availability \cite{automl}\cite{Golovin2017}\cite{Liaw2018-Tune-hyperparameter-optimization}.
+Finally, in order to accommodate with a variety of models in a variety of situations, the architecture shall be able to handle both small and large scale experiments with minimum setup requirements.
+If possible, architecture shall be installable with a single command as well, and it shall be designed as an open source software so that it can continuously incorporate newest species of optimization methods by interacting with open source community.
+
+In order to address these concerns, we propose to introduce the following new design criteria for next-generation optimization framework:
+\begin{itemize}
+    \item  \emph{Define-by-run} programming that allows the user to dynamically construct the search space,
+    \item Efficient sampling algorithm and pruning algorithm that allows some user-customization,
+    \item  Easy-to-setup, versatile architecture that can be deployed for tasks of various types, ranging from light-weight experiments conducted via interactive interfaces to heavy-weight distributed computations.
+\end{itemize}
+In this study, we will demonstrate the significance of these criteria through \emph{Optuna}, an open-source optimization software which is a culmination of our effort in making our definition of next-generation optimization framework come to reality.
+
+We will also present new design techniques and new optimization algorithms that we had to develop in order to meet our proposed criteria.
+Thanks to these new design techniques, our implementation outperforms many major black-box optimization frameworks while being easy to use and easy to setup in various environments.
+In what follows, we will elaborate each of our proposed criteria together with our technical solutions, and present experimental results in both real world applications and benchmark datasets.
+
+\emph{Optuna} is released under the MIT license (\url{https://github.com/pfnet/optuna/}), and is in production use at Preferred Networks for more than one year.
+\input{tables/frameworks_api_styles}
+
+\vspace{0.5cm}

@@ -1,0 +1,5 @@
+scope,tool,target,rows,tp,fp,fn,tn,precision,recall,f1,fpr,npv,status_errors
+test,compile,syntax,1243,17,0,0,1226,1.0,1.0,1.0,0.0,1.0,0
+test,pyright,runtime,1243,7,20,72,1144,0.259259,0.088608,0.132075,0.017182,0.940789,0
+corpus,compile,syntax,4950,73,2,0,4875,0.973333,1.0,0.986486,0.00041,1.0,0
+corpus,pyright,runtime,4950,38,115,291,4506,0.248366,0.115502,0.157676,0.024886,0.939337,0

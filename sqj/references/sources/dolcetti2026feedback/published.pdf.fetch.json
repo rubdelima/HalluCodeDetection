@@ -1,0 +1,10 @@
+{
+  "requested_url": "https://link.springer.com/content/pdf/10.1007/s44163-026-01009-5.pdf?pdf=button",
+  "retrieved_utc": "2026-11-27T13:38:42.779543+00:00",
+  "exit_code": 0,
+  "response_info": "200\nhttps://link.springer.com/content/pdf/10.1007/s44163-026-01009-5.pdf?pdf=button&error=cookies_not_supported&code=73519675-4936-4db6-908a-418c9a000240\napplication/pdf",
+  "error": null,
+  "file": "published.pdf",
+  "bytes": 5163511,
+  "sha256": "e6a517685b4a65cff222039ffa0bff07bdf18baa0ef536ce434067fc279821ec"
+}

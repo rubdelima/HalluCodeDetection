@@ -1,0 +1,10 @@
+# Setup: the shared storage URL and study identifier.
+STORAGE_URL='sqlite:///example.db'
+STUDY_ID=$(optuna create-study --storage $STORAGE_URL)
+
+# Run the script from multiple processes and/or nodes.
+# Their execution can be asynchronous.
+python run.py $STUDY_ID $STORAGE_URL &
+python run.py $STUDY_ID $STORAGE_URL &
+python run.py $STUDY_ID $STORAGE_URL &
+...

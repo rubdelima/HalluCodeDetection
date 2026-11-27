@@ -1,0 +1,5 @@
+variant,exact_delta,precision_delta,recall_delta,missed_rate_delta,exact_ci_low,exact_ci_high,precision_ci_low,precision_ci_high,recall_ci_low,recall_ci_high,missed_ci_low,missed_ci_high,mcnemar_p,corrected,regressed
+ft-best,0.318584,0.291513,-0.206997,0.206997,0.2486,0.391,0.2219,0.3625,-0.2978,-0.1247,0.1247,0.2978,8.729e-72,469,73
+ft-weighted-mf1,0.273532,0.197045,-0.119534,0.119534,0.2116,0.3387,0.1421,0.2549,-0.2047,-0.0428,0.0428,0.2047,1.896e-60,407,67
+ft-balanced-mf1,0.1786,0.096819,-0.233236,0.233236,0.111,0.2454,0.0427,0.1511,-0.3345,-0.1381,0.1381,0.3345,1.980e-28,321,99
+ft-balanced-acc,0.218021,0.144012,-0.239067,0.239067,0.1472,0.288,0.0826,0.207,-0.3447,-0.1398,0.1398,0.3447,2.529e-37,373,102

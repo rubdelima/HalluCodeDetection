@@ -1,0 +1,216 @@
+00001 LoRA: Low-Rank Adaptation of Large Language Models - Microsoft Research
+00002 Research
+00003 Publications
+00004 Code, datasets and models
+00005 Artificial intelligence
+00006 Audio & acoustics
+00007 Computer vision
+00008 Graphics & multimedia
+00009 Human-computer interaction
+00010 Human language technologies
+00011 Search & information retrieval
+00012 Data platforms and analytics
+00013 Hardware & devices
+00014 Programming languages & software engineering
+00015 Quantum computing
+00016 Security, privacy & cryptography
+00017 Systems & networking
+00018 Algorithms
+00019 Mathematics
+00020 Ecology & environment
+00021 Economics
+00022 Medical, health & genomics
+00023 Social sciences
+00024 Technology for emerging markets
+00025 Academic programs
+00026 Events & academic conferences
+00027 Microsoft Research Forum
+00028 Microsoft Research Blog
+00029 Microsoft Research Podcast
+00030 Microsoft Research Stories
+00031 About Microsoft Research
+00032 Careers & internships
+00033 People
+00034 News & awards
+00035 AI for Science
+00036 Asia-Pacific
+00037 Cambridge
+00038 Catalyst Lab
+00039 India
+00040 Montreal
+00041 New England
+00042 New York City
+00043 Redmond
+00044 Register: Research Forum
+00045 Microsoft Security
+00046 Azure
+00047 Dynamics 365
+00048 Microsoft 365
+00049 Microsoft Teams
+00050 Windows 365
+00051 Microsoft AI
+00052 Azure Space
+00053 Mixed reality
+00054 Microsoft HoloLens
+00055 Microsoft Viva
+00056 Quantum computing
+00057 Sustainability
+00058 Education
+00059 Automotive
+00060 Financial services
+00061 Government
+00062 Healthcare
+00063 Manufacturing
+00064 Retail
+00065 Find a partner
+00066 Become a partner
+00067 Partner Network
+00068 Microsoft Marketplace
+00069 Software companies
+00070 Blog
+00071 Microsoft Advertising
+00072 Developer Center
+00073 Documentation
+00074 Events
+00075 Licensing
+00076 Microsoft Learn
+00077 Microsoft Research
+00078 View Sitemap
+00079 LoRA: Low-Rank Adaptation of Large Language Models
+00080 Edward J. Hu
+00081 ,
+00082 Yelong Shen
+00083 ,
+00084 Phillip Wallis
+00085 ,
+00086 Zeyuan Allen-Zhu
+00087 ,
+00088 Yuanzhi  Li
+00089 ,
+00090 Shean Wang
+00091 ,
+00092 Lu Wang
+00093 ,
+00094 Weizhu Chen
+00095 ICLR 2022
+00096 |
+00097 April 2022
+00098 Download BibTex
+00099 An important paradigm of natural language processing consists of large-scale pre-training on general domain data and adaptation to particular tasks or domains. As we pre-train larger models, full fine-tuning, which retrains all model parameters, becomes less feasible. Using GPT-3 175B as an example — deploying independent instances of fine-tuned models, each with 175B parameters, is prohibitively expensive. We propose Low-Rank Adaptation, or LoRA, which freezes the pre-trained model weights and injects trainable rank decomposition matrices into each layer of the Transformer architecture, greatly reducing the number of trainable parameters for downstream tasks. Compared to GPT-3 175B fine-tuned with Adam, LoRA can reduce the number of trainable parameters by a factor of 10,000 and the GPU memory requirement by a factor of 3. LoRA performs on-par or better than fine-tuning in model quality on RoBERTa, DeBERTa, GPT-2, and GPT-3, despite having fewer trainable parameters, a higher training throughput, and, unlike adapters, no additional inference latency. We also provide an empirical investigation into rank-deficiency in language model adaptation, which sheds light on the efficacy of LoRA. We release a package that facilitates the integration of LoRA with PyTorch models and provide our implementations and model checkpoints for RoBERTa, DeBERTa, and GPT-2
+00100 on GitHub
+00101 (opens in new tab)
+00102 .
+00103 Opens in a new tab
+00104 Related Tools
+00105 LoRA
+00106 April 22, 2022
+00107 This repo contains the source code of the Python package loralib and several examples of how to integrate it with PyTorch models, such as those in HuggingFace. We only support PyTorch for now. See our paper for a detailed description of LoRA.
+00108 Access
+00109 Publication
+00110 Events
+00111 Projects
+00112 Research Areas
+00113 Video playback requires cookie consent
+00114 Getting Modular with Language Models: Building, Reusing a Library of Experts for Task Generalization
+00115 Presented by
+00116 Alessandro Sordoni
+00117 at
+00118 Microsoft Research Forum, Season 1, Episode 2
+00119 Alessandro Sordoni shared recent efforts on building and re-using large collections of expert language models to improve zero-shot and few-shot generalization to unseen tasks.
+00120 All Research Forum sessions
+00121 Register for the series
+00122 Transcript
+00123 Getting modular with language models: Building and reusing a library of experts for task generalization
+00124 Hi, everyone. My name is Alessandro. I’m from Montréal. I’m going to share with you a vision for building, sort of, modular language models.
+00125 So we have witnessed basically the wide adoption of large language models, such as GPT-4, that have very broad capabilities and can be used to solve a variety of tasks. But they are, kind of, expensive to serve, and somehow, we can actually think and ask ourselves, are they really necessary for most tasks that users for Microsoft, for example, might need?
+00126 This has basically boosted the development of small language models—for example, the mighty and very powerful
+00127 Phi-2
+00128 —that can be adapted to user tasks, right. Either with full fine-tuning, which means we change all the parameters of the model, or with parameter-efficient adaptation, for example, by training
+00129 LoRA
+00130 s, which only change a small amount of the parameters of the model. And basically, if we can see these experts, basically these model adapters, as experts at their own tasks, right … and this is great because we have now a cost-effective model that can solve the tasks very effectively. But the problem now is that we have only very narrow capabilities. So the question that we ask here is that now that we have all these experts models for each user, for each task, can we actually reuse the experts models for either building small models that have broader capability or for adapting to new users and tasks more efficiently?
+00131 Let me show you how this system could work. So we start from a base model, which is Phi-2, and we adapt this base model for every user or for a set of tasks, and we group these, sort of, adapters into a library. And now we, kind of, come up with a, sort of, orchestration mechanism that chooses which adapters to use based on a new user query to produce a system response. The system has, sort of, some desirable properties. One is that it enhances the base language model capabilities via such an expert composition, and this resembles, a little bit, how mixture of experts work, right. But there is a big difference here. It’s that these experts are not trained with the base model itself, but they are trained a posteriori. This leads us to the second point, which is basically a, sort of, decentralized training of these LoRA experts, and this is good because somehow users … for example, this preserves privacy in the sense that we do not need—we do not require—all the data to be shared at once and to always retrain the base model from scratch. And second, energy efficiency. These LoRA experts are very energy efficient. And so basically, we can train it very quickly. The third point is interpretability because these experts are basically associated with the task, usually, that they can solve. And so upon seeing a new user query, we can actually inspect which expert has been activated for that user query, and we can get a little bit of a sense of which actually capabilities are required.
+00132 So in order to build this system, we have to answer two questions. One, how do we build such an expert library? And second, how do we select the relevant experts for these new inputs? So the first basically scenario that we are dealing with is a, sort of, private scenario in the sense that we have an ensemble of datasets which are tasks
+00133 or
+00134 user data. And in the private scenario, we assume that we cannot share data for these tasks, OK. We cannot train all the data together. And so basically, one standard approach is to fine-tune, for example, a LoRA adapter on each dataset independently. Here in the figure, we are going to end up with a library with three experts. But let’s say that we can actually share a certain amount of this data, for example, if we are dealing with public tasks or stuff like that. So the idea here around this approach is to basically form a, sort of, clustering of these tasks and just train an adapter for each cluster. How do we cluster these tasks actually? We basically do a, sort of, a private LoRA fine-tuning for a few steps at the beginning, to get just a weight for each task, right. And then we cluster the weights of each task by their similarity, and we group tasks together that have high weight similarity. And we train one adapter per task. So at the end, we are going to end up with a library of two experts. This basically relies on the intuition that the similarity in the weight space for these tasks reflects how synergistic these tasks are when adapters are trained on the joint dataset.
+00135 Now that we have our great library of experts, we have to choose how to actually select them upon seeing a new input, OK. Here we assume that we do not have access to the data that’s been used to train the experts. So basically, you trained your experts, you gave it to us, and we figure out how to use it. So here to do routing, we basically select which expert to use for each representation in the base model. The base model is a transformer. We have a representation for each layer and for each token. And so basically, we route by dot products between each hidden states in the transformer and an expert representation. But now we have to come up with an expert representation, and we do not know which data these experts have been trained on. Here, to do so, we leverage basically the functional form of these LoRA adapters, which basically produces a linear shift on the hidden state’s representations. And so we, basically, we take the linear transform of the LoRA adapter, we decompose it into singular directions, and we take the top singular direction of that matrix. That gives us our expert representation. We stack those expert representations in the matrix, in a routing matrix. We compute the dot product, much similar to the mixture of experts, kind of, sort of, parameterization, and we choose which experts we use based on the scores obtained by that.
+00136 Here, the idea is simple, is that that singular direction gives us a sense of how the hidden states for that expert looked like when that expert was training. So in order to test basically our system here, we assume that we have some data for tasks available, and we use, like, FLAN data, which is just natural language tasks. We evaluate our systems on a set of these 10 tasks used to evaluate Phi-2, and these tasks range from commonsense reasoning, code, BBH—BIG-Bench Hard—et cetera. And so basically these are some results that we obtained in the recent submission, is that we have, like, Phi-2, the first part, which gets out of the box around 64, and then we actually fine-tuned Phi-2 on our own multitask dataset, and this gets a boost of around 65.5. And basically, this approach assumes that we can train on all data, right. And then we have our first dot, which is “Private + Arrow.” And so basically we … private, as I remember, it trains experts independently—256 tasks—and then there is post-hoc routing. And here it was very surprising to us that we can actually get some good performance even with this method.
+00137 But if we go further, we assume some sort of selective data sharing and that we have our clustering approach and then the route on top of that, we can get even further gains. And this last method— “MBC + Arrow”—actually adds only 22 million parameters to the model.
+00138 So looking forward, I believe that an exciting direction would be really to push this to fully decentralized training and continual improvement of language models in the sense people can train their experts, they give it to the platform, and model gets better. The other point is a heterogeneous library of adapters in the sense that we can actually add different sorts of adapters into this library, each with its own inductive biases, and so we can expand even more the capabilities.
+00139 Thank you very much.
+00140 Show more
+00141 Microsoft research copilot experience
+00142 What are expert language models?
+00143 Opens in a new tab
+00144 Follow us:
+00145 Follow on X
+00146 Like on Facebook
+00147 Follow on LinkedIn
+00148 Subscribe on Youtube
+00149 Follow on Instagram
+00150 Subscribe to our RSS feed
+00151 Share this page:
+00152 Share on X
+00153 Share on Facebook
+00154 Share on LinkedIn
+00155 Share on Reddit
+00156 Surface Laptop Ultra
+00157 Surface Pro
+00158 Surface Laptop
+00159 Surface RTX Spark Dev Box
+00160 Explore Copilot
+00161 Explore Microsoft products
+00162 Windows 11 apps
+00163 Account profile
+00164 Download Center
+00165 Microsoft Store support
+00166 Returns
+00167 Order tracking
+00168 Certified Refurbished
+00169 Why buy from Microsoft Store
+00170 Flexible Payments
+00171 Microsoft in education
+00172 Devices for education
+00173 Microsoft Teams for Education
+00174 Microsoft 365 Education
+00175 How to buy for your school
+00176 Educator training and development
+00177 Deals for students and parents
+00178 AI for education
+00179 Microsoft AI
+00180 Microsoft Security
+00181 Dynamics 365
+00182 Microsoft 365
+00183 Microsoft Power Platform
+00184 Microsoft Teams
+00185 Microsoft Copilot
+00186 Small Business
+00187 Azure
+00188 Microsoft Developer
+00189 Microsoft Learn
+00190 Support for AI marketplace apps
+00191 Microsoft Tech Community
+00192 Microsoft Marketplace
+00193 Software companies
+00194 Visual Studio
+00195 Careers
+00196 About Microsoft
+00197 Company news
+00198 Privacy at Microsoft
+00199 Investors
+00200 Diversity and inclusion
+00201 Accessibility
+00202 Sustainability
+00203 Your Privacy Choices Opt-Out Icon
+00204 Your Privacy Choices
+00205 Your Privacy Choices Opt-Out Icon
+00206 Your Privacy Choices
+00207 Consumer Health Privacy
+00208 Sitemap
+00209 Contact Microsoft
+00210 Privacy
+00211 Manage cookies
+00212 Terms of use
+00213 Trademarks
+00214 Safety & eco
+00215 Recycling
+00216 About our ads

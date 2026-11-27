@@ -1,0 +1,11 @@
+import ...
+
+def objective(trial):
+    ...
+    return objective_value
+
+study_name = sys.argv[1]
+storage = sys.argv[2]
+
+study = optuna.Study(study_name, storage)
+study.optimize(objective)

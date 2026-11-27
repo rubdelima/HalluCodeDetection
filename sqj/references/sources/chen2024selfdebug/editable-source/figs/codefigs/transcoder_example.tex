@@ -1,0 +1,41 @@
+\begin{figure*}[h]
+\begin{tcbitemize}[raster columns=2, raster equal height=rows, raster halign=center,raster force size=false,
+size=small,
+title={Box \# \thetcbrasternum}]
+\tcbitem[title=C++ Program,colback=white]
+\begin{lstlisting}[style=cpp]
+string caesar_cipher ( string text, int s ) {
+  string result = "";
+  for ( int i = 0;
+  i < text . length ( );
+  i ++ ) {
+    if ( isupper ( text [ i ] ) ) result += char ( int ( text [ i ] + s - 65 ) % 26 + 65 );
+    else result += char ( int ( text [ i ] + s - 97 ) % 26 + 97 );
+  }
+  return result;
+}
+\end{lstlisting}
+\tcbitem[title=Python Program,colback=white]
+\begin{lstlisting}[style=python]
+def caesar_cipher(text, s):
+    result = ''
+    for i in range(len(text)):
+        char = text[i]
+        if char.isupper():
+            result += chr(((((ord(char) + s) - 65) % 26) + 65))
+        else:
+            result += chr(((((ord(char) + s) - 97) % 26) + 97))
+    return result
+\end{lstlisting}
+
+\tcbitem[title=Unit Tests, add to width=2cm,colback=white]
+\begin{lstlisting}[style=python]
+assert caesar_cipher('35225904', 2) == 'ikhhkofj'
+... (8 unit tests omitted)
+assert caesar_cipher('11', 93) == 'tt'
+\end{lstlisting}
+\end{tcbitemize}
+\caption{An example from the TransCoder dataset. The problem description contains the C++ program and unit tests, and the model is required to predict the Python program.}
+\label{fig:transcoder_example}
+\vspace{-2em}
+\end{figure*}

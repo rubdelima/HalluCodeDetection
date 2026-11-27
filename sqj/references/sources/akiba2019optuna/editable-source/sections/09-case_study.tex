@@ -1,0 +1,44 @@
+\section{Real World Applications}
+\emph{Optuna} is already in production use, and it has been successfully applied to a number of real world applications.
+\emph{Optuna} is also being actively used by third parties for various purposes, including projects based on \emph{TensorFlow} and \emph{PyTorch}.
+Some projects use \emph{Optuna} as a part of pipeline for machine-learning framework (e.g., \emph{redshells}\footnote{\url{https://github.com/m3dev/redshells}}, \emph{pyannote-pipeline}\footnote{\url{https://github.com/pyannote/pyannote-pipeline}}).
+In this section, we present the examples of \emph{Optuna}'s applications in the projects at Preferred Networks.
+
+\myparagraph{Open Images Object Detection Track 2018}
+\emph{Optuna} was a key player in the development of Preferred Networks' Faster-RCNN models for Google AI Open Images Object Detection Track 2018 on Kaggle~\footnote{\url{https://www.kaggle.com/c/google-ai-open-images-object-detection-track}}, whose dataset is at present the largest in the field of object detection~\cite{openimages}.
+Our final model, PFDet~\cite{Akiba2018PFDet2P}, won the 2nd place in the competition.
+
+\vspace{0.5em}
+
+As a versatile next generation optimization software, \emph{Optuna} can be used in applications outside the field of machine learning as well.
+Followings are applications of \emph{Optuna} for non-machine learning tasks.
+
+\myparagraph{High Performance Linpack for TOP500}
+The \emph{Linpack} benchmark is a task whose purpose is to measure the floating point computation power of a system in which the system is asked to solve a dense matrix LU factorization.
+The performance on this task is used as a measure of sheer computing power of a system and is used to rank the supercomputers in the TOP500 list\footnote{\url{https://www.top500.org/}}.
+\emph{High Performance Linpack} (HPL) is one of the implementations for Linpack.
+HPL involves many hyperparameters, and the performance result of any system heavily relies on them.
+We used \emph{Optuna} to optimize these hyperparameters in the evaluation of the maximum performance of \emph{MN-1b}, an in-house supercomputer owned by Preferred Networks.
+
+
+
+\begin{sloppypar}
+\myparagraph{\emph{RocksDB}}
+\emph{RocksDB}~\cite{dong2017optimizing} is a persistent key-value store for fast storage that has over hundred user-customizable parameters.
+As described by the developers in the official website, "configuring \emph{RocksDB} optimally is not trivial", and even the "\emph{RocksDB} developers don't fully understand the effect of each configuration change"\footnote{\url{https://github.com/facebook/rocksdb/wiki/RocksDB-Tuning-Guide\#final-thoughts}}.
+For this experiment, we prepared a set of 500,000 files of size 10KB each, and used \emph{Optuna} to look for parameter-set that minimizes the computation time required for applying a certain set of operations(store, search, delete) to this file set.
+Out of over hundred customizable parameters, we used \emph{Optuna} to explore the space of 34 parameters.
+With the default parameter setting, \emph{RocksDB} takes 372seconds on HDD to apply the set of operation to the file set.
+With pruning, \emph{Optuna} was able to find a parameter-set that reduces the computation time to 30 seconds.
+Within the same 4 hours, the algorithm with pruning explores 937 sets of parameters  while the algorithm without pruning only explores 39.
+When we disable the time-out option for the  evaluation process,
+the algorithm without pruning explores only 2 \emph{trials}.
+This experiment again verifies the crucial role of pruning.
+\end{sloppypar}
+
+\myparagraph{Encoder Parameters for \emph{FFmpeg}}
+\emph{FFmpeg}\footnote{\url{https://www.ffmpeg.org/}} is a multimedia framework that is widely used in the world for decoding, encoding and streaming of movies and audio dataset.
+\emph{FFmpeg} has numerous customizable parameters for encoding.
+However, finding of good encoding parameter-set for \emph{FFmpeg} is a nontrivial task, as it requires expert knowledge of codec.
+We used \emph{Optuna} to seek the encoding parameter-set that minimizes the reconstruction error for the Blender Open Movie Project's "Big Buck Bunny"\footnote{Blender Foundation | www.blender.org}.
+\emph{Optuna} was able to find a parameter-set whose performance is on par with the second best parameter-set among the presets provided by the developers.

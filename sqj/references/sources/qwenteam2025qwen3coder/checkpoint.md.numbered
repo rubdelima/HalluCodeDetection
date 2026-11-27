@@ -1,0 +1,166 @@
+00001	---
+00002	library_name: transformers
+00003	license: apache-2.0
+00004	license_link: https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/main/LICENSE
+00005	pipeline_tag: text-generation
+00006	---
+00007	
+00008	# Qwen3-Coder-30B-A3B-Instruct
+00009	<a href="https://chat.qwen.ai/" target="_blank" style="margin: 2px;">
+00010	    <img alt="Chat" src="https://img.shields.io/badge/%F0%9F%92%9C%EF%B8%8F%20Qwen%20Chat%20-536af5" style="display: inline-block; vertical-align: middle;"/>
+00011	</a>
+00012	
+00013	## Highlights
+00014	
+00015	**Qwen3-Coder** is available in multiple sizes. Today, we're excited to introduce **Qwen3-Coder-30B-A3B-Instruct**. This streamlined model maintains impressive performance and efficiency, featuring the following key enhancements:  
+00016	
+00017	- **Significant Performance** among open models on **Agentic Coding**, **Agentic Browser-Use**, and other foundational coding tasks.
+00018	- **Long-context Capabilities** with native support for **256K** tokens, extendable up to **1M** tokens using Yarn, optimized for repository-scale understanding.
+00019	- **Agentic Coding** supporting for most platform such as **Qwen Code**, **CLINE**, featuring a specially designed function call format.
+00020	
+00021	![image/jpeg](https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen3-Coder/qwen3-coder-30a3-main.jpg)
+00022	
+00023	## Model Overview
+00024	
+00025	**Qwen3-Coder-30B-A3B-Instruct** has the following features:
+00026	- Type: Causal Language Models
+00027	- Training Stage: Pretraining & Post-training
+00028	- Number of Parameters: 30.5B in total and 3.3B activated
+00029	- Number of Layers: 48
+00030	- Number of Attention Heads (GQA): 32 for Q and 4 for KV
+00031	- Number of Experts: 128
+00032	- Number of Activated Experts: 8
+00033	- Context Length: **262,144 natively**. 
+00034	
+00035	**NOTE: This model supports only non-thinking mode and does not generate ``<think></think>`` blocks in its output. Meanwhile, specifying `enable_thinking=False` is no longer required.**
+00036	
+00037	For more details, including benchmark evaluation, hardware requirements, and inference performance, please refer to our [blog](https://qwenlm.github.io/blog/qwen3-coder/), [GitHub](https://github.com/QwenLM/Qwen3-Coder), and [Documentation](https://qwen.readthedocs.io/en/latest/).
+00038	
+00039	
+00040	## Quickstart
+00041	
+00042	We advise you to use the latest version of `transformers`.
+00043	
+00044	With `transformers<4.51.0`, you will encounter the following error:
+00045	```
+00046	KeyError: 'qwen3_moe'
+00047	```
+00048	
+00049	The following contains a code snippet illustrating how to use the model generate content based on given inputs. 
+00050	```python
+00051	from transformers import AutoModelForCausalLM, AutoTokenizer
+00052	
+00053	model_name = "Qwen/Qwen3-Coder-30B-A3B-Instruct"
+00054	
+00055	# load the tokenizer and the model
+00056	tokenizer = AutoTokenizer.from_pretrained(model_name)
+00057	model = AutoModelForCausalLM.from_pretrained(
+00058	    model_name,
+00059	    torch_dtype="auto",
+00060	    device_map="auto"
+00061	)
+00062	
+00063	# prepare the model input
+00064	prompt = "Write a quick sort algorithm."
+00065	messages = [
+00066	    {"role": "user", "content": prompt}
+00067	]
+00068	text = tokenizer.apply_chat_template(
+00069	    messages,
+00070	    tokenize=False,
+00071	    add_generation_prompt=True,
+00072	)
+00073	model_inputs = tokenizer([text], return_tensors="pt").to(model.device)
+00074	
+00075	# conduct text completion
+00076	generated_ids = model.generate(
+00077	    **model_inputs,
+00078	    max_new_tokens=65536
+00079	)
+00080	output_ids = generated_ids[0][len(model_inputs.input_ids[0]):].tolist() 
+00081	
+00082	content = tokenizer.decode(output_ids, skip_special_tokens=True)
+00083	
+00084	print("content:", content)
+00085	```
+00086	
+00087	**Note: If you encounter out-of-memory (OOM) issues, consider reducing the context length to a shorter value, such as `32,768`.**
+00088	
+00089	For local use, applications such as Ollama, LMStudio, MLX-LM, llama.cpp, and KTransformers have also supported Qwen3.
+00090	
+00091	## Agentic Coding
+00092	
+00093	Qwen3-Coder excels in tool calling capabilities. 
+00094	
+00095	You can simply define or use any tools as following example.
+00096	```python
+00097	# Your tool implementation
+00098	def square_the_number(num: float) -> dict:
+00099	    return num ** 2
+00100	
+00101	# Define Tools
+00102	tools=[
+00103	    {
+00104	        "type":"function",
+00105	        "function":{
+00106	            "name": "square_the_number",
+00107	            "description": "output the square of the number.",
+00108	            "parameters": {
+00109	                "type": "object",
+00110	                "required": ["input_num"],
+00111	                "properties": {
+00112	                    'input_num': {
+00113	                        'type': 'number', 
+00114	                        'description': 'input_num is a number that will be squared'
+00115	                        }
+00116	                },
+00117	            }
+00118	        }
+00119	    }
+00120	]
+00121	
+00122	import OpenAI
+00123	# Define LLM
+00124	client = OpenAI(
+00125	    # Use a custom endpoint compatible with OpenAI API
+00126	    base_url='http://localhost:8000/v1',  # api_base
+00127	    api_key="EMPTY"
+00128	)
+00129	 
+00130	messages = [{'role': 'user', 'content': 'square the number 1024'}]
+00131	
+00132	completion = client.chat.completions.create(
+00133	    messages=messages,
+00134	    model="Qwen3-Coder-30B-A3B-Instruct",
+00135	    max_tokens=65536,
+00136	    tools=tools,
+00137	)
+00138	
+00139	print(completion.choice[0])
+00140	```
+00141	
+00142	## Best Practices
+00143	
+00144	To achieve optimal performance, we recommend the following settings:
+00145	
+00146	1. **Sampling Parameters**:
+00147	   - We suggest using `temperature=0.7`, `top_p=0.8`, `top_k=20`, `repetition_penalty=1.05`.
+00148	
+00149	2. **Adequate Output Length**: We recommend using an output length of 65,536 tokens for most queries, which is adequate for instruct models.
+00150	
+00151	
+00152	### Citation
+00153	
+00154	If you find our work helpful, feel free to give us a cite.
+00155	
+00156	```
+00157	@misc{qwen3technicalreport,
+00158	      title={Qwen3 Technical Report}, 
+00159	      author={Qwen Team},
+00160	      year={2025},
+00161	      eprint={2505.09388},
+00162	      archivePrefix={arXiv},
+00163	      primaryClass={cs.CL},
+00164	      url={https://arxiv.org/abs/2505.09388}, 
+00165	}
+00166	```

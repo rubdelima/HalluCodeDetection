@@ -1,0 +1,36 @@
+task_id	HumanEval/163
+task_pointer	/home/rublima/.cache/evalplus/HumanEvalPlus-v0.1.10.jsonl#L164
+entry_point	generate_integers
+base_input_n	4
+plus_input_n	982
+--- prompt ---
+
+def generate_integers(a, b):
+    """
+    Given two positive integers a and b, return the even digits between a
+    and b, in ascending order.
+
+    For example:
+    generate_integers(2, 8) => [2, 4, 6, 8]
+    generate_integers(8, 2) => [2, 4, 6, 8]
+    generate_integers(10, 14) => []
+    """
+
+--- assertion/test ---
+def check(candidate):
+
+    # Check some simple cases
+    assert candidate(2, 10) == [2, 4, 6, 8], "Test 1"
+    assert candidate(10, 2) == [2, 4, 6, 8], "Test 2"
+    assert candidate(132, 2) == [2, 4, 6, 8], "Test 3"
+    assert candidate(17,89) == [], "Test 4"
+
+    # Check some edge cases that are easy to work out by hand.
+    assert True, "This prints if this assert fails 2 (also good for debugging!)"
+
+
+--- contract ---
+
+    assert type(a) == int and type(b) == int, "invalid inputs" # $_CONTRACT_$
+    assert a > 0 and b > 0, "invalid inputs" # $_CONTRACT_$
+

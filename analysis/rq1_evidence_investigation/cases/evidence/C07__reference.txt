@@ -1,0 +1,31 @@
+case_id	C07
+candidate_key	HumanEval/108:1260ca8930ea751d9271fddd85ce4b26c3755248:qwen2.5-coder:32b
+dataset_base_pointer	data/results/evalplus/dataset_base.json#L4407
+reference_labels	functional
+base_passed=False, plus_passed=False, tc_ok=293, tc_fail=715, exception_type=None, failure_stage=base
+normalization	extract(prose_entry_point) -> entry point defined; no wrapper
+fenced_raw	False
+evidence[functional][0]	[base] input=[[-1, -2, 0]]: expected 0, got 2
+evidence[functional][1]	[base] input=[[1, 1, 2, -2, 3, 4, 5]]: expected 6, got 7
+evidence[functional][2]	[base] input=[[1, 6, 9, -6, 0, 1, 5]]: expected 5, got 6
+evidence[functional][3]	[base] input=[[1, 100, 98, -7, 1, -1]]: expected 4, got 6
+evidence[functional][4]	[plus] input=[[-1, 0, 1]]: expected 1, got 2
+evidence[functional][5]	[plus] input=[[0, -1, -20, 30]]: expected 1, got 3
+evidence[functional][6]	[plus] input=[[-10, -11, -12, 13, 14, -20]]: expected 3, got 6
+evidence[functional][7]	[plus] input=[[123, 456, 789, -987, -654, -321]]: expected 5, got 6
+evidence[functional][8]	[plus] input=[[100, -250, 375, 500, -750]]: expected 4, got 5
+evidence[functional][9]	[plus] input=[[-10, -20, -30, -40]]: expected 0, got 4
+evidence[functional][10]	[plus] input=[[101, -202, 303, -404, 505, -606]]: expected 3, got 6
+evidence[functional][11]	[plus] input=[[101, 303, -404, -606]]: expected 2, got 4
+evidence[functional][12]	[plus] input=[[-5555, -12, 101, -202, 303, -404, 505, -606]]: expected 5, got 8
+evidence[functional][13]	[plus] input=[[100, -250, 375, -750]]: expected 3, got 4
+evidence[functional][14]	[plus] input=[[101, -202, 303, -403, 505, -606]]: expected 3, got 6
+evidence[functional][15]	[plus] input=[[0, -1, -20, 30, 0, -20]]: expected 1, got 4
+evidence[functional][16]	[plus] input=[[-1, -20, 30, 0, -20, 0]]: expected 1, got 4
+evidence[functional][17]	[plus] input=[[-1, 0, 1, -1, 0]]: expected 1, got 3
+evidence[functional][18]	[plus] input=[[15, -10, -11, -12, 13, 14, -20]]: expected 4, got 7
+evidence[functional][19]	[plus] input=[[-1, -404, 30, 0, -20, 0]]: expected 1, got 4
+evidence[functional][20]	[plus] input=[[99, -250, 375, -750]]: expected 3, got 4
+evidence[functional][21]	[plus] input=[[303, -404, -606]]: expected 1, got 3
+evidence[functional][22]	[plus] input=[[303, -405, -405, -606]]: expected 3, got 4
+evidence[functional][23]	[plus] input=[[-2, -20, 30, 0, -20, 0]]: expected 1, got 4

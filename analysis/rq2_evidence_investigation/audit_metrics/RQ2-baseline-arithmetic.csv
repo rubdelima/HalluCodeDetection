@@ -1,0 +1,7 @@
+rule,level,tp,fp,fn,support,f1
+always-{correct},syntax,0,0,17,17,0.0
+always-{correct},runtime,0,0,79,79,0.0
+always-{correct},functional,0,0,272,272,0.0
+always-{correct},correct,900,343,0,900,0.839944
+always-{correct},MACRO,,,,1243,0.209986
+always-{correct},EXACT,900,343,0,1243,0.724055

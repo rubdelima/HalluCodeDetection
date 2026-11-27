@@ -1,0 +1,512 @@
+00001	XiaomiMiMo/MiMo-V2.6-Flash-RL · Hugging Face
+00002	Hugging Face
+00003	Search models, datasets, users... Ctrl K
+00004	Models
+00005	Datasets
+00006	Spaces
+00007	Buckets
+00008	Docs
+00009	Enterprise
+00010	Pricing
+00011	More
+00012	Website
+00013	Tasks
+00014	HuggingChat
+00015	Collections
+00016	Languages
+00017	Organizations
+00018	Community
+00019	Blog
+00020	Posts
+00021	Daily Papers
+00022	Hardware
+00023	Learn
+00024	Discord
+00025	Forum
+00026	GitHub
+00027	Solutions
+00028	Team & Enterprise
+00029	Hugging Face PRO
+00030	Enterprise Support
+00031	Inference Providers
+00032	Inference Endpoints
+00033	Storage Buckets
+00034	Log In
+00035	Sign Up
+00036	XiaomiMiMo
+00037	/
+00038	MiMo-V2.6-Flash-RL
+00039	Like 605
+00040	Follow
+00041	Xiaomi MiMo 5.43k
+00042	Text Generation
+00043	Transformers
+00044	Safetensors
+00045	English
+00046	Chinese
+00047	mimo_v2
+00048	multimodal
+00049	vision-language
+00050	audio
+00051	agent
+00052	video-understanding
+00053	long-context
+00054	conversational
+00055	custom_code
+00056	Eval Results
+00057	8-bit precision
+00058	fp8
+00059	License: mit
+00060	Model card Files Files and versions
+00061	xet
+00062	Community
+00063	16
+00064	More actions
+00065	Deploy
+00066	Copy to bucket
+00067	Use this model
+00068	Instructions to use XiaomiMiMo/MiMo-V2.6-Flash-RL with libraries, inference providers, notebooks, and local apps. Follow these links to get started.
+00069	Libraries
+00070	Transformers
+00071	How to use XiaomiMiMo/MiMo-V2.6-Flash-RL with Transformers:
+00072	# Use a pipeline as a high-level helper
+00073	from transformers import pipeline
+00074	pipe = pipeline("text-generation", model="XiaomiMiMo/MiMo-V2.6-Flash-RL", trust_remote_code=True)
+00075	messages = [
+00076	{"role": "user", "content": "Who are you?"},
+00077	]
+00078	pipe(messages) # pip install -U transformers accelerate
+00079	# Load model directly
+00080	from transformers import AutoModelForCausalLM
+00081	model = AutoModelForCausalLM.from_pretrained("XiaomiMiMo/MiMo-V2.6-Flash-RL", trust_remote_code=True, device_map="auto")
+00082	Inference
+00083	Inference Providers
+00084	HuggingChat
+00085	Notebooks
+00086	Google Colab
+00087	Kaggle
+00088	Local Apps Settings
+00089	vLLM
+00090	How to use XiaomiMiMo/MiMo-V2.6-Flash-RL with vLLM:
+00091	Install from pip and serve model # Install vLLM from pip:
+00092	pip install vllm
+00093	# Start the vLLM server:
+00094	vllm serve "XiaomiMiMo/MiMo-V2.6-Flash-RL"
+00095	# Call the server using curl (OpenAI-compatible API):
+00096	curl -X POST "http://localhost:8000/v1/chat/completions" \
+00097	-H "Content-Type: application/json" \
+00098	--data '{
+00099	"model": "XiaomiMiMo/MiMo-V2.6-Flash-RL",
+00100	"messages": [
+00101	{
+00102	"role": "user",
+00103	"content": "What is the capital of France?"
+00104	}
+00105	]
+00106	}'Use Docker docker model run hf.co/XiaomiMiMo/MiMo-V2.6-Flash-RL
+00107	SGLang
+00108	How to use XiaomiMiMo/MiMo-V2.6-Flash-RL with SGLang:
+00109	Install from pip and serve model # Install SGLang from pip:
+00110	pip install sglang
+00111	# Start the SGLang server:
+00112	python3 -m sglang.launch_server \
+00113	--model-path "XiaomiMiMo/MiMo-V2.6-Flash-RL" \
+00114	--host 0.0.0.0 \
+00115	--port 30000
+00116	# Call the server using curl (OpenAI-compatible API):
+00117	curl -X POST "http://localhost:30000/v1/chat/completions" \
+00118	-H "Content-Type: application/json" \
+00119	--data '{
+00120	"model": "XiaomiMiMo/MiMo-V2.6-Flash-RL",
+00121	"messages": [
+00122	{
+00123	"role": "user",
+00124	"content": "What is the capital of France?"
+00125	}
+00126	]
+00127	}'Use Docker images docker run --gpus all \
+00128	--shm-size 32g \
+00129	-p 30000:30000 \
+00130	-v ~/.cache/huggingface:/root/.cache/huggingface \
+00131	--env "HF_TOKEN=<secret>" \
+00132	--ipc=host \
+00133	lmsysorg/sglang:latest \
+00134	python3 -m sglang.launch_server \
+00135	--model-path "XiaomiMiMo/MiMo-V2.6-Flash-RL" \
+00136	--host 0.0.0.0 \
+00137	--port 30000
+00138	# Call the server using curl (OpenAI-compatible API):
+00139	curl -X POST "http://localhost:30000/v1/chat/completions" \
+00140	-H "Content-Type: application/json" \
+00141	--data '{
+00142	"model": "XiaomiMiMo/MiMo-V2.6-Flash-RL",
+00143	"messages": [
+00144	{
+00145	"role": "user",
+00146	"content": "What is the capital of France?"
+00147	}
+00148	]
+00149	}'
+00150	Docker Model Runner
+00151	How to use XiaomiMiMo/MiMo-V2.6-Flash-RL with Docker Model Runner:
+00152	docker model run hf.co/XiaomiMiMo/MiMo-V2.6-Flash-RL
+00153	Browse
+00154	Quantizations to use this model in llama.cpp, Ollama, LM Studio, or any compatible app.
+00155	MiMo-V2.6-Flash-RL
+00156	1. Introduction
+00157	Model Summary
+00158	2. Downloads
+00159	3. Evaluation Results
+00160	4. Model Architecture
+00161	LLM Backbone
+00162	Vision Encoder (MiMo ViT)
+00163	Audio Encoders
+00164	Speculative Decoder
+00165	5. Deployment
+00166	SGLang
+00167	vLLM
+00168	Citation
+00169	Contact
+00170	Use Restrictions
+00171	Usage enquiries, complaints and rights reservations
+00172	|
+00173	🤗 HuggingFace
+00174	|
+00175	📰 Blog
+00176	|
+00177	🎨 Xiaomi MiMo API Platform
+00178	|
+00179	🗨️ Xiaomi MiMo Studio
+00180	|
+00181	💻 Xiaomi MiMo Desktop
+00182	|
+00183	Community
+00184	WeChat Group
+00185	|
+00186	Discord
+00187	|
+00188	Telegram
+00189	|
+00190	Reddit
+00191	MiMo-V2.6-Flash-RL
+00192	Scaling Reinforcement Learning Toward Self-Improvement
+00193	Technical Report
+00194	1. Introduction
+00195	MiMo-V2.6-Flash-RL is the efficiency-balanced checkpoint of the MiMo-V2.6 series. The series is built to scale reinforcement learning toward self-improvement — scaling RL compute, environment diversity, and grader compute together, so the model keeps expanding its capability frontier through exploration and feedback. Key features include:
+00196	Native Omnimodal + Long Horizon: Text, image, video, and audio in one model; 1M tokens for long repositories, tool traces, and multi-session agent runs.
+00197	You Only RL Once: One mixed RL run across coding, general agents, visual, and cybersecurity — not separate per-domain runs. Tasks and multiple harnesses are mixed in the same batch so capabilities reinforce each other and strategies transfer to harnesses never seen in training.
+00198	Scaling RL Compute: Fully asynchronous Group Relative Policy Optimization (GRPO) on very large batches — 1,568 prompts × 16 rollouts per step, billions of tokens per update.
+00199	Groupwise Agentic Grading (Self-Improvement Loop): Binary pass/fail cannot rank passing solutions, so the reward signal itself is scaled. An agentic grader compares rollouts within each group: Groupwise Reward Synthesis (GRS) builds task-specific rubrics offline from contrasting rollouts and fuses rubric quality with test outcomes; Groupwise Advantage Redistribution (GAR) ranks passing trajectories online and moves advantage toward higher-quality solutions. Judged against the policy’s own samples, this closes a self-improvement loop and steers toward shorter paths and fewer tokens per task.
+00200	Aligned RL: Cold start from self-correction — the model reflects on and rewrites its own misaligned turns into grounded next steps. Throughout RL, environment hardening, adversarial screening, and verifier cross-checks keep the loop honest against reward hacking.
+00201	Multi-Prefix Multi-Teacher On-Policy Distillation (MOPD2): After mixed RL, MOPD2 combines autonomous student rollouts with prefix-conditioned single-turn rollouts (Teacher-Prefix and SFT-Prefix), reusing histories from teacher trajectories and SFT demonstrations so decision points train without regenerating preceding turns — extending capabilities to hard-to-verify tasks.
+00202	Model Summary
+00203	Architecture: Sparse MoE (Mixture of Experts), 309B total / 15B activated parameters
+00204	Context Length: 1M tokens
+00205	Modalities: Text, Image, Video, Audio
+00206	Vision Encoder: 681M-param MiMo ViT (28 layers: 24 SWA + 4 Full)
+00207	Audio Encoder: 308M AudioTokenizer + 127M audio patch encoder
+00208	Multi-Token Prediction (MTP): 5-layer speculative decoder
+00209	Figure 1. MiMo-V2.6 architecture.
+00210	2. Downloads
+00211	Model
+00212	Download
+00213	MiMo-V2.6-Pro-RL
+00214	🤗 HuggingFace · 🤖 ModelScope
+00215	MiMo-V2.6-Flash-RL
+00216	🤗 HuggingFace · 🤖 ModelScope
+00217	3. Evaluation Results
+00218	Benchmark
+00219	MiMo-V2.6 Pro
+00220	MiMo-V2.6 Flash
+00221	MiMo-V2.5 Pro
+00222	Claude Opus 5
+00223	GPT-5.6 Sol
+00224	Claude Fable 5
+00225	Code Agent
+00226	DeepSWE v1.1
+00227	71.9
+00228	67.9
+00229	19.0
+00230	74.0
+00231	73.0
+00232	70.0
+00233	ProgramBench
+00234	26.5
+00235	26.0
+00236	12.5
+00237	37.0
+00238	25.0
+00239	33.0
+00240	MiMo Code Bench
+00241	63.2
+00242	61.2
+00243	40.4
+00244	68.6
+00245	59.3
+00246	-
+00247	General Agent
+00248	AutomationBench v1.0.6
+00249	53.1
+00250	52.3
+00251	16.0
+00252	50.3
+00253	45.8
+00254	46.2
+00255	Toolathlon-Verified
+00256	76.9
+00257	73.6
+00258	49.1
+00259	80.6
+00260	74.9
+00261	77.9
+00262	GDPval-AA 2.1
+00263	1673
+00264	-
+00265	1107
+00266	1708
+00267	1588
+00268	1595
+00269	Agents’ Last Exam
+00270	31.6
+00271	27.6
+00272	13.2
+00273	31.6
+00274	30.8
+00275	25.7
+00276	Terminal Bench 4.0
+00277	34.9
+00278	28.8
+00279	1.5
+00280	49.0
+00281	39.9
+00282	42.4
+00283	Terminal Bench 2.1
+00284	89.9
+00285	87.6
+00286	65.2
+00287	89.1
+00288	88.8
+00289	84.3
+00290	OSWorld-Verified
+00291	82.0
+00292	80.8
+00293	-
+00294	83.4
+00295	83.0
+00296	86.0
+00297	JobBench
+00298	62.0
+00299	61.2
+00300	25.0
+00301	65.7
+00302	45.4
+00303	57.4
+00304	Cybersecurity
+00305	CyberGym
+00306	94.0
+00307	95.1
+00308	40.0
+00309	-
+00310	-
+00311	-
+00312	MiMo Cyber Bench
+00313	80.2
+00314	77.2
+00315	0.0
+00316	-
+00317	-
+00318	-
+00319	ExploitGym
+00320	17.8
+00321	6.0
+00322	0.2
+00323	22.1
+00324	30.3
+00325	28.4
+00326	ExploitBench
+00327	47.9
+00328	25.3
+00329	16.6
+00330	70.0
+00331	78.5
+00332	78.0
+00333	SEC Bench Pro
+00334	66.3
+00335	47.5
+00336	17.7
+00337	-
+00338	79.1
+00339	-
+00340	Visual Agent
+00341	MiMo VisualCoding
+00342	72.3
+00343	71.5
+00344	-
+00345	70.0
+00346	73.4
+00347	69.1
+00348	4. Model Architecture
+00349	LLM Backbone
+00350	Component
+00351	MiMo-V2.6-Flash-RL
+00352	Layers (Total / SWA / GA)
+00353	48 / 39 / 9
+00354	Hidden Size
+00355	4096
+00356	SWA Heads (Q/KV)
+00357	64 / 8
+00358	GA Heads (Q/KV)
+00359	64 / 4
+00360	Head Dimensions (QK / V)
+00361	192 / 128
+00362	Sliding Window Size
+00363	128
+00364	Routed Experts (Total / Activated)
+00365	256 / 8
+00366	Max Context Length
+00367	1M
+00368	MTP / Speculative Decoder
+00369	5 SWA layers, window 1024
+00370	The first Transformer block uses global attention with a dense FFN. Remaining blocks interleave local SWA and GA; both use sparse MoE FFNs without shared experts.
+00371	Vision Encoder (MiMo ViT)
+00372	Configuration
+00373	Value
+00374	Layers (Total / SWA / GA)
+00375	28 / 24 / 4
+00376	Hidden Size
+00377	1280
+00378	Attention Heads (Q / KV)
+00379	32 / 8
+00380	Head Dimension
+00381	64
+00382	Patch Size (T × H × W)
+00383	2 × 16 × 16
+00384	Sliding Window (Left / Right)
+00385	64 / 64
+00386	Spatial Merge Size
+00387	2 × 2
+00388	Parameters
+00389	681M
+00390	Audio Encoders
+00391	AudioTokenizer encoder: 24 layers (12 SWA / 12 GA), hidden 1024, 20 RVQ codebooks, 308M parameters. Audio patch encoder: 6 layers, 127M parameters; four frames per patch (25 Hz → 6.25 Hz).
+00392	Speculative Decoder
+00393	5-layer SWA MTP drafter (DFlash-style). Predicts 7 subsequent tokens per forward pass for parallel verification.
+00394	5. Deployment
+00395	For best performance, follow the SGLang MiMo cookbook. Docker image: lmsysorg/sglang:latest.
+00396	SGLang
+00397	sglang serve \
+00398	--trust-remote-code \
+00399	--model-path XiaomiMiMo/MiMo-V2.6-Flash-RL \
+00400	--tp 8 \
+00401	--dp 2 \
+00402	--enable-dp-attention \
+00403	--enable-dp-lm-head \
+00404	--mm-enable-dp-encoder \
+00405	--mem-fraction-static 0.65 \
+00406	--chunked-prefill-size 16384 \
+00407	--speculative-algorithm EAGLE \
+00408	--speculative-num-steps 3 \
+00409	--speculative-eagle-topk 1 \
+00410	--speculative-num-draft-tokens 4 \
+00411	--enable-multi-layer-eagle \
+00412	--reasoning-parser mimo \
+00413	--tool-call-parser mimo \
+00414	--host 0.0.0.0 \
+00415	--port 30000
+00416	vLLM
+00417	Follow the vLLM MiMo-V2.5 recipe. Stable vLLM may lag; pre-built image: docker pull vllm/vllm-openai:mimov25-cu129.
+00418	vllm serve XiaomiMiMo/MiMo-V2.6-Flash-RL \
+00419	--tensor-parallel-size 4 \
+00420	--trust-remote-code \
+00421	--gpu-memory-utilization 0.95 \
+00422	--max-model-len auto \
+00423	--reasoning-parser mimo \
+00424	--tool-call-parser mimo \
+00425	--enable-auto-tool-choice \
+00426	--generation-config vllm
+00427	Recommended sampling: temperature=1.0, top_p=0.95.
+00428	Also available in AI Studio, MiMo Code, Xiaomi MiMo Desktop, Xiaomi MiMo Open Platform API, and OpenRouter.
+00429	Citation
+00430	@misc{mimo2026v26flash,
+00431	title={MiMo-V2.6-Flash-RL},
+00432	author={{Xiaomi MiMo Team}},
+00433	year={2026},
+00434	howpublished={\url{https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL}},
+00435	}
+00436	Contact
+00437	For questions or feedback, reach us at mimo@xiaomi.com or join our community:
+00438	WeChat Group
+00439	Discord
+00440	Telegram
+00441	Reddit
+00442	Use Restrictions
+00443	You are solely responsible for your use of XiaomiMiMo/MiMo-V2.6-Flash-RL and any outputs, actions, or consequences arising therefrom, and you agree not to use the XiaomiMiMo/MiMo-V2.6-Flash-RL or any derivatives thereof:
+00444	For any unlawful, fraudulent, or malicious purpose, or in any manner that violates any applicable laws or regulations；
+00445	To infringe upon the intellectual property rights, privacy rights, publicity rights, or other lawful rights or interests of any third party;
+00446	To exploit, harm, harass, defame, unlawfully discriminate against, or otherwise adversely affect any individual or group, including minors or vulnerable persons;
+00447	For any military purpose or application;
+00448	To engage in or facilitate malicious cyber activities, including but not limited to malware, ransomware, phishing, credential theft, or unauthorized access, or any activity intended to compromise or unlawfully control computer systems, networks, or encryption systems;
+00449	To access, collect, process, disclose, or disseminate personal data or other protected information without appropriate authorization or lawful basis; or to access, interact with, scrape, or automate any third-party platform or service in violation of any applicable laws, policies, or authorization requirements;
+00450	To use the XiaomiMiMo/MiMo-V2.6-Flash-RL in a manner that autonomously executes high-risk actions without appropriate human oversight or authorization.
+00451	This notice is an informational reminder only and does not amend the applicable model licence or impose additional licence conditions. The permissions granted under that licence remain unaffected. Nothing in this notice restricts uses permitted by applicable law, including applicable exceptions and limitations.
+00452	Usage enquiries, complaints and rights reservations
+00453	mimo-legal@xiaomi.com for usage enquiries and complaints. For details, please visit https://mimo.xiaomi.com/.
+00454	You may also use the same address to opt out of having your works used for AI training.
+00455	Downloads last month 47,726
+00456	Safetensors
+00457	Model size
+00458	311B params
+00459	Tensor type
+00460	F32
+00461	·
+00462	BF16
+00463	·
+00464	F8_E4M3
+00465	·
+00466	U8
+00467	·
+00468	Chat template
+00469	Files info
+00470	Inference Providers NEW
+00471	Text Generation
+00472	Examples
+00473	Chat ChatProviders (1) Providers (1)Metrics Metrics
+00474	Getting started
+00475	Input a message to start chatting with XiaomiMiMo/MiMo-V2.6-Flash-RL.
+00476	Send
+00477	Powered by OpenRouter
+00478	Maximize
+00479	Model tree for XiaomiMiMo/MiMo-V2.6-Flash-RL
+00480	Adapters
+00481	2 models
+00482	Finetunes
+00483	5 models
+00484	Quantizations
+00485	42 models
+00486	Spaces using XiaomiMiMo/MiMo-V2.6-Flash-RL 3
+00487	🎯
+00488	quaedra/best-local-llm-for-your-gpu
+00489	📊
+00490	donaldJJ/llm-vram-calculator
+00491	🤗
+00492	hfpolicy/state-of-oss-spaces-agents-oct-2026
+00493	Collection including XiaomiMiMo/MiMo-V2.6-Flash-RL
+00494	MiMo-V2.6
+00495	Collection
+00496	6 items • Updated Oct 19 • 141
+00497	Evaluation results
+00498	harborframework/terminal-bench-2.1 · Terminalbench 2 1 View evaluation results leaderboard
+00499	87.6
+00500	datacurve/deep-swe · Deep Swe View evaluation results leaderboard
+00501	67.9
+00502	harborframework/terminal-bench · Terminalbench 4 View evaluation results leaderboard
+00503	28.8
+00504	agents-last-exam/agents-last-exam · Overall Pass Rate View evaluation results leaderboard
+00505	27.6 *
+00506	hkust-nlp/Toolathlon · Toolathlon Verified View evaluation results
+00507	73.6
+00508	System theme
+00509	Company
+00510	TOS Privacy About Careers
+00511	Website
+00512	Models Datasets Spaces Pricing Docs

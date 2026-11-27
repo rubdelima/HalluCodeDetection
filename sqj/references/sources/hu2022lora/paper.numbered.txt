@@ -1,0 +1,1803 @@
+00001                                          L O RA: L OW-R ANK A DAPTATION OF L ARGE L AN -
+00002                                          GUAGE M ODELS
+00003 
+00004                                           Edward Hu∗       Yelong Shen∗  Phillip Wallis     Zeyuan Allen-Zhu
+00005                                           Yuanzhi Li      Shean Wang    Lu Wang        Weizhu Chen
+00006                                           Microsoft Corporation
+00007                                           {edwardhu, yeshe, phwallis, zeyuana,
+00008                                           yuanzhil, swang, luw, wzchen}@microsoft.com
+00009                                           yuanzhil@andrew.cmu.edu
+00010                                           (Version 2)
+00011 arXiv:2106.09685v2 [cs.CL] 16 Oct 2021
+00012 
+00013 
+00014 
+00015 
+00016                                                                                        A BSTRACT
+00017                                                    An important paradigm of natural language processing consists of large-scale pre-
+00018                                                    training on general domain data and adaptation to particular tasks or domains. As
+00019                                                    we pre-train larger models, full fine-tuning, which retrains all model parameters,
+00020                                                    becomes less feasible. Using GPT-3 175B as an example – deploying indepen-
+00021                                                    dent instances of fine-tuned models, each with 175B parameters, is prohibitively
+00022                                                    expensive. We propose Low-Rank Adaptation, or LoRA, which freezes the pre-
+00023                                                    trained model weights and injects trainable rank decomposition matrices into each
+00024                                                    layer of the Transformer architecture, greatly reducing the number of trainable pa-
+00025                                                    rameters for downstream tasks. Compared to GPT-3 175B fine-tuned with Adam,
+00026                                                    LoRA can reduce the number of trainable parameters by 10,000 times and the
+00027                                                    GPU memory requirement by 3 times. LoRA performs on-par or better than fine-
+00028                                                    tuning in model quality on RoBERTa, DeBERTa, GPT-2, and GPT-3, despite hav-
+00029                                                    ing fewer trainable parameters, a higher training throughput, and, unlike adapters,
+00030                                                    no additional inference latency. We also provide an empirical investigation into
+00031                                                    rank-deficiency in language model adaptation, which sheds light on the efficacy of
+00032                                                    LoRA. We release a package that facilitates the integration of LoRA with PyTorch
+00033                                                    models and provide our implementations and model checkpoints for RoBERTa,
+00034                                                    DeBERTa, and GPT-2 at https://github.com/microsoft/LoRA.
+00035 
+00036 
+00037                                          1       I NTRODUCTION
+00038                                          Many applications in natural language processing rely on adapt-                                                    f(x)
+00039                                          ing one large-scale, pre-trained language model to multiple down-                   h
+00040                                          stream applications. Such adaptation is usually done via fine-tuning,
+00041                                          which updates all the parameters of the pre-trained model. The ma-                                               Pretrained
+00042                                          jor downside of fine-tuning is that the new model contains as many             Pretrained          𝐵=0
+00043                                                                                                                                                            Weights
+00044                                          parameters as in the original model. As larger models are trained               Weights               𝑟
+00045                                          every few months, this changes from a mere “inconvenience” for                                                   𝑊 ∈ ℝ𝑑×𝑑
+00046                                                                                                                         𝑊 ∈ ℝ𝑑×𝑑
+00047                                          GPT-2 (Radford et al., b) or RoBERTa large (Liu et al., 2019) to a                              𝐴 = 𝒩(0, 𝜎 2 )
+00048                                                                                                                                                                        𝑑
+00049                                          critical deployment challenge for GPT-3 (Brown et al., 2020) with                           𝑑
+00050                                          175 billion trainable parameters.1                                                                                   x
+00051                                                                                                                             x
+00052                                          Many sought to mitigate this by adapting only some parameters or
+00053                                          learning external modules for new tasks. This way, we only need Figure 1: Our reparametriza-
+00054                                          to store and load a small number of task-specific parameters in ad- tion. We only train A and B.
+00055                                          dition to the pre-trained model for each task, greatly boosting the
+00056                                          operational efficiency when deployed. However, existing techniques
+00057                                              ∗
+00058                                              Equal contribution.
+00059                                              0
+00060                                              Compared to V1, this draft includes better baselines, experiments on GLUE, and more on adapter latency.
+00061                                            1
+00062                                              While GPT-3 175B achieves non-trivial performance with few-shot learning, fine-tuning boosts its perfor-
+00063                                          mance significantly as shown in Appendix A.
+00064 
+00065 
+00066                                                                                               1
+00067 
+00068 often introduce inference latency (Houlsby et al., 2019; Rebuffi et al., 2017) by extending model
+00069 depth or reduce the model’s usable sequence length (Li & Liang, 2021; Lester et al., 2021; Ham-
+00070 bardzumyan et al., 2020; Liu et al., 2021) (Section 3). More importantly, these method often fail to
+00071 match the fine-tuning baselines, posing a trade-off between efficiency and model quality.
+00072 We take inspiration from Li et al. (2018a); Aghajanyan et al. (2020) which show that the learned
+00073 over-parametrized models in fact reside on a low intrinsic dimension. We hypothesize that the
+00074 change in weights during model adaptation also has a low “intrinsic rank”, leading to our proposed
+00075 Low-Rank Adaptation (LoRA) approach. LoRA allows us to train some dense layers in a neural
+00076 network indirectly by optimizing rank decomposition matrices of the dense layers’ change during
+00077 adaptation instead, while keeping the pre-trained weights frozen, as shown in Figure 1. Using GPT-3
+00078 175B as an example, we show that a very low rank (i.e., r in Figure 1 can be one or two) suffices even
+00079 when the full rank (i.e., d) is as high as 12,288, making LoRA both storage- and compute-efficient.
+00080 LoRA possesses several key advantages.
+00081 
+00082        • A pre-trained model can be shared and used to build many small LoRA modules for dif-
+00083          ferent tasks. We can freeze the shared model and efficiently switch tasks by replacing the
+00084          matrices A and B in Figure 1, reducing the storage requirement and task-switching over-
+00085          head significantly.
+00086        • LoRA makes training more efficient and lowers the hardware barrier to entry by up to 3
+00087          times when using adaptive optimizers since we do not need to calculate the gradients or
+00088          maintain the optimizer states for most parameters. Instead, we only optimize the injected,
+00089          much smaller low-rank matrices.
+00090        • Our simple linear design allows us to merge the trainable matrices with the frozen weights
+00091          when deployed, introducing no inference latency compared to a fully fine-tuned model, by
+00092          construction.
+00093        • LoRA is orthogonal to many prior methods and can be combined with many of them, such
+00094          as prefix-tuning. We provide an example in Appendix E.
+00095 
+00096 
+00097 
+00098 Terminologies and Conventions We make frequent references to the Transformer architecture
+00099 and use the conventional terminologies for its dimensions. We call the input and output di-
+00100 mension size of a Transformer layer dmodel . We use Wq , Wk , Wv , and Wo to refer to the
+00101 query/key/value/output projection matrices in the self-attention module. W or W0 refers to a pre-
+00102 trained weight matrix and ∆W its accumulated gradient update during adaptation. We use r to
+00103 denote the rank of a LoRA module. We follow the conventions set out by (Vaswani et al., 2017;
+00104 Brown et al., 2020) and use Adam (Loshchilov & Hutter, 2019; Kingma & Ba, 2017) for model
+00105 optimization and use a Transformer MLP feedforward dimension df f n = 4 × dmodel .
+00106 
+00107 
+00108 
+00109 2   P ROBLEM S TATEMENT
+00110 
+00111 While our proposal is agnostic to training objective, we focus on language modeling as our motivat-
+00112 ing use case. Below is a brief description of the language modeling problem and, in particular, the
+00113 maximization of conditional probabilities given a task-specific prompt.
+00114 Suppose we are given a pre-trained autoregressive language model PΦ (y|x) parametrized by Φ.
+00115 For instance, PΦ (y|x) can be a generic multi-task learner such as GPT (Radford et al., b; Brown
+00116 et al., 2020) based on the Transformer architecture (Vaswani et al., 2017). Consider adapting this
+00117 pre-trained model to downstream conditional text generation tasks, such as summarization, machine
+00118 reading comprehension (MRC), and natural language to SQL (NL2SQL). Each downstream task is
+00119 represented by a training dataset of context-target pairs: Z = {(xi , yi )}i=1,..,N , where both xi and
+00120 yi are sequences of tokens. For example, in NL2SQL, xi is a natural language query and yi its
+00121 corresponding SQL command; for summarization, xi is the content of an article and yi its summary.
+00122 
+00123 
+00124                                                   2
+00125 
+00126 During full fine-tuning, the model is initialized to pre-trained weights Φ0 and updated to Φ0 + ∆Φ
+00127 by repeatedly following the gradient to maximize the conditional language modeling objective:
+00128                                            |y|
+00129                                          X X
+00130                                   max                 log (PΦ (yt |x, y<t ))                          (1)
+00131                                    Φ
+00132                                         (x,y)∈Z t=1
+00133 
+00134 One of the main drawbacks for full fine-tuning is that for each downstream task, we learn a different
+00135 set of parameters ∆Φ whose dimension |∆Φ| equals |Φ0 |. Thus, if the pre-trained model is large
+00136 (such as GPT-3 with |Φ0 | ≈ 175 Billion), storing and deploying many independent instances of
+00137 fine-tuned models can be challenging, if at all feasible.
+00138 In this paper, we adopt a more parameter-efficient approach, where the task-specific parameter
+00139 increment ∆Φ = ∆Φ(Θ) is further encoded by a much smaller-sized set of parameters Θ with
+00140 |Θ| 
+00141  |Φ0 |. The task of finding ∆Φ thus becomes optimizing over Θ:
+00142                                       |y|
+00143                                     X X                                     
+00144                             max                 log pΦ0 +∆Φ(Θ) (yt |x, y<t )                          (2)
+00145                               Θ
+00146                                   (x,y)∈Z t=1
+00147 
+00148 In the subsequent sections, we propose to use a low-rank representation to encode ∆Φ that is both
+00149 compute- and memory-efficient. When the pre-trained model is GPT-3 175B, the number of train-
+00150 able parameters |Θ| can be as small as 0.01% of |Φ0 |.
+00151 
+00152 3    A REN ’ T E XISTING S OLUTIONS G OOD E NOUGH ?
+00153 The problem we set out to tackle is by no means new. Since the inception of transfer learning, dozens
+00154 of works have sought to make model adaptation more parameter- and compute-efficient. See Sec-
+00155 tion 6 for a survey of some of the well-known works. Using language modeling as an example, there
+00156 are two prominent strategies when it comes to efficient adaptations: adding adapter layers (Houlsby
+00157 et al., 2019; Rebuffi et al., 2017; Pfeiffer et al., 2021; Rücklé et al., 2020) or optimizing some forms
+00158 of the input layer activations (Li & Liang, 2021; Lester et al., 2021; Hambardzumyan et al., 2020;
+00159 Liu et al., 2021). However, both strategies have their limitations, especially in a large-scale and
+00160 latency-sensitive production scenario.
+00161 
+00162 Adapter Layers Introduce Inference Latency There are many variants of adapters. We focus
+00163 on the original design by Houlsby et al. (2019) which has two adapter layers per Transformer block
+00164 and a more recent one by Lin et al. (2020) which has only one per block but with an additional
+00165 LayerNorm (Ba et al., 2016). While one can reduce the overall latency by pruning layers or exploit-
+00166 ing multi-task settings (Rücklé et al., 2020; Pfeiffer et al., 2021), there is no direct ways to bypass
+00167 the extra compute in adapter layers. This seems like a non-issue since adapter layers are designed
+00168 to have few parameters (sometimes <1% of the original model) by having a small bottleneck di-
+00169 mension, which limits the FLOPs they can add. However, large neural networks rely on hardware
+00170 parallelism to keep the latency low, and adapter layers have to be processed sequentially. This makes
+00171 a difference in the online inference setting where the batch size is typically as small as one. In a
+00172 generic scenario without model parallelism, such as running inference on GPT-2 (Radford et al., b)
+00173 medium on a single GPU, we see a noticeable increase in latency when using adapters, even with a
+00174 very small bottleneck dimension (Table 1).
+00175 This problem gets worse when we need to shard the model as done in Shoeybi et al. (2020); Lep-
+00176 ikhin et al. (2020), because the additional depth requires more synchronous GPU operations such as
+00177 AllReduce and Broadcast, unless we store the adapter parameters redundantly many times.
+00178 
+00179 Directly Optimizing the Prompt is Hard The other direction, as exemplified by prefix tuning (Li
+00180 & Liang, 2021), faces a different challenge. We observe that prefix tuning is difficult to optimize
+00181 and that its performance changes non-monotonically in trainable parameters, confirming similar
+00182 observations in the original paper. More fundamentally, reserving a part of the sequence length for
+00183 adaptation necessarily reduces the sequence length available to process a downstream task, which
+00184 we suspect makes tuning the prompt less performant compared to other methods. We defer the study
+00185 on task performance to Section 5.
+00186 
+00187 
+00188                                                       3
+00189 
+00190              Batch Size                  32                        16                  1
+00191           Sequence Length                512                      256                 128
+00192                 |Θ|                     0.5M                      11M                 11M
+00193           Fine-Tune/LoRA             1449.4±0.8                338.0±0.6            19.8±2.7
+00194               AdapterL          1482.0±1.0 (+2.2%)          354.8±0.5 (+5.0%)   23.9±2.1 (+20.7%)
+00195               AdapterH          1492.2±1.0 (+3.0%)          366.3±0.5 (+8.4%)   25.8±2.2 (+30.3%)
+00196 
+00197 Table 1: Infernece latency of a single forward pass in GPT-2 medium measured in milliseconds, av-
+00198 eraged over 100 trials. We use an NVIDIA Quadro RTX8000. “|Θ|” denotes the number of trainable
+00199 parameters in adapter layers. AdapterL and AdapterH are two variants of adapter tuning, which we
+00200 describe in Section 5.1. The inference latency introduced by adapter layers can be significant in an
+00201 online, short-sequence-length scenario. See the full study in Appendix B.
+00202 
+00203 
+00204 4       O UR M ETHOD
+00205 We describe the simple design of LoRA and its practical benefits. The principles outlined here apply
+00206 to any dense layers in deep learning models, though we only focus on certain weights in Transformer
+00207 language models in our experiments as the motivating use case.
+00208 
+00209 4.1       L OW-R ANK -PARAMETRIZED U PDATE M ATRICES
+00210 
+00211 A neural network contains many dense layers which perform matrix multiplication. The weight
+00212 matrices in these layers typically have full-rank. When adapting to a specific task, Aghajanyan et al.
+00213 (2020) shows that the pre-trained language models have a low “instrisic dimension” and can still
+00214 learn efficiently despite a random projection to a smaller subspace. Inspired by this, we hypothe-
+00215 size the updates to the weights also have a low “intrinsic rank” during adaptation. For a pre-trained
+00216 weight matrix W0 ∈ Rd×k , we constrain its update by representing the latter with a low-rank de-
+00217 composition W0 + ∆W = W0 + BA, where B ∈ Rd×r , A ∈ Rr×k , and the rank r 
+00218  min(d, k).
+00219 During training, W0 is frozen and does not receive gradient updates, while A and B contain trainable
+00220 parameters. Note both W0 and ∆W = BA are multiplied with the same input, and their respective
+00221 output vectors are summed coordinate-wise. For h = W0 x, our modified forward pass yields:
+00222                                      h = W0 x + ∆W x = W0 x + BAx                                   (3)
+00223 
+00224 We illustrate our reparametrization in Figure 1. We use a random Gaussian initialization for A and
+00225 zero for B, so ∆W = BA is zero at the beginning of training. We then scale ∆W x by αr , where α
+00226 is a constant in r. When optimizing with Adam, tuning α is roughly the same as tuning the learning
+00227 rate if we scale the initialization appropriately. As a result, we simply set α to the first r we try
+00228 and do not tune it. This scaling helps to reduce the need to retune hyperparameters when we vary
+00229 r (Yang & Hu, 2021).
+00230 
+00231 A Generalization of Full Fine-tuning. A more general form of fine-tuning allows the training of
+00232 a subset of the pre-trained parameters. LoRA takes a step further and does not require the accumu-
+00233 lated gradient update to weight matrices to have full-rank during adaptation. This means that when
+00234 applying LoRA to all weight matrices and training all biases2 , we roughly recover the expressive-
+00235 ness of full fine-tuning by setting the LoRA rank r to the rank of the pre-trained weight matrices. In
+00236 other words, as we increase the number of trainable parameters 3 , training LoRA roughly converges
+00237 to training the original model, while adapter-based methods converges to an MLP and prefix-based
+00238 methods to a model that cannot take long input sequences.
+00239 
+00240 No Additional Inference Latency. When deployed in production, we can explicitly compute and
+00241 store W = W0 + BA and perform inference as usual. Note that both W0 and BA are in Rd×k .
+00242 When we need to switch to another downstream task, we can recover W0 by subtracting BA and
+00243 then adding a different B 0 A0 , a quick operation with very little memory overhead. Critically, this
+00244     2
+00245         They represent a negligible number of parameters compared to weights.
+00246     3
+00247         An inevitability when adapting to hard tasks.
+00248 
+00249 
+00250                                                         4
+00251 
+00252 guarantees that we do not introduce any additional latency during inference compared to a fine-tuned
+00253 model by construction.
+00254 
+00255 4.2     A PPLYING L O RA TO T RANSFORMER
+00256 
+00257 In principle, we can apply LoRA to any subset of weight matrices in a neural network to reduce the
+00258 number of trainable parameters. In the Transformer architecture, there are four weight matrices in
+00259 the self-attention module (Wq , Wk , Wv , Wo ) and two in the MLP module. We treat Wq (or Wk , Wv )
+00260 as a single matrix of dimension dmodel × dmodel , even though the output dimension is usually sliced
+00261 into attention heads. We limit our study to only adapting the attention weights for downstream
+00262 tasks and freeze the MLP modules (so they are not trained in downstream tasks) both for simplicity
+00263 and parameter-efficiency.We further study the effect on adapting different types of attention weight
+00264 matrices in a Transformer in Section 7.1. We leave the empirical investigation of adapting the MLP
+00265 layers, LayerNorm layers, and biases to a future work.
+00266 
+00267 Practical Benefits and Limitations. The most significant benefit comes from the reduction in
+00268 memory and storage usage. For a large Transformer trained with Adam, we reduce that VRAM
+00269 usage by up to 2/3 if r 
+00270  dmodel as we do not need to store the optimizer states for the frozen
+00271 parameters. On GPT-3 175B, we reduce the VRAM consumption during training from 1.2TB to
+00272 350GB. With r = 4 and only the query and value projection matrices being adapted, the checkpoint
+00273 size is reduced by roughly 10,000× (from 350GB to 35MB)4 . This allows us to train with signifi-
+00274 cantly fewer GPUs and avoid I/O bottlenecks. Another benefit is that we can switch between tasks
+00275 while deployed at a much lower cost by only swapping the LoRA weights as opposed to all the
+00276 parameters. This allows for the creation of many customized models that can be swapped in and out
+00277 on the fly on machines that store the pre-trained weights in VRAM. We also observe a 25% speedup
+00278 during training on GPT-3 175B compared to full fine-tuning5 as we do not need to calculate the
+00279 gradient for the vast majority of the parameters.
+00280 LoRA also has its limitations. For example, it is not straightforward to batch inputs to different tasks
+00281 with different A and B in a single forward pass, if one chooses to absorb A and B into W to eliminate
+00282 additional inference latency. Though it is possible to not merge the weights and dynamically choose
+00283 the LoRA modules to use for samples in a batch for scenarios where latency is not critical.
+00284 
+00285 5       E MPIRICAL E XPERIMENTS
+00286 
+00287 We evaluate the downstream task performance of LoRA on RoBERTa (Liu et al., 2019), De-
+00288 BERTa (He et al., 2021), and GPT-2 (Radford et al., b), before scaling up to GPT-3 175B (Brown
+00289 et al., 2020). Our experiments cover a wide range of tasks, from natural language understanding
+00290 (NLU) to generation (NLG). Specifically, we evaluate on the GLUE (Wang et al., 2019) benchmark
+00291 for RoBERTa and DeBERTa. We follow the setup of Li & Liang (2021) on GPT-2 for a direct com-
+00292 parison and add WikiSQL (Zhong et al., 2017) (NL to SQL queries) and SAMSum (Gliwa et al.,
+00293 2019) (conversation summarization) for large-scale experiments on GPT-3. See Appendix C for
+00294 more details on the datasets we use. We use NVIDIA Tesla V100 for all experiments.
+00295 
+00296 5.1     BASELINES
+00297 
+00298 To compare with other baselines broadly, we replicate the setups used by prior work and reuse their
+00299 reported numbers whenever possible. This, however, means that some baselines might only appear
+00300 in certain experiments.
+00301 Fine-Tuning (FT) is a common approach for adaptation. During fine-tuning, the model is initialized
+00302 to the pre-trained weights and biases, and all model parameters undergo gradient updates.A simple
+00303 variant is to update only some layers while freezing others. We include one such baseline reported
+00304 in prior work (Li & Liang, 2021) on GPT-2, which adapts just the last two layers (FTTop2 ).
+00305     4
+00306      We still need the 350GB model during deployment; however, storing 100 adapted models only requires
+00307 350GB + 35MB * 100 ≈ 354GB as opposed to 100 * 350GB ≈ 35TB.
+00308    5
+00309      For GPT-3 175B, the training throughput for full fine-tuning is 32.5 tokens/s per V100 GPU; with the same
+00310 number of weight shards for model parallelism, the throughput is 43.1 tokens/s per V100 GPU for LoRA.
+00311 
+00312 
+00313                                                       5
+00314 
+00315  Model & Method # Trainable
+00316                 Parameters MNLI SST-2 MRPC              CoLA     QNLI    QQP      RTE    STS-B Avg.
+00317  RoBbase (FT)*         125.0M 87.6     94.8     90.2    63.6    92.8    91.9     78.7    91.2     86.4
+00318  RoBbase (BitFit)*       0.1M 84.7     93.7     92.7    62.0    91.8    84.0     81.5    90.8     85.2
+00319  RoBbase (AdptD )*       0.3M 87.1±.0 94.2±.1 88.5±1.1 60.8±.4 93.1±.1 90.2±.0 71.5±2.7 89.7±.3   84.4
+00320  RoBbase (AdptD )*       0.9M 87.3±.1 94.7±.3 88.4±.1 62.6±.9 93.0±.2 90.6±.0 75.9±2.2 90.3±.1    85.4
+00321  RoBbase (LoRA)          0.3M 87.5±.3 95.1±.2 89.7±.7 63.4±1.2 93.3±.3 90.8±.1 86.6±.7 91.5±.2    87.2
+00322  RoBlarge (FT)*        355.0M 90.2     96.4     90.9     68.0    94.7    92.2     86.6    92.4 88.9
+00323  RoBlarge (LoRA)         0.8M 90.6±.2 96.2±.5 90.9±1.2 68.2±1.9 94.9±.3 91.6±.1 87.4±2.5 92.6±.2 89.0
+00324  RoBlarge (AdptP )†      3.0M 90.2±.3 96.1±.3 90.2±.7 68.3±1.0 94.8±.2 91.9±.1 83.8±2.9 92.1±.7 88.4
+00325  RoBlarge (AdptP )†      0.8M 90.5±.3 96.6±.2 89.7±1.2 67.8±2.5 94.8±.3 91.7±.2 80.1±2.9 91.9±.4 87.9
+00326  RoBlarge (AdptH )†      6.0M 89.9±.5 96.2±.3 88.7±2.9 66.5±4.4 94.7±.2 92.1±.1 83.4±1.1 91.0±1.7 87.8
+00327  RoBlarge (AdptH )†      0.8M 90.3±.3 96.3±.5 87.7±1.7 66.3±2.0 94.7±.2 91.5±.1 72.9±2.9 91.5±.5 86.4
+00328  RoBlarge (LoRA)†        0.8M 90.6±.2 96.2±.5 90.2±1.0 68.2±1.9 94.8±.3 91.6±.2 85.2±1.1 92.3±.5 88.6
+00329  DeBXXL (FT)*         1500.0M 91.8     97.2    92.0     72.0    96.0    92.7    93.9    92.9 91.1
+00330  DeBXXL (LoRA)           4.7M 91.9±.2 96.9±.2 92.6±.6 72.4±1.1 96.0±.1 92.9±.1 94.9±.4 93.0±.2 91.3
+00331 
+00332 Table 2: RoBERTabase , RoBERTalarge , and DeBERTaXXL with different adaptation methods on the
+00333 GLUE benchmark. We report the overall (matched and mismatched) accuracy for MNLI, Matthew’s
+00334 correlation for CoLA, Pearson correlation for STS-B, and accuracy for other tasks. Higher is better
+00335 for all metrics. * indicates numbers published in prior works. † indicates runs configured in a setup
+00336 similar to Houlsby et al. (2019) for a fair comparison.
+00337 
+00338 
+00339 
+00340 
+00341 Bias-only or BitFit is a baseline where we only train the bias vectors while freezing everything else.
+00342 Contemporarily, this baseline has also been studied by BitFit (Zaken et al., 2021).
+00343 Prefix-embedding tuning (PreEmbed) inserts special tokens among the input tokens. These spe-
+00344 cial tokens have trainable word embeddings and are generally not in the model’s vocabulary. Where
+00345 to place such tokens can have an impact on performance. We focus on “prefixing”, which prepends
+00346 such tokens to the prompt, and “infixing”, which appends to the prompt; both are discussed in Li &
+00347 Liang (2021). We use lp (resp. li ) denote the number of prefix (resp. infix) tokens. The number of
+00348 trainable parameters is |Θ| = dmodel × (lp + li ).
+00349 Prefix-layer tuning (PreLayer) is an extension to prefix-embedding tuning. Instead of just learning
+00350 the word embeddings (or equivalently, the activations after the embedding layer) for some special
+00351 tokens, we learn the activations after every Transformer layer. The activations computed from pre-
+00352 vious layers are simply replaced by trainable ones. The resulting number of trainable parameters is
+00353 |Θ| = L × dmodel × (lp + li ), where L is the number of Transformer layers.
+00354 Adapter tuning as proposed in Houlsby et al. (2019) inserts adapter layers between the self-
+00355 attention module (and the MLP module) and the subsequent residual connection. There are two
+00356 fully connected layers with biases in an adapter layer with a nonlinearity in between. We call this
+00357 original design AdapterH . Recently, Lin et al. (2020) proposed a more efficient design with the
+00358 adapter layer applied only after the MLP module and after a LayerNorm. We call it AdapterL . This
+00359 is very similar to another deign proposed in Pfeiffer et al. (2021), which we call AdapterP . We also
+00360 include another baseline call AdapterDrop (Rücklé et al., 2020) which drops some adapter layers for
+00361 greater efficiency (AdapterD ). We cite numbers from prior works whenever possible to maximize
+00362 the number of baselines we compare with; they are in rows with an asterisk (*) in the first column.
+00363 In all cases, we have |Θ| = L̂Adpt × (2 × dmodel × r + r + dmodel ) + 2 × L̂LN × dmodel where L̂Adpt
+00364 is the number of adapter layers and L̂LN the number of trainable LayerNorms (e.g., in AdapterL ).
+00365 LoRA adds trainable pairs of rank decomposition matrices in parallel to existing weight matrices.
+00366 As mentioned in Section 4.2, we only apply LoRA to Wq and Wv in most experiments for simplicity.
+00367 The number of trainable parameters is determined by the rank r and the shape of the original weights:
+00368 |Θ| = 2 × L̂LoRA × dmodel × r, where L̂LoRA is the number of weight matrices we apply LoRA to.
+00369 
+00370 
+00371                                                    6
+00372 
+00373   Model & Method           # Trainable                    E2E NLG Challenge
+00374                            Parameters     BLEU        NIST     MET    ROUGE-L           CIDEr
+00375   GPT-2 M (FT)*               354.92M      68.2       8.62      46.2        71.0          2.47
+00376   GPT-2 M (AdapterL )*          0.37M      66.3       8.41      45.0        69.8          2.40
+00377   GPT-2 M (AdapterL )*         11.09M      68.9       8.71      46.1        71.3          2.47
+00378   GPT-2 M (AdapterH )          11.09M     67.3±.6   8.50±.07   46.0±.2     70.7±.2      2.44±.01
+00379   GPT-2 M (FTTop2 )*           25.19M      68.1       8.59      46.0        70.8          2.41
+00380   GPT-2 M (PreLayer)*           0.35M      69.7       8.81      46.1        71.4          2.49
+00381   GPT-2 M (LoRA)                0.35M     70.4±.1   8.85±.02   46.8±.2     71.8±.1      2.53±.02
+00382   GPT-2 L (FT)*               774.03M      68.5       8.78      46.0        69.9          2.45
+00383   GPT-2 L (AdapterL )           0.88M     69.1±.1   8.68±.03   46.3±.0     71.4±.2      2.49±.0
+00384   GPT-2 L (AdapterL )          23.00M     68.9±.3   8.70±.04   46.1±.1     71.3±.2      2.45±.02
+00385   GPT-2 L (PreLayer)*           0.77M      70.3       8.85      46.2        71.7          2.47
+00386   GPT-2 L (LoRA)                0.77M     70.4±.1   8.89±.02   46.8±.2     72.0±.2      2.47±.02
+00387 
+00388 Table 3: GPT-2 medium (M) and large (L) with different adaptation methods on the E2E NLG
+00389 Challenge. For all metrics, higher is better. LoRA outperforms several baselines with comparable
+00390 or fewer trainable parameters. Confidence intervals are shown for experiments we ran. * indicates
+00391 numbers published in prior works.
+00392 
+00393 
+00394 
+00395 5.2   RO BERTA BASE / LARGE
+00396 
+00397 RoBERTa (Liu et al., 2019) optimized the pre-training recipe originally proposed in BERT (Devlin
+00398 et al., 2019a) and boosted the latter’s task performance without introducing many more trainable
+00399 parameters. While RoBERTa has been overtaken by much larger models on NLP leaderboards
+00400 such as the GLUE benchmark (Wang et al., 2019) in recent years, it remains a competitive and
+00401 popular pre-trained model for its size among practitioners. We take the pre-trained RoBERTa base
+00402 (125M) and RoBERTa large (355M) from the HuggingFace Transformers library (Wolf et al., 2020)
+00403 and evaluate the performance of different efficient adaptation approaches on tasks from the GLUE
+00404 benchmark. We also replicate Houlsby et al. (2019) and Pfeiffer et al. (2021) according to their
+00405 setup. To ensure a fair comparison, we make two crucial changes to how we evaluate LoRA when
+00406 comparing with adapters. First, we use the same batch size for all tasks and use a sequence length
+00407 of 128 to match the adapter baselines. Second, we initialize the model to the pre-trained model for
+00408 MRPC, RTE, and STS-B, not a model already adapted to MNLI like the fine-tuning baseline. Runs
+00409 following this more restricted setup from Houlsby et al. (2019) are labeled with †. The result is
+00410 presented in Table 2 (Top Three Sections). See Section D.1 for details on the hyperparameters used.
+00411 
+00412 
+00413 5.3   D E BERTA XXL
+00414 
+00415 DeBERTa (He et al., 2021) is a more recent variant of BERT that is trained on a much larger
+00416 scale and performs very competitively on benchmarks such as GLUE (Wang et al., 2019) and Su-
+00417 perGLUE (Wang et al., 2020). We evaluate if LoRA can still match the performance of a fully
+00418 fine-tuned DeBERTa XXL (1.5B) on GLUE. The result is presented in Table 2 (Bottom Section).
+00419 See Section D.2 for details on the hyperparameters used.
+00420 
+00421 
+00422 5.4   GPT-2 MEDIUM / LARGE
+00423 
+00424 Having shown that LoRA can be a competitive alternative to full fine-tuning on NLU, we hope to
+00425 answer if LoRA still prevails on NLG models, such as GPT-2 medium and large (Radford et al.,
+00426 b). We keep our setup as close as possible to Li & Liang (2021) for a direct comparison. Due
+00427 to space constraint, we only present our result on E2E NLG Challenge (Table 3) in this section.
+00428 See Section F.1 for results on WebNLG (Gardent et al., 2017) and DART (Nan et al., 2020). We
+00429 include a list of the hyperparameters used in Section D.3.
+00430 
+00431 
+00432                                                 7
+00433 
+00434                                                         # Trainable          WikiSQL    MNLI-m            SAMSum
+00435                              Model&Method
+00436                                                         Parameters           Acc. (%)   Acc. (%)          R1/R2/RL
+00437                              GPT-3 (FT)                 175,255.8M               73.8       89.5       52.0/28.0/44.5
+00438                              GPT-3 (BitFit)                  14.2M               71.3       91.0       51.3/27.4/43.5
+00439                              GPT-3 (PreEmbed)                 3.2M               63.1       88.6       48.3/24.2/40.5
+00440                              GPT-3 (PreLayer)                20.2M               70.1       89.5       50.8/27.3/43.5
+00441                              GPT-3 (AdapterH )                7.1M               71.9       89.8       53.0/28.9/44.8
+00442                              GPT-3 (AdapterH )               40.1M               73.2       91.5       53.2/29.0/45.1
+00443                              GPT-3 (LoRA)                       4.7M             73.4       91.7       53.8/29.8/45.9
+00444                              GPT-3 (LoRA)                      37.7M             74.0       91.6       53.4/29.2/45.1
+00445 
+00446 Table 4: Performance of different adaptation methods on GPT-3 175B. We report the logical form
+00447 validation accuracy on WikiSQL, validation accuracy on MultiNLI-matched, and Rouge-1/2/L on
+00448 SAMSum. LoRA performs better than prior approaches, including full fine-tuning. The results
+00449 on WikiSQL have a fluctuation around ±0.5%, MNLI-m around ±0.1%, and SAMSum around
+00450 ±0.2/±0.2/±0.1 for the three metrics.
+00451 
+00452 
+00453 5.5                     S CALING UP TO GPT-3 175B
+00454 
+00455 As a final stress test for LoRA, we scale up to GPT-3 with 175 billion parameters. Due to the high
+00456 training cost, we only report the typical standard deviation for a given task over random seeds, as
+00457 opposed to providing one for every entry. See Section D.4 for details on the hyperparameters used.
+00458 As shown in Table 4, LoRA matches or exceeds the fine-tuning baseline on all three datasets. Note
+00459 that not all methods benefit monotonically from having more trainable parameters, as shown in Fig-
+00460 ure 2. We observe a significant performance drop when we use more than 256 special tokens for
+00461 prefix-embedding tuning or more than 32 special tokens for prefix-layer tuning. This corroborates
+00462 similar observations in Li & Liang (2021). While a thorough investigation into this phenomenon
+00463 is out-of-scope for this work, we suspect that having more special tokens causes the input distri-
+00464 bution to shift further away from the pre-training data distribution. Separately, we investigate the
+00465 performance of different adaptation approaches in the low-data regime in Section F.3.
+00466                                               WikiSQL                                              MultiNLI-matched
+00467                       0.75                                                       0.92
+00468 Validation Accuracy
+00469 
+00470 
+00471 
+00472 
+00473                       0.70                                                       0.90
+00474                                                             Method
+00475                       0.65                                     Fine-Tune         0.88
+00476                                                                PrefixEmbed
+00477                       0.60                                     PrefixLayer       0.86
+00478                                                                Adapter(H)
+00479                       0.55                                     LoRA              0.84
+00480                              6    7       8        9      10        11                  6     7       8      9        10   11
+00481                                   log10 # Trainable Parameters                              log10 # Trainable Parameters
+00482 Figure 2: GPT-3 175B validation accuracy vs. number of trainable parameters of several adaptation
+00483 methods on WikiSQL and MNLI-matched. LoRA exhibits better scalability and task performance.
+00484 See Section F.2 for more details on the plotted data points.
+00485 
+00486 
+00487 6                      R ELATED W ORKS
+00488 
+00489 Transformer Language Models. Transformer (Vaswani et al., 2017) is a sequence-to-sequence
+00490 architecture that makes heavy use of self-attention. Radford et al. (a) applied it to autoregressive lan-
+00491 guage modeling by using a stack of Transformer decoders. Since then, Transformer-based language
+00492 models have dominated NLP, achieving the state-of-the-art in many tasks. A new paradigm emerged
+00493 with BERT (Devlin et al., 2019b) and GPT-2 (Radford et al., b) – both are large Transformer lan-
+00494 
+00495 
+00496                                                                              8
+00497 
+00498 guage models trained on a large amount of text – where fine-tuning on task-specific data after pre-
+00499 training on general domain data provides a significant performance gain compared to training on
+00500 task-specific data directly. Training larger Transformers generally results in better performance and
+00501 remains an active research direction. GPT-3 (Brown et al., 2020) is the largest single Transformer
+00502 language model trained to-date with 175B parameters.
+00503 
+00504 Prompt Engineering and Fine-Tuning. While GPT-3 175B can adapt its behavior with just a
+00505 few additional training examples, the result depends heavily on the input prompt (Brown et al.,
+00506 2020). This necessitates an empirical art of composing and formatting the prompt to maximize a
+00507 model’s performance on a desired task, which is known as prompt engineering or prompt hacking.
+00508 Fine-tuning retrains a model pre-trained on general domains to a specific task Devlin et al. (2019b);
+00509 Radford et al. (a). Variants of it include learning just a subset of the parameters Devlin et al. (2019b);
+00510 Collobert & Weston (2008), yet practitioners often retrain all of them to maximize the downstream
+00511 performance. However, the enormity of GPT-3 175B makes it challenging to perform fine-tuning in
+00512 the usual way due to the large checkpoint it produces and the high hardware barrier to entry since it
+00513 has the same memory footprint as pre-training.
+00514 
+00515 Parameter-Efficient Adaptation. Many have proposed inserting adapter layers between existing
+00516 layers in a neural network (Houlsby et al., 2019; Rebuffi et al., 2017; Lin et al., 2020). Our method
+00517 uses a similar bottleneck structure to impose a low-rank constraint on the weight updates. The
+00518 key functional difference is that our learned weights can be merged with the main weights during
+00519 inference, thus not introducing any latency, which is not the case for the adapter layers (Section 3).
+00520 A comtenporary extension of adapter is COMPACTER (Mahabadi et al., 2021), which essentially
+00521 parametrizes the adapter layers using Kronecker products with some predetermined weight sharing
+00522 scheme. Similarly, combining LoRA with other tensor product-based methods could potentially
+00523 improve its parameter efficiency, which we leave to future work. More recently, many proposed
+00524 optimizing the input word embeddings in lieu of fine-tuning, akin to a continuous and differentiable
+00525 generalization of prompt engineering (Li & Liang, 2021; Lester et al., 2021; Hambardzumyan et al.,
+00526 2020; Liu et al., 2021). We include comparisons with Li & Liang (2021) in our experiment section.
+00527 However, this line of works can only scale up by using more special tokens in the prompt, which
+00528 take up available sequence length for task tokens when positional embeddings are learned.
+00529 
+00530 Low-Rank Structures in Deep Learning. Low-rank structure is very common in machine learn-
+00531 ing. A lot of machine learning problems have certain intrinsic low-rank structure (Li et al., 2016;
+00532 Cai et al., 2010; Li et al., 2018b; Grasedyck et al., 2013). Moreover, it is known that for many
+00533 deep learning tasks, especially those with a heavily over-parametrized neural network, the learned
+00534 neural network will enjoy low-rank properties after training (Oymak et al., 2019). Some prior works
+00535 even explicitly impose the low-rank constraint when training the original neural network (Sainath
+00536 et al., 2013; Povey et al., 2018; Zhang et al., 2014; Jaderberg et al., 2014; Zhao et al., 2016; Kho-
+00537 dak et al., 2021; Denil et al., 2014); however, to the best of our knowledge, none of these works
+00538 considers low-rank update to a frozen model for adaptation to downstream tasks. In theory liter-
+00539 ature, it is known that neural networks outperform other classical learning methods, including the
+00540 corresponding (finite-width) neural tangent kernels (Allen-Zhu et al., 2019; Li & Liang, 2018) when
+00541 the underlying concept class has certain low-rank structure (Ghorbani et al., 2020; Allen-Zhu & Li,
+00542 2019; Allen-Zhu & Li, 2020a). Another theoretical result in Allen-Zhu & Li (2020b) suggests that
+00543 low-rank adaptations can be useful for adversarial training. In sum, we believe that our proposed
+00544 low-rank adaptation update is well-motivated by the literature.
+00545 
+00546 7    U NDERSTANDING THE L OW-R ANK U PDATES
+00547 Given the empirical advantage of LoRA, we hope to further explain the properties of the low-rank
+00548 adaptation learned from downstream tasks. Note that the low-rank structure not only lowers the
+00549 hardware barrier to entry which allows us to run multiple experiments in parallel, but also gives
+00550 better interpretability of how the update weights are correlated with the pre-trained weights. We
+00551 focus our study on GPT-3 175B, where we achieved the largest reduction of trainable parameters
+00552 (up to 10,000×) without adversely affecting task performances.
+00553 We perform a sequence of empirical studies to answer the following questions: 1) Given a parameter
+00554 budget constraint, which subset of weight matrices in a pre-trained Transformer should we adapt
+00555 
+00556 
+00557                                                     9
+00558 
+00559 to maximize downstream performance? 2) Is the “optimal” adaptation matrix ∆W really rank-
+00560 deficient? If so, what is a good rank to use in practice? 3) What is the connection between ∆W and
+00561 W ? Does ∆W highly correlate with W ? How large is ∆W comparing to W ?
+00562 We believe that our answers to question (2) and (3) shed light on the fundamental principles of using
+00563 pre-trained language models for downstream tasks, which is a critical topic in NLP.
+00564 
+00565 7.1    W HICH W EIGHT M ATRICES IN T RANSFORMER S HOULD W E A PPLY L O RA TO ?
+00566 
+00567 Given a limited parameter budget, which types of weights should we adapt with LoRA to obtain
+00568 the best performance on downstream tasks? As mentioned in Section 4.2, we only consider weight
+00569 matrices in the self-attention module. We set a parameter budget of 18M (roughly 35MB if stored
+00570 in FP16) on GPT-3 175B, which corresponds to r = 8 if we adapt one type of attention weights or
+00571 r = 4 if we adapt two types, for all 96 layers. The result is presented in Table 5.
+00572 
+00573                                                  # of Trainable Parameters = 18M
+00574       Weight Type            Wq      Wk      Wv       Wo       Wq , Wk    Wq , Wv     Wq , Wk , Wv , Wo
+00575       Rank r                 8       8       8        8           4          4               2
+00576       WikiSQL (±0.5%)        70.4    70.0    73.0    73.2       71.4        73.7             73.7
+00577       MultiNLI (±0.1%)       91.0    90.8    91.0    91.3       91.3        91.3             91.7
+00578 
+00579 Table 5: Validation accuracy on WikiSQL and MultiNLI after applying LoRA to different types of
+00580 attention weights in GPT-3, given the same number of trainable parameters. Adapting both Wq and
+00581 Wv gives the best performance overall. We find the standard deviation across random seeds to be
+00582 consistent for a given dataset, which we report in the first column.
+00583 
+00584 Note that putting all the parameters in ∆Wq or ∆Wk results in significantly lower performance,
+00585 while adapting both Wq and Wv yields the best result. This suggests that even a rank of four
+00586 captures enough information in ∆W such that it is preferable to adapt more weight matrices than
+00587 adapting a single type of weights with a larger rank.
+00588 
+00589 7.2    W HAT IS THE O PTIMAL R ANK r FOR L O RA?
+00590 
+00591 We turn our attention to the effect of rank r on model performance.                  We adapt {Wq , Wv },
+00592 {Wq , Wk , Wv , Wc }, and just Wq for a comparison.
+00593 
+00594                                     Weight Type        r=1       r=2      r=4       r=8       r = 64
+00595                                       Wq                68.8      69.6     70.5      70.4      70.0
+00596          WikiSQL(±0.5%)
+00597                                      Wq , Wv            73.4      73.3     73.7      73.8      73.5
+00598                                 Wq , Wk , Wv , Wo       74.1      73.7     74.0      74.0      73.9
+00599                                       Wq                90.7      90.9     91.1      90.7      90.7
+00600         MultiNLI (±0.1%)             Wq , Wv            91.3      91.4     91.3      91.6      91.4
+00601                                 Wq , Wk , Wv , Wo       91.2      91.7     91.7      91.5      91.4
+00602 
+00603 Table 6: Validation accuracy on WikiSQL and MultiNLI with different rank r. To our surprise, a
+00604 rank as small as one suffices for adapting both Wq and Wv on these datasets while training Wq alone
+00605 needs a larger r. We conduct a similar experiment on GPT-2 in Section H.2.
+00606 
+00607 Table 6 shows that, surprisingly, LoRA already performs competitively with a very small r (more
+00608 so for {Wq , Wv } than just Wq ). This suggests the update matrix ∆W could have a very small
+00609 “intrinsic rank”.6 To further support this finding, we check the overlap of the subspaces learned by
+00610 different choices of r and by different random seeds. We argue that increasing r does not cover a
+00611 more meaningful subspace, which suggests that a low-rank adaptation matrix is sufficient.
+00612     6
+00613       However, we do not expect a small r to work for every task or dataset. Consider the following thought
+00614 experiment: if the downstream task were in a different language than the one used for pre-training, retraining
+00615 the entire model (similar to LoRA with r = dmodel ) could certainly outperform LoRA with a small r.
+00616 
+00617 
+00618                                                      10
+00619 
+00620 Subspace similarity between different r. Given Ar=8 and Ar=64 which are the learned adapta-
+00621 tion matrices with rank r = 8 and 64 using the same pre-trained model, we perform singular value
+00622 decomposition and obtain the right-singular unitary matrices UAr=8 and UAr=64 .7 We hope to an-
+00623 swer: how much of the subspace spanned by the top i singular vectors in UAr=8 (for 1 ≤ i ≤ 8) is
+00624 contained in the subspace spanned by top j singular vectors of UAr=64 (for 1 ≤ j ≤ 64)? We mea-
+00625 sure this quantity with a normalized subspace similarity based on the Grassmann distance (See Ap-
+00626 pendix G for a more formal discussion)
+00627                                                   ||UAi>r=8 UAj r=64 ||2F
+00628                          φ(Ar=8 , Ar=64 , i, j) =                         ∈ [0, 1]             (4)
+00629                                                         min(i, j)
+00630 
+00631 where UAi r=8 represents the columns of UAr=8 corresponding to the top-i singular vectors.
+00632 φ(·) has a range of [0, 1], where 1 represents a complete overlap of subspaces and 0 a complete
+00633 separation. See Figure 3 for how φ changes as we vary i and j. We only look at the 48th layer
+00634 (out of 96) due to space constraint, but the conclusion holds for other layers as well, as shown
+00635 in Section H.1.
+00636                                                         (Ar = 64, Ar = 8, i, j)
+00637                             Wq                   Wv                           Wq           Wv
+00638                                                                                                              1.0
+00639   8 7 6 5 4 3 2 1
+00640 
+00641 
+00642 
+00643 
+00644                                                                                                              0.8
+00645                                                                                                              0.6
+00646 i
+00647 
+00648 
+00649 
+00650 
+00651                                                                                                              0.4
+00652                                                                                                              0.2
+00653                                                                                                              0.0
+00654                                                                  1 2 3 4 5 6 7 8   1 2 3 4 5 6 7 8
+00655               1
+00656               6
+00657              12
+00658              18
+00659              23
+00660              29
+00661              35
+00662              40
+00663              46
+00664              52
+00665              58
+00666               1
+00667               6
+00668              12
+00669              18
+00670              23
+00671              29
+00672              35
+00673              40
+00674              46
+00675              52
+00676              58
+00677 
+00678 
+00679 
+00680 
+00681                             j                    j                            j            j
+00682 
+00683 Figure 3: Subspace similarity between column vectors of Ar=8 and Ar=64 for both ∆Wq and ∆Wv .
+00684 The third and the fourth figures zoom in on the lower-left triangle in the first two figures. The top
+00685 directions in r = 8 are included in r = 64, and vice versa.
+00686 
+00687 
+00688 We make an important observation from Figure 3.
+00689                      Directions corresponding to the top singular vector overlap significantly between
+00690                      Ar=8 and Ar=64 , while others do not. Specifically, ∆Wv (resp. ∆Wq ) of Ar=8
+00691                      and ∆Wv (resp. ∆Wq ) of Ar=64 share a subspace of dimension 1 with normalized
+00692                      similarity > 0.5, providing an explanation of why r = 1 performs quite well in our
+00693                      downstream tasks for GPT-3.
+00694 Since both Ar=8 and Ar=64 are learned using the same pre-trained model, Figure 3 indicates that
+00695 the top singular-vector directions of Ar=8 and Ar=64 are the most useful, while other directions
+00696 potentially contain mostly random noises accumulated during training. Hence, the adaptation matrix
+00697 can indeed have a very low rank.
+00698 
+00699 Subspace similarity between different random seeds. We further confirm this by plotting the
+00700 normalized subspace similarity between two randomly seeded runs with r = 64, shown in Figure 4.
+00701 ∆Wq appears to have a higher “intrinsic rank” than ∆Wv , since more common singular value direc-
+00702 tions are learned by both runs for ∆Wq , which is in line with our empirical observation in Table 6.
+00703 As a comparison, we also plot two random Gaussian matrices, which do not share any common
+00704 singular value directions with each other.
+00705 
+00706 7.3                 H OW D OES THE A DAPTATION M ATRIX ∆W C OMPARE TO W ?
+00707 
+00708 We further investigate the relationship between ∆W and W . In particular, does ∆W highly correlate
+00709 with W ? (Or mathematically, is ∆W mostly contained in the top singular directions of W ?) Also,
+00710    7
+00711      Note that a similar analysis can be carried out with B and the left-singular unitary matrices – we stick with
+00712 A for our experiments.
+00713 
+00714 
+00715                                                                11
+00716 
+00717                                          (Ar = 64, A 0r = 64, i, j)
+00718                       Wq                           Wv                    Random Gaussian
+00719          1
+00720          8                                                                                   0.5
+00721         16                                                                                   0.4
+00722         24                                                                                   0.3
+00723         32
+00724     i
+00725 
+00726         40                                                                                   0.2
+00727         48                                                                                   0.1
+00728         56
+00729                                                                                              0.0
+00730           1
+00731           5
+00732          10
+00733          15
+00734          20
+00735          25
+00736          30
+00737          34
+00738          39
+00739          44
+00740          49
+00741          54
+00742          59
+00743                                    1
+00744                                    5
+00745                                   10
+00746                                   15
+00747                                   20
+00748                                   25
+00749                                   30
+00750                                   34
+00751                                   39
+00752                                   44
+00753                                   49
+00754                                   54
+00755                                   59
+00756                                                                        1
+00757                                                                        5
+00758                                                                       10
+00759                                                                       15
+00760                                                                       20
+00761                                                                       25
+00762                                                                       30
+00763                                                                       34
+00764                                                                       39
+00765                                                                       44
+00766                                                                       49
+00767                                                                       54
+00768                                                                       59
+00769                       j                             j                           j
+00770 Figure 4: Left and Middle: Normalized subspace similarity between the column vectors of Ar=64
+00771 from two random seeds, for both ∆Wq and ∆Wv in the 48-th layer. Right: the same heat-map
+00772 between the column vectors of two random Gaussian matrices. See Section H.1 for other layers.
+00773 
+00774 
+00775 how “large” is ∆W comparing to its corresponding directions in W ? This can shed light on the
+00776 underlying mechanism for adapting pre-trained language models.
+00777 To answer these questions, we project W onto the r-dimensional subspace of ∆W by comput-
+00778 ing U > W V > , with U /V being the left/right singular-vector matrix of ∆W . Then, we com-
+00779 pare the Frobenius norm between kU > W V > kF and kW kF . As a comparison, we also compute
+00780 kU > W V > kF by replacing U, V with the top r singular vectors of W or a random matrix.
+00781 
+00782                                            r=4                               r = 64
+00783                                   ∆Wq      Wq  Random                 ∆Wq    Wq     Random
+00784              ||U > Wq V > ||F =   0.32   21.67               0.02     1.90   37.71    0.33
+00785              ||Wq ||F = 61.95        ||∆Wq ||F = 6.91                    ||∆Wq ||F = 3.57
+00786 
+00787 Table 7: The Frobenius norm of U > Wq V > where U and V are the left/right top r singular vector
+00788 directions of either (1) ∆Wq , (2) Wq , or (3) a random matrix. The weight matrices are taken from
+00789 the 48th layer of GPT-3.
+00790 
+00791 We draw several conclusions from Table 7. First, ∆W has a stronger correlation with W compared
+00792 to a random matrix, indicating that ∆W amplifies some features that are already in W . Second,
+00793 instead of repeating the top singular directions of W , ∆W only amplifies directions that are not
+00794 emphasized in W . Third, the amplification factor is rather huge: 21.5 ≈ 6.91/0.32 for r = 4.
+00795 See Section H.4 for why r = 64 has a smaller amplification factor. We also provide a visualization
+00796 in Section H.3 for how the correlation changes as we include more top singular directions from Wq .
+00797 This suggests that the low-rank adaptation matrix potentially amplifies the important features for
+00798 specific downstream tasks that were learned but not emphasized in the general pre-training model.
+00799 
+00800 8   C ONCLUSION AND F UTURE W ORK
+00801 
+00802 Fine-tuning enormous language models is prohibitively expensive in terms of the hardware required
+00803 and the storage/switching cost for hosting independent instances for different tasks. We propose
+00804 LoRA, an efficient adaptation strategy that neither introduces inference latency nor reduces input
+00805 sequence length while retaining high model quality. Importantly, it allows for quick task-switching
+00806 when deployed as a service by sharing the vast majority of the model parameters. While we focused
+00807 on Transformer language models, the proposed principles are generally applicable to any neural
+00808 networks with dense layers.
+00809 There are many directions for future works. 1) LoRA can be combined with other efficient adapta-
+00810 tion methods, potentially providing orthogonal improvement. 2) The mechanism behind fine-tuning
+00811 or LoRA is far from clear – how are features learned during pre-training transformed to do well
+00812 on downstream tasks? We believe that LoRA makes it more tractable to answer this than full fine-
+00813 
+00814 
+00815                                                         12
+00816 
+00817 tuning. 3) We mostly depend on heuristics to select the weight matrices to apply LoRA to. Are
+00818 there more principled ways to do it? 4) Finally, the rank-deficiency of ∆W suggests that W could
+00819 be rank-deficient as well, which can also be a source of inspiration for future works.
+00820 
+00821 R EFERENCES
+00822 Armen Aghajanyan, Luke Zettlemoyer, and Sonal Gupta. Intrinsic Dimensionality Explains the
+00823   Effectiveness of Language Model Fine-Tuning. arXiv:2012.13255 [cs], December 2020. URL
+00824   http://arxiv.org/abs/2012.13255.
+00825 Zeyuan Allen-Zhu and Yuanzhi Li. What Can ResNet Learn Efficiently, Going Beyond Kernels? In
+00826   NeurIPS, 2019. Full version available at http://arxiv.org/abs/1905.10337.
+00827 Zeyuan Allen-Zhu and Yuanzhi Li. Backward feature correction: How deep learning performs deep
+00828   learning. arXiv preprint arXiv:2001.04413, 2020a.
+00829 Zeyuan Allen-Zhu and Yuanzhi Li. Feature purification: How adversarial training performs robust
+00830   deep learning. arXiv preprint arXiv:2005.10190, 2020b.
+00831 Zeyuan Allen-Zhu, Yuanzhi Li, and Zhao Song. A convergence theory for deep learning via over-
+00832   parameterization. In ICML, 2019. Full version available at http://arxiv.org/abs/1811.
+00833   03962.
+00834 Jimmy Lei Ba, Jamie Ryan Kiros, and Geoffrey E. Hinton. Layer normalization, 2016.
+00835 Tom B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla Dhari-
+00836   wal, Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell, Sandhini Agarwal,
+00837   Ariel Herbert-Voss, Gretchen Krueger, Tom Henighan, Rewon Child, Aditya Ramesh, Daniel M.
+00838   Ziegler, Jeffrey Wu, Clemens Winter, Christopher Hesse, Mark Chen, Eric Sigler, Mateusz Litwin,
+00839   Scott Gray, Benjamin Chess, Jack Clark, Christopher Berner, Sam McCandlish, Alec Radford,
+00840   Ilya Sutskever, and Dario Amodei. Language Models are Few-Shot Learners. arXiv:2005.14165
+00841   [cs], July 2020. URL http://arxiv.org/abs/2005.14165.
+00842 Jian-Feng Cai, Emmanuel J Candès, and Zuowei Shen. A singular value thresholding algorithm for
+00843    matrix completion. SIAM Journal on optimization, 20(4):1956–1982, 2010.
+00844 Daniel Cer, Mona Diab, Eneko Agirre, Inigo Lopez-Gazpio, and Lucia Specia. Semeval-2017 task
+00845   1: Semantic textual similarity multilingual and crosslingual focused evaluation. Proceedings of
+00846   the 11th International Workshop on Semantic Evaluation (SemEval-2017), 2017. doi: 10.18653/
+00847   v1/s17-2001. URL http://dx.doi.org/10.18653/v1/S17-2001.
+00848 Ronan Collobert and Jason Weston. A unified architecture for natural language processing: deep
+00849   neural networks with multitask learning. In Proceedings of the 25th international conference
+00850   on Machine learning, ICML ’08, pp. 160–167, New York, NY, USA, July 2008. Association
+00851   for Computing Machinery. ISBN 978-1-60558-205-4. doi: 10.1145/1390156.1390177. URL
+00852   https://doi.org/10.1145/1390156.1390177.
+00853 Misha Denil, Babak Shakibi, Laurent Dinh, Marc’Aurelio Ranzato, and Nando de Freitas. Predicting
+00854  parameters in deep learning, 2014.
+00855 Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. Bert: Pre-training of deep
+00856   bidirectional transformers for language understanding, 2019a.
+00857 Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. BERT: Pre-training of Deep
+00858   Bidirectional Transformers for Language Understanding. arXiv:1810.04805 [cs], May 2019b.
+00859   URL http://arxiv.org/abs/1810.04805. arXiv: 1810.04805.
+00860 William B. Dolan and Chris Brockett. Automatically constructing a corpus of sentential paraphrases.
+00861  In Proceedings of the Third International Workshop on Paraphrasing (IWP2005), 2005. URL
+00862  https://aclanthology.org/I05-5002.
+00863 Claire Gardent, Anastasia Shimorina, Shashi Narayan, and Laura Perez-Beltrachini. The webnlg
+00864   challenge: Generating text from rdf data. In Proceedings of the 10th International Conference on
+00865   Natural Language Generation, pp. 124–133, 2017.
+00866 
+00867 
+00868                                                 13
+00869 
+00870 Behrooz Ghorbani, Song Mei, Theodor Misiakiewicz, and Andrea Montanari. When do neural
+00871   networks outperform kernel methods? arXiv preprint arXiv:2006.13409, 2020.
+00872 Bogdan Gliwa, Iwona Mochol, Maciej Biesek, and Aleksander Wawer. Samsum corpus: A human-
+00873   annotated dialogue dataset for abstractive summarization. CoRR, abs/1911.12237, 2019. URL
+00874   http://arxiv.org/abs/1911.12237.
+00875 Lars Grasedyck, Daniel Kressner, and Christine Tobler. A literature survey of low-rank tensor
+00876   approximation techniques. GAMM-Mitteilungen, 36(1):53–78, 2013.
+00877 Jihun Ham and Daniel D. Lee. Grassmann discriminant analysis: a unifying view on subspace-based
+00878    learning. In ICML, pp. 376–383, 2008. URL https://doi.org/10.1145/1390156.
+00879    1390204.
+00880 Karen Hambardzumyan, Hrant Khachatrian, and Jonathan May. WARP: Word-level Adversarial
+00881   ReProgramming. arXiv:2101.00121 [cs], December 2020. URL http://arxiv.org/abs/
+00882   2101.00121. arXiv: 2101.00121.
+00883 Pengcheng He, Xiaodong Liu, Jianfeng Gao, and Weizhu Chen. Deberta: Decoding-enhanced bert
+00884   with disentangled attention, 2021.
+00885 Neil Houlsby, Andrei Giurgiu, Stanislaw Jastrzebski, Bruna Morrone, Quentin de Laroussilhe,
+00886   Andrea Gesmundo, Mona Attariyan, and Sylvain Gelly. Parameter-Efficient Transfer Learning
+00887   for NLP. arXiv:1902.00751 [cs, stat], June 2019. URL http://arxiv.org/abs/1902.
+00888   00751.
+00889 Max Jaderberg, Andrea Vedaldi, and Andrew Zisserman. Speeding up convolutional neural networks
+00890  with low rank expansions. arXiv preprint arXiv:1405.3866, 2014.
+00891 Mikhail Khodak, Neil Tenenholtz, Lester Mackey, and Nicolò Fusi. Initialization and regularization
+00892  of factorized neural layers, 2021.
+00893 Diederik P. Kingma and Jimmy Ba. Adam: A method for stochastic optimization, 2017.
+00894 Dmitry Lepikhin, HyoukJoong Lee, Yuanzhong Xu, Dehao Chen, Orhan Firat, Yanping Huang,
+00895  Maxim Krikun, Noam Shazeer, and Zhifeng Chen. Gshard: Scaling giant models with conditional
+00896  computation and automatic sharding, 2020.
+00897 Brian Lester, Rami Al-Rfou, and Noah Constant. The Power of Scale for Parameter-Efficient Prompt
+00898   Tuning. arXiv:2104.08691 [cs], April 2021. URL http://arxiv.org/abs/2104.08691.
+00899   arXiv: 2104.08691.
+00900 Chunyuan Li, Heerad Farkhoor, Rosanne Liu, and Jason Yosinski. Measuring the Intrinsic Di-
+00901   mension of Objective Landscapes. arXiv:1804.08838 [cs, stat], April 2018a. URL http:
+00902   //arxiv.org/abs/1804.08838. arXiv: 1804.08838.
+00903 Xiang Lisa Li and Percy Liang. Prefix-Tuning: Optimizing Continuous Prompts for Generation.
+00904   arXiv:2101.00190 [cs], January 2021. URL http://arxiv.org/abs/2101.00190.
+00905 Yuanzhi Li and Yingyu Liang. Learning overparameterized neural networks via stochastic gradient
+00906   descent on structured data. In Advances in Neural Information Processing Systems, 2018.
+00907 Yuanzhi Li, Yingyu Liang, and Andrej Risteski. Recovery guarantee of weighted low-rank ap-
+00908   proximation via alternating minimization. In International Conference on Machine Learning, pp.
+00909   2358–2367. PMLR, 2016.
+00910 Yuanzhi Li, Tengyu Ma, and Hongyang Zhang. Algorithmic regularization in over-parameterized
+00911   matrix sensing and neural networks with quadratic activations. In Conference On Learning The-
+00912   ory, pp. 2–47. PMLR, 2018b.
+00913 Zhaojiang Lin, Andrea Madotto, and Pascale Fung. Exploring versatile generative language model
+00914   via parameter-efficient transfer learning. In Findings of the Association for Computational Lin-
+00915   guistics: EMNLP 2020, pp. 441–459, Online, November 2020. Association for Computational
+00916   Linguistics. doi: 10.18653/v1/2020.findings-emnlp.41. URL https://aclanthology.
+00917   org/2020.findings-emnlp.41.
+00918 
+00919 
+00920                                                 14
+00921 
+00922 Xiao Liu, Yanan Zheng, Zhengxiao Du, Ming Ding, Yujie Qian, Zhilin Yang, and Jie Tang. GPT
+00923   Understands, Too. arXiv:2103.10385 [cs], March 2021. URL http://arxiv.org/abs/
+00924   2103.10385. arXiv: 2103.10385.
+00925 Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Mandar Joshi, Danqi Chen, Omer Levy, Mike
+00926   Lewis, Luke Zettlemoyer, and Veselin Stoyanov. Roberta: A robustly optimized bert pretraining
+00927   approach, 2019.
+00928 Ilya Loshchilov and Frank Hutter.      Decoupled weight decay regularization.      arXiv preprint
+00929    arXiv:1711.05101, 2017.
+00930 Ilya Loshchilov and Frank Hutter. Decoupled weight decay regularization, 2019.
+00931 Rabeeh Karimi Mahabadi, James Henderson, and Sebastian Ruder. Compacter: Efficient low-rank
+00932   hypercomplex adapter layers, 2021.
+00933 Linyong Nan, Dragomir Radev, Rui Zhang, Amrit Rau, Abhinand Sivaprasad, Chiachun Hsieh,
+00934   Xiangru Tang, Aadit Vyas, Neha Verma, Pranav Krishna, et al. Dart: Open-domain structured
+00935   data record to text generation. arXiv preprint arXiv:2007.02871, 2020.
+00936 Jekaterina Novikova, Ondřej Dušek, and Verena Rieser. The e2e dataset: New challenges for end-
+00937   to-end generation. arXiv preprint arXiv:1706.09254, 2017.
+00938 Samet Oymak, Zalan Fabian, Mingchen Li, and Mahdi Soltanolkotabi. Generalization guaran-
+00939   tees for neural networks via harnessing the low-rank structure of the jacobian. arXiv preprint
+00940   arXiv:1906.05392, 2019.
+00941 Jonas Pfeiffer, Aishwarya Kamath, Andreas Rücklé, Kyunghyun Cho, and Iryna Gurevych. Adapter-
+00942   fusion: Non-destructive task composition for transfer learning, 2021.
+00943 Daniel Povey, Gaofeng Cheng, Yiming Wang, Ke Li, Hainan Xu, Mahsa Yarmohammadi, and San-
+00944   jeev Khudanpur. Semi-orthogonal low-rank matrix factorization for deep neural networks. In
+00945   Interspeech, pp. 3743–3747, 2018.
+00946 Alec Radford, Karthik Narasimhan, Tim Salimans, and Ilya Sutskever. Improving Language Under-
+00947   standing by Generative Pre-Training. pp. 12, a.
+00948 Alec Radford, Jeffrey Wu, Rewon Child, David Luan, Dario Amodei, and Ilya Sutskever. Language
+00949   Models are Unsupervised Multitask Learners. pp. 24, b.
+00950 Pranav Rajpurkar, Robin Jia, and Percy Liang. Know what you don’t know: Unanswerable questions
+00951   for squad. CoRR, abs/1806.03822, 2018. URL http://arxiv.org/abs/1806.03822.
+00952 Sylvestre-Alvise Rebuffi, Hakan Bilen, and Andrea Vedaldi. Learning multiple visual domains with
+00953   residual adapters. arXiv:1705.08045 [cs, stat], November 2017. URL http://arxiv.org/
+00954   abs/1705.08045. arXiv: 1705.08045.
+00955 Andreas Rücklé, Gregor Geigle, Max Glockner, Tilman Beck, Jonas Pfeiffer, Nils Reimers, and
+00956   Iryna Gurevych. Adapterdrop: On the efficiency of adapters in transformers, 2020.
+00957 Tara N Sainath, Brian Kingsbury, Vikas Sindhwani, Ebru Arisoy, and Bhuvana Ramabhadran. Low-
+00958   rank matrix factorization for deep neural network training with high-dimensional output targets.
+00959   In 2013 IEEE international conference on acoustics, speech and signal processing, pp. 6655–
+00960   6659. IEEE, 2013.
+00961 Mohammad Shoeybi, Mostofa Patwary, Raul Puri, Patrick LeGresley, Jared Casper, and Bryan
+00962  Catanzaro. Megatron-lm: Training multi-billion parameter language models using model par-
+00963  allelism, 2020.
+00964 Richard Socher, Alex Perelygin, Jean Wu, Jason Chuang, Christopher D. Manning, Andrew Ng,
+00965   and Christopher Potts. Recursive deep models for semantic compositionality over a sentiment
+00966   treebank. In Proceedings of the 2013 Conference on Empirical Methods in Natural Language
+00967   Processing, pp. 1631–1642, Seattle, Washington, USA, October 2013. Association for Computa-
+00968   tional Linguistics. URL https://aclanthology.org/D13-1170.
+00969 
+00970 
+00971                                                15
+00972 
+00973 Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N Gomez,
+00974   Łukasz Kaiser, and Illia Polosukhin. Attention is all you need. In Proceedings of the 31st In-
+00975   ternational Conference on Neural Information Processing Systems, pp. 6000–6010, 2017.
+00976 
+00977 Alex Wang, Amanpreet Singh, Julian Michael, Felix Hill, Omer Levy, and Samuel R. Bowman.
+00978   Glue: A multi-task benchmark and analysis platform for natural language understanding, 2019.
+00979 
+00980 Alex Wang, Yada Pruksachatkun, Nikita Nangia, Amanpreet Singh, Julian Michael, Felix Hill, Omer
+00981   Levy, and Samuel R. Bowman. Superglue: A stickier benchmark for general-purpose language
+00982   understanding systems, 2020.
+00983 
+00984 Alex Warstadt, Amanpreet Singh, and Samuel R Bowman. Neural network acceptability judgments.
+00985   arXiv preprint arXiv:1805.12471, 2018.
+00986 
+00987 Adina Williams, Nikita Nangia, and Samuel Bowman. A broad-coverage challenge corpus for sen-
+00988   tence understanding through inference. In Proceedings of the 2018 Conference of the North
+00989   American Chapter of the Association for Computational Linguistics: Human Language Technolo-
+00990   gies, Volume 1 (Long Papers), pp. 1112–1122, New Orleans, Louisiana, June 2018. Association
+00991   for Computational Linguistics. doi: 10.18653/v1/N18-1101. URL https://www.aclweb.
+00992   org/anthology/N18-1101.
+00993 
+00994 Thomas Wolf, Lysandre Debut, Victor Sanh, Julien Chaumond, Clement Delangue, Anthony Moi,
+00995   Pierric Cistac, Tim Rault, Rémi Louf, Morgan Funtowicz, Joe Davison, Sam Shleifer, Patrick
+00996   von Platen, Clara Ma, Yacine Jernite, Julien Plu, Canwen Xu, Teven Le Scao, Sylvain Gug-
+00997   ger, Mariama Drame, Quentin Lhoest, and Alexander M. Rush. Transformers: State-of-the-art
+00998   natural language processing. In Proceedings of the 2020 Conference on Empirical Methods in
+00999   Natural Language Processing: System Demonstrations, pp. 38–45, Online, October 2020. As-
+01000   sociation for Computational Linguistics. URL https://www.aclweb.org/anthology/
+01001   2020.emnlp-demos.6.
+01002 
+01003 Greg Yang and Edward J. Hu.         Feature Learning in Infinite-Width Neural Networks.
+01004   arXiv:2011.14522 [cond-mat], May 2021. URL http://arxiv.org/abs/2011.14522.
+01005   arXiv: 2011.14522.
+01006 
+01007 Elad Ben Zaken, Shauli Ravfogel, and Yoav Goldberg. Bitfit: Simple parameter-efficient fine-tuning
+01008   for transformer-based masked language-models, 2021.
+01009 
+01010 Yu Zhang, Ekapol Chuangsuwanich, and James Glass. Extracting deep neural network bottleneck
+01011   features using low-rank matrix factorization. In 2014 IEEE international conference on acoustics,
+01012   speech and signal processing (ICASSP), pp. 185–189. IEEE, 2014.
+01013 
+01014 Yong Zhao, Jinyu Li, and Yifan Gong. Low-rank plus diagonal adaptation for deep neural networks.
+01015   In 2016 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP),
+01016   pp. 5005–5009. IEEE, 2016.
+01017 
+01018 Victor Zhong, Caiming Xiong, and Richard Socher. Seq2sql: Generating structured queries from
+01019   natural language using reinforcement learning. CoRR, abs/1709.00103, 2017. URL http://
+01020   arxiv.org/abs/1709.00103.
+01021 
+01022 
+01023 A    L ARGE L ANGUAGE M ODELS S TILL N EED PARAMETER U PDATES
+01024 
+01025 Few-shot learning, or prompt engineering, is very advantageous when we only have a handful of
+01026 training samples. However, in practice, we can often afford to curate a few thousand or more training
+01027 examples for performance-sensitive applications. As shown in Table 8, fine-tuning improves the
+01028 model performance drastically compared to few-shot learning on datasets large and small. We take
+01029 the GPT-3 few-shot result on RTE from the GPT-3 paper (Brown et al., 2020). For MNLI-matched,
+01030 we use two demonstrations per class and six in-context examples in total.
+01031 
+01032 
+01033                                                  16
+01034 
+01035                          Method                      MNLI-m (Val. Acc./%)            RTE (Val. Acc./%)
+01036                          GPT-3 Few-Shot                             40.6                        69.0
+01037                          GPT-3 Fine-Tuned                           89.5                        85.4
+01038 
+01039  Table 8: Fine-tuning significantly outperforms few-shot learning on GPT-3 (Brown et al., 2020).
+01040 
+01041 
+01042 B           I NFERENCE L ATENCY I NTRODUCED BY A DAPTER L AYERS
+01043 
+01044 Adapter layers are external modules added to a pre-trained model in a sequential manner, whereas
+01045 our proposal, LoRA, can be seen as external modules added in a parallel manner. Consequently,
+01046 adapter layers must be computed in addition to the base model, inevitably introducing additional
+01047 latency. While as pointed out in Rücklé et al. (2020), the latency introduced by adapter layers can
+01048 be mitigated when the model batch size and/or sequence length is large enough to full utilize the
+01049 hardware parallelism. We confirm their observation with a similar latency study on GPT-2 medium
+01050 and point out that there are scenarios, notably online inference where the batch size is small, where
+01051 the added latency can be significant.
+01052 We measure the latency of a single forward pass on an NVIDIA Quadro RTX8000 by averaging
+01053 over 100 trials. We vary the input batch size, sequence length, and the adapter bottleneck dimension
+01054 r. We test two adapter designs: the original one by Houlsby et al. (2019), which we call AdapterH ,
+01055 and a recent, more efficient variant by Lin et al. (2020), which we call AdapterL . See Section 5.1
+01056 for more details on the designs. We plot the slow-down in percentage compared to the no-adapter
+01057 baseline in Figure 5.
+01058                              Seq Len = 128                   Seq Len = 256                   Seq Len = 512
+01059                0
+01060         AdapterH r
+01061                10
+01062 
+01063 
+01064 
+01065 
+01066                                                                                                                      35
+01067                100
+01068 
+01069 
+01070 
+01071 
+01072                                                                                                                      30
+01073                                                                                                                      25
+01074                250
+01075 
+01076 
+01077 
+01078 
+01079                                                                                                                      20
+01080                                                                                                                      15
+01081                0
+01082 
+01083 
+01084 
+01085 
+01086                                                                                                                      10
+01087         AdapterL r
+01088                10
+01089 
+01090 
+01091 
+01092 
+01093                                                                                                                      5
+01094                                                                                                                      0
+01095                100
+01096                250
+01097 
+01098 
+01099 
+01100 
+01101                      1   2      4    8     16   32   1   2      4     8    16   32   1   2      4      8   16   32
+01102                               Batch Size                      Batch Size                      Batch Size
+01103 Figure 5: Percentage slow-down of inference latency compared to the no-adapter (r = 0) baseline.
+01104 The top row shows the result for AdapterH and the bottom row AdapterL . Larger batch size and
+01105 sequence length help to mitigate the latency, but the slow-down can be as high as over 30% in an
+01106 online, short-sequence-length scenario. We tweak the colormap for better visibility.
+01107 
+01108 
+01109 C           DATASET D ETAILS
+01110 
+01111 GLUE Benchmark is a wide-ranging collection of natural language understanding tasks. It includes
+01112 MNLI (inference, Williams et al. (2018)), SST-2 (sentiment analysis, Socher et al. (2013)), MRPC
+01113 (paraphrase detection, Dolan & Brockett (2005)), CoLA (linguistic acceptability, Warstadt et al.
+01114 (2018)), QNLI (inference, Rajpurkar et al. (2018)), QQP8 (question-answering), RTE (inference),
+01115     8
+01116         https://quoradata.quora.com/First-Quora-Dataset-Release-Question-Pairs
+01117 
+01118 
+01119                                                                     17
+01120 
+01121 and STS-B (textual similarity, Cer et al. (2017)). The broad coverage makes GLUE benchmark a
+01122 standard metric to evaluate NLU models such as RoBERTa and DeBERTa. The individual datasets
+01123 are released under different permissive licenses.
+01124 WikiSQL is introduced in Zhong et al. (2017) and contains 56, 355/8, 421 training/validation ex-
+01125 amples. The task is to generate SQL queries from natural language questions and table schemata.
+01126 We encode context as x = {table schema, query} and target as y = {SQL}. The dataset is release
+01127 under the BSD 3-Clause License.
+01128 SAMSum is introduced in Gliwa et al. (2019) and contains 14, 732/819 training/test examples. It
+01129 consists of staged chat conversations between two people and corresponding abstractive summaries
+01130 written by linguists. We encode context as ”\n” concatenated utterances followed by a ”\n\n”,
+01131 and target as y = {summary}. The dataset is released under the non-commercial licence: Creative
+01132 Commons BY-NC-ND 4.0.
+01133 E2E NLG Challenge was first introduced in Novikova et al. (2017) as a dataset for training end-to-
+01134 end, data-driven natural language generation systems and is commonly used for data-to-text evalua-
+01135 tion. The E2E dataset consists of roughly 42, 000 training, 4, 600 validation, and 4, 600 test exam-
+01136 ples from the restaurant domain. Each source table used as input can have multiple references. Each
+01137 sample input (x, y) consists of a sequence of slot-value pairs, along with a corresponding natural
+01138 language reference text. The dataset is released under Creative Commons BY-NC-SA 4.0.
+01139 DART is an open-domain data-to-text dataset described in Nan et al. (2020). DART inputs are
+01140 structured as sequences of ENTITY — RELATION — ENTITY triples. With 82K examples in
+01141 total, DART is a significantly larger and more complex data-to-text task compared to E2E. The
+01142 dataset is released under the MIT license.
+01143 WebNLG is another commonly used dataset for data-to-text evaluation (Gardent et al., 2017). With
+01144 22K examples in total WebNLG comprises 14 distinct categories, nine of which are seen during
+01145 training. Since five of the 14 total categories are not seen during training, but are represented in
+01146 the test set, evaluation is typically broken out by “seen” categories (S), “unseen” categories (U)
+01147 and “all” (A). Each input example is represented by a sequence of SUBJECT — PROPERTY —
+01148 OBJECT triples. The dataset is released under Creative Commons BY-NC-SA 4.0.
+01149 
+01150 
+01151 D     H YPERPARAMETERS U SED IN E XPERIMENTS
+01152 
+01153 D.1   RO BERTA
+01154 
+01155 We train using AdamW with a linear learning rate decay schedule. We sweep learning rate, number
+01156 of training epochs, and batch size for LoRA. Following Liu et al. (2019), we initialize the LoRA
+01157 modules to our best MNLI checkpoint when adapting to MRPC, RTE, and STS-B, instead of the
+01158 usual initialization; the pre-trained model stays frozen for all tasks. We report the median over 5
+01159 random seeds; the result for each run is taken from the best epoch. For a fair comparison with the
+01160 setup in Houlsby et al. (2019) and Pfeiffer et al. (2021), we restrict the model sequence length to 128
+01161 and used a fixed batch size for all tasks. Importantly, we start with the pre-trained RoBERTa large
+01162 model when adapting to MRPC, RTE, and STS-B, instead of a model already adapted to MNLI.
+01163 The runs with this restricted setup are marked with †. See the hyperparameters used in our runs
+01164 in Table 9.
+01165 
+01166 
+01167 D.2   D E BERTA
+01168 
+01169 We again train using AdamW with a linear learning rate decay schedule. Following He et al. (2021),
+01170 we tune learning rate, dropout probability, warm-up steps, and batch size. We use the same model
+01171 sequence length used by (He et al., 2021) to keep our comparison fair. Following He et al. (2021),
+01172 we initialize the LoRA modules to our best MNLI checkpoint when adapting to MRPC, RTE, and
+01173 STS-B, instead of the usual initialization; the pre-trained model stays frozen for all tasks. We report
+01174 the median over 5 random seeds; the result for each run is taken from the best epoch. See the
+01175 hyperparameters used in our runs in Table 10.
+01176 
+01177 
+01178                                                   18
+01179 
+01180  Method           Dataset          MNLI    SST-2    MRPC        CoLA   QNLI    QQP     RTE     STS-B
+01181                   Optimizer                                       AdamW
+01182                   Warmup Ratio                                      0.06
+01183                   LR Schedule                                      Linear
+01184                   Batch Size        16      16           16       32      32    16      32      16
+01185                   # Epochs          30      60           30       80      25    25      80      40
+01186  RoBERTa base
+01187                   Learning Rate    5E-04   5E-04        4E-04   4E-04 4E-04    5E-04   5E-04   4E-04
+01188     LoRA
+01189                   LoRA Config.                                   rq = rv = 8
+01190                   LoRA α                                              8
+01191                   Max Seq. Len.                                      512
+01192                   Batch Size         4       4            4        4       4     4       8       8
+01193                   # Epochs          10      10           20       20      10    20      20      30
+01194  RoBERTa large
+01195                   Learning Rate    3E-04   4E-04        3E-04   2E-04 2E-04    3E-04   4E-04   2E-04
+01196     LoRA
+01197                   LoRA Config.                                   rq = rv = 8
+01198                   LoRA α                                             16
+01199                   Max Seq. Len.     128     128         512      128     512   512     512      512
+01200                   Batch Size                                          4
+01201                   # Epochs          10      10           20       20      10    20      20      10
+01202  RoBERTa large
+01203                   Learning Rate    3E-04   4E-04        3E-04   2E-04 2E-04    3E-04   4E-04   2E-04
+01204     LoRA†
+01205                   LoRA Config.                                   rq = rv = 8
+01206                   LoRA α                                              16
+01207                   Max Seq. Len.                                      128
+01208                   Batch Size                                         32
+01209  RoBERTa large    # Epochs          10      20           20      20     10      20      20      20
+01210   AdptP (3M)†     Learning Rate    3E-05   3E-05        3E-04   3E-04 3E-04    3E-04   3E-04   3E-04
+01211                   Bottleneck r                                       64
+01212                   Max Seq. Len.                                     128
+01213                   Batch Size                                         32
+01214  RoBERTa large    # Epochs           5      20           20      20     10      20      20      20
+01215  AdptP (0.8M)†    Learning Rate    3E-04   3E-04        3E-04   3E-04 3E-04    3E-04   3E-04   3E-04
+01216                   Bottleneck r                                       16
+01217                   Max Seq. Len.                                     128
+01218                   Batch Size                                         32
+01219  RoBERTa large    # Epochs          10       5           10      10     5       20      20      10
+01220   AdptH (6M)†     Learning Rate    3E-05   3E-04        3E-04   3E-04 3E-04    3E-04   3E-04   3E-04
+01221                   Bottleneck r                                       64
+01222                   Max Seq. Len.                                     128
+01223                   Batch Size                                         32
+01224  RoBERTa large    # Epochs          10       5           10      10     5       20      20      10
+01225  AdptH (0.8M)†    Learning Rate    3E-04   3E-04        3E-04   3E-04 3E-04    3E-04   3E-04   3E-04
+01226                   Bottleneck r                                       8
+01227                   Max Seq. Len.                                     128
+01228 
+01229           Table 9: The hyperparameters we used for RoBERTa on the GLUE benchmark.
+01230 
+01231 
+01232 D.3   GPT-2
+01233 
+01234 We train all of our GPT-2 models using AdamW (Loshchilov & Hutter, 2017) with a linear learning
+01235 rate schedule for 5 epochs. We use the batch size, learning rate, and beam search beam size described
+01236 in Li & Liang (2021). Accordingly, we also tune the above hyperparameters for LoRA. We report the
+01237 mean over 3 random seeds; the result for each run is taken from the best epoch. The hyperparameters
+01238 used for LoRA in GPT-2 are listed in Table 11. For those used for other baselines, see Li & Liang
+01239 (2021).
+01240 
+01241 D.4   GPT-3
+01242 
+01243 For all GPT-3 experiments, we train using AdamW (Loshchilov & Hutter, 2017) for 2 epochs with
+01244 a batch size of 128 samples and a weight decay factor of 0.1. We use a sequence length of 384 for
+01245 
+01246 
+01247                                                    19
+01248 
+01249  Method           Dataset         MNLI    SST-2         MRPC      CoLA      QNLI    QQP     RTE     STS-B
+01250                   Optimizer                                         AdamW
+01251                   Warmup Ratio                                        0.1
+01252                   LR Schedule                                        Linear
+01253                   Batch Size        8        8            32         4      6          8       4      4
+01254                   # Epochs          5       16            30        10      8         11      11     10
+01255  DeBERTa XXL
+01256                   Learning Rate   1E-04   6E-05         2E-04     1E-04 1E-04       1E-04   2E-04   2E-04
+01257     LoRA
+01258                   Weight Decay      0      0.01          0.01        0     0.01      0.01    0.01    0.1
+01259                   CLS Dropout      0.15      0             0        0.1    0.1       0.2     0.2     0.2
+01260                   LoRA Config.                                     rq = rv = 8
+01261                   LoRA α                                                8
+01262                   Max Seq. Len.    256       128        128         64     512      320     320      128
+01263 
+01264     Table 10: The hyperparameters for DeBERTa XXL on tasks included in the GLUE benchmark.
+01265 
+01266                       Dataset                       E2E         WebNLG       DART
+01267                                                                  Training
+01268                       Optimizer                                   AdamW
+01269                       Weight Decay                  0.01           0.01     0.0
+01270                       Dropout Prob                  0.1             0.1     0.0
+01271                       Batch Size                                      8
+01272                       # Epoch                                         5
+01273                       Warmup Steps                                   500
+01274                       Learning Rate Schedule                       Linear
+01275                       Label Smooth                  0.1             0.1     0.0
+01276                       Learning Rate                                0.0002
+01277                       Adaptation                                rq = rv = 4
+01278                       LoRA α                                          32
+01279                                                                  Inference
+01280                       Beam Size                                     10
+01281                       Length Penalty                0.9            0.8        0.8
+01282                       no repeat ngram size                           4
+01283 
+01284           Table 11: The hyperparameters for GPT-2 LoRA on E2E, WebNLG and DART.
+01285 
+01286 
+01287 WikiSQL (Zhong et al., 2017), 768 for MNLI (Williams et al., 2018), and 2048 for SAMSum (Gliwa
+01288 et al., 2019). We tune learning rate for all method-dataset combinations. See Section D.4 for more
+01289 details on the hyperparameters used. For prefix-embedding tuning, we find the optimal lp and li
+01290 to be 256 and 8, respectively, totalling 3.2M trainable parameters. We use lp = 8 and li = 8 for
+01291 prefix-layer tuning with 20.2M trainable parameters to obtain the overall best performance. We
+01292 present two parameter budgets for LoRA: 4.7M (rq = rv = 1 or rv = 2) and 37.7M (rq = rv = 8
+01293 or rq = rk = rv = ro = 2). We report the best validation performance from each run. The training
+01294 hyperparameters used in our GPT-3 experiments are listed in Table 12.
+01295 
+01296 
+01297 E     C OMBINING L O RA WITH P REFIX T UNING
+01298 
+01299 LoRA can be naturally combined with existing prefix-based approaches. In this section, we evaluate
+01300 two combinations of LoRA and variants of prefix-tuning on WikiSQL and MNLI.
+01301 LoRA+PrefixEmbed (LoRA+PE) combines LoRA with prefix-embedding tuning, where we insert
+01302 lp + li special tokens whose embeddings are treated as trainable parameters. For more on prefix-
+01303 embedding tuning, see Section 5.1.
+01304 LoRA+PrefixLayer (LoRA+PL) combines LoRA with prefix-layer tuning. We also insert lp + li
+01305 special tokens; however, instead of letting the hidden representations of these tokens evolve natu-
+01306 
+01307 
+01308                                                    20
+01309 
+01310       Hyperparameters    Fine-Tune      PreEmbed      PreLayer      BitFit     AdapterH       LoRA
+01311       Optimizer                                            AdamW
+01312       Batch Size                                             128
+01313       # Epoch                                                 2
+01314       Warmup Tokens                                        250,000
+01315       LR Schedule                                           Linear
+01316       Learning Rate       5.00E-06      5.00E-04      1.00E-04     1.6E-03     1.00E-04      2.00E-04
+01317 
+01318 Table 12: The training hyperparameters used for different GPT-3 adaption methods. We use the
+01319 same hyperparameters for all datasets after tuning learning rate.
+01320 
+01321 
+01322 rally, we replace them after every Transformer block with an input agnostic vector. Thus, both the
+01323 embeddings and subsequent Transformer block activations are treated as trainable parameters. For
+01324 more on prefix-layer tuning, see Section 5.1.
+01325 In Table 15, we show the evaluation results of LoRA+PE and LoRA+PL on WikiSQL and MultiNLI.
+01326 First of all, LoRA+PE significantly outperforms both LoRA and prefix-embedding tuning on
+01327 WikiSQL, which indicates that LoRA is somewhat orthogonal to prefix-embedding tuning. On
+01328 MultiNLI, the combination of LoRA+PE doesn’t perform better than LoRA, possibly because LoRA
+01329 on its own already achieves performance comparable to the human baseline. Secondly, we notice
+01330 that LoRA+PL performs slightly worse than LoRA even with more trainable parameters. We at-
+01331 tribute this to the fact that prefix-layer tuning is very sensitive to the choice of learning rate and thus
+01332 makes the optimization of LoRA weights more difficult in LoRA+PL.
+01333 
+01334 
+01335 F      A DDITIONAL E MPIRICAL E XPERIMENTS
+01336 
+01337 F.1     A DDITIONAL E XPERIMENTS ON GPT-2
+01338 
+01339 We also repeat our experiment on DART (Nan et al., 2020) and WebNLG (Gardent et al., 2017)
+01340 following the setup of Li & Liang (2021). The result is shown in Table 13. Similar to our result
+01341 on E2E NLG Challenge, reported in Section 5, LoRA performs better than or at least on-par with
+01342 prefix-based approaches given the same number of trainable parameters.
+01343 
+01344 
+01345                         Method        # Trainable                DART
+01346                                       Parameters      BLEU↑       MET↑       TER↓
+01347                                             GPT-2 Medium
+01348                         Fine-Tune        354M       46.2           0.39      0.46
+01349                         AdapterL         0.37M      42.4           0.36      0.48
+01350                         AdapterL          11M       45.2           0.38      0.46
+01351                         FTTop2            24M       41.0           0.34      0.56
+01352                         PrefLayer        0.35M      46.4           0.38      0.46
+01353                         LoRA             0.35M     47.1±.2         0.39      0.46
+01354                                              GPT-2 Large
+01355                         Fine-Tune        774M       47.0           0.39      0.46
+01356                         AdapterL         0.88M     45.7±.1         0.38      0.46
+01357                         AdapterL          23M      47.1±.1         0.39      0.45
+01358                         PrefLayer        0.77M      46.7           0.38      0.45
+01359                         LoRA             0.77M     47.5±.1         0.39      0.45
+01360 
+01361 Table 13: GPT-2 with different adaptation methods on DART. The variances of MET and TER are
+01362 less than 0.01 for all adaption approaches.
+01363 
+01364 
+01365 
+01366                                                     21
+01367 
+01368       Method                                            WebNLG
+01369                                        BLEU↑                 MET↑                    TER↓
+01370                                U         S            A    U   S  A             U      S  A
+01371                                                       GPT-2 Medium
+01372       Fine-Tune (354M)       27.7       64.2       46.5    .30 .45       .38   .76    .33   .53
+01373       AdapterL (0.37M)       45.1       54.5       50.2    .36 .39       .38   .46    .40   .43
+01374       AdapterL (11M)         48.3       60.4       54.9    .38 .43       .41   .45    .35   .39
+01375       FTTop2 (24M)           18.9       53.6       36.0    .23 .38       .31   .99    .49   .72
+01376       Prefix (0.35M)         45.6       62.9       55.1    .38 .44       .41   .49    .35   .40
+01377       LoRA (0.35M)          46.7±.4    62.1±.2    55.3±.2 .38 .44        .41   .46    .33   .39
+01378                                                        GPT-2 Large
+01379       Fine-Tune (774M)       43.1       65.3       55.5    .38 .46       .42   .53    .33   .42
+01380       AdapterL (0.88M)      49.8±.0    61.1±.0    56.0±.0 .38 .43        .41   .44    .35   .39
+01381       AdapterL (23M)        49.2±.1    64.7±.2    57.7±.1 .39 .46        .43   .46    .33   .39
+01382       Prefix (0.77M)         47.7       63.4       56.3    .39 .45       .42   .48    .34   .40
+01383       LoRA (0.77M)          48.4±.3    64.0±.3    57.0±.1 .39 .45        .42   .45    .32   .38
+01384 
+01385 Table 14: GPT-2 with different adaptation methods on WebNLG. The variances of MET and TER
+01386 are less than 0.01 for all the experiments we ran. “U” indicates unseen categories, “S” indicates seen
+01387 categories, and “A” indicates all categories in the test set of WebNLG.
+01388 
+01389 
+01390 
+01391 F.2   A DDITIONAL E XPERIMENTS ON GPT-3
+01392 
+01393 We present additional runs on GPT-3 with different adaptation methods in Table 15. The focus is on
+01394 identifying the trade-off between performance and the number of trainable parameters.
+01395 
+01396 
+01397 F.3   L OW-DATA R EGIME
+01398 
+01399 To evaluate the performance of different adaptation approaches in the low-data regime. we randomly
+01400 sample 100, 1k and 10k training examples from the full training set of MNLI to form the low-data
+01401 MNLI-n tasks. In Table 16, we show the performance of different adaptation approaches on MNLI-
+01402 n. To our surprise, PrefixEmbed and PrefixLayer performs very poorly on MNLI-100 dataset, with
+01403 PrefixEmbed performing only slightly better than random chance (37.6% vs. 33.3%). PrefixLayer
+01404 performs better than PrefixEmbed but is still significantly worse than Fine-Tune or LoRA on MNLI-
+01405 100. The gap between prefix-based approaches and LoRA/Fine-tuning becomes smaller as we in-
+01406 crease the number of training examples, which might suggest that prefix-based approaches are not
+01407 suitable for low-data tasks in GPT-3. LoRA achieves better performance than fine-tuning on both
+01408 MNLI-100 and MNLI-Full, and comparable results on MNLI-1k and MNLI-10K considering the
+01409 (±0.3) variance due to random seeds.
+01410 The training hyperparameters of different adaptation approaches on MNLI-n are reported in Ta-
+01411 ble 17. We use a smaller learning rate for PrefixLayer on the MNLI-100 set, as the training loss does
+01412 not decrease with a larger learning rate.
+01413 
+01414 
+01415 
+01416 G     M EASURING S IMILARITY B ETWEEN S UBSPACES
+01417 
+01418                                                             i>
+01419                                                           kUA  UB k2F
+01420 In this paper we use the measure φ(A, B, i, j) = ψ(UAi , UBj ) =
+01421                                                            min{i,j} to measure the subspace
+01422 similarity between two column orthonormal matrices UAi ∈ Rd×i and UBj ∈ Rd×j , obtained by
+01423 taking columns of the left singular matrices of A and B. We point out that this similarity is simply
+01424 a reverse of the standard Projection Metric that measures distance between subspaces Ham & Lee
+01425 (2008).
+01426 
+01427 
+01428                                                  22
+01429 
+01430  Method                 Hyperparameters           # Trainable Parameters     WikiSQL      MNLI-m
+01431  Fine-Tune                      -                            175B               73.8           89.5
+01432                          lp = 32, li = 8                     0.4 M              55.9           84.9
+01433                          lp = 64, li = 8                     0.9 M              58.7           88.1
+01434  PrefixEmbed            lp = 128, li = 8                     1.7 M              60.6           88.0
+01435                         lp = 256, li = 8                     3.2 M              63.1           88.6
+01436                         lp = 512, li = 8                     6.4 M              55.9           85.8
+01437                           lp = 2, li = 2                     5.1 M              68.5           89.2
+01438                           lp = 8, li = 0                    10.1 M              69.8           88.2
+01439  PrefixLayer              lp = 8, li = 8                    20.2 M              70.1           89.5
+01440                          lp = 32, li = 4                    44.1 M              66.4           89.6
+01441                          lp = 64, li = 0                    76.1 M              64.9           87.9
+01442                               r=1                            7.1 M              71.9           89.8
+01443                               r=4                           21.2 M              73.2           91.0
+01444  AdapterH                     r=8                           40.1 M              73.2           91.5
+01445                              r = 16                         77.9 M              73.2           91.5
+01446                              r = 64                         304.4 M             72.6           91.5
+01447                              rv = 2                          4.7 M              73.4           91.7
+01448                           rq = rv = 1                        4.7 M              73.4           91.3
+01449  LoRA                     rq = rv = 2                        9.4 M              73.3           91.4
+01450                      rq = rk = rv = ro = 1                   9.4 M              74.1           91.2
+01451                           rq = rv = 4                       18.8 M              73.7           91.3
+01452                      rq = rk = rv = ro = 2                  18.8 M              73.7           91.7
+01453                           rq = rv = 8                       37.7 M              73.8           91.6
+01454                      rq = rk = rv = ro = 4                  37.7 M              74.0           91.7
+01455                          rq = rv = 64                       301.9 M             73.6           91.4
+01456                     rq = rk = rv = ro = 64                  603.8 M             73.9           91.4
+01457                    rq = rv = 8, lp = 8, li = 4              37.8 M              75.0           91.4
+01458  LoRA+PE          rq = rv = 32, lp = 8, li = 4              151.1 M             75.9           91.1
+01459                   rq = rv = 64, lp = 8, li = 4              302.1 M             76.2           91.3
+01460  LoRA+PL           rq = rv = 8, lp = 8, li = 4              52.8 M              72.9           90.2
+01461 
+01462 Table 15: Hyperparameter analysis of different adaptation approaches on WikiSQL and MNLI. Both
+01463 prefix-embedding tuning (PrefixEmbed) and prefix-layer tuning (PrefixLayer) perform worse as we
+01464 increase the number of trainable parameters, while LoRA’s performance stabilizes. Performance is
+01465 measured in validation accuracy.
+01466 
+01467 
+01468    Method                    MNLI(m)-100       MNLI(m)-1k       MNLI(m)-10k      MNLI(m)-392K
+01469    GPT-3 (Fine-Tune)                60.2           85.8               88.9              89.5
+01470    GPT-3 (PrefixEmbed)              37.6           75.2               79.5              88.6
+01471    GPT-3 (PrefixLayer)              48.3           82.5               85.9              89.6
+01472    GPT-3 (LoRA)                     63.8           85.6               89.2              91.7
+01473 
+01474 Table 16: Validation accuracy of different methods on subsets of MNLI using GPT-3 175B. MNLI-
+01475 n describes a subset with n training examples. We evaluate with the full validation set. LoRA
+01476 performs exhibits favorable sample-efficiency compared to other methods, including fine-tuning.
+01477 
+01478 
+01479 To be concrete, let the singular values of UAi> UBj to be σ1 , σ2 , · · · , σp where p = min{i, j}. We
+01480 know that the Projection Metric Ham & Lee (2008) is defined as:
+01481                                                v
+01482                                                u       p
+01483                                                      X               √
+01484                                d(UAi , UBj ) = tp −
+01485                                                u
+01486                                                          σi2 ∈ [0, p]
+01487                                                       i=1
+01488 
+01489 
+01490 
+01491                                                  23
+01492 
+01493     Hyperparameters        Adaptation       MNLI-100         MNLI-1k      MNLI-10K          MNLI-392K
+01494     Optimizer                   -                                     AdamW
+01495     Warmup Tokens               -                                     250,000
+01496     LR Schedule                 -                                      Linear
+01497     Batch Size                  -               20             20             100              128
+01498     # Epoch                     -               40             40              4                2
+01499                            FineTune                                  5.00E-6
+01500                           PrefixEmbed       2.00E-04         2.00E-04    4.00E-04            5.00E-04
+01501     Learning Rate
+01502                           PrefixLayer       5.00E-05         5.00E-05    5.00E-05            1.00E-04
+01503                              LoRA                                    2.00E-4
+01504                         PrefixEmbed lp          16             32             64               256
+01505     Adaptation-         PrefixEmbed li                                   8
+01506     Specific              PrefixTune                                lp = li = 8
+01507                              LoRA                                   rq = rv = 8
+01508 
+01509     Table 17: The hyperparameters used for different GPT-3 adaptation methods on MNLI(m)-n.
+01510 
+01511 
+01512 where our similarity is defined as:
+01513                                                     Pp    2
+01514                                                      i=1 σi       1                    
+01515                   φ(A, B, i, j) = ψ(UAi , UBj ) =             =      1 − d(UAi , UBj )2
+01516                                                          p        p
+01517 
+01518 This similarity satisfies that if UAi and UBj share the same column span, then φ(A, B, i, j) = 1. If
+01519 they are completely orthogonal, then φ(A, B, i, j) = 0. Otherwise, φ(A, B, i, j) ∈ (0, 1).
+01520 
+01521 
+01522 H     A DDITIONAL E XPERIMENTS ON L OW-R ANK M ATRICES
+01523 
+01524 We present additional results from our investigation into the low-rank update matrices.
+01525 
+01526 H.1    C ORRELATION BETWEEN L O RA M ODULES
+01527 
+01528 See Figure 6 and Figure 7 for how the results presented in Figure 3 and Figure 4 generalize to other
+01529 layers.
+01530 
+01531 H.2    E FFECT OF r ON GPT-2
+01532 
+01533 We repeat our experiment on the effect of r (Section 7.2) in GPT-2. Using the E2E NLG Challenge
+01534 dataset as an example, we report the validation loss and test metrics achieved by different choices
+01535 of r after training for 26,000 steps. We present our result in Table 18. The optimal rank for GPT-2
+01536 Medium is between 4 and 16 depending on the metric used, which is similar to that for GPT-3 175B.
+01537 Note that the relationship between model size and the optimal rank for adaptation is still an open
+01538 question.
+01539 
+01540 H.3    C ORRELATION BETWEEN W AND ∆W
+01541 
+01542 See Figure 8 for the normalized subspace similarity between W and ∆W with varying r.
+01543 Note again that ∆W does not contain the top singular directions of W , since the similarity between
+01544 the top 4 directions in ∆W and the top-10% of those in W barely exceeds 0.2. This gives evidence
+01545 that ∆W contains those “task-specific” directions that are otherwise not emphasized in W .
+01546 An interesting next question to answer, is how “strong” do we need to amplify those task-specific
+01547 directions, in order for the model adaptation to work well?
+01548 
+01549 
+01550                                                     24
+01551 
+01552                                                      (Ar = 8, Ar = 64, i, j)
+01553                                Wq               Wv                             Wq         Wv
+01554 
+01555       8 7 6 5 4 3 2 1
+01556 Layer 1
+01557    i
+01558       8 7 6 5 4 3 2 1
+01559 Layer 32
+01560 
+01561 
+01562 
+01563 
+01564                                                                                                       1.0
+01565    i
+01566 
+01567 
+01568 
+01569 
+01570                                                                                                       0.8
+01571 
+01572                                                                                                       0.6
+01573       8 7 6 5 4 3 2 1
+01574 
+01575 
+01576 
+01577 
+01578                                                                                                       0.4
+01579 Layer 64
+01580    i
+01581 
+01582 
+01583 
+01584 
+01585                                                                                                       0.2
+01586 
+01587                                                                                                       0.0
+01588       8 7 6 5 4 3 2 1
+01589 Layer 96
+01590    i
+01591 
+01592 
+01593 
+01594 
+01595                                                                1 2 3 4 5 6 7 8      1 2 3 4 5 6 7 8
+01596                   1
+01597                   6
+01598                  12
+01599                  18
+01600                  23
+01601                  29
+01602                  35
+01603                  40
+01604                  46
+01605                  52
+01606                  58
+01607                   1
+01608                   6
+01609                  12
+01610                  18
+01611                  23
+01612                  29
+01613                  35
+01614                  40
+01615                  46
+01616                  52
+01617                  58
+01618 
+01619 
+01620 
+01621 
+01622                                j                j                              j           j
+01623 
+01624  Figure 6: Normalized subspace similarity between the column vectors of Ar=8 and Ar=64 for both
+01625  ∆Wq and ∆Wv from the 1st, 32nd, 64th, and 96th layers in a 96-layer Transformer.
+01626 
+01627 
+01628  H.4                    A MPLIFICATION FACTOR
+01629 
+01630  One can naturally consider a feature amplification factor as the ratio kUk∆W  kF
+01631                                                                           > W V > k , where U and V
+01632                                                                                    F
+01633 
+01634  are the left- and right-singular matrices of the SVD decomposition of ∆W . (Recall U U > W V > V
+01635  gives the “projection” of W onto the subspace spanned by ∆W .)
+01636  Intuitively, when ∆W mostly contains task-specific directions, this quantity measures how much of
+01637  them are amplified by ∆W . As shown in Section 7.3, for r = 4, this amplification factor is as large
+01638  as 20. In other words, there are (generally speaking) four feature directions in each layer (out of the
+01639  entire feature space from the pre-trained model W ), that need to be amplified by a very large factor
+01640  20, in order to achieve our reported accuracy for the downstream specific task. And, one should
+01641  expect a very different set of feature directions to be amplified for each different downstream task.
+01642  One may notice, however, for r = 64, this amplification factor is only around 2, meaning that
+01643  most directions learned in ∆W with r = 64 are not being amplified by much. This should not
+01644  be surprising, and in fact gives evidence (once again) that the intrinsic rank needed to represent
+01645  the “task-specific directions” (thus for model adaptation) is low. In contrast, those directions in the
+01646  rank-4 version of ∆W (corresponding to r = 4) are amplified by a much larger factor 20.
+01647 
+01648 
+01649 
+01650 
+01651                                                             25
+01652 
+01653                                                           (Ar = 64, A 0r = 64, i, j)
+01654                    Wq                           Wv                                     Wq                         Wv
+01655             1
+01656             7
+01657            13
+01658            19                                                                                                               0.8
+01659            25
+01660 
+01661 
+01662 
+01663 
+01664                                                                 Layer 32
+01665 Layer 1
+01666 
+01667            31                                                                                                               0.7
+01668            37
+01669    i
+01670 
+01671 
+01672            43                                                                                                               0.6
+01673            49
+01674            55                                                                                                               0.5
+01675            61
+01676                                                                                                                             0.4
+01677             1
+01678             7                                                                                                               0.3
+01679            13
+01680            19                                                                                                               0.2
+01681            25
+01682 Layer 64
+01683 
+01684 
+01685 
+01686 
+01687                                                                 Layer 96
+01688            31                                                                                                               0.1
+01689            37
+01690    i
+01691 
+01692 
+01693 
+01694 
+01695            43                                                                                                               0.0
+01696            49
+01697            55
+01698            61
+01699              1
+01700              6
+01701             11
+01702             16
+01703             21
+01704             26
+01705             31
+01706             36
+01707             41
+01708             46
+01709             51
+01710             56
+01711             61
+01712 
+01713                                        1
+01714                                        6
+01715                                       11
+01716                                       16
+01717                                       21
+01718                                       26
+01719                                       31
+01720                                       36
+01721                                       41
+01722                                       46
+01723                                       51
+01724                                       56
+01725                                       61
+01726 
+01727                                                                         1
+01728                                                                         6
+01729                                                                        11
+01730                                                                        16
+01731                                                                        21
+01732                                                                        26
+01733                                                                        31
+01734                                                                        36
+01735                                                                        41
+01736                                                                        46
+01737                                                                        51
+01738                                                                        56
+01739                                                                        61
+01740 
+01741                                                                                                        1
+01742                                                                                                        6
+01743                                                                                                       11
+01744                                                                                                       16
+01745                                                                                                       21
+01746                                                                                                       26
+01747                                                                                                       31
+01748                                                                                                       36
+01749                                                                                                       41
+01750                                                                                                       46
+01751                                                                                                       51
+01752                                                                                                       56
+01753                                                                                                       61
+01754                     j                            j                                     j                          j
+01755 
+01756  Figure 7: Normalized subspace similarity between the column vectors of Ar=64 from two randomly
+01757  seeded runs, for both ∆Wq and ∆Wv from the 1st, 32nd, 64th, and 96th layers in a 96-layer Trans-
+01758  former.
+01759 
+01760                 Rank r         val loss    BLEU          NIST               METEOR               ROUGE L         CIDEr
+01761                    1           1.23        68.72         8.7215             0.4565               0.7052          2.4329
+01762                    2           1.21        69.17         8.7413             0.4590               0.7052          2.4639
+01763                    4           1.18        70.38         8.8439             0.4689               0.7186          2.5349
+01764                    8           1.17        69.57         8.7457             0.4636               0.7196          2.5196
+01765                    16          1.16        69.61         8.7483             0.4629               0.7177          2.4985
+01766                    32          1.16        69.33         8.7736             0.4642               0.7105          2.5255
+01767                    64          1.16        69.24         8.7174             0.4651               0.7180          2.5070
+01768                   128          1.16        68.73         8.6718             0.4628               0.7127          2.5030
+01769                   256          1.16        68.92         8.6982             0.4629               0.7128          2.5012
+01770                   512          1.16        68.78         8.6857             0.4637               0.7128          2.5025
+01771                  1024          1.17        69.37         8.7495             0.4659               0.7149          2.5090
+01772 
+01773  Table 18: Validation loss and test set metrics on E2E NLG Challenge achieved by LoRA with
+01774  different rank r using GPT-2 Medium. Unlike on GPT-3 where r = 1 suffices for many tasks, here
+01775  the performance peaks at r = 16 for validation loss and r = 4 for BLEU, suggesting the GPT-2
+01776  Medium has a similar intrinsic rank for adaptation compared to GPT-3 175B. Note that some of our
+01777  hyperparameters are tuned on r = 4, which matches the parameter count of another baseline, and
+01778  thus might not be optimal for other choices of r.
+01779                                                Wq                                                       Random
+01780                 (Wq, Ar = 4, i, j)        (Wq, Ar = 8, i, j)               (Wq, Ar = 64, i, j)        (Wq, Arand, i, j)
+01781        451
+01782        555                                                                                                                0.200
+01783        658                                                                                                                0.175
+01784        762
+01785        865                                                                                                                0.150
+01786 i
+01787 
+01788 
+01789 
+01790 
+01791        969                                                                                                                0.125
+01792       1072                                                                                                                0.100
+01793       1176
+01794 
+01795                         j                        j                                 j                         j
+01796  Figure 8: Normalized subspace similarity between the singular directions of Wq and those of ∆Wq
+01797  with varying r and a random baseline. ∆Wq amplifies directions that are important but not empha-
+01798  sized in W . ∆W with a larger r tends to pick up more directions that are already emphasized in
+01799  W.
+01800 
+01801 
+01802                                                                    26
+01803 

@@ -1,0 +1,26 @@
+{
+  "key": "andriushchenko2026efficient",
+  "doi": "10.18653/v1/2026.findings-acl.2143",
+  "artifacts": [
+    {
+      "requested_url": "https://aclanthology.org/2026.findings-acl.2143.pdf",
+      "retrieved_utc": "2026-11-27T13:34:48.165145+00:00",
+      "final_url": "https://aclanthology.org/2026.findings-acl.2143.pdf",
+      "status": 200,
+      "content_type": "application/pdf",
+      "file": "paper.pdf",
+      "bytes": 908002,
+      "sha256": "55e057e08b1beb9b481dda79715883d3be65c71228f3aaa517d8ad97828c5680"
+    },
+    {
+      "requested_url": "https://aclanthology.org/2026.findings-acl.2143/",
+      "retrieved_utc": "2026-11-27T13:34:49.669094+00:00",
+      "final_url": "https://aclanthology.org/2026.findings-acl.2143/",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "file": "landing.html",
+      "bytes": 43405,
+      "sha256": "b996366b757648e4ababde75c70d9dfac26242bcbeb3e840c9b8435a4b855060"
+    }
+  ]
+}

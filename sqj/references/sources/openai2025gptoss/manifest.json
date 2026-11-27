@@ -1,0 +1,35 @@
+{
+  "key": "openai2025gptoss",
+  "captures": [
+    {
+      "requested_url": "https://arxiv.org/abs/2508.10925",
+      "file": "arxiv.html",
+      "retrieved_utc": "2026-11-27T13:34:36.686755+00:00",
+      "final_url": "https://arxiv.org/abs/2508.10925",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 61234,
+      "sha256": "6b543ce8edf95fd2c2644ba33f535f62d808fe07a4ce195d50ed583f1e1f4088"
+    },
+    {
+      "requested_url": "https://arxiv.org/pdf/2508.10925",
+      "file": "paper.pdf",
+      "retrieved_utc": "2026-11-27T13:34:39.977909+00:00",
+      "final_url": "https://arxiv.org/pdf/2508.10925",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "bytes": 3049591,
+      "sha256": "8839e1efdf835be08ad1d60bfa99c8c4fdde15c7ef49eda6a8b910575fb699a0"
+    },
+    {
+      "requested_url": "https://huggingface.co/openai/gpt-oss-20b/raw/main/README.md",
+      "file": "card.md",
+      "retrieved_utc": "2026-11-27T13:34:43.728222+00:00",
+      "final_url": "https://huggingface.co/openai/gpt-oss-20b/raw/main/README.md",
+      "http_status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 7095,
+      "sha256": "03c2fcf292549176757b85c911e7dcf527aef3e4241d64b6caec94af3ecf3ac2"
+    }
+  ]
+}

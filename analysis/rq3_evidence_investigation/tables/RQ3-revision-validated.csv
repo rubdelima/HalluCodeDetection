@@ -1,0 +1,4 @@
+protocol,rows,evaluated,unresolved,both_correct,both_failing,failing_to_correct,correct_to_failing,net,net_rate,boot_tasks,boot_evaluated,boot_net_delta,boot_ci_low,boot_ci_high
+direct,6193,5962,231,3912,1323,472,255,217,0.036397,542,5962,0.036397,0.025495,0.048138
+agentic,6193,5957,236,3931,1348,533,145,388,0.065133,542,5957,0.065133,0.052375,0.079362
+hosted,1126,1084,42,818,195,67,4,63,0.058118,542,1084,0.058118,0.04059,0.075646

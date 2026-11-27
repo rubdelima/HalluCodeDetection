@@ -1,0 +1,281 @@
+How Reliable Is LLM-as-Judge for Patch Correctness Assessment? An Empirical Study
+Dagstuhl Publishing
+Dagstuhl Publishing
+Dagstuhl Publishing Team
+Publication Ethics
+GenAI Statement
+About DROPS
+Contact
+Series
+LIPIcs – Leibniz International Proceedings in Informatics
+OASIcs – Open Access Series in Informatics
+Dagstuhl Follow-Ups
+Schloss Dagstuhl Jahresbericht
+Discontinued Series
+Journals
+DARTS – Dagstuhl Artifacts Series
+Dagstuhl Reports
+Dagstuhl Manifestos
+LITES – Leibniz Transactions on Embedded Systems
+TGDK – Transactions on Graph Data and Knowledge
+Conferences
+AFT
+AIB
+AofA
+APPROX
+ATMOS
+CALCO
+CCC
+CONCUR
+COSIT
+CP
+CPM
+CSL
+DISC
+DITAM
+DNA
+ECOOP
+ECRTS
+ESA
+FAB
+FMBC
+FORC
+FSCD
+FSTTCS
+FUN
+GD
+GIScience
+ICALP
+ICDT
+ICPEC
+IPEC
+iPMVM
+ISAAC
+ITC
+ITCS
+ITP
+LDK
+MFCS
+Microservices
+NG-RES
+OPODIS
+PARMA
+RANDOM
+SAND
+SAT
+SEA
+SLATE
+SNAPL
+SoCG
+STACS
+SWAT
+TIME
+Tokenomics
+TQC
+TYPES
+WABI
+WCET
+Artifacts
+Supplementary Materials (Software, Datasets, ...)
+dblp Artifacts
+DARTS (Evaluated Artifacts)
+Metadata Export
+Metadata Export
+OAI Interface
+Document
+https://doi.org/ 10.4230/LIPIcs.ESEM.2026.21
+Export XML
+Export ACM-XML
+Export DOAJ-XML
+Export Schema.org
+Export BibTeX
+How Reliable Is LLM-as-Judge for Patch Correctness Assessment? An Empirical Study
+Authors
+Shanggui Zhan ,
+Xingqi Wang ,
+Dan Wei ,
+Xin Xiang
+Part of:
+Volume:
+20th International Symposium on Empirical Software Engineering and Measurement (ESEM 2026)
+Part of:
+Series:
+Leibniz International Proceedings in Informatics (LIPIcs)
+Part of:
+Conference:
+International Symposium on Empirical Software Engineering and Measurement (ESEM)
+License:
+Creative Commons Attribution 4.0 International license
+Publication Date: 2026-10-05
+PDF
+File
+PDF
+LIPIcs.ESEM.2026.21.pdf
+Filesize: 0.74 MB
+20 pages
+Document Identifiers
+DOI: 10.4230/LIPIcs.ESEM.2026.21
+URN: urn:nbn:de:0030-drops-279898
+Subject Classification
+ACM Subject Classification
+Software and its engineering → Software verification and validation
+Software and its engineering → Empirical software validation
+Keywords
+automated program repair
+patch correctness assessment
+LLM-as-Judge
+empirical study
+Metrics
+Access Statistics
+Total Accesses (updated on a weekly basis)
+0
+Document
+0
+Metadata
+Abstract
+Background. LLM-as-Judge is increasingly adopted in automated program repair (APR) to assess patch correctness, yet its validity as a measurement instrument remains unaudited: potential benchmark-identifier leakage, evidence-presentation bias, and explanation unreliability have not been systematically examined.
+Aims. We investigate whether LLM Judge produces unbiased, stable, and well-grounded patch correctness judgments across three validity dimensions: metadata leakage, evidence presentation, and explanation reliability.
+Method. On a balanced, paired dataset of 326 patches from 163 Defects4J bugs, we evaluate GPT-4o and DeepSeek-V3 across a 12-setting prompt matrix covering benchmark-identifying metadata exposure and evidence presentation variants. We further conduct a manual analysis of 60 GPT-4o explanations using a five-category failure taxonomy and three independent annotators.
+Results. Under sanitized conditions, GPT-4o achieves an accuracy of 77.3% (MCC = 0.575, FPR = 17.2%), while DeepSeek-V3 achieves 80.4% accuracy (MCC = 0.625, FPR = 22.1%), with no statistically significant difference between the two models. Exposing combined benchmark-identifying metadata yields a suggestive accuracy increase of 4.3 percentage points for GPT-4o and 1.8 percentage points for DeepSeek-V3. Declaring that all tests have passed does not significantly bias either model; in contrast, providing a developer reference patch leads to substantial and statistically significant improvements for both models. Explanation failures are concentrated in misclassified cases, with the false-positive quadrant showing a 93.3% failure rate, primarily driven by hallucinated evidence and missed edge cases.
+Conclusions. LLM Judge is useful as a triage aid but is insufficient as a standalone correctness oracle. Reliable deployment requires prompt sanitization, explicit false positive rate reporting, clear distinction between reference-assisted and standalone assessment, and treating LLM explanations as investigative hypotheses rather than self-validating justifications.
+Cite As Get BibTex
+Shanggui Zhan, Xingqi Wang, Dan Wei, and Xin Xiang. How Reliable Is LLM-as-Judge for Patch Correctness Assessment? An Empirical Study. In 20th International Symposium on Empirical Software Engineering and Measurement (ESEM 2026). Leibniz International Proceedings in Informatics (LIPIcs), Volume 394, pp. 21:1-21:20, Schloss Dagstuhl – Leibniz-Zentrum für Informatik (2026)
+https://doi.org/10.4230/LIPIcs.ESEM.2026.21
+BibTex
+@InProceedings{zhan_et_al:LIPIcs.ESEM.2026.21,
+author = {Zhan, Shanggui and Wang, Xingqi and Wei, Dan and Xiang, Xin},
+title = {{How Reliable Is LLM-as-Judge for Patch Correctness Assessment? An Empirical Study}},
+booktitle = {20th International Symposium on Empirical Software Engineering and Measurement (ESEM 2026)},
+pages = {21:1--21:20},
+series = {Leibniz International Proceedings in Informatics (LIPIcs)},
+ISBN = {978-3-95977-450-5},
+ISSN = {1868-8969},
+year = {2026},
+volume = {394},
+editor = {Feldt, Robert and Paasivaara, Maria and Mendez, Daniel and Wagner, Stefan and Bar\'{o}n, Marvin Mu\~{n}oz},
+publisher = {Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r Informatik},
+address = {Dagstuhl, Germany},
+URL = {https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESEM.2026.21},
+URN = {urn:nbn:de:0030-drops-279898},
+doi = {10.4230/LIPIcs.ESEM.2026.21},
+annote = {Keywords: automated program repair, patch correctness assessment, LLM-as-Judge, empirical study}
+}
+@InProceedings{zhan_et_al:LIPIcs.ESEM.2026.21,
+author = {Zhan, Shanggui and Wang, Xingqi and Wei, Dan and Xiang, Xin},
+title = {{How Reliable Is LLM-as-Judge for Patch Correctness Assessment? An Empirical Study}},
+booktitle = {20th International Symposium on Empirical Software Engineering and Measurement (ESEM 2026)},
+pages = {21:1--21:20},
+series = {Leibniz International Proceedings in Informatics (LIPIcs)},
+ISBN = {978-3-95977-450-5},
+ISSN = {1868-8969},
+year = {2026},
+volume = {394},
+editor = {Feldt, Robert and Paasivaara, Maria and Mendez, Daniel and Wagner, Stefan and Bar\'{o}n, Marvin Mu\~{n}oz},
+publisher = {Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r Informatik},
+address = {Dagstuhl, Germany},
+URL = {https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESEM.2026.21},
+URN = {urn:nbn:de:0030-drops-279898},
+doi = {10.4230/LIPIcs.ESEM.2026.21},
+annote = {Keywords: automated program repair, patch correctness assessment, LLM-as-Judge, empirical study}
+}
+Close
+Copy BibTex To Clipboard
+Author Details
+Shanggui Zhan
+School of Computer Science and Technology, Hangzhou Dianzi University, Hangzhou, China
+Zhejiang Key Laboratory of New Industrial Internet Control Technology, Hangzhou, China
+Xingqi Wang
+School of Computer Science and Technology, Hangzhou Dianzi University, Hangzhou, China
+Zhejiang Key Laboratory of New Industrial Internet Control Technology, Hangzhou, China
+Dan Wei
+School of Computer Science and Technology, Hangzhou Dianzi University, Hangzhou, China
+Zhejiang Key Laboratory of New Industrial Internet Control Technology, Hangzhou, China
+Xin Xiang
+School of Computer Science and Technology, Hangzhou Dianzi University, Hangzhou, China
+Supplementary Materials
+Software (Source Code and dataset)
+https://github.com/Polaris-sg/llm_judge_Study
+browse
+archived version
+References
+Jacob Cohen. A coefficient of agreement for nominal scales. Educational and Psychological Measurement, 20(1):37-46, 1960. URL: https://doi.org/10.1177/001316446002000104 .
+DeepSeek-AI, Aixin Liu, Bei Feng, Bing Xue, et al. DeepSeek-V3 technical report. arXiv preprint arXiv:2412.19437, 2024. URL: https://doi.org/10.48550/arXiv.2412.19437 .
+Zhiwei Fei, Jidong Ge, Chuanyi Li, Tianqi Wang, Yuning Li, Haodong Zhang, LiGuo Huang, and Bin Luo. Patch correctness assessment: A survey. ACM Transactions on Software Engineering and Methodology, 34(2):1-50, 2025. URL: https://doi.org/10.1145/3702972 .
+Joseph L. Fleiss. Measuring nominal scale agreement among many raters. Psychological Bulletin, 76(5):378-382, 1971. URL: https://doi.org/10.1037/h0031619 .
+Marcos Fuster-Pena, David de Fitero-Dominguez, Antonio Garcia-Cabot, and Eva Garcia-Lopez. RePaCA: Leveraging reasoning large language models for static automated patch correctness assessment. Neurocomputing, 701:134583, 2026. URL: https://doi.org/10.1016/j.neucom.2026.134583 .
+Ali Ghanbari and Andrian Marcus. Patch correctness assessment in automated program repair based on the impact of patches on production and test code. In Proceedings of the 31st ACM SIGSOFT International Symposium on Software Testing and Analysis, pages 654-665, 2022. URL: https://doi.org/10.1145/3533767.3534368 .
+Raisa Islam and Owana Marzia Moushi. GPT-4o: The cutting-edge advancement in multimodal LLM. In Kohei Arai, editor, Intelligent Computing: Proceedings of the 2025 Computing Conference, Volume 4, volume 1426 of Lecture Notes in Networks and Systems, pages 47-60. Springer Nature Switzerland, Cham, 2025. URL: https://doi.org/10.1007/978-3-031-92611-2_4 .
+Hongchao Jiang, Yiming Chen, Yushi Cao, Hung yi Lee, and Robby T. Tan. CodeJudgeBench: Benchmarking LLM-as-a-judge for coding tasks. In Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pages 19416-19448, 2026. URL: https://doi.org/10.18653/v1/2026.acl-long.888 .
+Nan Jiang, Thibaud Lutellier, and Lin Tan. CURE: Code-aware neural machine translation for automatic program repair. In 2021 IEEE/ACM 43rd International Conference on Software Engineering, pages 1161-1173, 2021. URL: https://doi.org/10.1109/ICSE43902.2021.00107 .
+René Just, Darioush Jalali, and Michael D. Ernst. Defects4J: A database of existing faults to enable controlled testing studies for Java programs. In Proceedings of the 2014 International Symposium on Software Testing and Analysis, pages 437-440, 2014. URL: https://doi.org/10.1145/2610384.2628055 .
+Sungmin Kang and Shin Yoo. Language models can prioritize patches for practical program patching. In Proceedings of the Third International Workshop on Automated Program Repair, pages 8-15, 2022. URL: https://doi.org/10.1145/3524459.3527343 .
+K. Krippendorff. Reliability in content analysis: Some common misconceptions and recommendations. Human Communication Research, 30(3):411-433, 2004. URL: https://doi.org/10.1093/hcr/30.3.411 .
+Xuan-Bach D. Le, Lingfeng Bao, David Lo, Xin Xia, Shanping Li, and Corina Pasareanu. On reliability of patch correctness assessment. In 2019 IEEE/ACM 41st International Conference on Software Engineering, pages 524-535, 2019. URL: https://doi.org/10.1109/ICSE.2019.00064 .
+Thanh Le-Cong, Duc-Minh Luong, Xuan-Bach Dinh Le, David Lo, Nhat-Hoa Tran, Bui Quang Huy, and Quyet-Thang Huynh. Invalidator: Automated patch correctness assessment via semantic and syntactic reasoning. IEEE Transactions on Software Engineering, 49(6):3411-3429, 2023. URL: https://doi.org/10.1109/TSE.2023.3255177 .
+Shanchao Liang, Spandan Garg, and Roshanak Zilouchian Moghaddam. The SWE-bench illusion: When state-of-the-art LLMs remember instead of reason. In Proceedings of the IEEE/ACM 48th International Conference on Software Engineering: Software Engineering in Practice, pages 395-405, 2026. URL: https://doi.org/10.1145/3786583.3786882 .
+Bo Lin, Shangwen Wang, Ming Wen, and Xiaoguang Mao. Context-aware code change embedding for better patch correctness assessment. ACM Transactions on Software Engineering and Methodology, 31(3):1-29, 2022. URL: https://doi.org/10.1145/3505247 .
+Matias Martinez, Maria Kechagia, Anjana Perera, Justyna Petke, Federica Sarro, and Aldeida Aleti. Test-based patch clustering for automatically-generated patches assessment. Empirical Software Engineering, 29(5):116, 2024. URL: https://doi.org/10.1007/s10664-024-10503-2 .
+B. W. Matthews. Comparison of the predicted and observed secondary structure of T4 phage lysozyme. Biochimica et Biophysica Acta (BBA) - Protein Structure, 405(2):442-451, 1975. URL: https://doi.org/10.1016/0005-2795(75)90109-9 .
+Quinn McNemar. Note on the sampling error of the difference between correlated proportions or percentages. Psychometrika, 12(2):153-157, 1947. URL: https://doi.org/10.1007/BF02295996 .
+Facundo Molina, Juan Manuel Copia, and Alessandra Gorla. Improving patch correctness analysis via random testing and large language models. In Proceedings of the IEEE Conference on Software Testing, Verification and Validation, pages 317-328, 2024. URL: https://doi.org/10.1109/ICST60714.2024.00036 .
+Shuyin Ouyang, Jie M. Zhang, Mark Harman, and Meng Wang. An empirical study of the non-determinism of ChatGPT in code generation. ACM Transactions on Software Engineering and Methodology, 34(2):1-28, 2025. URL: https://doi.org/10.1145/3697010 .
+David M. W. Powers. Evaluation: From precision, recall and f-measure to ROC, informedness, markedness and correlation. arXiv preprint arXiv:2010.16061, 2020. URL: https://arxiv.org/abs/2010.16061 .
+Wei Tao, Yucheng Zhou, Yanlin Wang, Wenqiang Zhang, Hongyu Zhang, and Yu Cheng. MAGIS: LLM-based multi-agent framework for GitHub issue resolution. In Advances in Neural Information Processing Systems 37, pages 51963-51993, 2024. URL: https://doi.org/10.52202/079017-1647 .
+Haoye Tian, Kui Liu, Abdoul Kader Kaboré, Anil Koyuncu, Li Li, Jacques Klein, and Tegawendé F. Bissyandé. Evaluating representation learning of code changes for predicting patch correctness in program repair. In Proceedings of the 35th IEEE/ACM International Conference on Automated Software Engineering, pages 981-992, 2020. URL: https://doi.org/10.1145/3324884.3416532 .
+Haoye Tian, Xunzhu Tang, Andrew Habib, Shangwen Wang, Kui Liu, Xin Xia, Jacques Klein, and Tegawendé F. Bissyandé. Is this change the answer to that problem? correlating descriptions of bug and code changes for evaluating patch correctness. In Proceedings of the 37th IEEE/ACM International Conference on Automated Software Engineering, pages 1-13, 2022. URL: https://doi.org/10.1145/3551349.3556914 .
+Shangwen Wang, Ming Wen, Bo Lin, Hongjun Wu, Yihao Qin, Deqing Zou, Xiaoguang Mao, and Hai Jin. Automated patch correctness assessment: How far are we? In Proceedings of the 35th IEEE/ACM International Conference on Automated Software Engineering, pages 968-980, 2020. URL: https://doi.org/10.1145/3324884.3416590 .
+You Wang, Michael Pradel, and Zhongxin Liu. Are "solved issues" in SWE-bench really solved correctly? an empirical study. arXiv preprint arXiv:2503.15223, 2025. URL: https://doi.org/10.48550/arXiv.2503.15223 .
+Chunqiu Steven Xia and Lingming Zhang. Less training, more repairing please: Revisiting automated program repair via zero-shot learning. In Proceedings of the 30th ACM Joint European Software Engineering Conference and Symposium on the Foundations of Software Engineering, pages 959-971, 2022. URL: https://doi.org/10.1145/3540250.3549101 .
+Qi Xin and Steven P. Reiss. Identifying test-suite-overfitted patches through test case generation. In Proceedings of the 26th ACM SIGSOFT International Symposium on Software Testing and Analysis, pages 226-236, 2017. URL: https://doi.org/10.1145/3092703.3092718 .
+Yingfei Xiong, Xinyuan Liu, Muhan Zeng, Lu Zhang, and Gang Huang. Identifying patch correctness in test-based program repair. In Proceedings of the 40th International Conference on Software Engineering, pages 789-799, 2018. URL: https://doi.org/10.1145/3180155.3180182 .
+Jinqiu Yang, Alexey Zhikhartsev, Yuefei Liu, and Lin Tan. Better test cases for better automated program repair. In Proceedings of the 2017 11th Joint Meeting on Foundations of Software Engineering, pages 831-841, 2017. URL: https://doi.org/10.1145/3106237.3106274 .
+Jun Yang, Yuehan Wang, Yiling Lou, Ming Wen, and Lingming Zhang. A large-scale empirical review of patch correctness checking approaches. In Proceedings of the 31st ACM Joint European Software Engineering Conference and Symposium on the Foundations of Software Engineering, pages 1203-1215, 2023. URL: https://doi.org/10.1145/3611643.3616331 .
+Zhenyu Yang, Jingwen Wu, Zhen Yang, and Zhongxing Yu. Parameter-efficient fine-tuning with attributed patch semantic graph for automated patch correctness assessment. IEEE Transactions on Software Engineering, 52(7):1960-1979, 2026. URL: https://doi.org/10.1109/TSE.2026.3684016 .
+He Ye, Jian Gu, Matias Martinez, Thomas Durieux, and Martin Monperrus. Automated classification of overfitting patches with statically extracted code features. IEEE Transactions on Software Engineering, 48(8):2920-2938, 2022. URL: https://doi.org/10.1109/TSE.2021.3071750 .
+He Ye, Matias Martinez, and Martin Monperrus. Automated patch assessment for program repair at scale. Empirical Software Engineering, 26(2):20, 2021. URL: https://doi.org/10.1007/s10664-020-09920-w .
+Quanjun Zhang, Chunrong Fang, Weisong Sun, Yan Liu, Tieke He, Xiaodong Hao, and Zhenyu Chen. APPT: Boosting automated patch correctness prediction via fine-tuning pre-trained models. IEEE Transactions on Software Engineering, 50(3):474-494, 2024. URL: https://doi.org/10.1109/TSE.2024.3354969 .
+Quanjun Zhang, Ye Shang, Haichuan Hu, Chunrong Fang, Zhenyu Chen, and Liang Xiao. ComPass: Contrastive learning for automated patch correctness assessment in program repair. arXiv preprint arXiv:2602.07561, 2026. URL: https://doi.org/10.48550/arXiv.2602.07561 .
+Zixiao Zhao, Amirreza Esmaeili, and Fatemeh Fard. Bias in the loop: Auditing LLM-as-a-judge for software engineering. arXiv preprint arXiv:2604.16790, 2026. URL: https://doi.org/10.48550/arXiv.2604.16790 .
+Xin Zhou, Kisub Kim, Bowen Xu, DongGyun Han, and David Lo. Out of sight, out of mind: Better automatic vulnerability repair by broadening input ranges and sources. In Proceedings of the IEEE/ACM 46th International Conference on Software Engineering, pages 1-13, 2024. URL: https://doi.org/10.1145/3597503.3639222 .
+Xin Zhou, Bowen Xu, Kisub Kim, DongGyun Han, Hung Huu Nguyen, Thanh Le-Cong, Junda He, Bach Le, and David Lo. Leveraging large language model for automatic patch correctness assessment. IEEE Transactions on Software Engineering, 50(11):2865-2883, 2024. URL: https://doi.org/10.1109/TSE.2024.3452252 .
+Any Issues?
+X
+Feedback on the Current Page
+Send
+Submit
+Thanks for your feedback!
+Feedback submitted to Dagstuhl Publishing
+OK
+Could not send message
+Please try again later or send an E-mail
+OK
+About DROPS
+Schloss Dagstuhl - Leibniz Center for Informatics has been operating the Dagstuhl Research Online Publication Server (short: DROPS) since 2004. DROPS enables publication of the latest research findings in a fast, uncomplicated manner, in addition to providing unimpeded, open access to them. All the requisite metadata on each publication is administered in accordance with general guidelines pertaining to online publications (cf. Dublin Core). This enables the online publications to be authorized for citation and made accessible to a wide readership on a permanent basis. Access is free of charge for readers following the open access idea which fosters unimpeded access to scientific publications.
+More about DROPS
+Instructions for Authors
+Dagstuhl Series
+LIPIcs
+OASIcs
+Dagstuhl Follow-Ups
+Dagstuhl Journals
+DARTS – Dagstuhl Artifacts Series
+Dagstuhl Reports
+Dagstuhl Manifestos
+LITES
+TGDK – Transactions on Graph Data and Knowledge
+Instructions for Editors
+Dagstuhl Series
+LIPIcs
+OASIcs
+Dagstuhl Follow-Ups
+Dagstuhl Journals
+DARTS – Dagstuhl Artifacts Series
+Dagstuhl Reports
+Dagstuhl Manifestos
+LITES
+TGDK – Transactions on Graph Data and Knowledge
+© 2023-2026 Schloss Dagstuhl – LZI GmbH Schloss Dagstuhl – LZI GmbH
+About DROPS
+Imprint
+Privacy
+Contact

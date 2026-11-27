@@ -1,0 +1,10 @@
+{
+  "requested_url": "https://huggingface.co/api/models/Qwen/Qwen3-Coder-30B-A3B-Instruct",
+  "retrieved_utc": "2026-11-27T14:12:25.446701+00:00",
+  "final_url": "https://huggingface.co/api/models/Qwen/Qwen3-Coder-30B-A3B-Instruct",
+  "http_status": 200,
+  "content_type": "application/json; charset=utf-8",
+  "file": "qwen30_metadata.json",
+  "bytes": 18880,
+  "sha256": "c48f51bfb15423a52abc351fdabeca17defffd45f340ad05c0d24345cbdc57f9"
+}

@@ -1,0 +1,5 @@
+database,study_id,study_name,trials,complete,pruned,failed,running,best_trial_id,best_value
+main,1,hallucination_detection,21,15,4,1,1,15,0.666479
+main,2,hallucination_detection_macro_f1_weighted,8,6,1,0,1,28,0.523871
+balanced,1,hallucination_detection_macro_f1_balanced_no_syntax,24,19,4,0,1,17,0.438075
+accuracy_retrain,1,hallucination_detection_accuracy_retrain_713,1,1,0,0,0,1,0.69697

@@ -1,0 +1,72 @@
+[
+  {
+    "key": "rastogi2025devstral",
+    "requested_url": "https://arxiv.org/bibtex/2509.25193",
+    "retrieved_utc": "2026-11-27T14:16:38.390272+00:00",
+    "status": 200,
+    "final_url": "https://arxiv.org/bibtex/2509.25193",
+    "file": "rastogi2025devstral.bib",
+    "sha256": "dacbf10a3d2c31c70c11dc1c8d10147ee7aa361416004e9cb3c4024884f40d07",
+    "bytes": 2333
+  },
+  {
+    "key": "gemmateam2025gemma3",
+    "requested_url": "https://arxiv.org/bibtex/2503.19786",
+    "retrieved_utc": "2026-11-27T14:16:40.008334+00:00",
+    "status": 200,
+    "final_url": "https://arxiv.org/bibtex/2503.19786",
+    "file": "gemmateam2025gemma3.bib",
+    "sha256": "536d4b8623e453345e26d7f58c19dbfbfbea608d929041f9e18fd6ad4fab8df7",
+    "bytes": 4175
+  },
+  {
+    "key": "gemmateam2026gemma4",
+    "requested_url": "https://arxiv.org/bibtex/2607.02770",
+    "retrieved_utc": "2026-11-27T14:16:41.295211+00:00",
+    "status": 200,
+    "final_url": "https://arxiv.org/bibtex/2607.02770",
+    "file": "gemmateam2026gemma4.bib",
+    "sha256": "d74af50e849f4882df9e4f3234a2ea804d657ef8cf3cf3863db146e9cbba811a",
+    "bytes": 6179
+  },
+  {
+    "key": "openai2025gptoss",
+    "requested_url": "https://arxiv.org/bibtex/2508.10925",
+    "retrieved_utc": "2026-11-27T14:16:42.595263+00:00",
+    "status": 200,
+    "final_url": "https://arxiv.org/bibtex/2508.10925",
+    "file": "openai2025gptoss.bib",
+    "sha256": "26925cca4ea933e4416009a7be02714036f6e30cea3ff49639cc7abfb6264a69",
+    "bytes": 2406
+  },
+  {
+    "key": "hui2024qwen25coder",
+    "requested_url": "https://arxiv.org/bibtex/2409.12186",
+    "retrieved_utc": "2026-11-27T14:16:43.883740+00:00",
+    "status": 200,
+    "final_url": "https://arxiv.org/bibtex/2409.12186",
+    "file": "hui2024qwen25coder.bib",
+    "sha256": "2fa44ea4529b228a13e689d3eeadec31efa158a6fef55618d40b3b469fba9c91",
+    "bytes": 615
+  },
+  {
+    "key": "chen2021humaneval",
+    "requested_url": "https://arxiv.org/bibtex/2107.03374",
+    "retrieved_utc": "2026-11-27T14:16:45.166117+00:00",
+    "status": 200,
+    "final_url": "https://arxiv.org/bibtex/2107.03374",
+    "file": "chen2021humaneval.bib",
+    "sha256": "f15daf9de6a3b1fe251093e84bbb2578766df8c2e892b3edcafaf7657425c9dc",
+    "bytes": 1338
+  },
+  {
+    "key": "austin2021mbpp",
+    "requested_url": "https://arxiv.org/bibtex/2108.07732",
+    "retrieved_utc": "2026-11-27T14:16:46.556594+00:00",
+    "status": 200,
+    "final_url": "https://arxiv.org/bibtex/2108.07732",
+    "file": "austin2021mbpp.bib",
+    "sha256": "72edf908e229e8daabf1154b964730d52c2a79078ccc3a371832b3849f69dc79",
+    "bytes": 460
+  }
+]

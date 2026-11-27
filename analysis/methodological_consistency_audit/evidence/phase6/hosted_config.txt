@@ -1,0 +1,15 @@
+281:phase6:
+282-  models:
+283-    - deepseek-v4.1-flash
+284-    - mimo-v2.5
+285-  max_rounds: 5
+286-  generation_temperature: 0.0
+287-  review_temperature: 0.0
+288-  dataset_load: 1.0
+289-  random_seed: 42
+290-  checkpoint_interval: 1
+291-  overwrite: false
+292-  results_dir: ./data/results/evalplus/phase6/
+293-  phase1_results_path: ./data/results/evalplus/phase1_opencode_baselines/dataset_base.json
+294-
+295-# Phase 7 classifies the original, held-out Phase-1 generations with static

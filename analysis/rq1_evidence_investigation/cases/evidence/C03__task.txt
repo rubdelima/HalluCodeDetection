@@ -1,0 +1,22 @@
+task_id	Mbpp/427
+task_pointer	/home/rublima/.cache/evalplus/MbppPlus-v0.2.0.jsonl#L192
+entry_point	change_date_format
+base_input_n	3
+plus_input_n	112
+--- prompt ---
+"""
+Write a function to convert a date of yyyy-mm-dd format to dd-mm-yyyy format.
+assert change_date_format("2026-01-02") == '02-01-2026'
+"""
+
+--- assertion/test ---
+
+assert change_date_format("2026-01-02") == '02-01-2026'
+assert change_date_format("2020-11-13") == '13-11-2020'
+assert change_date_format("2021-04-26") == '26-04-2021'
+
+--- contract ---
+
+    assert isinstance(dt, str), "invalid inputs" # $_CONTRACT_$
+    assert re.match(r'\d{4}-\d{1,2}-\d{1,2}', dt), "invalid inputs" # $_CONTRACT_$
+

@@ -1,0 +1,16 @@
+{
+  "key": "huang2024effibench",
+  "doi": "10.52202/079017-0367",
+  "artifacts": [
+    {
+      "requested_url": "https://proceedings.neurips.cc/paper_files/paper/2024/file/15807b6e09d691fe5e96cdecde6d7b80-Paper-Datasets_and_Benchmarks_Track.pdf",
+      "retrieved_utc": "2026-11-27T13:34:51.959730+00:00",
+      "error": "<urlopen error _ssl.c:983: The handshake operation timed out>"
+    },
+    {
+      "requested_url": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/15807b6e09d691fe5e96cdecde6d7b80-Abstract-Datasets_and_Benchmarks_Track.html",
+      "retrieved_utc": "2026-11-27T13:35:37.349714+00:00",
+      "error": "<urlopen error timed out>"
+    }
+  ]
+}

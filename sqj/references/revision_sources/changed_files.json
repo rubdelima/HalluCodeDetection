@@ -1,0 +1,32 @@
+[
+  {
+    "file": "main.tex",
+    "before_sha256": "547771ad66ebe2c43ad8fe79901576c7d17b3d0a4317fdab5a5ca3eea722ce6c",
+    "after_sha256": "e0df93dec0c217452acd805ebc715f4d57eb18a45b8219b0fffa5c0c88c48ce9"
+  },
+  {
+    "file": "sections/00_introduction.tex",
+    "before_sha256": "015e371afd3d49c5e74c73106e5bcda0e753c73a0cef43a2dc0cba992f02b220",
+    "after_sha256": "1828f6da6a3d22c5e3898901784b9ef208ddb09c9d21784db6d2535d51a30128"
+  },
+  {
+    "file": "sections/01_background_related_work.tex",
+    "before_sha256": "b7b5cd697368b3fe80a5efbac0f07785a2a83dd0cf997efd3b4d3afde2f33e55",
+    "after_sha256": "697000759a6d446c86cc6dc19059124fe149cbc968ae987307683b475a1a7fd8"
+  },
+  {
+    "file": "sections/02_methodology.tex",
+    "before_sha256": "067e6e480c4e5de04283387ae2ca230ed2ca05c9decd16f534399f60bc808870",
+    "after_sha256": "662dbab6befaf282512de8d58740b08a212d7dd939de2e9d6ffc679ce7a0c0ef"
+  },
+  {
+    "file": "sections/03_experimental_setup.tex",
+    "before_sha256": "f6bc385bc3fb553b5f703e441c896c8007532d0f9f7d7a1d7c50b56907f68708",
+    "after_sha256": "52c19e759b986a239295f0063e51db54af44c3c637cfea92cb17931cd3c15828"
+  },
+  {
+    "file": "refs.bib",
+    "before_sha256": "5c4761fb81d4781f2dac2b213fab0ab71cc9a8a8535dcf44a0af439cce255bcd",
+    "after_sha256": "684093127b6b3146abdc5c3808f5d20200acde6c3bf54e1b42e0e988df31b613"
+  }
+]

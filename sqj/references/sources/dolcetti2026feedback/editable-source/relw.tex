@@ -1,0 +1,54 @@
+\section{Related Work}\label{sec:rw}
+
+Due to the increasing adoption of LLM to perform coding tasks, new
+studies regarding the quality and safety evaluation of AI-generated code have rapidly emerged.
+Some studies concern only the generation and assessment of AI-generated code, 
+\rebut{
+    and focus on the evaluation of CWE vulnerabilities.
+One of these is} the FormAI Dataset~\cite{TihanyiBJFCM23} that performed vulnerability evaluation using
+Efficient SMT-based Bounded Model Checker (ESBMC)~\cite{GadelhaMMC0N18} on
+112000 AI-generated C programs using a dynamic zero-shot prompting technique,
+revealing that 51.24\% of the programs contain vulnerabilities,
+posing significant risks to software security.
+\rebut{
+Pearce et al.~\cite{r1_4_r3_5_2022copilot} examined cybersecurity weaknesses, focusing on Copilot. Their study reveals that Copilot introduces vulnerabilities in several cases, demonstrating that it is not yet capable of guaranteeing the security of the generated code.
+Additionally, experimenting with various strategies to improve Copilot's security, none of these proved to be entirely effective in removing vulnerabilities.
+
+To further explore LLMs performance, other works focus on code repair scenarios~\cite{abs-2305-14752,JinSTSLSS23,abs-2311-02433,Li0ZQ23,r3_1_2024livecodebench,r3_2_2023selfrepair,r4_2_2024enhancing,r3_3_Ullah2024}.}
+\cite{abs-2305-14752} measures the
+self-healing capabilities of LLMs using ESBMC to
+identify vulnerabilities and produce counterexamples, which are then fed to
+gpt-3.5-turbo~\cite{gpt35turbo}, showing a high success rate in repairing
+vulnerabilities like buffer overflow and pointer dereference failures.
+Frameworks for program repair based on static analyzers like InferFix~\cite{JinSTSLSS23}
+employ LLMs fine-tuned on bug repair patches to solve core repairing tasks
+for three types of bugs.
+Other studies tried to show the possible outcomes of integrating LLMs into
+static analysis tasks, such as loop invariant annotations~\cite{abs-2311-02433}
+and pruning false positive in bug detections~\cite{Li0ZQ23}.
+
+While works~\cite{r1_4_r3_5_2022copilot,abs-2305-14752,JinSTSLSS23,abs-2311-02433,Li0ZQ23} mentioned above focus on GPTs models, which are not entirely
+open-source and require users to pay for using the inference or training API,
+our experimental study only relies on open-source models and requires
+no fine-tuning.
+Furthermore, these methodologies do not check for the \rebut{functional} correctness of the generated code with respect to the specifications (i.e., the user prompts), nor measure the extent of self-awareness (or lack of--) of LLMs when faced with their own generated code. Our work focuses on correctness and safety, by evaluating both dimensions with tests, analysis, and by asking to the model.
+
+In recent works, such as~\cite{ChapmanSOAP2024} and~\cite{Li2024}, 
+novel methodologies to use LLMs for static analysis were proposed, or rather to use LLMs \emph{as} static analyzers.
+The key idea of~\cite{ChapmanSOAP2024} is to interleave the static analyzer reports with the LLMs' responses, iterating over a single piece of code.
+\cite{Li2024}, instead, described a neuro-symbolic framework to perform vulnerability detection for a whole repository.
+Although the purposes of these works are very different from ours, the intertwining of LLMs and static analyzers proved to be effective, thus we also employ an iterative method in the repair phase.% of our pipeline.
+
+\rebut{
+    Other works rely solely on LLMs' abilities for code self-repair~\cite{r3_1_2024livecodebench,r3_2_2023selfrepair,r4_2_2024enhancing,r3_3_Ullah2024}.
+    In~\cite{r3_1_2024livecodebench}, LLMs are tasked with repairing code that yields incorrect results based on their dataset test cases, and do not actively search for safety vulnerabilities in the code. 
+    Both \cite{r3_1_2024livecodebench} and~\cite{r3_2_2023selfrepair} lack an iterative repair process, which is integral to our framework for progressively improving LLM outputs.
+    \cite{r4_2_2024enhancing} proposes a novel LLM that acts as an automated security code repair system. Notably, we did not train nor fine-tune our chosen models, while the proposal \cite{r4_2_2024enhancing} performed supervised fine-tuning and reinforcement learning to train a specialized LLM. \cite{r3_3_Ullah2024}  introduces the SecLLMHolmes framework, that relies on specific prompts and the security reasoning capabilities of LLMs to detect potential issues.
+}
+Regarding LLMs' self-awareness, in~\cite{r3_3_Ullah2024} authors performed an extensive evaluation on how well LLMs could detect bugs and security-related issues in code, finding that they perform poorly and give incorrect responses. 
+In our work, we also found that LLMs have a lack of understanding of the possible vulnerabilities in their own generated code. As an addition, we also tested LLMs capabilities in judging the correctness of their own code, and analyzed the self-preferences, which was out of the scope of~\cite{r3_3_Ullah2024}. \rebut{
+Many of the cited works focus on cybersecurity-related issues, while we specifically target code safety. For example, \cite{r3_4_r4_1_2023zeroshot} investigates the ability of LLMs to generate and repair specific kinds of security vulnerabilities (e.g.,  CWE-787, CWE-89), applying a single zero-shot approach without iterative repair. Despite this, our results align with the conclusion of~\cite{r1_4_r3_5_2022copilot,r3_1_2024livecodebench,r3_2_2023selfrepair,r4_2_2024enhancing,r3_4_r4_1_2023zeroshot,r3_3_Ullah2024}, finding significant limitations in the usage of LLMs to detect vulnerabilities, and realizing that state-of-the-art models are not yet adequate to perform zero-shot code repair in an automated framework. We contribute to this key finding by proposing a completely automated and iterative process that guides LLMs to enhance their initial baseline of generated code. Our work boosts this aspect by means of the intervention of static analysis in the pipeline, providing accurate feedback and guiding LLMs toward an improvement of their own generated code.
+}
+
+\rebut{Regarding datasets, \cite{abs-2312-04724,HeVKV24} propose cybersecurity-focused datasets for evaluating LLMs' code generation. \cite{r3_1_2024livecodebench} presents LiveCodeBench, a benchmark for testing LLMs with datasets of general programming problems to address the limitations of benchmarks like MBPP. However, problems in LiveCodeBench are gathered from competitions and other sources, and the text of the task could vary widely among each other. Instead, our tailored version of MBPP for C asks for a single function, of which we know the whole specification.  While complementary to our work, we prioritized both the correctness and safety of the generated code, with security being outside
+the primary scope of this~paper.}

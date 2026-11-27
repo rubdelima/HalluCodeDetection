@@ -1,0 +1,22 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{def} \PYG{n+nf}{mergeArrays}\PYG{p}{(}\PYG{n}{array1}\PYG{p}{,} \PYG{n}{array2}\PYG{p}{):}
+    \PYG{c+c1}{\PYGZsh{} Merging two arrays efficiently}
+    \PYG{n}{result} \PYG{o}{=} \PYG{p}{[]}
+    \PYG{n}{i}\PYG{p}{,} \PYG{n}{j} \PYG{o}{=} \PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{0}
+    \PYG{k}{while} \PYG{n}{i} \PYG{o}{\PYGZlt{}} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{array1}\PYG{p}{)} \PYG{o+ow}{and} \PYG{n}{j} \PYG{o}{\PYGZlt{}} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{array2}\PYG{p}{):}
+        \PYG{k}{if} \PYG{n}{array1}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]} \PYG{o}{\PYGZlt{}} \PYG{n}{array2}\PYG{p}{[}\PYG{n}{j}\PYG{p}{]:}
+            \PYG{n}{result}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{array1}\PYG{p}{[}\PYG{n}{i}\PYG{p}{])}
+            \PYG{n}{i} \PYG{o}{+=} \PYG{l+m+mi}{1}
+        \PYG{k}{else}\PYG{p}{:}
+            \PYG{n}{result}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{array2}\PYG{p}{[}\PYG{n}{j}\PYG{p}{])}
+            \PYG{n}{j} \PYG{o}{+=} \PYG{l+m+mi}{1}
+    \PYG{c+c1}{\PYGZsh{} Append remaining elements of array1}
+    \PYG{k}{while} \PYG{n}{i} \PYG{o}{\PYGZlt{}} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{array1}\PYG{p}{):}
+        \PYG{n}{result}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{array1}\PYG{p}{[}\PYG{n}{i}\PYG{p}{])}
+        \PYG{n}{i} \PYG{o}{+=} \PYG{l+m+mi}{1}
+    \PYG{c+c1}{\PYGZsh{} Append remaining elements of array2}
+    \PYG{k}{while} \PYG{n}{j} \PYG{o}{\PYGZlt{}} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{array2}\PYG{p}{):}
+        \PYG{n}{result}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{array2}\PYG{p}{[}\PYG{n}{j}\PYG{p}{])}
+        \PYG{n}{j} \PYG{o}{+=} \PYG{l+m+mi}{1}
+    \PYG{k}{return} \PYG{n}{result}
+\end{Verbatim}

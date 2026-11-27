@@ -1,0 +1,20 @@
+% Please add the following required packages to your document preamble:
+% \usepackage{booktabs}
+% \usepackage{graphicx}
+\begin{table}[tb]
+\centering
+\footnotesize
+\caption{Comparison of different post-processing strategies in terms of the CA for the MD prompt (\%).}
+\label{tab:comparison_postprocessing}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+                & Codestral & D-Mistral & D-Phi-2 & D-Mixtral & Llama 3 & Mistral & Mixtral & Phi-3 \\
+Post-Processing      &           &           &         &           &         &         &         &       \\ \midrule
+Remove MD            & 23.68     & 21.25     & 1.93    & 24.43     & 11.25   & 4.13    & 15.61   & 8.86  \\
+Remove MD + Prefixes & 53.30     & 21.25     & 2.76    & 26.02     & 17.41   & 7.52    & 21.52   & 8.86  \\
+MD Assumption        & 53.57     & 21.25     & 2.98    & 25.25     & 0.00    & 0.16    & 5.40    & 0.00  \\
+Flexible Extraction  & 56.29     & 22.71     & 3.77    & 27.53     & 17.91   & 8.51    & 23.14   & 9.75  \\ \bottomrule
+\end{tabular}%
+}
+\end{table}

@@ -1,0 +1,153 @@
+\documentclass[sigconf, nonacm]{acmart}
+
+\usepackage{amsmath,amsfonts}
+\usepackage{algorithm, algpseudocode}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage[usenames,dvipsnames]{xcolor}
+\usepackage{xspace}
+\usepackage{fontawesome}
+\usepackage{multirow}
+\usepackage{rotating}
+\usepackage{tikz}
+\usepackage{soul}
+\usepackage{makecell}
+\usepackage{url}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{fontawesome}
+\usepackage{pifont}
+\usepackage{tcolorbox}
+\usepackage[caption=false]{subfig}
+\usepackage[export]{adjustbox}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{relsize}
+\usepackage{listings}
+
+\tcbuselibrary{skins}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{L}{>{\raggedleft\arraybackslash}X}
+
+\setcopyright{none}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+
+\newcommand{\verylightgray}[1]{\cellcolor{gray!10}{#1}}
+\newcommand{\lightgray}[1]{\cellcolor{gray!22}{#1}}
+\newcommand{\gray}[1]{\cellcolor{gray!33}{#1}}
+\newcommand{\darkgray}[1]{\cellcolor{gray!45}{#1}}
+\tcbset{
+  tab2/.style=
+  {
+    enhanced,
+    fonttitle=\bfseries,fontupper=\normalsize\sffamily,
+    colback=white, 
+    colframe=black,
+    colbacktitle=darkGray,
+    coltitle=white,
+    center title
+  }
+}
+
+\newcommand{\lstbg}[3][0pt]{{\fboxsep#1\colorbox{#2}{\strut #3}}}
+\lstdefinelanguage{diff}{
+  basicstyle=\ttfamily\scriptsize,
+  morecomment=[f][\lstbg{red!20}]-,
+  morecomment=[f][\lstbg{green!20}]+,
+  morecomment=[f][\textit]{@@},
+}
+    
+\newcommand{\cmark}{\ding{51}}%
+\newcommand{\xmark}{\ding{55}}
+\newcommand{\ie}{\emph{i.e.,}\xspace}
+\newcommand{\eg}{\emph{e.g.,}\xspace}
+\newcommand{\etc}{etc.\xspace}
+\newcommand{\etal}{\emph{et~al.}\xspace}
+\newcommand{\secref}[1]{Section~\ref{#1}\xspace}
+\newcommand{\chapref}[1]{Chapter~\ref{#1}\xspace}
+\newcommand{\appref}[1]{Appendix~\ref{#1}\xspace}
+\newcommand{\figref}[1]{Fig.~\ref{#1}\xspace}
+\newcommand{\listref}[1]{Listing~\ref{#1}\xspace}
+\newcommand{\tabref}[1]{Table~\ref{#1}\xspace}
+\newcommand{\approach}{EAZE\xspace}
+
+\newboolean{showcomments}
+\setboolean{showcomments}{true}
+
+\ifthenelse{\boolean{showcomments}}
+  {\newcommand{\nb}[2]{
+    \fbox{\bfseries\sffamily\scriptsize#1}
+    {\sf\small$\blacktriangleright$\textit{#2}$\blacktriangleleft$}
+   }
+  }
+  {\newcommand{\nb}[2]{}
+  }
+    
+\newcommand*\circled[1]{\tikz[baseline=(char.base)]{
+            \node[shape=circle,fill,inner sep=0.8pt] (char) {\textcolor{white}{#1}};}}
+
+\newcommand\rev[1]{\textcolor{blue}{#1}}
+\newcommand\red[1]{\textcolor{red}{#1}}
+
+\begin{document}
+\title{Evaluating the Impact of Post-Training Quantization on Large Language Models for Code Generation}
+
+\author{Alessandro Giagnorio}
+\affiliation{%
+  \institution{Universit\`a della Svizzera Italiana}
+  \country{Switzerland}
+}
+\email{alessandro.giagnorio@usi.ch}
+
+\author{Antonio Mastropaolo}
+\affiliation{%
+	\institution{William \& Mary}
+	\country{United States}
+}
+\email{amastropaolo@wm.edu}
+
+\author{Saima Afrin}
+\affiliation{%
+	\institution{William \& Mary}
+	\country{United States}
+}
+\email{safrin@wm.edu}
+
+\author{Massimiliano Di Penta}
+\affiliation{%
+	\institution{University of Sannio}
+	\country{Italy}
+}
+\email{dipenta@unisannio.it}
+
+\author{Gabriele Bavota}
+\affiliation{%
+	\institution{Universit\`a della Svizzera Italiana}
+	\country{Switzerland}
+}
+\email{gabriele.bavota@usi.ch}
+
+\begin{abstract}
+Large Language Models (LLMs) have shown an impressive capability in code generation. The LLM effectiveness generally increases with its size: The higher the number of LLM's trainable parameters the better its ability to implement code. However, when it comes to deploying LLM-based code generators, larger LLMs pose significant challenges related to their memory (and, consequently, carbon) footprint. A previous work by Wei \etal proposed to leverage quantization techniques to reduce the memory footprint of LLM-based code generators  without substantially degrading their effectiveness. In short, they studied LLMs featuring up to 16B parameters, quantizing their precision from floating point 32 bits down to int 8 bits and showing their limited impact on code generation performance. Given the fast pace at which   LLM capabilities and quantization techniques are evolving, in this work we present a differentiated replication of the work by Wei \etal in which we consider (i) on the one side, more recent and larger code-related LLMs, of up to 34B parameters; (ii) the latest advancements in model quantization techniques, which allow pushing the compression to the extreme quantization level of 2 bits per model parameter and; (iii) different types of calibration datasets to guide the quantization process, including code-specific ones. Our empirical evaluation reveals that the new frontier for LLM quantization is 4-bit precision, resulting in an average memory footprint reduction of 70\% compared to the original model without observing any significant decrease in performance. Additionally, when the quantization becomes even more extreme (3 and 2 bits), a code-specific calibration dataset helps to limit the loss of performance. 
+\end{abstract}
+
+\keywords{Empirical Software Engineering, Green AI}
+
+\maketitle
+
+\input{introduction}
+\input{related}
+\input{design}
+\input{results}
+\input{implications}
+\input{threats}
+\input{conclusion}
+\input{acknowledgments.tex}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{main}
+
+\end{document}
+\endinput

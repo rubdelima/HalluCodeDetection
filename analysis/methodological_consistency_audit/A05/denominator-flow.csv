@@ -1,0 +1,7 @@
+step,count,reason,evidence
+potential pairs,24860,20 detectors x 1243 candidates,A01/A04
+phase4 ties,19,three distinct label sets; excluded,canonical rows
+evaluable pairs,24841,24860-19,RQ3 V01
+phase7 missing responses,6,empty stored response (Mbpp/638 x5; Mbpp/260 x1),V01 error rows
+valid paired judgments,24835,24841-6,V01
+per-detector n range,1232-1243,ties distributed by detector,V01 per-detector

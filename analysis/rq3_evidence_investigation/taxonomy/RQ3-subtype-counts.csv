@@ -1,0 +1,7 @@
+cohort,subtype,candidates,share
+test_cohort,correct,900,0.724055
+test_cohort,functional,272,0.218825
+test_cohort,runtime_exception,62,0.049879
+test_cohort,runtime_timeout,17,0.013677
+test_cohort,syntax_contract,1,0.000805
+test_cohort,syntax_grammar,16,0.012872

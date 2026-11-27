@@ -1,0 +1,131 @@
+000001	[2405.00253] CodeHalu: Investigating Code Hallucinations in LLMs via Execution-based Verification
+000002	Skip to main content
+000003	Search
+000004	Submit
+000005	Donate
+000006	Log in
+000007	Search arXiv
+000008	Press Enter to search · Advanced search
+000009	-->
+000010	Computer Science > Computation and Language
+000011	arXiv:2405.00253 (cs)
+000012	[Submitted on 30 Apr 2024 ( v1 ), last revised 21 Jan 2025 (this version, v4)]
+000013	Title: CodeHalu: Investigating Code Hallucinations in LLMs via Execution-based Verification
+000014	Authors: Yuchen Tian , Weixiang Yan , Qian Yang , Xuandong Zhao , Qian Chen , Wen Wang , Ziyang Luo , Lei Ma , Dawn Song
+000015	View a PDF of the paper titled CodeHalu: Investigating Code Hallucinations in LLMs via Execution-based Verification, by Yuchen Tian and 8 other authors
+000016	View PDF
+000017	HTML (experimental)
+000018	Abstract: Large Language Models (LLMs) have made significant progress in code generation, offering developers groundbreaking automated programming support. However, LLMs often generate code that is syntactically correct and even semantically plausible, but may not execute as expected or fulfill specified requirements. This phenomenon of hallucinations in the code domain has not been systematically explored. To advance the community's understanding and research on this issue, we introduce the concept of code hallucinations and propose a classification method for code hallucination based on execution verification. We categorize code hallucinations into four main types: mapping, naming, resource, and logic hallucinations, with each category further divided into different subcategories to understand and address the unique challenges faced by LLMs in code generation with finer granularity. Additionally, we present a dynamic detection algorithm called CodeHalu designed to detect and quantify code hallucinations. We also introduce the CodeHaluEval benchmark, which includes 8,883 samples from 699 tasks, to systematically and quantitatively evaluate code hallucinations. By evaluating 17 popular LLMs using this benchmark, we reveal significant differences in their accuracy and reliability in code generation, offering detailed insights for further improving the code generation capabilities of LLMs. The CodeHalu benchmark and code are publicly available at this https URL .
+000019	Comments:
+000020	Accepted by AAAI 2025 main conference
+000021	Subjects:
+000022	Computation and Language (cs.CL) ; Software Engineering (cs.SE)
+000023	Cite as:
+000024	arXiv:2405.00253 [cs.CL]
+000025	(or
+000026	arXiv:2405.00253v4 [cs.CL] for this version)
+000027	https://doi.org/10.48550/arXiv.2405.00253
+000028	Focus to learn more
+000029	arXiv-issued DOI via DataCite
+000030	Submission history
+000031	From: Weixiang Yan [ view email ]
+000032	[v1]
+000033	Tue, 30 Apr 2024 23:56:38 UTC (2,368 KB)
+000034	[v2]
+000035	Wed, 26 Jun 2024 20:28:36 UTC (7,152 KB)
+000036	[v3]
+000037	Sat, 17 Aug 2024 00:48:05 UTC (21,680 KB)
+000038	[v4]
+000039	Tue, 21 Jan 2025 02:45:49 UTC (14,862 KB)
+000040	Full-text links:
+000041	Access Paper:
+000042	View a PDF of the paper titled CodeHalu: Investigating Code Hallucinations in LLMs via Execution-based Verification, by Yuchen Tian and 8 other authors
+000043	View PDF
+000044	HTML (experimental)
+000045	TeX Source
+000046	view license
+000047	Additional Features
+000048	Audio Summary
+000049	Current browse context:
+000050	cs.CL
+000051	< prev
+000052	|
+000053	next >
+000054	new
+000055	|
+000056	recent
+000057	| 2024-05
+000058	Change to browse by:
+000059	cs
+000060	cs.SE
+000061	References & Citations
+000062	SciX
+000063	Google Scholar
+000064	Semantic Scholar
+000065	export BibTeX citation
+000066	Loading...
+000067	BibTeX formatted citation
+000068	×
+000069	loading...
+000070	Data provided by:
+000071	Bookmark
+000072	Bibliographic Tools
+000073	Bibliographic and Citation Tools
+000074	Bibliographic Explorer Toggle
+000075	Bibliographic Explorer ( What is the Explorer? )
+000076	Connected Papers Toggle
+000077	Connected Papers ( What is Connected Papers? )
+000078	Litmaps Toggle
+000079	Litmaps ( What is Litmaps? )
+000080	scite.ai Toggle
+000081	scite Smart Citations ( What are Smart Citations? )
+000082	Code, Data, Media
+000083	Code, Data and Media Associated with this Article
+000084	alphaXiv Toggle
+000085	alphaXiv ( What is alphaXiv? )
+000086	Links to Code Toggle
+000087	CatalyzeX Code Finder for Papers ( What is CatalyzeX? )
+000088	DagsHub Toggle
+000089	DagsHub ( What is DagsHub? )
+000090	GotitPub Toggle
+000091	Gotit.pub ( What is GotitPub? )
+000092	Huggingface Toggle
+000093	Hugging Face ( What is Huggingface? )
+000094	ScienceCast Toggle
+000095	ScienceCast ( What is ScienceCast? )
+000096	Demos
+000097	Demos
+000098	Replicate Toggle
+000099	Replicate ( What is Replicate? )
+000100	Spaces Toggle
+000101	Hugging Face Spaces ( What is Spaces? )
+000102	Spaces Toggle
+000103	TXYZ.AI ( What is TXYZ.AI? )
+000104	Related Papers
+000105	Recommenders and Search Tools
+000106	Link to Influence Flower
+000107	Influence Flower ( What are Influence Flowers? )
+000108	Core recommender toggle
+000109	CORE Recommender ( What is CORE? )
+000110	Author
+000111	Venue
+000112	Institution
+000113	Topic
+000114	About arXivLabs
+000115	arXivLabs: experimental projects with community collaborators
+000116	arXivLabs is a framework that allows collaborators to develop and share new arXiv features directly on our website.
+000117	Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.
+000118	Have an idea for a project that will add value for arXiv's community? Learn more about arXivLabs .
+000119	Which authors of this paper are endorsers? |
+000120	Disable MathJax ( What is MathJax? )
+000121	We gratefully acknowledge support from our major funders ,
+000122	member institutions , ,
+000123	and all contributors.
+000124	About ·
+000125	Help ·
+000126	Contact ·
+000127	Subscribe ·
+000128	Copyright ·
+000129	Privacy ·
+000130	Accessibility ·
+000131	Operational Status (opens in new tab)

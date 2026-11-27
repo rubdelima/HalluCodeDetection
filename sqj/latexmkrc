@@ -1,0 +1,8 @@
+# Build the SQJ manuscript from sqj/ with the official Springer Nature class.
+# Run: latexmk main.tex
+$pdf_mode = 1;
+$pdflatex = 'pdflatex %O %S';
+$bibtex_use = 2;
+$max_repeat = 5;
+$ENV{'BSTINPUTS'} = './bst//:';
+$ENV{'TEXINPUTS'} = './:';

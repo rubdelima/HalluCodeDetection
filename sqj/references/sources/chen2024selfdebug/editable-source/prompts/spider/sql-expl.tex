@@ -1,0 +1,147 @@
+\begin{tcolorbox}[breakable, toprule at break=0pt, bottomrule at break=0pt,colback=white]
+\begin{lstlisting}[style=text]
+Summarize the return type of the execution.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT creation FROM department GROUP BY creation ORDER BY COUNT(*) DESC LIMIT 1
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Execution:}@*)
+| 1789 |
+(*@\codehl{Answer:}@*) The execution of the SQL query above would return a table with 1 column. The first column, "creation" would contain the year in which a department was created. With "GROUP BY creation ORDER BY COUNT(*) DESC", the table would be sorted in descending order by the number of departments created in each year. With "LIMIT 1", only the first (i.e., highest) result would be returned. So the SQL query returns a table with 1 column, the year in which most departments were created.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT manufacturer, AVG(price) FROM products GROUP BY manufacturer
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Execution:}@*)
+| 1 | 240.0 |
+| 2 | 150.0 |
+(*@\codehl{Answer:}@*) The execution of the SQL query above would return a table with 2 columns. The first column, "manufacturer" would contain the manufacturer code. The second column, "AVG(price)" would contain the average price of each manufacturer's product. So the SQL query returns a table with 2 columns, the manufacturer code, and the average price of each manufacturer's product.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT customers.customer_name FROM customers JOIN orders ON customers.customer_id = orders.customer_id WHERE orders.order_status = "On Road" INTERSECT SELECT customers.customer_name FROM customers JOIN orders ON customers.customer_id = orders.customer_id WHERE orders.order_status = "Shipped"
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Execution:}@*)
+| George |
+(*@\codehl{Answer:}@*) The execution of the SQL query above would return a table with 1 column. The first column, "customers.customer_name" would contain the customer names. With "customers JOIN orders", the table would contain the data about customers with orders. With "WHERE orders.order_status = 'On Road'", the table filters the records to only include customers who have order status "On Road". With "WHERE orders.order_status = 'Shipped'", the table filters the records to only include customers who have order status "Shipped". With "INTERSECT", the table would be filtered to only include customers who have both "On Road" and "Shipped" as order status. So the SQL query returns a table with 1 column, the customer names who have the order status "On Road" and "Shipped".
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT MAX(cows), MIN(cows) FROM farm
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Execution:}@*)
+| 3987.0 | 2407.2 |
+(*@\codehl{Answer:}@*) The execution of the SQL query above would return a table with 2 columns. The first column, "MAX(cows)" would contain the maximum number of cows. The second column, "MIN(cows)" would contain the minimum number of cows. So the SQL query returns a table with 2 columns, the maximum and minimum number of cows.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT AVG(rating.stars), movie.title FROM rating JOIN movie ON rating.mid = movie.mid WHERE movie.year = (SELECT MIN(year) FROM movie)
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Execution:}@*)
+| 4.5 | Snow White |
+(*@\codehl{Answer:}@*) The execution of the SQL query above would return a table with 2 columns. The first column, "AVG(rating.stars)" would contain the average rating. The second column, "movie.title" would contain the movie title. With "rating JOIN movie", the table would contain the data about ratings and movies. With "WHERE movie.year = (SELECT MIN(year) FROM movie)", the table filters the records to only include movies with the minimum year, which means the earliest year. So the SQL query returns a table with 2 columns, the average rating and the movie title of the movie with the earliest year.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT course.title, course.credits FROM classroom JOIN section ON classroom.building = section.building AND classroom.room_number = section.room_number JOIN course ON section.course_id = course.course_id WHERE classroom.capacity = (SELECT MAX(capacity) FROM classroom)
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Execution:}@*)
+| Accounting | 3 |
+(*@\codehl{Answer:}@*) The execution of the SQL query above would return a table with 2 columns. The first column, "course.title" would contain the course title. The second column, "course.credits" would contain the course credits. With "classroom JOIN section", the table would contain the data about classrooms and sections. With "JOIN course", the table would contain the data about courses. With "WHERE classroom.capacity = (SELECT MAX(capacity) FROM classroom)", the table filters the records to only include classrooms with the maximum capacity, which means the largest capacity. So the SQL query returns a table with 2 columns, the course title and the course credits of the classroom with the largest capacity.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT model_name, ram_mib FROM chip_model ORDER BY ram_mib ASC LIMIT 1;
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Execution:}@*)
+| X5 | 32.0 |
+(*@\codehl{Answer:}@*) The execution of the SQL query above would return a table with 2 columns. The first column, "model_name" would contain the model name. The second column, "ram_mib" would contain the RAM size. With "ORDER BY ram_mib ASC", the table would be sorted in ascending order by RAM size. With "LIMIT 1", only the first (i.e., lowest) result would be returned. So the SQL query returns a table with 2 columns, the model name and the RAM size of the chip model with the lowest RAM size.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT official_name, status FROM city ORDER BY population DESC LIMIT 1
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Execution:}@*)
+| Grand Falls/Grand-Sault | Town |
+(*@\codehl{Answer:}@*) The execution of the SQL query above would return a table with 2 columns. The first column, "official_name" would contain the official name. The second column, "status" would contain the status. With "ORDER BY population DESC", the table would be sorted in descending order by population, which means from the most number of people to the least number of people. With "LIMIT 1", only the first (i.e., highest) result would be returned. So the SQL query returns a table with 2 columns, the official name and the status of the city with the largest population, which means with the most number of people.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT AVG(budget_million), MAX(budget_million), MIN(budget_million) FROM movie WHERE year < 2000
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Execution:}@*)
+| 6.0 | 7.0 | 5.0 |
+(*@\codehl{Answer:}@*) The execution of the SQL query above would return a table with 3 columns. The first column, "AVG(budget_million)" would contain the average budget. The second column, "MAX(budget_million)" would contain the maximum budget. The third column, "MIN(budget_million)" would contain the minimum budget. With "WHERE year < 2000", the table filters the records to only include movies before 2000. So the SQL query returns a table with 3 columns, the average, maximum, and minimum budget of movies before 2000.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT department.department_id, department.name, COUNT(*) FROM management JOIN department ON department.department_id = management.department_id GROUP BY department.department_id HAVING COUNT(*) > 1
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Execution:}@*)
+| 2 | Treasury | 2 |
+(*@\codehl{Answer:}@*) The execution of the SQL query above would return a table with 3 columns. The first column, "department.department_id" would contain the department ID. The second column, "department.name" would contain the department name. The third column, "COUNT(*)" would contain the number of managers. With "management JOIN department", the table would contain the data about management and departments. With "GROUP BY department.department_id", the table would be grouped by department ID. With "HAVING COUNT(*) > 1", the table filters the records to only include departments with more than 1 manager. So the SQL query returns a table with 3 columns, the department ID, the department name, and the number of managers of departments with more than 1 manager.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT accounts.customer_id, customers.customer_first_name, customers.customer_last_name, COUNT(*) FROM accounts JOIN customers ON accounts.customer_id = customers.customer_id GROUP BY accounts.customer_id
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Execution:}@*)
+| 3 | Joesph | Schaefer | 1 |
+| 6 | Vesta | Leuschke | 1 |
+(*@\codehl{Answer:}@*) The execution of the SQL query above would return a table with 4 columns. The first column, "accounts.customer_id" would contain the customer ID. The second column, "customers.customer_first_name" would contain the customer's first name. The third column, "customers.customer_last_name" would contain the customer's last name. The fourth column, "COUNT(*)" would contain the number of accounts. With "accounts JOIN customers", the table would contain the data about accounts and customers. With "GROUP BY accounts.customer_id", the table would be grouped by customer ID. So the SQL query returns a table with 4 columns, the customer ID, the customer's first name, the customer's last name, and the number of accounts of each customer.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT * FROM people
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Execution:}@*)
+| 1 | M | Hubert Henno | 06.10.1976 | 188.0 | 83.0 |
+| 2 | M | Dominique Daquin | 10.11.1972 | 197.0 | 85.0 |
+(*@\codehl{Answer:}@*) The execution of the SQL query above would return a table with 6 columns. "SELECT *" returns all columns. So the SQL query returns all information of people.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT name, city, country, elevation FROM airports WHERE city = "New York"
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Execution:}@*)
+| La Guardia Airport | New York | United States | 21 |
+| John F Kennedy International Airport | New York | United States | 13 |
+(*@\codehl{Answer:}@*) The execution of the SQL query above would return a table with 4 columns. The first column, "name" would contain the airport name. The second column, "city" would contain the city name. The third column, "country" would contain the country name. The fourth column, "elevation" would contain the elevation. With "WHERE city = 'New York'", the table filters the records to only include airports in New York. So the SQL query returns a table with 4 columns, the airport name, the city name, the country name, and the elevation of airports in New York.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT AVG(weight), MIN(weight), sex FROM people GROUP BY sex
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Execution:}@*)
+| 92.0 | 90.0 | M |
+| 86.71428571428571 | 82.0 | F |
+(*@\codehl{Answer:}@*) The execution of the SQL query above would return a table with 3 columns. The first column, "AVG(weight)" would contain the average weight. The second column, "MIN(weight)" would contain the minimum weight. The third column, "sex" would contain the gender. With "GROUP BY sex", the table would be grouped by gender. So the SQL query returns a table with 3 columns, the average weight, the minimum weight, and the gender of people for each gender.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT COUNT(*), city FROM employees WHERE title = "IT Staff" GROUP BY city
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Execution:}@*)
+| 2 | Lethbridge |
+(*@\codehl{Answer:}@*) The execution of the SQL query above would return a table with 2 columns. The first column, "COUNT(*)" would contain the number of employees. The second column, "city" would contain the city name. With "WHERE title = 'IT Staff'", the table filters the records to only include employees with the title "IT Staff". With "GROUP BY city", the table would be grouped by city. So the SQL query returns a table with 2 columns, the number of employees with the title "IT Staff", and the city name for each city.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT customers.customer_name FROM customers JOIN orders ON customers.customer_id = orders.customer_id WHERE orders.order_status = "On Road" AND orders.order_status = "Shipped"
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Execution:}@*) None
+(*@\codehl{Answer:}@*) The execution of the SQL query above would return an empty table. The first column, "customers.customer_name" would contain the customer name. With "customers JOIN orders", the table would contain the data about customers with orders. In the WHERE clause, with "orders.order_status = 'On Road'", the table filters the records to only include customers who have order status "On Road". With "orders.order_status = 'Shipped'", the table filters the records to only include customers who have order status "Shipped". With "WHERE orders.order_status = 'On Road' AND orders.order_status = 'Shipped'", the table filters the records to only include customers who have both "On Road" and "Shipped" as order status at the same time. This is not possible, since the two are mutually exclusive. So the SQL query returns an empty table, because the "WHERE" clause contains mutually exclusive conditions.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT origin FROM flight WHERE destination = "HONO"
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Execution:}@*) None
+(*@\codehl{Answer:}@*) The execution of the SQL query above would return an empty table. The first column, "origin" would contain the origin of flights. With "WHERE destination = 'HONO'", the table filters the records to only include flights whose destination is "HONO". So the SQL query returns an empty table.
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\inserthl{<insert the new SQL here>}@*)
+\end{lstlisting}
+\end{tcolorbox}

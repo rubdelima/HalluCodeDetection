@@ -1,0 +1,14 @@
+[
+  {"occurrence":"C013","key":"hu2022lora","verdict":"CONFIRMED","note":"Adaptação com menos parâmetros treináveis; não é medição de custo deste experimento."},
+  {"occurrence":"C034","key":"hu2022lora","verdict":"CONFIRMED","note":"Fonte sustenta a técnica LoRA; uso concreto depende dos registros locais."},
+  {"occurrence":"C013","key":"dettmers2023qlora","verdict":"CONFIRMED","note":"Adaptação eficiente de modelos quantizados."},
+  {"occurrence":"C034","key":"dettmers2023qlora","verdict":"CONFIRMED","note":"NF4 de 4 bits e adaptadores LoRA constam no artigo."},
+  {"occurrence":"C014","key":"akiba2019optuna","verdict":"CONFIRMED","note":"Supports indica capacidade, não garantia: requer sementes, objetivo determinístico e condições de paralelismo."},
+  {"occurrence":"C035","key":"akiba2019optuna","verdict":"CONFIRMED","note":"Optuna implementa TPE; trials deste estudo exigem artefatos locais."},
+  {"occurrence":"C020","key":"chen2021humaneval","verdict":"PARTIAL","note":"Define HumanEval original, não a extensão + nem o recorte congelado."},
+  {"occurrence":"C033","key":"chen2021humaneval","verdict":"PARTIAL","note":"Fonte de origem; extensão + exige EvalPlus e sua versão."},
+  {"occurrence":"C020","key":"austin2021mbpp","verdict":"PARTIAL","note":"Define MBPP original, não MBPP+ nem 399 tarefas."},
+  {"occurrence":"C033","key":"austin2021mbpp","verdict":"PARTIAL","note":"Fonte de origem; extensão + exige EvalPlus e sua versão."},
+  {"occurrence":"C017","key":"pythoncompile","verdict":"PARTIAL","note":"Evidência sintática confirmada; frase seguinte sobre imports rejeitada."},
+  {"occurrence":"C017","key":"microsoftpyright","verdict":"CONFIRMED","note":"Análise estática de tipos; sem garantia universal de completude ou determinismo."}
+]

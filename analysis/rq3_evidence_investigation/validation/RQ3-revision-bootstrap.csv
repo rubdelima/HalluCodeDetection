@@ -1,0 +1,4 @@
+protocol,tasks,evaluated,net_delta,ci_low,ci_high
+direct,542,5962,0.036397,0.025495,0.048138
+agentic,542,5957,0.065133,0.052375,0.079362
+hosted,542,1084,0.058118,0.04059,0.075646

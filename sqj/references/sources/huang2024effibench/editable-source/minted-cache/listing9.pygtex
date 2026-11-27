@@ -1,0 +1,42 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{class} \PYG{n+nc}{Solution}\PYG{p}{:}
+    \PYG{k}{def} \PYG{n+nf}{openLock}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{deadends}\PYG{p}{:} \PYG{n}{List}\PYG{p}{[}\PYG{n+nb}{str}\PYG{p}{],} \PYG{n}{target}\PYG{p}{:} \PYG{n+nb}{str}\PYG{p}{)} \PYG{o}{\PYGZhy{}\PYGZgt{}} \PYG{n+nb}{int}\PYG{p}{:}
+        \PYG{c+c1}{\PYGZsh{} Convert deadends into a set for O(1) lookup times}
+        \PYG{n}{deadends} \PYG{o}{=} \PYG{n+nb}{set}\PYG{p}{(}\PYG{n}{deadends}\PYG{p}{)}
+        \PYG{n}{head} \PYG{o}{=} \PYG{l+s+s1}{\PYGZsq{}0000\PYGZsq{}}
+        \PYG{c+c1}{\PYGZsh{} Immediate check to avoid unnecessary processing}
+        \PYG{k}{if} \PYG{n}{head} \PYG{o+ow}{in} \PYG{n}{deadends}\PYG{p}{:}
+            \PYG{k}{return} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}
+
+        \PYG{c+c1}{\PYGZsh{} Helper function to generate all possible next states from a given state}
+        \PYG{k}{def} \PYG{n+nf}{\PYGZus{}gen\PYGZus{}neighbors}\PYG{p}{(}\PYG{n}{num}\PYG{p}{):}
+            \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{l+m+mi}{4}\PYG{p}{):}
+                \PYG{n}{x} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{num}\PYG{p}{[}\PYG{n}{i}\PYG{p}{])}
+                \PYG{c+c1}{\PYGZsh{} Generate neighbors by incrementing or decrementing each wheel digit}
+                \PYG{k}{for} \PYG{n}{d} \PYG{o+ow}{in} \PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{]:}
+                    \PYG{n}{y} \PYG{o}{=} \PYG{p}{(}\PYG{n}{x} \PYG{o}{+} \PYG{n}{d}\PYG{p}{)} \PYG{o}{\PYGZpc{}} \PYG{l+m+mi}{10}
+                    \PYG{k}{yield} \PYG{n}{num}\PYG{p}{[:}\PYG{n}{i}\PYG{p}{]} \PYG{o}{+} \PYG{n+nb}{str}\PYG{p}{(}\PYG{n}{y}\PYG{p}{)} \PYG{o}{+} \PYG{n}{num}\PYG{p}{[}\PYG{n}{i}\PYG{o}{+}\PYG{l+m+mi}{1}\PYG{p}{:]}
+
+        \PYG{c+c1}{\PYGZsh{} Initialize BFS with the starting point}
+        \PYG{n}{stack} \PYG{o}{=} \PYG{p}{[}\PYG{n}{head}\PYG{p}{]}
+        \PYG{n}{visited} \PYG{o}{=} \PYG{n+nb}{set}\PYG{p}{(}\PYG{n}{stack}\PYG{p}{)}  \PYG{c+c1}{\PYGZsh{} Track visited states to prevent re\PYGZhy{}processing}
+        \PYG{n}{steps} \PYG{o}{=} \PYG{l+m+mi}{0}
+        \PYG{k}{while} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{stack}\PYG{p}{)} \PYG{o}{\PYGZgt{}} \PYG{l+m+mi}{0}\PYG{p}{:}
+            \PYG{n}{size} \PYG{o}{=} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{stack}\PYG{p}{)}
+            \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n}{size}\PYG{p}{):}
+                \PYG{c+c1}{\PYGZsh{} Inefficient pop operation due to list usage}
+                \PYG{n}{node} \PYG{o}{=} \PYG{n}{stack}\PYG{o}{.}\PYG{n}{pop}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{)}
+                \PYG{c+c1}{\PYGZsh{} Check if the target has been reached}
+                \PYG{k}{if} \PYG{n}{node} \PYG{o}{==} \PYG{n}{target}\PYG{p}{:}
+                    \PYG{k}{return} \PYG{n}{steps}
+                \PYG{c+c1}{\PYGZsh{} Explore all neighboring states}
+                \PYG{k}{for} \PYG{n}{neighbor} \PYG{o+ow}{in} \PYG{n}{\PYGZus{}gen\PYGZus{}neighbors}\PYG{p}{(}\PYG{n}{node}\PYG{p}{):}
+                    \PYG{k}{if} \PYG{n}{neighbor} \PYG{o+ow}{in} \PYG{n}{deadends} \PYG{o+ow}{or} \PYG{n}{neighbor} \PYG{o+ow}{in} \PYG{n}{visited}\PYG{p}{:}
+                        \PYG{k}{continue}
+                    \PYG{c+c1}{\PYGZsh{} Add new state to visited and queue for further exploration}
+                    \PYG{n}{visited}\PYG{o}{.}\PYG{n}{add}\PYG{p}{(}\PYG{n}{neighbor}\PYG{p}{)}
+                    \PYG{n}{stack}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{neighbor}\PYG{p}{)}
+            \PYG{c+c1}{\PYGZsh{} Increment the number of steps after processing each level}
+            \PYG{n}{steps} \PYG{o}{+=} \PYG{l+m+mi}{1}
+        \PYG{k}{return} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}  \PYG{c+c1}{\PYGZsh{} If no solution is found, return \PYGZhy{}1}
+\end{Verbatim}

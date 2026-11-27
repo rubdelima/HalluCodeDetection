@@ -1,0 +1,31 @@
+\newcommand{\y}[1]{{\small{(#1)}}}
+
+\begin{table*}[t]
+    \centering
+    \caption{Software frameworks for deep learning and hyperparameter optimization,
+    sorted by their API styles: \emph{define-and-run} and \emph{define-by-run}.
+    }
+    % \vspace{-1em}
+    \fontsize{8pt}{10pt}\selectfont
+      \tabcolsep=3.5mm
+    \scalebox{0.82}{
+    \begin{tabular}{c||c|c}
+        \toprule
+         & \textbf{Deep Learning Frameworks} & \textbf{Hyperparameter Optimization Frameworks} \\
+        \midrule \midrule
+            \begin{tabular}{@{}c@{}}\textbf{Define-and-Run Style} \\ {\small (symbolic, static)} \end{tabular}
+        &
+            \begin{tabular}{@{}c@{}}Torch \y{2002}, Theano \y{2007}, Caffe \y{2013}, \\  TensorFlow \y{2015}, MXNet \y{2015}, Keras \y{2015}\end{tabular}
+        &
+            \begin{tabular}{@{}c@{}}SMAC \y{2011}, Spearmint \y{2012}, Hyperopt \y{2015}, GPyOpt \y{2016},  \\  Vizier \y{2017}, Katib \y{2018}, Tune \y{2018}, Autotune \y{2018}\end{tabular} \\
+        \midrule
+            \begin{tabular}{@{}c@{}}\textbf{Define-by-Run Style} \\ {\small (imperative, dynamic)} \end{tabular}
+        &
+            \begin{tabular}{@{}c@{}}Chainer \y{2015}, DyNet \y{2016}, PyTorch \y{2016}, \\ TensorFlow Eager \y{2017}, Gluon \y{2017}\end{tabular}
+        &
+            \textit{\textbf{Optuna \y{2019; this work}}} \\
+        \bottomrule
+    \end{tabular}
+    }
+    \label{tbl:frameworks_api_styles}
+\end{table*}

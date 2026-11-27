@@ -1,0 +1,25 @@
+{
+  "key": "gemmateam2025gemma3",
+  "captures": [
+    {
+      "requested_url": "https://arxiv.org/abs/2503.19786",
+      "file": "arxiv.html",
+      "retrieved_utc": "2026-11-27T13:34:22.668012+00:00",
+      "final_url": "https://arxiv.org/abs/2503.19786",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 76475,
+      "sha256": "dd7eaff8e152e33705471468ddc87885d4c4837d97819c12cfa27f8e16cfaaf5"
+    },
+    {
+      "requested_url": "https://arxiv.org/pdf/2503.19786",
+      "file": "paper.pdf",
+      "retrieved_utc": "2026-11-27T13:34:26.036597+00:00",
+      "final_url": "https://arxiv.org/pdf/2503.19786",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "bytes": 3699196,
+      "sha256": "b2793d288d6672f8d6a03f65370bb4a48d607f54937a22fc7d9f727435795305"
+    }
+  ]
+}

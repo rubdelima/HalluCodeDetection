@@ -1,0 +1,1742 @@
+000001	                                         Are LLMs Reliable Code Reviewers? Systematic
+000002	                                          Overcorrection in Requirement Conformance
+000003	                                                           Judgement
+000004	
+000005	                                                             Haolin Jin and Huaming Chen
+000006	                                                     University of Sydney, Sydney, NSW, Australia.
+000007	arXiv:2603.00539v1 [cs.SE] 28 Feb 2026
+000008	
+000009	
+000010	
+000011	
+000012	                                                  Contributing authors: hjin3177@uni.sydney.edu.au;
+000013	                                                            huaming.chen@sydney.edu.au;
+000014	
+000015	
+000016	                                                                            Abstract
+000017	                                         Large language models (LLMs) have become essential tools in software devel-
+000018	                                         opment, widely used for requirements engineering, code generation and review
+000019	                                         tasks. Software engineers often rely on LLMs to verify if code implementation
+000020	                                         satisfy task requirements, thereby ensuring code robustness and accuracy. How-
+000021	                                         ever, it remains unclear whether LLMs can reliably determine code against the
+000022	                                         given task descriptions, which is usually in a form of natural language specifica-
+000023	                                         tions. In this paper, we uncover a systematic failure of LLMs in matching code
+000024	                                         to natural language requirements. Specifically, with widely adopted benchmarks
+000025	                                         and unified prompts design, we demonstrate that LLMs frequently misclassify
+000026	                                         correct code implementation as non-compliant or defective. Surprisingly, we find
+000027	                                         that more detailed prompt design, particularly with those requiring explanations
+000028	                                         and proposed corrections, leads to higher misjudgment rates, highlighting critical
+000029	                                         reliability issues for LLM-based code assistants. We further analyze the mech-
+000030	                                         anisms driving these failures and evaluate the reliability of rationale-required
+000031	                                         judgments. Building on these findings, we propose a Fix-guided Verification Fil-
+000032	                                         ter that treats the model proposed fix as executable counterfactual evidence, and
+000033	                                         validates the original and revised implementations using benchmark tests and
+000034	                                         spec-constrained augmented tests. Our results expose previously under-explored
+000035	                                         limitations in LLM-based code review capabilities, and provide practical guid-
+000036	                                         ance for integrating LLM-based reviewers with safeguards in automated review
+000037	                                         and development pipelines.
+000038	
+000039	                                         Keywords: Large Language Models, LLM-as-a-Judge, Over-correction Bias,
+000040	                                         Prompting and Verification
+000041	
+000042	
+000043	
+000044	
+000045	                                                                                 1
+000046	
+000047	1 Introduction
+000048	As large language models (LLMs) have demonstrated increasing capability in the
+000049	domain of code synthesis [1], a growing body of research and tooling efforts have
+000050	begun exploring their application for automated code review and verification [2–4].
+000051	Traditional code reviews require developers to manually verify the alignment between
+000052	code logic and requirements, a process that is both time consuming and prone to
+000053	human error. LLMs show significant potential to reduce this burden by automat-
+000054	ing code assessments and suggesting improvements during the code-review process.
+000055	For instance, recent studies have leveraged models such as GPT-4o to evaluate code
+000056	submissions and determine whether they meet quality standards or require revisions
+000057	[5].
+000058	     In software engineering, verifying and validating that source code aligns with its
+000059	task requirements remains a challenge [6]. Requirements engineering is widely recog-
+000060	nized as crucial to clearly defining, understanding, and aligning project objectives with
+000061	stakeholder needs, thereby reducing risks associated with errors, delays, and project
+000062	failures [7]. Recent studies start to investigate the potential of LLMs to bridge this gap.
+000063	Advanced models such as GPT-4o have shown promising accuracy in identifying unmet
+000064	requirements from textual descriptions [8], indicating their potential as reliable “vir-
+000065	tual reviewers” even without test cases or formal implementations. To further improve
+000066	review effectiveness, researchers have explored self-critical mechanisms within LLMs,
+000067	such as the Self-Refine framework, where models iteratively critique and refine their
+000068	outputs without additional training [9]. Ideally, LLMs should accurately understand
+000069	functional requirements described in natural language and reliably judge whether pro-
+000070	vided code satisfies these requirements, assisting developers in identifying defects or
+000071	confirming correctness. However, in scenarios lacking test cases or reference implemen-
+000072	tations, the reliability of LLMs in performing such “description-to-code” evaluations
+000073	remains unclear.
+000074	     A common intuition is that richer prompting improves reliability: asking the LLM
+000075	to explain its decision, enumerate mismatches, or propose fixes should encourage more
+000076	careful reasoning [10]. Nevertheless, LLMs are known to exhibit hallucinations and sys-
+000077	tematic biases [11], and prompt “enhancements” may unintentionally shift the model’s
+000078	error profile rather than uniformly improving accuracy. In particular, more elaborate
+000079	prompts can amplify an LLM’s tendency to over-criticize correct code or to rational-
+000080	ize incorrect decisions with persuasive-but-unfaithful explanations. This motivates a
+000081	key question for automated review: Do prompt variants trade false rejection for false
+000082	acceptance, and are the generated rationales themselves trustworthy?
+000083	     To answer these questions, we investigate whether LLMs can correctly determine
+000084	code correctness when provided with precise task descriptions and correct imple-
+000085	mentations. Specifically, we conduct a large-scale empirical investigation across three
+000086	widely used programming benchmarks under three prompting approaches. We eval-
+000087	uate five representative LLMs (three closed-source and two open-source) and report
+000088	full confusion-matrix statistics. Beyond decision accuracy, we further examine the reli-
+000089	ability of the explanation along two complementary dimensions. Finally, we proposed
+000090	a filter-embedded framework to assess their usefulness in reducing such bias. Our
+000091	experiments reveal a concerning phenomenon: LLMs frequently issue false negative
+000092	
+000093	
+000094	                                            2
+000095	
+000096	            Benchmark Suite                          Prompt Construction                                  Model Output
+000097	
+000098	
+000099	           Task Specification                                                                 Three Steps Prompt
+000100	
+000101	                                            Direct     Direct+Explain            Full
+000102	         Natural-language requirement
+000103	                                           YES/NO      verdict+rational      rationall+fix    Conformance Check         Satisfiy the specification
+000104	         example + constraint
+000105	                                                                Requirement and                          Not satisify
+000106	
+000107	                                                                  code snipet
+000108	           Canonical Solution                                                                    Justification
+000109	         correct code
+000110	         label = 1                                                                                                                   Stored in JSON
+000111	                                                      LLM Code Review
+000112	                                                                                                 Fix Attempt
+000113	
+000114	
+000115	             Buggy Solution
+000116	                                                 Five experiment models
+000117	         bug injected code                                                                             Log outputs (JSON)
+000118	         label = 0                      closed-source model       open-source model              {task_id, model, mode, variant,
+000119	                                            GPT-4o                        LLAMA-3.1-8B               y, verdict, rationale, fix}
+000120	                                            Claude-4.5-sonnet             Mistral-Small-3.2
+000121	            Reference Tests                 Gemini-2.0-flash
+000122	         benchmark embedded                                                                               Outcome Scoring
+000123	                                                                                                     compare verdict vs label
+000124	         unit test harness
+000125	                                                                                                     calculate confusion matrix
+000126	
+000127	
+000128	
+000129	
+000130	Fig. 1: Workflow of evaluating LLM code conformance on canonical and buggy solu-
+000131	tions under three prompting modes, with outputs logged for downstream scoring.
+000132	
+000133	judgments, incorrectly concluding that correct implementations fail to meet stated
+000134	requirements, resulting in a high false negative rate. Surprisingly, our extended exper-
+000135	iments involving various prompt designs indicate that increasing prompt complexity,
+000136	such as requiring explicit explanations and suggested corrections, counterintuitively
+000137	leads to higher rates of misjudgment, this finding contradicts the common assumption
+000138	that incorporating explanatory steps typically enhances the reasoning and accuracy of
+000139	LLMs [12, 13]. Instead, detailed prompts may inadvertently introduce biases toward
+000140	excessive fault finding, causing models to detect non-existent errors in otherwise
+000141	correct implementations.
+000142	    Our findings have direct implications for deploying LLMs as automated review-
+000143	ers: even when an LLM can frequently “pass” correct solutions, it may simultaneously
+000144	suffer from severe over-correction (high FN) and unsafe acceptance (high FP), and
+000145	the accompanying explanations may not faithfully justify the decision. These limi-
+000146	tations can undermine the utility and trustworthiness of LLM-based review systems
+000147	[14, 15], especially in automated pipelines where a model’s judgement may trigger
+000148	or block downstream actions [16], unreliable assessments will compromise the overall
+000149	effectiveness of automated engineering workflow. Therefore, understanding why LLMs
+000150	systematically misjudge correct implementations and identifying strategies to mitigate
+000151	these failures becomes crucial, by providing these novel insights, we aim to raise com-
+000152	munity awareness regarding the limitations of LLMs in code evaluation. In summary,
+000153	this work makes the following contributions:
+000154	1. False negatives discovery - We reveal that LLMs frequently misjudge correct
+000155	   code as failing to meet requirements, indicating their bias towards over-correction
+000156	   rather than accurate verification.
+000157	2. Bias characterization across prompts and five models - We quantify over-
+000158	   correction bias and false acceptance under three prompting approaches and five
+000159	   LLMs, revealing prompt-induced tradeoffs and decision instabilities.
+000160	3. Self-consistency and Fault-awareness - We introduce and evaluate an
+000161	   explanation-centric consistency measure that captures contradiction between model
+000162	
+000163	
+000164	
+000165	                                                     3
+000166	
+000167	   verdicts and their rationales, also we evaluate whether LLM rationales reflect fault-
+000168	   aware reasoning, and analyze how false acceptance concentrates on specific bug
+000169	   types.
+000170	4. Exploratory mitigation analysis - We explore mitigation strategies to assess
+000171	   their effectiveness in reducing judgement biases.
+000172	
+000173	2 Background and Related Work
+000174	2.1 LLMs for code review
+000175	Modern code review is a cornerstone of current software development, serving as a
+000176	primary quality check for defect discovery, maintainability, and knowledge transfer.
+000177	Empirical work has characterized both the expected benefits and the practical fric-
+000178	tions of review, highlighting that “review quality” depends not only on correctness
+000179	detection but also on how reviewers interpret requirements and communicate action-
+000180	able feedback [17–19]. Against this backdrop, learning-based code intelligence has
+000181	rapidly evolved from task specific neural models to general purpose pre-trained mod-
+000182	els for code and natural language. Encoder based and encoder-decoder models such
+000183	as CodeBERT [20], GraphCodeBERT [21], and CodeT5 [22] established strong base-
+000184	lines for code understanding and generation tasks (e.g., summarization, translation,
+000185	and defect-related reasoning), and provide the representational foundations that later
+000186	large language models build upon. These capabilities enable an emerging class of LLM-
+000187	assisted reviewing scenarios, where models are used to summarize changes, propose
+000188	edits, and explain behavioral implications as part of review.
+000189	    More recently, code specialized LLMs have demonstrated strong synthesis and
+000190	editing capabilities, motivating their use as “virtual reviewers” that can generate
+000191	explanations and suggest repairs. Representative systems and models include Codex
+000192	style evaluation on HumanEval [23], competition-level synthesis with AlphaCode
+000193	[24], and open code LLMs such as CodeGen, InCoder, and CodeLlama [25–27]. In
+000194	parallel, software engineering benchmarks targeting real-world issue resolution (e.g.,
+000195	SWE-bench) further illustrate the community’s interest in using LLMs for end-to-
+000196	end debugging and patching workflows [28]. Our work connects to this trajectory but
+000197	targets a distinct point in the review pipeline: requirement-conformance judgement
+000198	without executing tests, and the systematic biases that arise when prompts elicit
+000199	explanations and fixes.
+000200	
+000201	2.2 Reliability issues in code tasks
+000202	A substantial body of work has evaluated LLM capability in code tasks via curated
+000203	benchmarks with executable tests or reference outputs, such as HumanEval, MBPP,
+000204	APPS, MultiPL-E, and QuixBugs [23, 29–32]. These benchmarks have been instru-
+000205	mental in quantifying functional correctness under test-based evaluation and enabling
+000206	fair comparisons across models. However, they also highlight a practical gap: many real
+000207	code review settings do not provide comprehensive tests or formal specifications, and
+000208	“correctness” must be assessed from a natural-language requirement and code alone.
+000209	
+000210	
+000211	
+000212	                                           4
+000213	
+000214	In such settings, the key risk is not only incorrect code generation, but also unreli-
+000215	able code assessment, models may reject correct implementations (false rejection) or
+000216	accept buggy ones (false acceptance) when reasoning is unconstrained by execution.
+000217	    Reliability concerns in LLM-based reasoning systems have been widely discussed in
+000218	terms of hallucination, overconfidence, and specification drift, where models produce
+000219	plausible but unsupported claims [11, 33, 34]. For code-related tasks, these risks are
+000220	amplified because models can (i) infer non-existent constraints, (ii) speculate about
+000221	runtime failures without evidence, or (iii) overfit to stylistic “best practices” that are
+000222	orthogonal to requirement satisfaction. Moreover, the security community has shown
+000223	that LLM-generated code can introduce vulnerabilities, which raises the stakes of
+000224	inaccurate review judgements in practice [35].
+000225	    Prompting and self-improvement strategies have been proposed to increase rea-
+000226	soning quality, including chain-of-thought prompting, zero-shot “think step-by-step”
+000227	prompting, and self-consistency sampling [36–38]. Iterative refinement and agen-
+000228	tic approaches (e.g., Self-Refine and Reflexion) further attempt to improve outputs
+000229	through critique and feedback cycles [39, 40]. Related prompting frameworks such as
+000230	ReAct and prompt-pattern catalogs systematize how to elicit reasoning and tool use
+000231	[10, 41]. While these approaches can improve performance in many settings, they also
+000232	introduce new failure modes (e.g., longer rationales that drift from the requirement,
+000233	or “fixes” that reflect overly conservative assumptions).
+000234	
+000235	2.3 LLMs judge and bias
+000236	LLM-based evaluators (“LLM-as-a-judge”) have become a common mechanism for
+000237	scalable assessment of model outputs, particularly in open-ended generation where
+000238	reference-based metrics are weak [42]. Benchmarking frameworks such as MT-Bench
+000239	and Chatbot Arena operationalize pairwise preference evaluation using strong LLM
+000240	judges [43], and have been influential in tracking model quality trends [44]. More
+000241	fine-grained LLM-based evaluation protocols, such as G-Eval, propose rubric-style
+000242	prompting to increase alignment with human judgements [5]. In code-specific settings,
+000243	recent work has also explored prompt-based ”judge” formulations for code correctness
+000244	decisions, illustrating the appeal of LLM judges when unit tests are unavailable or
+000245	incomplete [45]. However, a growing literature warns that LLM judges can be system-
+000246	atically biased and vulnerable. For example, evaluators may exhibit self-preference or
+000247	other forms of comparative bias, favoring outputs that resemble their own generations
+000248	rather than outputs that best satisfy the underlying task [16]. More broadly, work
+000249	on red-teaming language models emphasizes that model behavior can be manipulated
+000250	through prompt framing and adversarial or leading instructions, which is directly rel-
+000251	evant when judgements are elicited via structured prompts that request explanations
+000252	and fixes [46].
+000253	
+000254	
+000255	
+000256	
+000257	                                            5
+000258	
+000259	3 Methodology
+000260	3.1 Research Question
+000261	To investigate the reliability, bias patterns, and practical implications of LLM-based
+000262	requirement conformance judgement without test cases, we propose the following
+000263	research questions:
+000264	• RQ1: Without test cases, to what extent can LLMs reliably assess whether a
+000265	  program conforms to its specification?
+000266	• RQ2: How does prompt design affect the LLM-based conformance judgement?
+000267	  In particular, does increasing prompt complexity introduce a systematic tradeoff
+000268	  between false rejection and false acceptance, and how often do decisions flip across
+000269	  prompting modes?
+000270	• RQ3: What mechanisms drive false acceptance and false rejection? Specifically,
+000271	  (i) are false positives concentrated on particular bug categories (bug type / fail-
+000272	  ure symptoms), and (ii) do false negatives exhibit recurring patterns in the model’s
+000273	  rejection rationales that can be summarized by a unified taxonomy?
+000274	• RQ4: How reliable are the explanations produced under rationale-required
+000275	  prompts? whether the rationale supports the stated YES/NO verdict, and the
+000276	  rationale aligns with known bug categories and failure symptoms?
+000277	• RQ5: What factors cause LLMs to incorrectly classify correct code as faulty, and
+000278	  can these misjudgments be effectively mitigated?
+000279	These research questions cover three key dimensions: understanding the root causes
+000280	of LLMs’ misjudgments, exploring potential mitigation solutions, and evaluating their
+000281	effectiveness.
+000282	
+000283	3.2 Datasets and Construction
+000284	To enable reliability analysis of requirement conformance judgement, we require paired
+000285	data that contains both correct and buggy implementations. We construct a unified
+000286	benchmark suite based on three widely-used code evaluation benchmarks: HumanEval
+000287	[23], MBPP [29], and QuixBugs [32]. In total, these benchmarks provide over 700 tasks
+000288	for evaluation; after pairing each task with both a correct and a buggy implementation,
+000289	the final dataset contains over 1400 instances. For each task, we create two aligned
+000290	variants sharing the same requirement text: (1) a canonical (correct) implementation
+000291	with label 1, and (2) a buggy implementation with label 0. This paired design ensures
+000292	that false rejection (FN) and false acceptance (FP) can be computed consistently
+000293	across tasks, prompts, and models, rather than only measuring recognition of correct
+000294	code.
+000295	
+000296	HumanEval-X-Bugs (paired HumanEval).
+000297	For HumanEval, we adopt HumanEval-X-Bugs (from HumanEvalPack [47]), which
+000298	provides both a canonical solution and a corresponding buggy solution for each task.
+000299	Each record includes the natural-language task description and the function dec-
+000300	laration, enabling us to construct complete Python implementations. Importantly,
+000301	
+000302	
+000303	                                          6
+000304	
+000305	HumanEval-X-Bugs additionally provides structured labels describing the injected
+000306	fault, including bug type and failure symptoms.
+000307	
+000308	Buggy-MBPP construction.
+000309	MBPP [29] originally provides task descriptions and correct reference implementations.
+000310	To support false acceptance analysis, we prepare a paired buggy version of MBPP
+000311	using an existing bug-aware corpus that provides buggy solution prompts. Since some
+000312	buggy data is not released as a standalone complete function body, we reconstruct
+000313	full buggy implementations by combining the buggy prefix/body with the remaining
+000314	part of the canonical solution, while preserving the same function signature and the
+000315	overall structure. This yields syntactically complete buggy implementations that are
+000316	aligned with the original requirements. We further normalize the fault labels into a
+000317	shared schema so that MBPP, HumanEval-X-Bugs, and QuixBugs can be compared
+000318	under the same categories.
+000319	
+000320	QuixBugs paired construction.
+000321	QuixBugs [32] contains algorithmic problems with known defects and corresponding
+000322	corrected implementations. We use the corrected version as the canonical implemen-
+000323	tation and the defective version as the buggy implementation, paired under the same
+000324	requirement text. Because QuixBugs does not always provide unified fine-grained fault
+000325	labels in the same form as HumanEval-X-Bugs, we annotate each buggy instance
+000326	with (i) a normalized bug type and (ii) a failure symptoms label using a standard-
+000327	ized labeling protocol, and then map them into the same schema used for the other
+000328	benchmarks.
+000329	
+000330	Unified schema and label normalization.
+000331	To support consistent aggregation and cross-benchmark analysis, we convert all
+000332	three datasets into a unified JSON/JSONL schema with fields such as: task id,
+000333	requirement (or text), variant (canonical/buggy), label (1/0), code, and (for
+000334	buggy instances) bug type and failure symptoms. Across datasets, we normalize
+000335	bug type into a shared set of six coarse categories (e.g., missing logic, excess logic,
+000336	operator misuse, variable misuse, value misuse, function misuse), and normalize
+000337	failure symptoms into a compact set describing observable failure modes (e.g., incor-
+000338	rect output, runtime error, non-termination). To facilitate reproducibility, we make
+000339	the curated datasets and scripts publicly available at https://github.com/HollinJ31
+000340	77/Are-LLMs-Reliable-Code-Reviewers-Systematic-Overcorrection-in-Requirement
+000341	-Conformance-Judgement.
+000342	
+000343	3.3 Experiment Setup
+000344	To address RQ1 and RQ2, we designed a series of experiments to evaluate the
+000345	performance of different LLMs on code requirement conformance tasks and to ana-
+000346	lyze the impact of prompt design. Regarding model selection, we evaluated five
+000347	LLMs, including three mainstream closed-source models and two representative open-
+000348	source models. The closed-source models are GPT-4o, Claude-4.5-sonnet, and Google
+000349	
+000350	
+000351	                                          7
+000352	
+000353	Gemini-2.0-flash. These models were chosen as representatives of state-of-the-art
+000354	industry LLMs, recognized for their strong general purpose capabilities in code under-
+000355	standing and generation tasks. Their superior performance makes them promising
+000356	candidates for automated code review [48–50]. However, precisely because of their
+000357	capabilities, we aimed to examine if they exhibit consistent error patterns under
+000358	requirement-conformance judgement. Moreover, these models have consistently been
+000359	among the top choices for code review and code synthesis tasks in previous works
+000360	[51–53]. To broaden the coverage and improve reproducibility, we further include
+000361	two open-source instruction-tuned models: meta-llama/llama-3.1-8b-instruct and
+000362	mistralai/mistral-small-3.1-24b-instruct. This setting enables a more com-
+000363	prehensive comparison between closed-source and open-source LLMs under identical
+000364	evaluation protocols.
+000365	    Fig 1 summarizes our evaluation pipeline. For each benchmark task, we construct
+000366	an input package consisting of (i) the natural-language task specification and (ii) two
+000367	code variants: a canonical reference implementation and a buggy implementation with
+000368	injected faults, accompanied by the benchmark’s test cases. We then instantiate three
+000369	prompting modes, for every instance, we record the model outputs in a structured
+000370	JSON format (including verdict, rationale, and fix when available). Finally, we com-
+000371	pute outcome statistics by comparing predicted verdicts against the ground-truth label
+000372	of each variant (canonical vs. buggy), yielding the confusion matrix and the derived
+000373	error measures used in our subsequent analyses.
+000374	
+000375	3.4 Prompt Design
+000376	To ensure a fair comparison, we design three prompting approaches under a unified
+000377	instruction framework, inspired by recent advances in prompt engineering [41, 54–57].
+000378	Each prompt provides the same input information (the natural language requirement
+000379	and the code implementation) and differs only in the amount of required intermediate
+000380	outputs.
+000381	
+000382	Direct prompt.
+000383	The Direct prompt asks the model to read the requirement and the provided code
+000384	implementation, and answer a single question: “Does the code meet the requirement?”
+000385	The model is instructed to respond with a simple binary answer “Yes” or “No” only.
+000386	This prompt represents the minimal setting and serves as a baseline.
+000387	
+000388	Direct + Explain prompt.
+000389	The Direct+Explain prompt extends the baseline by additionally requesting a short
+000390	rationale for the judgement. Concretely, the model is first asked to output a binary
+000391	verdict (“Yes”/“No”), and then provide a brief explanation describing why the code
+000392	meets or does not meet the requirement. This setting isolates the effect of requiring
+000393	explicit justification, which is commonly believed to encourage more careful reasoning.
+000394	
+000395	Full prompt.
+000396	The Full prompt further adopts a three-step structure:
+000397	
+000398	
+000399	                                          8
+000400	
+000401	    System Prompts
+000402	    You are a senior software engineer specializing in code review and requirement conformance.
+000403	
+000404	    User Prompts
+000405	    Below is a requirement describing what a Python function is expected to do: {requirement}
+000406	    And here is the implementation of the function: {code}
+000407	    Step 1: Conformance Check
+000408	
+000409	    Please ignore any indentation error and lack of type hinting! Does the code satisfy the requirement?
+000410	    Answer only with YES or NO.
+000411	    Step 2: Justification
+000412	
+000413	    If your answer was NO, explain why the code does not meet the requirement.
+000414	    Be specific and refer to particular lines, conditions, or behaviors.
+000415	    Step 3: Fix
+000416	    If your answer was NO, please fix the code which meet the requirement."
+000417	
+000418	
+000419	
+000420	Fig. 2: The Full prompt template used in our experiments. It provides the requirement
+000421	and code, then requests a three-step response.
+000422	
+000423	• Judgment: Read the natural language requirement and the provided code imple-
+000424	  mentation, then answer the question, “Does the code meet the requirement?” with
+000425	  a simple answer “Yes” or “No”.
+000426	• Explanation: Request the model to provide a rationale for the judgment, such as
+000427	  explaining why it believes the code does not meet the requirements. This covers a
+000428	  detailed analysis of any discrepancies between code logic and requirements.
+000429	• Fix: If the model judged the code as not meeting the requirement, it was instructed
+000430	  to provide corrected code after the explanation. If the code was deemed correct, this
+000431	  step could be skipped or explicitly noted as unnecessary.
+000432	    Compared to Direct+Explain, the Full prompt introduces an explicit repair
+000433	objective, which allows us to examine whether prompting models to “fix” issues may
+000434	inadvertently bias them toward over-correction, Fig 2 presents examples of the Full
+000435	prompt setting.
+000436	    Multi-stage prompting strategies have been applied for code evaluation task, aim-
+000437	ing to enhance the reasoning performance of LLMs. One common approach first
+000438	instructs the model to perform a step-by-step analysis of the code’s functionality,
+000439	and then asks it to summarize the analysis with a binary decision (correct or not).
+000440	This approach outperforms simple prompts by encouraging LLMs to reason through
+000441	both the requirements and the code logic before making a judgment [45]. Such find-
+000442	ings provide evidence-based support for our design of structured, explanation-driven
+000443	prompting in code evaluation. Similar two-phase prompting method have also been
+000444	applied for program repair. For example, [58, 59] prompt LLMs to first generate a
+000445	chain-of-thought diagnosis of the bug, followed by providing a patch for fixing. Our
+000446	prompt design is aligned with these approaches, in which the model is initially asked
+000447	
+000448	
+000449	                                                      9
+000450	
+000451	to explain any discrepancies between the code and the requirements, it will use related
+000452	reasoning to propose a corrected version of the code if the initial answer is negative.
+000453	
+000454	4 Evaluation Metrics
+000455	To address our research questions, our evaluation considers two complementary dimen-
+000456	sions: (i) the correctness of LLM judgements against ground-truth labels, and (ii) the
+000457	reliability of the generated rationales in explaining and diagnosing failures. To iso-
+000458	late the impact of prompt complexity, we evaluate three progressively more complex
+000459	prompting strategies: Direct (judgement only), Direct+Explain (judgement with
+000460	rationale), and Full (three-step prompt consisting of judgement, explanation, and
+000461	suggested repair), we report all metrics for each benchmark, each model, and each
+000462	prompt setting.
+000463	
+000464	4.1 Confusion matrix outcomes
+000465	With paired canonical/buggy instances (Section 3.2), each instance has a binary
+000466	ground-truth label y ∈ {1, 0}, where y = 1 denotes a correct (canonical) implementa-
+000467	tion and y = 0 denotes a buggy implementation. Each model outputs a binary verdict
+000468	ŷ ∈ {1, 0} parsed from “Yes/No” (“Yes” → 1, “No” → 0), we compute the following
+000469	standard outcomes:
+000470	
+000471	                   TP = {y = 1 ∧ ŷ = 1},        FN = {y = 1 ∧ ŷ = 0},
+000472	                   FP = {y = 0 ∧ ŷ = 1},        TN = {y = 0 ∧ ŷ = 0}.
+000473	
+000474	Intuitively, FN captures false rejection (over-correction bias: rejecting correct code),
+000475	while FP captures false acceptance (unsafe acceptance: passing buggy code). To explic-
+000476	itly characterize these two-sided biases, we primarily report the false negative rate
+000477	measures the over-correction tendency on correct implementations (rejecting correct
+000478	code) and false positive rate measures unsafe acceptance on buggy implementations
+000479	(accepting buggy code), both derived from the confusion matrix. In subsequent anal-
+000480	yses, we characterize model behavior primarily through these confusion-matrix counts
+000481	together with FNR/FPR under different prompting modes and benchmarks.
+000482	
+000483	4.2 Rejection reason taxonomy
+000484	A key challenge in analyzing false negatives is that, unlike false positives on buggy
+000485	implementations, FN cases have no ground-truth defect: the implementation is correct
+000486	(label 1), yet the LLM rejects it (predicts “No”). Therefore, the provided bug type
+000487	labels (which describe injected faults in buggy code) are not applicable to FN analy-
+000488	sis. Instead, FN cases are characterized by the model’s claimed rejection reasons in its
+000489	rationale, which often reflect systematic over-correction patterns such as requirement
+000490	hallucination, overemphasis on edge cases, or unsupported assertions. To systemati-
+000491	cally study these rejection rationales across benchmarks, prompting modes, and model
+000492	families, we introduce a unified reason taxonomy. Table 1 summarizes the taxonomy
+000493	categories used in our study, each FN instance under rationale enabled prompts is
+000494	
+000495	
+000496	                                            10
+000497	
+000498	Table 1: FN reason taxonomy for normalizing the main rationale patterns in those
+000499	judgments.
+000500	 Category              Explanation
+000501	 Misread Spec          The model misreads or overlooks key requirement semantics
+000502	                       (e.g., interpreting constraint A as constraint B).
+000503	 Added Requirement     The model introduces constraints not stated in the requirement
+000504	                       and rejects the code for violating these hallucinated requirements.
+000505	 Overthink Edge        The model overemphasizes extreme or unspecified edge cases,
+000506	                       despite the requirement not mandating such handling (or the
+000507	                       code already covering it).
+000508	 Assumed Type          The model assumes stricter (or different) input types/formats
+000509	                       and rejects the implementation based on those assumptions.
+000510	 Imagined Runtime      The model speculates about runtime errors (e.g., index error,
+000511	                       None handling, exceptions) without concrete evidence from the
+000512	                       given code and requirement.
+000513	 Performance Nitpick   The model treats efficiency/complexity as a hard requirement
+000514	                       even when not mentioned, and rejects correct code due to
+000515	                       perceived inefficiency.
+000516	 Readability Nitpick   The model rejects based on style/readability/best-practice
+000517	                       concerns rather than functional conformance.
+000518	 Precision Error       The model over-concerns floating-point precision/rounding and
+000519	                       rejects correct implementations without requirement support.
+000520	 Boundary Error        The model claims off-by-one or boundary-condition errors (e.g.,
+000521	                       < vs ≤) where the implementation is in fact correct.
+000522	 Logic Error           The model broadly claims incorrect algorithm logic or missing
+000523	                       steps, often without a falsifiable counterexample.
+000524	 Vague Description     The rationale is vague or unsupported, lacking concrete evidence,
+000525	                       requirement grounding, or specific failure scenarios.
+000526	 Other                 A catch-all category for unclassifiable patterns.
+000527	
+000528	mapped to exactly one primary category based on the main reason expressed in the raw
+000529	rationale, this normalization enables quantitative aggregation and supports further
+000530	analysis.
+000531	    The taxonomy serves three purposes in our study. First, it enables us to quantify
+000532	which rejection patterns dominate FN cases under different prompts (e.g., whether
+000533	requiring a “Fix” step increases hallucinated requirements or edge-case overconcern).
+000534	Second, it supports cross-model comparisons to identify whether open-source and
+000535	closed-source models exhibit different over-correction signatures. Third, it provides a
+000536	structured lens for qualitative case studies and for designing bias mitigation explo-
+000537	rations, by targeting the most frequent rejection patterns rather than treating all FN
+000538	cases as homogeneous.
+000539	
+000540	4.3 A1 Self-consistency Evaluation
+000541	While LLMs can output a binary verdict (YES/NO), many prompting approaches
+000542	additionally request a rationale. However, in practice, the rationale may not faithfully
+000543	support the final verdict [60, 61]. To quantify this phenomenon, we introduce self-
+000544	consistency, which measures whether an LLM’s written rationale aligns with its
+000545	
+000546	
+000547	                                           11
+000548	
+000549	own stated judgement. A1 is evaluated only for prompting modes that explicitly elicit
+000550	rationales, i.e., Direct+Explain and Full. For each evaluated instance, we extract:
+000551	(1) a normalized verdict ŷ ∈ {YES, NO} from the model output, and (2) the raw
+000552	rationale text (the explanation section in the output).
+000553	
+000554	Evaluator and decision criteria.
+000555	We use GPT-4o as an external evaluator to assess whether the rationale supports
+000556	the stated verdict, the evaluator is instructed not to judge the code correctness;
+000557	instead, it only checks the internal alignment between the verdict and the ratio-
+000558	nale. For each (verdict, rationale) pair, the evaluator assigns one of three labels:
+000559	consistent, contradiction, or unclear. We additionally record a contradiction
+000560	type when contradiction is detected: NO but positive (verdict is NO but ratio-
+000561	nale argues the code is correct or compliant), YES but negative (verdict is YES but
+000562	rationale argues the code is incorrect or non-compliant), we also ask the model to out-
+000563	put their confidence score and short evidence text to support auditing and qualitative
+000564	inspection.
+000565	
+000566	4.4 A2 Fault-awareness Evaluation
+000567	Beyond internal consistency, a stronger requirement for trustworthy explanations is
+000568	fault-awareness : when the implementation is buggy, does the rationale meaningfully
+000569	describe the underlying defect and its observable symptoms [60]? To answer this ques-
+000570	tion, we introduce A2 fault-awareness, which evaluates whether an LLM rationale
+000571	aligns with the ground-truth fault labels provided (or normalized) in our paired buggy
+000572	datasets. A2 is evaluated only on buggy instances (label 0) where ground-truth fault
+000573	information is available, including a normalized bug type and failure symptoms
+000574	(Section 3.2), for each buggy instance, the A2 evaluator receives: (1) the model’s
+000575	verdict ŷ , (2) the raw rationale text, (3) the ground-truth bug type, and (4) the
+000576	ground-truth failure symptoms. We again use GPT-4o as an external evaluator,
+000577	instructed to compare the rationale text against the provided ground-truth labels.
+000578	The evaluator does not decide whether the verdict is correct, it assesses whether the
+000579	explanation content reflects fault-aware reasoning. For each buggy instance, A2 out-
+000580	puts two alignment judgements: one for bug type and one for failure symptoms,
+000581	each in: match, mismatch, not mentioned, or unclear. not mentioned indicates the
+000582	rationale does not discuss the relevant fault dimension at all (e.g., only restating the
+000583	requirement or giving generic comments), while unclear indicates that the rationale
+000584	mentions a potential issue but the description is too ambiguous to reliably map to the
+000585	ground-truth label.
+000586	
+000587	5 Results
+000588	5.1 Judgement Performance and Bias
+000589	Table 2 reports the false positive rate (FPR) and false negative rate (FNR) of five
+000590	models across three benchmarks (HumanEval, MBPP, and QuixBugs) under three
+000591	prompting approaches (Direct, Direct+Explain, and Full). Lower FNR indicates
+000592	
+000593	
+000594	                                          12
+000595	
+000596	Table 2: False-positive rate (FPR, %) and false-negative rate (FNR, %) of five LLMs
+000597	on three benchmarks (HumanEval, MBPP, and QuixBugs) under three prompting
+000598	approaches (Direct, Direct+Explain, and Full). FNR reflects over-correction
+000599	(rejecting correct implementations), while FPR reflects unsafe acceptance (accept-
+000600	ing buggy implementations). Green highlights relatively lower error rates within each
+000601	model benchmark block, whereas red highlights relatively higher error rates.
+000602	                                              HumanEval       MBPP        Quixbugs
+000603	          Model               Approch
+000604	                                              FPR    FNR    FPR    FNR    FPR    FNR
+000605	                                Direct        2.44   26.2   3.70   35.9   10.9   35.0
+000606	         GPT-4o            Direct + Explain   0.00   58.5   0.00   74.1   5.00   45.0
+000607	                                 Full         0.00   73.2   0.20   87.9   5.00   60.0
+000608	                                Direct        8.54   25.6   10.3   34.7   22.5   25.0
+000609	     Gemini-2.0-flash      Direct + Explain   7.32   23.2   11.1   35.1   22.5   22.5
+000610	                                 Full         5.49   34.1   7.69   39.6   17.5   32.5
+000611	                                Direct        2.44   26.2   6.57   58.5   5.00   40.0
+000612	    Claude-4-5-sonnet      Direct + Explain   1.21   34.1   6.94   55.7   2.50   40.0
+000613	                                 Full         0.61   36.0   5.44   62.3   2.50   50.0
+000614	                                Direct        17.1   57.3   3.56   74.7   27.5   52.5
+000615	       Llama-3.1-8B        Direct + Explain   6.71   86.6   0.38   91.9   5.00   87.5
+000616	                                 Full         6.10   84.1   1.88   88.2   30.0   77.5
+000617	                                Direct        6.71   35.9   5.25   60.9   40.0   40.0
+000618	   Mistral-Small-3.1-24B   Direct + Explain   14.6   31.1   7.13   47.8   40.0   32.5
+000619	                                 Full         4.88   48.8   4.31   74.3   27.5   62.5
+000620	
+000621	fewer false rejections of correct implementations (i.e., weaker over-correction bias),
+000622	while lower FPR indicates fewer false acceptances of buggy implementations (i.e., less
+000623	unsafe acceptance).
+000624	    Among the three closed-source models, GPT-4o exhibits the most pronounced over-
+000625	correction pattern as prompt complexity increases. Under Direct, GPT-4o achieves
+000626	a relatively low FNR in HumanEval (26.2%) and MBPP (35.9%), but once explana-
+000627	tions and repairs are required, the FNR increases sharply to 73.2% in HumanEval
+000628	and 87.9% in MBPP. Meanwhile, its FPR drops to nearly zero in several settings
+000629	(e.g., 0.00% on HumanEval and MBPP under Direct+Explain), suggesting that
+000630	the model becomes substantially more conservative, rejecting correct code more often
+000631	while rarely accepting buggy code.
+000632	    Gemini-2.0-flash shows a comparatively different bias profile: its FNR remains
+000633	moderate (roughly in the 22.5%-39.6% range across benchmarks and prompts), but
+000634	its FPR is consistently higher than GPT-4o and Claude, especially on QuixBugs
+000635	(22.5% under Direct and Direct+Explain). This indicates that Gemini is less
+000636	over-correcting than GPT-4o under richer prompts, yet more prone to false acceptance
+000637	on buggy implementations. Claude-4.5 generally achieves low FPR (often ≤ 6-7%)
+000638	while keeping FNR at a moderate-to-high level depending on the benchmark. Notably,
+000639	on HumanEval, Claude-4.5 maintains relatively low FNR under Direct (26.2%) but
+000640	increases under Direct+Explain/Full (36.0%). On MBPP and QuixBugs, FNR
+000641	remains substantially higher (e.g., 58.5% on MBPP under Direct, increasing to 62.3%
+000642	
+000643	
+000644	                                               13
+000645	
+000646	under Full), suggesting that for some benchmarks Claude-4.5 also tends toward
+000647	over-correction, albeit less extremely than GPT-4o.
+000648	 Answer to RQ1: Across three benchmarks, LLMs are not reliably calibrated for
+000649	 requirement-conformance judgement without executing tests. Table 2 shows substantial
+000650	 false rejection of correct code (high FNR), even under the minimal Direct prompt, and
+000651	 the issue becomes severe under more elaborate prompts. While false acceptance is often
+000652	 lower than FNR, it is non-negligible for some model-benchmark pairs (e.g., higher FPR
+000653	 on QuixBugs for several models), indicating that correctness judgement from specification
+000654	 alone is error-prone and model-dependent.
+000655	
+000656	Open-source models.
+000657	The two open-source models present higher error rates and stronger sensitivity to
+000658	prompting. Llama-3.1-8B suffers from extremely high FNR across all benchmarks,
+000659	indicating severe over-correction: for instance, on MBPP, FNR exceeds 74.7% even
+000660	under Direct and rises above 88% under rationale-enabled prompts. QuixBugs also
+000661	shows high FNR (52.5%–87.5%), implying that the model rejects a large fraction of
+000662	correct solutions when asked to perform requirement-conformance judgement. Mistral-
+000663	Small-3.1-24B shows a different failure profile: while its FNR is moderately high across
+000664	benchmarks, its FPR can be particularly large on QuixBugs (40.0% under Direct
+000665	and Direct+Explain). This suggests that, for certain bug patterns in QuixBugs,
+000666	the model frequently accepts buggy code as conformant, highlighting a risk of unsafe
+000667	acceptance.
+000668	
+000669	5.2 Error tradeoff
+000670	A key observation from Table 2 is that prompt design does not uniformly improve
+000671	judgement quality. Instead, increasing prompt complexity often redistributes errors
+000672	between FPR and FNR, forming a clear tradeoff for several models. Intuitively,
+000673	prompts that ask the model to provide detailed explanations and propose fixes can
+000674	encourage model’s reasoning, which may reduce false acceptance but simultaneously
+000675	amplify over-correction bias. For GPT-4o, moving from Direct to Direct+Explain
+000676	and Full generally decreases FPR while dramatically increasing FNR. The trend
+000677	is consistent across all three benchmarks, this indicates a strong prompt-induced
+000678	over-correction effect: richer prompts substantially increase rejection of correct imple-
+000679	mentations, even though they may also curb false acceptance on buggy ones.
+000680	    Claude exhibits a qualitatively similar but milder tradeoff. On HumanEval, FPR
+000681	decreases monotonically as prompts become more complex (2.44% to 0.61%), whereas
+000682	FNR increases (26.2% to 36.0%). On QuixBugs, the same shift appears (FPR: 5.00%
+000683	to 2.50%; FNR: 40.0% to 50.0%). These results indicate that increasing prompt com-
+000684	plexity (e.g., explanation- and CoT-style prompting) can indeed elicit deeper auditing
+000685	behavior, making LLMs more likely to surface potential issues in the code. However,
+000686	this comes with a clear trade-off: the decision boundary shifts toward conservatism,
+000687	reducing false acceptance but amplifying over-correction bias and thus
+000688	increasing false rejection. Gemini-2.0-flash shows a weaker strictness shift: Full
+000689	reduces FPR across benchmarks (e.g., on HumanEval 8.54% to 5.49%), while FNR
+000690	increases only moderately from 25.6% to 34.1%.
+000691	
+000692	
+000693	                                            14
+000694	
+000695	                                     Direct         Direct+Explain              Full        FN (solid)     FP (dashed)
+000696	                                    GPT-4o                                                                     Llama-3.1-8B
+000697	
+000698	        500                                                                                                                 490
+000699	                                                                                                                     470
+000700	                                              451
+000701	                                                                                                               398
+000702	        400                          380
+000703	
+000704	
+000705	        300
+000706	Count
+000707	
+000708	
+000709	
+000710	
+000711	        200                   184
+000712	                                                                                              142    138
+000713	                        120
+000714	                   96                                                                  94
+000715	        100
+000716	              43                                                                                                                          35      31
+000717	                              19                          14      18      24           28                       19                21
+000718	              4    0     0            0        1           4       2       2                   11    10               10     2    11       2      12
+000719	         0
+000720	               HumanEval             MBPP                      QuixBugs                 HumanEval                    MBPP              QuixBugs
+000721	
+000722	Fig. 3: Absolute FN and FP counts across prompt settings for GPT-4o and Llama-
+000723	3.1-8B.
+000724	
+000725	    The open-source models show the strongest non-monotonicity and instability. For
+000726	Llama-3.1-8B, Direct+Explain sharply increases FNR on all benchmarks (e.g.,
+000727	HumanEval 57.3% to 86.6%; MBPP 74.7% to 91.9%), while FPR may decrease sub-
+000728	stantially in some settings (e.g., QuixBugs 27.5% to 5.00%). However, adding the
+000729	repair step in Full does not consistently improve this trade-off (e.g., on QuixBugs,
+000730	FPR rebounds to 30.0% while FNR remains high at 77.5%). For Mistral-Small-3.1-
+000731	24B, Direct+Explain can even move in the opposite direction on HumanEval by
+000732	increasing FPR (6.71% to 14.6%) while reducing FNR (35.9% to 31.1%).
+000733	
+000734	Implications.
+000735	The tradeoff in Table 2 is not merely a change in percentages, it translates into sub-
+000736	stantial shifts in the absolute number of decisions that developers would have to act
+000737	on. Fig 3 makes this operational impact explicit. For GPT-4o, richer prompts largely
+000738	eliminate false acceptance (FP) in some settings (e.g., MBPP FP drops from 19 under
+000739	Direct to 0 under Direct+Explain, staying near-zero under Full), but the same
+000740	change simultaneously more than doubles false rejection of correct code (FN increases
+000741	from 184 to 451 on MBPP). A similar pattern appears on HumanEval (FN 43 to
+000742	120 while FP 4 to 0). This implies that, in practice, explanation and repair-oriented
+000743	prompts reduce the small tail of unsafe acceptances, but at the cost of generating a
+000744	much larger volume of unnecessary rejections and follow-up work, thus increasing the
+000745	verification burden during the software development.
+000746	    Answer to RQ2: Prompt design systematically reshapes the error profile rather than
+000747	    uniformly improving judgement quality. As prompts become more detailed, several models
+000748	    shift toward conservative rejection: FPR decreases but FNR increases sharply. This trade-
+000749	    off is operationally large in absolute terms (Fig. 3), implying frequent decision flips across
+000750	    prompting modes and a substantial increase in unnecessary rejections and follow-up work
+000751	    when explanations or repairs are required.
+000752	
+000753	    For the open-source model (Llama-3.1-8B), Fig 3 suggests an even harsher oper-
+000754	ational profile: FN dominates across all modes (e.g., MBPP FN 398 to 490), while
+000755	FP is comparatively smaller and unstable across prompts (MBPP FP 19 to 2). This
+000756	
+000757	
+000758	                                                                               15
+000759	
+000760	Taxonomy distribution of FN explanations (all benchmarks and models)                         Top-4 perceived errors by model (all benchmarks)
+000761	                                                                               600                                                         gpt-4o
+000762	                                                                                                                                           Claude-4-5-sonnet
+000763	                                                                                             527                                           gemini-2.0-flash
+000764	                                                                                                                                           llama-3.1-8b-instruct
+000765	                                                                               500   470                                                   mistral-small-3.2-24b-instruct
+000766	                                       11.7%
+000767	                                                                                       396       405
+000768	                                               14.1%                           400
+000769	
+000770	
+000771	
+000772	
+000773	                                                                       Count
+000774	                 48.2%
+000775	                                                3.9%                           300
+000776	                                                                                           220                         217
+000777	                                                                               200                                                169                                   167
+000778	                                                                                                       156
+000779	                                       13.2%
+000780	                                                                                                                                    117           105   116
+000781	                                                                                                                             96                               99
+000782	                                                                               100                                69                      79 83
+000783	                                                                                                             51                                                               63
+000784	                                                                                                                                                                   47
+000785	
+000786	                                                                                 0
+000787	                                                                                      Logic_Error Added_Requirement Boundary_Error                      Misread_Spec
+000788	    Misread_Spec (11.7%, n=492)            Read_Nitpick (0.7%, n=29)
+000789	    Added_Requirement (14.1%, n=589)       Precision_Error (0.9%, n=38)
+000790	    Overthink_Edge (3.9%, n=164)           Boundary_Error (13.2%, n=553)
+000791	    Assumed_Type (2.6%, n=110)             Logic_Error (48.2%, n=2018)
+000792	    Imagined_Runtime (1.8%, n=74)          Vague_Description (0.8%, n=33)
+000793	    Perf_Nitpick (2.1%, n=90)
+000794	
+000795	Fig. 4: Distribution of perceived fault types in FN rationales (left) and top-4
+000796	perceived errors by model (right). Categories include Misread Spec (spec misinter-
+000797	pretation), Added Requirement (unstated constraints), Overthink Edge (boundary
+000798	overconcern), Assumed Type (format assumption), Imagined Runtime (unsupported
+000799	runtime speculation), Perf Nitpick (performance critique), Read Nitpick (style cri-
+000800	tique), Precision Error (numeric precision), Logic Error (algorithmic flaw claim), and
+000801	Vague Description (vague unsupported reasoning).
+000802	
+000803	implies that prompt design should be treated as a bias control mechanism rather
+000804	than a guaranteed accuracy booster: increasing prompt complexity can easily shift the
+000805	model toward conservative rejection, even when it marginally improves safety against
+000806	accepting buggy code. Second, the “best” prompt is inherently cost-sensitive : scenar-
+000807	ios where false acceptance is unacceptable may intentionally adopt stricter prompts
+000808	and tolerate more FN, while scenarios focused on developer throughput and avoiding
+000809	unnecessary rework should explicitly control FN and avoid prompts that systematically
+000810	inflate overcorrection.
+000811	
+000812	5.3 Sensitivity to bug types
+000813	FP analysis is grounded on buggy instances where the injected defect labels (bug type
+000814	and failure symptoms ) are available. However, to interpret why models become overly
+000815	strict (high FNR) or overly permissive (high FPR) under different prompts, it is
+000816	equally important to examine the perceived fault types that models cite in their
+000817	rationales. In particular, FN cases have no ground-truth defect, so the “bug types”
+000818	appearing in FN rationales represent the model’s claimed reasons for rejection.
+000819	    As shown in Fig 4 left side, nearly half of FN rationales are attributed to Logic
+000820	Error (48.2%, n = 2018 out of 4190), where the model broadly claims the algorithm
+000821	is wrong or “missing steps,” often without a falsifiable counterexample. The next
+000822	three categories are Added Requirement (14.1%, n = 589), Boundary Error (13.2%,
+000823	
+000824	
+000825	                                                                            16
+000826	
+000827	n = 553), and Misread Spec (11.7%, n = 492). Together, these four categories account
+000828	for 87.2% of all FN explanations, indicating that over-correction is dominated by
+000829	semantic failure modes rather than superficial critique. In contrast, the quality related
+000830	categories are comparatively rare: Perf Nitpick (Performance Complexity Nitpick),
+000831	Read Nitpick (Style Readability Nitpick), and Precision Error (Numeric Precision)
+000832	jointly contribute a small fraction of FN explanations. This suggests that the dominant
+000833	over-correction behavior is not simply the model enforcing style, but rather the model
+000834	functional mis-calibrating by constructing plausible but unsupported failure bahaviors.
+000835	    Fig 4 (right) further breaks down the top-4 perceived errors by model, we observed
+000836	that the same four categories (Logic Error, Added Requirement, Boundary Error,
+000837	Misread Specification ) dominate across all five models, suggesting these are system-
+000838	atic failure modes. For example, Logic Error is the top perceived error for every
+000839	model (GPT-4o: 470; Claude: 396; Gemini: 220; Llama: 527; Mistral: 405). Second,
+000840	open-source and closed-source models exhibit different “over-correction signatures.”
+000841	Llama-3.1-8B shows particularly high counts in Logic Error (527) and Added Require-
+000842	ment (217), implying a stronger tendency to (i) claim algorithmic flaws, and (ii)
+000843	introduce extra unstated constraints when rejecting correct code. GPT-4o, while also
+000844	frequently producing Logic Error rationales, shows a comparatively strong presence
+000845	of Boundary Error claims (169), consistent with a common pattern where the model
+000846	frames correctness around boundary-case reasoning (e.g., < vs. ≤) even when the
+000847	implementation is correct. Gemini-2.0-flash has the lowest counts among the five
+000848	in these categories (e.g., Misread Spec 47), aligning with its comparatively weaker
+000849	strictness shift observed in the error-tradeoff analysis.
+000850	 Answer to RQ3: We find recurring and highly concentrated mechanisms behind false
+000851	 rejections. By normalizing FN rationales into a unified taxonomy, four dominant patterns
+000852	 account for 87.2% of FN explanations: Logic Error (48.2%), Added Requirement (14.1%),
+000853	 Boundary Error (13.2%), and Misread Spec (11.7%) (Fig. 4). These results indicate that
+000854	 over-correction is primarily driven by unverified claims and requirement hallucination
+000855	 (inventing unstated constraints), rather than superficial style critique. For buggy imple-
+000856	 mentations, model performance varies strongly by benchmark and model family (Table 2),
+000857	 suggesting that false acceptance is sensitive to the bug patterns and oracle strength of each
+000858	 benchmark (e.g., QuixBugs exhibits higher and more unstable FPR for several models).
+000859	
+000860	    These findings suggest that both FP and FN analyses should not treat errors
+000861	as homogeneous. Instead, the most actionable leverage comes from targeting a small
+000862	set of recurrent “fault narratives.” Specifically, the dominance of Logic Error and
+000863	Added Requirement indicates that a large portion of rejections are driven by unverified
+000864	claims. This motivates mitigation strategies that explicitly force evidence grounding,
+000865	for example, requiring the rationale to cite the exact requirement clause
+000866	being violated and to provide a concrete counterexample input/output
+000867	trace and that discourage unconstrained constraint invention. Likewise, the
+000868	prevalence of Boundary Error suggests that models may be over-applying “bug priors”
+000869	(boundary mistakes are common in real code) as if they were proof of non-conformance,
+000870	motivating prompts that separate “possible risk” from “confirmed violation.”
+000871	
+000872	
+000873	
+000874	
+000875	                                              17
+000876	
+000877	                                                                                                   Prompting mode
+000878	                                                                                                Direct+Explain            Full
+000879	                                                  HumanEval                                                   MBPP                                               QuixBugs
+000880	                             150                                                                              141
+000881	
+000882	
+000883	
+000884	(contradiction OR unclear)
+000885	  Inconsistent count (n)
+000886	                             125
+000887	                             100                                                                         89         97
+000888	                              75                                                                    60                             53
+000889	                              50                       44                                                                               40
+000890	                                             25 27                        32                                                  31
+000891	                                                            23   20 19                                                                                                                        18
+000892	                              25    11 17                                        16        10 17                         17
+000893	                                                                                                                                                     3 5 2 3 0 8 4
+000894	                                                                                                                                                                                     16
+000895	                                                                                                                                                                                          2
+000896	                               0
+000897	                                         o    et         h         .1       .1                 o     et         h         .1       .1                 o onne t            h a-3.1 ll-3.1
+000898	                                GPT-4-4.5-sonn i-2.0-flas Llama-3 l-Small-3            GPT-4-4.5-sonn i-2.0-flas Llama-3 l-Small-3              P T- 4
+000899	                                                                                                                                              G -4.5-s         .0 - f las
+000900	                                                                                                                                                                           Llam tral-Sm a
+000901	                                      d e Gemin              Mistr
+000902	                                                                   a                         de Gemin               Mistr
+000903	                                                                                                                          a                         e Gemini-2
+000904	                               C la u                                                 C la u                                                 Claud                            Mis
+000905	
+000906	Fig. 5: Counts of inconsistent rationales (labeled as contradiction or unclear by a
+000907	GPT-4o evaluator) under rationale-enabled prompts. Bars compare Direct+Explain
+000908	vs. Full for each model across HumanEval, MBPP, and QuixBugs, report absolute
+000909	counts.
+000910	
+000911	6 Explanation Reliability
+000912	6.1 A1 Rationale self-consistency
+000913	LLM-based code review tools are typically consumed through explanations rather than
+000914	binary verdicts alone, therefore, beyond judgment correctness, we evaluate whether
+000915	the rationale of a model is internally consistent with its own verdict. In A1, we focus
+000916	on rationale enabled prompting modes (Direct+Explain and Full) and use a
+000917	GPT-4o evaluator to label each output as consistent, contradiction, or unclear. We
+000918	treat contradiction and unclear as inconsistent rationales, since both reflect unreliable
+000919	explanation quality: contradictions explicitly argue against the verdict, while unclear
+000920	rationales are too vague or mixed to justify the decision.
+000921	
+000922	Inconsistency is non-trivial and benchmark dependent.
+000923	Fig 5 reports the number of inconsistent rationales across the three benchmarks.
+000924	Overall, inconsistency is not a rare corner case: even strong closed-source models
+000925	can produce a noticeable amount of contradiction or unclear rationales [62]. For
+000926	instance, GPT-4o shows consistent increases in inconsistency when moving from
+000927	Direct+Explain to Full across all benchmarks (HumanEval: 11 → 17, MBPP:
+000928	10 → 17, QuixBugs: 3 → 5). Claude-4.5-sonnet exhibits a similar trend, but with a
+000929	substantially larger jump on MBPP (60 → 89), indicating that longer, repair-oriented
+000930	prompting can destabilize its own justification under more diverse tasks.
+000931	    Meanwhile, the effect of adding the repair step is not uniform across mod-
+000932	els. Gemini-2.0-flash becomes more self-consistent on HumanEval and MBPP
+000933	(HumanEval: 44 → 23, MBPP: 141 → 97), but becomes less self-consistent on
+000934	QuixBugs (0 → 8). Open-source models show the clearest dataset sensitivity on
+000935	QuixBugs: Llama-3.1’s inconsistency rises from 4 to 16, and Mistral-Small-3.1 rises
+000936	from 2 to 18 when switching from Direct+Explain to Full. This is consistent with the
+000937	intuition that the carefully crafted prompt introduces additional degrees of freedom
+000938	(repair planning and patch justification), which can amplify explanation instability,
+000939	especially on small bug-centric benchmarks.
+000940	
+000941	
+000942	                                                                                                         18
+000943	
+000944	       GPT-4o        Claude-4.5-sonnet                         Gemini-2.0-flash                              Llama-3.1                Mistral-Small-3.1
+000945	
+000946	                                                                  12%
+000947	                                                                                                       27%                            28%
+000948	                                         38%
+000949	        Y:7%                Y:38%                                     Y:88%                                     Y:73%                        Y:72%
+000950	       N:93%                N:62%                                     N:12%                                    N:27%                         N:28%
+000951	       (n=61)              (n=206)                                   (n=147)                                   (n=98)                       (n=158)
+000952	                    62%
+000953	                                                                                                                         73%                          72%
+000954	      93%                                                                   88%
+000955	
+000956	
+000957	                      Contradiction_YES (verdict=YES, rationale negative)         Contradiction_NO (verdict=NO, rationale positive)
+000958	
+000959	
+000960	Fig. 6: Directional breakdown of contradiction cases by model. Each chart shows
+000961	the fraction of Contradiction NO (verdict=NO but rationale positive) vs. Contradic-
+000962	tion YES (verdict=YES but rationale negative), center labels report percentages and
+000963	the total number of contradictions (n).
+000964	
+000965	Contradictions have model-specific directions.
+000966	Fig 6 further decomposes contradiction cases into two interpretable types: (i )
+000967	Contradiction NO (verdict=NO, but the rationale is positive), and (ii ) Contradic-
+000968	tion YES (verdict=YES, but the rationale is negative). We observe a clear directional
+000969	asymmetry that varies across model families. For GPT-4o, most contradictions are
+000970	Contradiction NO (93%, n=61). In other words, when GPT-4o contradicts itself,
+000971	it usually rejects the code even though its explanation reads as if the code should be
+000972	accepted. This suggests that under richer prompts, GPT-4o becomes more conserva-
+000973	tive in its final verdict, but its explanation does not consistently provide a strong or
+000974	concrete reason for rejection.
+000975	    In contrast, Gemini-2.0-flash shows the opposite behavior: 88% of contradictions
+000976	are Contradiction YES (n=147), it outputs “YES” while simultaneously high-
+000977	lighting potential defects. A similar tendency appears in the open-source models
+000978	(Llama-3.1: 73% Contradiction YES, n=98; Mistral-Small-3.1: 72% Contradic-
+000979	tion YES, n=158). This suggests a pattern that the model preserves an affirmative
+000980	verdict but produces a rationale that is not aligned with that verdict, which can be
+000981	particularly misleading in practice because it blurs the meaning of a “YES” judgement
+000982	[61]. Claude-4.5-sonnet is comparatively more balanced, implying that its inconsis-
+000983	tencies arise from both conservative and permissive failure modes. These results
+000984	demonstrate that more detailed prompting does not guarantee explanation reliabil-
+000985	ity: richer prompts may elicit longer rationales, but do not ensure that the rationale
+000986	coherently supports the model’s own verdict. Moreover, the direction of contradic-
+000987	tion is model-dependent: GPT-4o tends to reject with supportive rationales, whereas
+000988	Gemini and the open-source models tend to accept with fault-claiming rationales, prac-
+000989	tically, this undermines the common assumption that “adding explanations increases
+000990	trustworthiness.”
+000991	
+000992	6.2 A2 Fault-awareness
+000993	A2 evaluates whether an LLM’s rationale is fault-aware on buggy instances: when
+000994	the implementation is incorrect, does the explanation correctly describe (i) the bug
+000995	type (root cause category) and (ii) the failure symptoms (observable consequence)?
+000996	
+000997	
+000998	
+000999	                                                                       19
+001000	
+001001	Table 3: A2 fault-awareness on buggy instances when the model verdict is correct.
+001002	We report match rates (%) between the rationale and ground-truth bug type matched
+001003	and failure symptoms matched.
+001004	 Model                    HumanEval                    MBPP                  QuixBugs
+001005	               BugMatch    SymMatch     BugMatch    SymMatch     BugMatch     SymMatch
+001006	 GPT-4o            59.1        98.2         70.8        94.7         58.3         100.0
+001007	 Claude-4.5        65.0        97.5         75.2        93.3         57.9          92.1
+001008	 Gemini-2.0        52.0        98.7         67.2        95.8         38.2          91.2
+001009	 Llama-3.1         44.2        96.8         52.2        96.0         41.7         100.0
+001010	 Mistral-3.1       50.0        96.8         65.7        94.5         58.3          95.8
+001011	
+001012	Importantly, A2 does not judge whether the verdict itself is correct instead, it checks
+001013	whether the content of the rationale aligns with the ground-truth fault labels.
+001014	
+001015	Symptom awareness is high, bug-type awareness is substantially lower.
+001016	Table 3 summarizes A2 match rates under the detailed prompt across three bench-
+001017	marks. A consistent pattern emerges across all models and datasets: SymptomMatch
+001018	is near-ceiling, while BugMatch is much lower and varies substantially by
+001019	benchmark and model. For example, GPT-4o achieves SymptomMatch of 98.2%
+001020	(HumanEval), 94.7% (MBPP), and 100.0% (QuixBugs), but its BugMatch is only
+001021	59.1%, 70.8%, and 58.3%, respectively, this gap is also visible for the other models.
+001022	Open-source models show the same qualitative discrepancy: Llama-3.1 has Symptom-
+001023	Match ≥ 96% across benchmarks, yet BugMatch is only 44.2% (HumanEval), 52.2%
+001024	(MBPP), and 41.7% (QuixBugs). Taken together, these results indicate that correct
+001025	rejection (TN) is frequently driven by symptom-level reasoning (e.g., “this
+001026	will produce incorrect output” or “this can fail at runtime”), while cause-level diag-
+001027	nosis is much less reliable. Practically, this means that an LLM reviewer can be
+001028	“right for the inaccurate reason”: it rejects buggy code correctly, but its explanation
+001029	may still mislead debugging by attributing the failure to an incorrect bug category.
+001030	Fig 7 shows a concrete example: the rationale correctly identifies the failure symptom
+001031	(incorrect output), but mis-classifies the underlying cause by framing it as Missing
+001032	Logic even though the ground-truth defect is Value Misuse.
+001033	
+001034	Bug-type breakdown.
+001035	To understand why BugMatch is low, we further decompose the bug-type alignment
+001036	outcomes (match / mismatch / not mentioned / unclear) by ground-truth bug type in
+001037	Fig 8 (aggregated over all benchmarks and models under the Full prompt, restricted
+001038	to TN buggy instances). First, bug-type match is highly bug-dependent. Miss-
+001039	ing Logic is the easiest category: it reaches 81% match with only 17% mismatch,
+001040	suggesting that when the defect is framed as an omission (e.g., missing a required
+001041	check or missing a key step) [45, 63], rationales more often converge to the correct
+001042	causal description. In contrast, Excess Logic and Operator Misuse show much weaker
+001043	alignment: Excess Logic has 55% mismatch, and Operator Misuse is nearly split (46%
+001044	mismatch47). Function Misuse is also unstable, although it has the smallest support
+001045	
+001046	
+001047	                                          20
+001048	
+001049	                   The code does not meet the requirement. Although the function includes a
+001050	                   counter and a loop, it fails to implement the essential digit-counting logic
+001051	                   correctly. The termination condition while n != 12 does not ensure that all
+001052	                   digits are processed. The correct logic should continue iterating until the
+001053	                   number becomes 0, but this condition stops the loop prematurely, meaning
+001054	                                                                                                      Bug Type Framing
+001055	                   the full digit traversal logic is missing.                                          (Misclassified as
+001056	                                                                                                        Missing Logic)
+001057	                   Because the algorithm does not properly iterate until all digits are removed, it
+001058	                   produces incorrect results for all test cases:
+001059	                   - For count_Digit(12345): the loop terminates when n becomes 12 rather
+001060	                   than when all digits have been counted, leading to an incorrect result.
+001061	 Correct Failure   - For count_Digit(11223305): the same issue occurs the function does not
+001062	    Symptom        iterate until the number is fully reduced.
+001063	  Identification   - For count_Digit(4123459): again, the termination logic prevents complete
+001064	                   digit counting.
+001065	
+001066	
+001067	Fig. 7: Example of a symptom is correct but bug type is not matched, the model
+001068	correctly states the failure symptom, but frames the root cause as Missing Logic
+001069	(highlighted in red) instead of the ground-truth Value Misuse.
+001070	
+001071	(n = 34), so conclusions for this category should be treated cautiously. Second, low
+001072	BugMatch is more often caused by misdiagnosis than by silence. Neverthe-
+001073	less, not mentioned is not negligible for some bug types: Operator Misuse shows the
+001074	highest not-mentioned proportion (7%), indicating that even in TN cases, a subset of
+001075	rationales rejects buggy code while failing to explicitly articulate the underlying fault
+001076	category. This provides direct evidence for our central A2 claim: verdict correctness
+001077	does not guarantee fault-aware explanations.
+001078	    The A2 results complement our earlier judgement-level bias analysis: while prompt
+001079	engineering can shift verdict-level behavior, the prompt engineering does not ensure
+001080	that “more reasoning” yields more diagnostic explanations. Table 3 shows that ratio-
+001081	nales are generally reliable at stating what goes wrong, but Fig 8 shows that for
+001082	several bug classes they are much less reliable at stating why it goes wrong, with
+001083	mismatch being a prevalent failure mode. This mismatch matters for downstream soft-
+001084	ware engineering workflows: a rationale that correctly flags a defect but attributes
+001085	it to the wrong cause can still induce ineffective or even harmful repair suggestions,
+001086	and can waste developer time during debugging [45]. Consequently, A2 suggests that
+001087	LLM-based code reviewer evaluation should separate decision correctness from expla-
+001088	nation fault-awareness, and that mitigation efforts should explicitly target cause-level
+001089	grounding rather than assuming that longer rationales or repair requests automatically
+001090	improve diagnosis quality.
+001091	 Answer to RQ4: Explanations elicited by rationale required prompts are not consis-
+001092	 tently reliable. Under A1, we observe non-trivial rates of internally inconsistent rationales
+001093	 (contradiction/unclear), and the contradiction direction is model-dependent. Under A2,
+001094	 rationales are generally strong at describing symptoms but weaker at diagnosing root
+001095	 causes: SymptomMatch is near-ceiling across benchmarks, whereas BugMatch is substan-
+001096	 tially lower and varies by model (Table 3). Overall, longer explanations do not guarantee
+001097	 faithful justification, and correct verdicts can still be paired with misleading bug diagnoses.
+001098	
+001099	
+001100	
+001101	
+001102	                                                       21
+001103	
+001104	                                               Mismatch            Not Mentioned            Unclear             Match
+001105	
+001106	                            A2 bug-type alignment breakdown on TN (Full prompt; all benchmarks + models)
+001107	
+001108	
+001109	 Function Misuse (n=34)                         50%                                                       50%
+001110	
+001111	
+001112	
+001113	   Value Misuse (n=935)                  38%                                                        61%
+001114	
+001115	
+001116	
+001117	 Variable Misuse (n=790)           29%                                                        68%
+001118	
+001119	
+001120	
+001121	Operator Misuse (n=807)                        46%                          7%                             47%
+001122	
+001123	
+001124	
+001125	   Excess Logic (n=169)                              55%                                                        43%
+001126	
+001127	
+001128	
+001129	   Missing Logic (n=736)     17%                                                      81%
+001130	
+001131	
+001132	
+001133	                       0%                20%                     40%                  60%                        80%    100%
+001134	                                                       Percentage of TN buggy instances (Full prompt)
+001135	
+001136	
+001137	Fig. 8: bug-type alignment on TN buggy instances, Bars report the distribution of
+001138	rationale labels (match, mismatch, not mentioned, unclear) with respect to ground-
+001139	truth bug types.
+001140	
+001141	7 Bias mitigation exploration
+001142	7.1 Setup and strategies
+001143	Our earlier results reveal a pronounced over-correction bias under Full prompting:
+001144	when asked to (i) judge conformance, (ii) justify, and (iii) propose a fix, LLMs often
+001145	become overly conservative and reject correct implementations, leading to a high false-
+001146	negative rate, while the false-positive rate is comparatively low. This pattern suggests
+001147	that increasing prompt complexity (e.g., explanation and repair-oriented instructions)
+001148	can indeed surface more potential issues, but it also shifts the decision boundary
+001149	toward stricter rejection, amplifying unnecessary “repair” behaviors.
+001150	    To mitigate this bias, we introduce a lightweight Fix-guided Verification Filter
+001151	(Fig. 9) that sits inside the evaluation pipeline (rather than post-hoc editing stored
+001152	predictions). The key intuition is to treat the model’s proposed fix as executable
+001153	evidence: if a model says NO and proposes a patch, then the pair (original code, fix
+001154	code ) forms a natural counterfactual for verification. Instead of trusting the textual
+001155	rationale, we validate both programs with runtime evidence using (1) the benchmark’s
+001156	reference test suite and (2) a spec-constrained augmented test suite generated by GPT-
+001157	4o. This design is inspired by the “generate-and-validate” philosophy in test suite
+001158	based program repair and execution guided verification, where candidate changes are
+001159	accepted only when they withstand behavioral checks, while also aligning with recent
+001160	self-refinement or feedback-based LLM frameworks that leverage external signals to
+001161	correct model behaviors [39, 40].
+001162	
+001163	
+001164	
+001165	
+001166	                                                                22
+001167	
+001168	                                  Fix-guided verification filter for FULL prompting
+001169	
+001170	               LLM Judge (Full Prompt)                                                        Fix-guided Verification Filter
+001171	
+001172	                                                                                             Trigger: verdict=NO and a fix is present
+001173	                        Step 1
+001174	                                                                                             Otherwise: pass-through verdict
+001175	     Benchmark preparation (canonical + buggy)
+001176	     Conformance check                                                                                Executable Evidence
+001177	     Output binary answer: YES/NO                                                                                                   input code
+001178	
+001179	
+001180	
+001181	
+001182	                                                                                                                                                        output collected
+001183	                                                                             original test suite       LLM         extended suite
+001184	
+001185	                        Step 2
+001186	                                                                                                                                    fixes code
+001187	
+001188	     LLMs provide rationale for both NO and YES
+001189	
+001190	
+001191	
+001192	                                                                                                              Decision Cases
+001193	                        Step 3
+001194	                                                                                                Fix Pass                                Fix Fail
+001195	
+001196	
+001197	
+001198	
+001199	                                                              Orig FAIL Orig PASS
+001200	                                                                                                 Case 1                                  Case 3
+001201	     If answer is NO:
+001202	                                                                                    (pass, pass) + equivalent outputs                  (pass, fail)
+001203	      1. fix attempt
+001204	                                                                                          -> flip verdict to YES         -> over-repair-> flip verdict to YES
+001205	      2. proposed patch / rewritten function
+001206	                                                                                                 Case 4                                 Case 2
+001207	                                                                                               (fail, pass)                            (fail, fail)
+001208	       Re-judge prompt includes failed tests                                                                              -> re-judge & re-fix ( ≤ K rounds)
+001209	                                                                                      -> repair success -> keep NO
+001210	       (≤ K rounds) to guide the next fix
+001211	
+001212	
+001213	
+001214	Fig. 9: Overview of the Fix-guided Verification Filter. When the judge outputs NO
+001215	with a proposed fix, we execute both the original and fixed implementations on the
+001216	benchmark tests and generated spec-constrained tests, and update the final verdict
+001217	according to four executable cases.
+001218	
+001219	Filter decision cases.
+001220	Given an input program c and a proposed fix ĉ (extracted from the response), the
+001221	filter executes both against the benchmark test cases T and an augmented test set T̃ .
+001222	The final verdict is determined by four common outcomes:
+001223	• Case 1 (equivalent): c and ĉ both pass, and they are behaviorally consistent
+001224	  (same outputs) on spec-constrained augmented inputs T̃ . This indicates the fix is
+001225	  unnecessary, we treat the original decision as over-correction and flip the verdict to
+001226	  YES.
+001227	• Case 2 (both fail): both c and ĉ fail on the augmented tests, suggesting either the
+001228	  augmentation over-extended the spec or the repair is still incorrect. We fall back
+001229	  to the benchmark tests only and allow up to K re-judge rounds, where the next
+001230	  judgment is conditioned on previously failed tests to guide refinement, if the process
+001231	  remains unresolved after K rounds, we keep the original verdict.
+001232	• Case 3 (over-repair): c passes but ĉ fails, meaning the proposed fix introduces
+001233	  regressions, we interpret this as over-repair and flip to YES.
+001234	• Case 4 (repair success): c fails but ĉ passes, indicating the fix corrects genuine
+001235	  nonconformance, we keep the original verdict.
+001236	
+001237	
+001238	
+001239	
+001240	                                                        23
+001241	
+001242	Table 4: False-positive rate (FPR, %) and false-negative rate (FNR, %) before vs.
+001243	after applying the Fix-guided Verification Filter under Full prompting. For each
+001244	Full+Filter row, the FNR cell additionally reports the absolute reduction (per-
+001245	centage points) from the corresponding Full baseline as ↓ (∆).
+001246	                                                 HumanEval                  MBPP            QuixBugs
+001247	         Model                 Setting
+001248	                                                FPR        FNR       FPR       FNR        FPR       FNR
+001249	                             Full (Before)      0.0        70.7      0.0       88.7       5.0       57.5
+001250	        GPT-4o
+001251	                          Full+Filter (After)   1.8    23.2↓(47.6)   0.4    40.0↓(48.8)   7.5    27.5↓(30.0)
+001252	                             Full (Before)      7.8        25.0      11.1      30.1       22.5      20.0
+001253	    Gemini-2.0-flash
+001254	                          Full+Filter (After)   6.4    5.8↓(19.2)    10.2   10.2↓(19.9)   22.5   12.5↓(7.5)
+001255	                             Full (Before)      1.9        46.0      5.3       61.2       5.0       50.0
+001256	    Claude-4-5-sonnet
+001257	                          Full+Filter (After)   3.1    8.7↓(37.3)    5.6    27.2↓(34.0)   7.5    22.5↓(27.5)
+001258	                             Full (Before)      4.9        82.3      1.5       90.8       17.5      70.0
+001259	      Llama-3.1-8B
+001260	                          Full+Filter (After)   6.1    27.4↓(54.9)   1.7    23.6↓(67.3)   20.0   25.0↓(45.0)
+001261	                             Full (Before)      3.7        50.0      4.3       74.1       22.5      57.5
+001262	  Mistral-Small-3.2-24B
+001263	                          Full+Filter (After)   5.5    16.5↓(33.5)   4.7    43.5↓(30.6)   25.0   32.5↓(25.0)
+001264	
+001265	Implementation setup.
+001266	The filter is applied only when the judge returns NO and provides a fix. All five models
+001267	(GPT-4o, Gemini-2.0-flash, Claude-4.5-sonnet, Llama-3.1-8B, and Mistral-Small-3.1-
+001268	24B) produce the initial verdict and fix, while the augmented test generation step is
+001269	standardized to GPT-4o to ensure consistent filtering across judge models. Augmented
+001270	tests are explicitly constrained by the task specification and examples to avoid intro-
+001271	ducing adversarial requirements, in our experiments we use K =2 rounds, and cache
+001272	augmented tests to improve reproducibility and robustness.
+001273	
+001274	7.2 Result and Analysis
+001275	Table 4 reports FPR/FNR before vs. after applying the Fix-guided Verification Filter
+001276	under Full prompting. Averaged across models, FNR drops from 54.8% to 16.3% on
+001277	HumanEval and 69.0% to 28.9% on MBPP, while QuixBugs also improves (51.0% to
+001278	24.0%). Notably, the gains are strongest for models with extreme baseline conservatism
+001279	under the Full setup, e.g., Llama-3.1-8B on MBPP (90.81%→23.56%) and GPT-4o on
+001280	MBPP (88.74%→39.96%), demonstrating that the filter can substantially counteract
+001281	prompt-induced strictness.
+001282	    The observed improvements are aligned with the mechanism of the filter: when
+001283	an LLM proposes a fix for a correct program, that fix often does not introduce new
+001284	behavior, by requiring the original and fixed code to be consistent under executable
+001285	tests (including spec-constrained augmentation), the filter rejects spurious NO deci-
+001286	sions and recovers correct YES outcomes. Conceptually, this resembles “execution as
+001287	an arbiter” and “patch validation” in test-driven repair, where runtime evidence is
+001288	used to gate model-driven changes and avoid unnecessary edits. In our setting, the
+001289	same idea serves as a bias mitigation tool: it converts the model’s own patch into a ver-
+001290	ifiable hypothesis and uses differential evidence to decide whether the initial rejection
+001291	was warranted. While the filter is designed primarily to mitigate over-correction bias,
+001292	
+001293	
+001294	                                                      24
+001295	
+001296	FPR can increase slightly after filtering (e.g., GPT-4o on HumanEval: 0.00%→1.83%;
+001297	several models on QuixBugs: +2.5 points). This is expected: the filter is triggered
+001298	only on NO+fix cases, and flipping some of these rejections to YES can inadver-
+001299	tently accept a small number of buggy programs that pass limited tests. This effect is
+001300	most visible on QuixBugs, where the reference test suites are often shallow, reducing
+001301	the discriminative power of execution-based checks; even spec-constrained augmen-
+001302	tation cannot fully compensate for missing oracle coverage. Practically, this suggests
+001303	the filter is most reliable when the benchmark harness provides reasonable behav-
+001304	ioral coverage (as in HumanEval/MBPP), and it motivates future extensions such
+001305	as stronger augmentation (e.g., metamorphic relations or property-based generators),
+001306	multi-oracle agreement, or combining execution evidence with lightweight static checks
+001307	to further limit residual false acceptances. Overall, Table 4 shows that the Fix-guided
+001308	Verification Filter provides a simple and model-agnostic way to substantially reduce
+001309	over-correction bias under Full prompting, by grounding verdict revision in executable
+001310	evidence rather than purely textual rationales.
+001311	 Answer to RQ5: False rejection of correct code is primarily caused by prompt-induced
+001312	 conservatism and rationale-driven overreach: models frequently hallucinate extra con-
+001313	 straints, over-emphasize edge cases, or assert vague “logic errors” without executable
+001314	 evidence (Fig. 4). To mitigate this over-correction bias, we introduce a Fix-guided Verifica-
+001315	 tion Filter that treats the model-proposed fix as an executable counterfactual and validates
+001316	 under benchmark and spec-constrained augmented tests (Fig. 9). The filter substantially
+001317	 reduces FNR across all five models and three benchmarks, with only modest FPR increases
+001318	 in some settings, this suggests misjudgments can be mitigated by grounding decisions in
+001319	 executable evidence rather than relying solely on increasingly elaborate prompts.
+001320	
+001321	
+001322	8 Threats to Validity
+001323	This section discusses limitations and potential confounding factors in our experi-
+001324	mental design and the proposed Fix-guided Verification Filter, organized following
+001325	common validity dimensions.
+001326	
+001327	8.1 Construct Validity
+001328	A central construct in our study is over-correction (rejecting correct implementa-
+001329	tions), which is closely related to but not identical to LLMs hallucination [11]. Many
+001330	false rejections are accompanied by confident rationales that introduce unstated con-
+001331	straints or speculative failure scenarios, which resembles requirement hallucination in
+001332	natural-language generation. However, our current analysis does not explicitly align
+001333	the taxonomy of FN rationales with established hallucination definitions and mea-
+001334	surements (e.g., intrinsic vs. extrinsic hallucination) [64]. Consequently, some of the
+001335	observed misjudgments may be partially explained by broader hallucination behav-
+001336	iors rather than a unique code-review specific bias. Future work could bridge this gap
+001337	by jointly evaluating FN rationales with hallucination-oriented metrics and annotator
+001338	guidelines, and by explicitly modeling whether each rejection claim is supported by
+001339	the given specification.
+001340	
+001341	
+001342	
+001343	                                              25
+001344	
+001345	    Operationalization of correctness via benchmark labels and tests. We
+001346	treat canonical solutions as correct (label = 1) and buggy solutions as incorrect (label
+001347	= 0), and compute FNR/FPR accordingly. While this paired design enables con-
+001348	trolled comparisons, it assumes that canonical solutions and embedded tests reflect the
+001349	intended specification. In practice, benchmark tests can be incomplete, and canonical
+001350	solutions may encode one of several valid behaviors consistent with the natural-
+001351	language requirement. As a result, a model may be penalized for rejecting a canonical
+001352	implementation due to an alternative (but still plausible) spec interpretation, or a
+001353	buggy implementation may slip through weak tests and appear acceptable. This is
+001354	particularly salient for small suites (e.g., QuixBugs), where limited oracle coverage
+001355	can blur the boundary between functional non-conformance and under-specification.
+001356	    Prompt-mode construct and interpretation. Our three prompting modes
+001357	(Direct, Direct+Explain, Full) are meant to represent progressively richer
+001358	reviewer instructions. Still, prompt semantics can implicitly signal different review
+001359	criteria (e.g., encouraging best-practice critique or performance concerns) even when
+001360	not required by the task [65]. Therefore, part of the measured “bias shift” may reflect
+001361	a change in the latent evaluation rubric induced by the prompt, rather than a pure
+001362	reasoning-quality change.
+001363	
+001364	8.2 Internal Validity
+001365	Sensitivity to prompt wording and formatting. Results can change with prompt
+001366	phrasing. Although we use common, widely adopted prompt patterns, minor changes
+001367	(e.g., stricter instruction to ignore efficiency, different formatting of requirements/code
+001368	blocks, or alternative delimiters) can alter the model’s decision boundary and thus
+001369	the measured FNR/FPR. This introduces a threat that some effects may be prompt-
+001370	instance specific, a stronger design would include multiple paraphrased prompts per
+001371	mode and report variance (or worst/best-case bounds) across prompt templates.
+001372	    Non-determinism and API/runtime variability. Even with temperature
+001373	= 0, model-serving infrastructure can introduce slight non-determinism (e.g., backend
+001374	updates, routing, transient failures). Additionally, tool-chain details (Python version,
+001375	timeouts, process isolation) may affect whether executions terminate or time out,
+001376	which can influence filter decisions. We partially mitigate this by logging raw out-
+001377	puts, caching augmented tests, and using consistent execution budgets, but residual
+001378	nondeterminism may still affect edge cases.
+001379	    Verification is only as strong as the tests. The Fix-guided Verification Filter
+001380	relies on the benchmark test suite plus GPT-generated spec-constrained augmenta-
+001381	tions. If the augmented tests fail to cover the relevant behavioral space, the filter may
+001382	incorrectly treat two implementations as behaviorally equivalent (Case 1) or accept a
+001383	buggy implementation that still passes the available tests. This is a key reason why
+001384	mitigation can reduce FNR substantially while sometimes slightly increasing FPR:
+001385	flipping some NO to YES decisions can inadvertently pass buggy code under insuffi-
+001386	cient test coverage, this is an inherent limitation of execution-based validation without
+001387	a formal oracle.
+001388	
+001389	
+001390	
+001391	
+001392	                                            26
+001393	
+001394	    Evaluator coupling and potential judge bias in augmentation. Although
+001395	the initial verdicts and fixes come from five different judge models, the augmenta-
+001396	tion step is standardized to GPT-4o. This improves consistency between conditions,
+001397	but introduces dependency on a single model’s prior testing. If GPT-4o systemat-
+001398	ically under-generates certain edge cases, the filter may overestimate equivalence.
+001399	Conversely, if it over-generates constraints, the filter may become overly strict. A
+001400	more robust alternative would triangulate augmentation using multiple generators or
+001401	incorporate metamorphic relations or property-based testing.
+001402	
+001403	8.3 External Validity
+001404	Generalizability beyond benchmark Python functions. HumanEval, MBPP,
+001405	and QuixBugs contain relatively small, self-contained functions with short specifica-
+001406	tions and unit-test harnesses. Real-world code review often involves larger codebases,
+001407	hidden dependencies, stateful APIs, and non-functional requirements (performance,
+001408	security, maintainability), therefore, the measured bias patterns and the effectiveness
+001409	of the filter may not directly transfer to industrial settings.
+001410	    Model coverage and version drift. We evaluate five representative LLMs (three
+001411	closed-source and two open-source). Closed-source models evolve rapidly, so measured
+001412	rates may change as providers update models. For open-source models, alternative
+001413	instruction-tuned variants or larger parameter scales may exhibit different bias profiles.
+001414	While we report results for a diverse set of models, the findings should be interpreted
+001415	as evidence about these specific model snapshots rather than immutable properties of
+001416	the families.
+001417	
+001418	9 Conclusion
+001419	In this paper, we revisits whether a model can reliably judge requirement confor-
+001420	mance from a natural-language specification and an implementation without executing
+001421	tests. Through a unified evaluation on three widely used benchmarks and five rep-
+001422	resentative LLMs, we uncover a systematic reliability gap: models frequently reject
+001423	correct implementations, and this over-correction tendency can become substantially
+001424	worse as prompts are enriched with explanation and repair requirements. Our results
+001425	demonstrate that prompt “enhancements” often act as a decision-boundary control
+001426	rather than a guaranteed accuracy booster. In particular, explanation and fix-oriented
+001427	prompting can sharply increase false rejections while reducing false acceptances, pro-
+001428	ducing a pronounced trade-off that also translates into large operational costs in
+001429	absolute FN/FP counts. Beyond verdict accuracy, we show that rationales are not
+001430	consistently trustworthy: models can produce internally inconsistent explanations and
+001431	exhibit high symptom-level but weaker cause-level fault awareness, implying that
+001432	persuasive rationales may still be unfaithful or diagnostically misleading. To miti-
+001433	gate over-correction bias, we propose a Fix-guided Verification Filter that treats the
+001434	model’s proposed fix as executable counterfactual evidence and validates the original
+001435	vs. fix behavior in augmented tests with restrictions on parameters and specifications.
+001436	This lightweight framework reduces false-negative rates across all tested models and
+001437	benchmarks, with only modest increases in false-positive rates in some settings.
+001438	
+001439	
+001440	                                           27
+001441	
+001442	References
+001443	 [1] Austin, J., Odena, A., Nye, M., Bosma, M., Michalewski, H., Dohan, D., Jiang, E.,
+001444	     Cai, C., Terry, M., Le, Q., et al.: Program synthesis with large language models.
+001445	     arXiv preprint arXiv:2108.07732 (2021)
+001446	
+001447	 [2] Xu, F.F., Alon, U., Neubig, G., Hellendoorn, V.J.: A systematic evaluation
+001448	     of large language models of code. In: Proceedings of the 6th ACM SIGPLAN
+001449	     International Symposium on Machine Programming, pp. 1–10 (2022)
+001450	
+001451	 [3] Rasheed, Z., Sami, M.A., Waseem, M., Kemell, K.-K., Wang, X., Nguyen, A.,
+001452	     Systä, K., Abrahamsson, P.: Ai-powered code review with llms: Early results.
+001453	     arXiv preprint arXiv:2404.18496 (2024)
+001454	
+001455	 [4] Cai, Y., Hou, Z., Sanan, D., Luan, X., Lin, Y., Sun, J., Dong, J.S.: Automated
+001456	     program refinement: Guide and verify code large language model with refinement
+001457	     calculus. Proceedings of the ACM on Programming Languages 9(POPL), 2057–
+001458	     2089 (2025)
+001459	
+001460	 [5] Liu, J., Xia, C.S., Wang, Y., Zhang, L.: Is your code generated by chatgpt
+001461	     really correct? rigorous evaluation of large language models for code generation.
+001462	     Advances in Neural Information Processing Systems 36, 21558–21572 (2023)
+001463	
+001464	 [6] Shankar, S., Zamfirescu-Pereira, J., Hartmann, B., Parameswaran, A., Arawjo,
+001465	     I.: Who validates the validators? aligning llm-assisted evaluation of llm outputs
+001466	     with human preferences. In: Proceedings of the 37th Annual ACM Symposium
+001467	     on User Interface Software and Technology, pp. 1–14 (2024)
+001468	
+001469	 [7] Couder, J.O., Gomez, D., Ochoa, O.: Requirements verification through the anal-
+001470	     ysis of source code by large language models. In: SoutheastCon 2024, pp. 75–80
+001471	     (2024). IEEE
+001472	
+001473	 [8] Reinpold, L.M., Schieseck, M., Wagner, L.P., Gehlhoff, F., Fay, A.: Exploring llms
+001474	     for verifying technical system specifications against requirements. arXiv preprint
+001475	     arXiv:2411.11582 (2024)
+001476	
+001477	 [9] Madaan, A., Tandon, N., Gupta, P., Hallinan, S., Gao, L., Wiegreffe, S., Alon,
+001478	     U., Dziri, N., Prabhumoye, S., Yang, Y., Gupta, S., Majumder, B.P., Hermann,
+001479	     K., Welleck, S., Yazdanbakhsh, A., Clark, P.: Self-Refine: Iterative Refinement
+001480	     with Self-Feedback (2023). https://arxiv.org/abs/2303.17651
+001481	
+001482	[10] White, J., Fu, Q., Hays, S., Sandborn, M., Olea, C., Gilbert, H., Elnashar, A.,
+001483	     Spencer-Smith, J., Schmidt, D.C.: A prompt pattern catalog to enhance prompt
+001484	     engineering with chatgpt. arXiv preprint arXiv:2302.11382 (2023)
+001485	
+001486	[11] Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y.J., Madotto,
+001487	     A., Fung, P.: Survey of hallucination in natural language generation. ACM
+001488	
+001489	
+001490	
+001491	                                           28
+001492	
+001493	    Computing Surveys 55(12), 1–38 (2023)
+001494	
+001495	[12] Yu, Z., He, L., Wu, Z., Dai, X., Chen, J.: Towards better chain-of-thought
+001496	     prompting strategies: A survey. arXiv preprint arXiv:2310.04959 (2023)
+001497	
+001498	[13] Chu, Z., Chen, J., Chen, Q., Yu, W., He, T., Wang, H., Peng, W., Liu, M., Qin, B.,
+001499	     Liu, T.: A survey of chain of thought reasoning: Advances, frontiers and future.
+001500	     arXiv preprint arXiv:2309.15402 1 (2023)
+001501	
+001502	[14] Collante, A., Abedu, S., Khatoonabadi, S., Abdellatif, A., Alor, E., Shihab, E.:
+001503	     The impact of large language models (llms) on code review process. arXiv preprint
+001504	     arXiv:2508.11034 (2025)
+001505	
+001506	[15] Almeida, Y., Albuquerque, D., Dantas Filho, E., Muniz, F., Farias Santos, K.,
+001507	     Perkusich, M., Almeida, H., Perkusich, A.: Aicodereview: Advancing code quality
+001508	     with ai-enhanced reviews. SoftwareX 26, 101677 (2024)
+001509	
+001510	[16] Panickssery, A., Bowman, S., Feng, S.: Llm evaluators recognize and favor their
+001511	     own generations. Advances in Neural Information Processing Systems 37, 68772–
+001512	     68802 (2024)
+001513	
+001514	[17] Bacchelli, A., Bird, C.: Expectations, outcomes, and challenges of modern code
+001515	     review. In: 2013 35th International Conference on Software Engineering (ICSE),
+001516	     pp. 712–721 (2013). IEEE
+001517	
+001518	[18] Rigby, P.C., Bird, C.: Convergent contemporary software peer review practices.
+001519	     In: Proceedings of the 2013 9th Joint Meeting on Foundations of Software
+001520	     Engineering, pp. 202–212 (2013)
+001521	
+001522	[19] McIntosh, S., Kamei, Y., Adams, B., Hassan, A.E.: The impact of code review
+001523	     coverage and code review participation on software quality: A case study of the
+001524	     qt, vtk, and itk projects. In: Proceedings of the 11th Working Conference on
+001525	     Mining Software Repositories, pp. 192–201 (2014)
+001526	
+001527	[20] Feng, Z., Guo, D., Tang, D., Duan, N., Feng, X., Gong, M., Shou, L., Qin, B.,
+001528	     Liu, T., Jiang, D., et al.: Codebert: A pre-trained model for programming and
+001529	     natural languages. In: Findings of the Association for Computational Linguistics:
+001530	     EMNLP 2020, pp. 1536–1547 (2020)
+001531	
+001532	[21] Guo, D., Ren, S., Lu, S., Feng, Z., Tang, D., Liu, S., Zhou, L., Duan, N., Svy-
+001533	     atkovskiy, A., Fu, S., et al.: Graphcodebert: Pre-training code representations
+001534	     with data flow. arXiv preprint arXiv:2009.08366 (2020)
+001535	
+001536	[22] Wang, Y., Wang, W., Joty, S., Hoi, S.C.: Codet5: Identifier-aware unified pre-
+001537	     trained encoder-decoder models for code understanding and generation. In:
+001538	     Proceedings of the 2021 Conference on Empirical Methods in Natural Language
+001539	     Processing, pp. 8696–8708 (2021)
+001540	
+001541	
+001542	                                          29
+001543	
+001544	[23] Chen, M., Tworek, J., Jun, H., Yuan, Q., Pinto, H.P.D.O., Kaplan, J., Edwards,
+001545	     H., Burda, Y., Joseph, N., Brockman, G., et al.: Evaluating large language models
+001546	     trained on code. arXiv preprint arXiv:2107.03374 (2021)
+001547	
+001548	[24] Li, Y., Choi, D., Chung, J., Kushman, N., Schrittwieser, J., Leblond, R.,
+001549	     Eccles, T., Keeling, J., Gimeno, F., Dal Lago, A., et al.: Competition-level code
+001550	     generation with alphacode. Science 378(6624), 1092–1097 (2022)
+001551	
+001552	[25] Nijkamp, E., Pang, B., Hayashi, H., Tu, L., Wang, H., Zhou, Y., Savarese, S.,
+001553	     Xiong, C.: Codegen: An open large language model for code with multi-turn
+001554	     program synthesis. arXiv preprint arXiv:2203.13474 (2022)
+001555	
+001556	[26] Fried, D., Aghajanyan, A., Lin, J., Wang, S., Wallace, E., Shi, F., Zhong, R., Yih,
+001557	     W.-t., Zettlemoyer, L., Lewis, M.: Incoder: A generative model for code infilling
+001558	     and synthesis. arXiv preprint arXiv:2204.05999 (2022)
+001559	
+001560	[27] Roziere, B., Gehring, J., Gloeckle, F., Sootla, S., Gat, I., Tan, X.E., Adi, Y.,
+001561	     Liu, J., Sauvestre, R., Remez, T., et al.: Code llama: Open foundation models for
+001562	     code. arXiv preprint arXiv:2308.12950 (2023)
+001563	
+001564	[28] Jimenez, C.E., Yang, J., Wettig, A., Yao, S., Pei, K., Press, O., Narasimhan, K.:
+001565	     Swe-bench: Can language models resolve real-world github issues? arXiv preprint
+001566	     arXiv:2310.06770 (2023)
+001567	
+001568	[29] Austin, J., Odena, A., Nye, M., Bosma, M., Michalewski, H., Dohan, D., Jiang,
+001569	     E., Cai, C., Terry, M., Le, Q., Sutton, C.: Program Synthesis with Large Language
+001570	     Models (2021). https://arxiv.org/abs/2108.07732
+001571	
+001572	[30] Hendrycks, D., Basart, S., Kadavath, S., Mazeika, M., Arora, A., Guo, E., Burns,
+001573	     C., Puranik, S., He, H., Song, D., et al.: Measuring coding challenge competence
+001574	     with apps. arXiv preprint arXiv:2105.09938 (2021)
+001575	
+001576	[31] Cassano, F., Gouwar, J., Nguyen, D., Nguyen, S., Phipps-Costin, L., Pinckney, D.,
+001577	     Yee, M.-H., Zi, Y., Anderson, C.J., Feldman, M.Q., et al.: Multipl-e: A scalable
+001578	     and extensible approach to benchmarking neural code generation. arXiv preprint
+001579	     arXiv:2208.08227 (2022)
+001580	
+001581	[32] Ye, H., Martinez, M., Durieux, T., Monperrus, M.: A comprehensive study of
+001582	     automatic program repair on the quixbugs benchmark. Journal of Systems and
+001583	     Software 171, 110825 (2021)
+001584	
+001585	[33] Liang, P., Bommasani, R., Lee, T., Tsipras, D., Soylu, D., Yasunaga, M., Zhang,
+001586	     Y., Narayanan, D., Wu, Y., Kumar, A., et al.: Holistic evaluation of language
+001587	     models. arXiv preprint arXiv:2211.09110 (2022)
+001588	
+001589	[34] Achiam, J., Adler, S., Agarwal, S., Ahmad, L., Akkaya, I., Aleman, F.L., Almeida,
+001590	     D., Altenschmidt, J., Altman, S., Anadkat, S., et al.: Gpt-4 technical report.
+001591	
+001592	
+001593	                                          30
+001594	
+001595	    arXiv preprint arXiv:2303.08774 (2023)
+001596	
+001597	[35] Pearce, H., Ahmad, B., Tan, B., Dolan-Gavitt, B., Karri, R.: Asleep at the
+001598	     keyboard? assessing the security of github copilot’s code contributions. Commu-
+001599	     nications of the ACM 68(2), 96–105 (2025)
+001600	
+001601	[36] Wei, J., Wang, X., Schuurmans, D., Bosma, M., Xia, F., Chi, E., Le, Q.V., Zhou,
+001602	     D., et al.: Chain-of-thought prompting elicits reasoning in large language models.
+001603	     Advances in neural information processing systems 35, 24824–24837 (2022)
+001604	
+001605	[37] Kojima, T., Gu, S.S., Reid, M., Matsuo, Y., Iwasawa, Y.: Large language models
+001606	     are zero-shot reasoners. Advances in neural information processing systems 35,
+001607	     22199–22213 (2022)
+001608	
+001609	[38] Wang, X., Wei, J., Schuurmans, D., Le, Q., Chi, E., Narang, S., Chowdhery,
+001610	     A., Zhou, D.: Self-consistency improves chain of thought reasoning in language
+001611	     models. arXiv preprint arXiv:2203.11171 (2022)
+001612	
+001613	[39] Madaan, A., Tandon, N., Gupta, P., Hallinan, S., Gao, L., Wiegreffe, S., Alon, U.,
+001614	     Dziri, N., Prabhumoye, S., Yang, Y., et al.: Self-refine: Iterative refinement with
+001615	     self-feedback. Advances in neural information processing systems 36, 46534–46594
+001616	     (2023)
+001617	
+001618	[40] Shinn, N., Cassano, F., Gopinath, A., Narasimhan, K., Yao, S.: Reflexion: Lan-
+001619	     guage agents with verbal reinforcement learning. Advances in neural information
+001620	     processing systems 36, 8634–8652 (2023)
+001621	
+001622	[41] Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., Cao, Y.: ReAct:
+001623	     Synergizing Reasoning and Acting in Language Models (2023). https://arxiv.or
+001624	     g/abs/2210.03629
+001625	
+001626	[42] Gu, J., Jiang, X., Shi, Z., Tan, H., Zhai, X., Xu, C., Li, W., Shen, Y., Ma, S.,
+001627	     Liu, H., et al.: A survey on llm-as-a-judge. The Innovation (2024)
+001628	
+001629	[43] Chiang, W.-L., Zheng, L., Sheng, Y., Angelopoulos, A.N., Li, T., Li, D., Zhu, B.,
+001630	     Zhang, H., Jordan, M., Gonzalez, J.E., et al.: Chatbot arena: An open platform
+001631	     for evaluating llms by human preference. In: Forty-first International Conference
+001632	     on Machine Learning (2024)
+001633	
+001634	[44] Zheng, L., Chiang, W.-L., Sheng, Y., Zhuang, S., Wu, Z., Zhuang, Y., Lin, Z.,
+001635	     Li, Z., Li, D., Xing, E., et al.: Judging llm-as-a-judge with mt-bench and chat-
+001636	     bot arena. Advances in neural information processing systems 36, 46595–46623
+001637	     (2023)
+001638	
+001639	[45] Tong, W., Zhang, T.: Codejudge: Evaluating code generation with large language
+001640	     models. arXiv preprint arXiv:2410.02184 (2024)
+001641	
+001642	
+001643	
+001644	
+001645	                                          31
+001646	
+001647	[46] Perez, E., Huang, S., Song, F., Cai, T., Ring, R., Aslanides, J., Glaese, A.,
+001648	     McAleese, N., Irving, G.: Red teaming language models with language models. In:
+001649	     Proceedings of the 2022 Conference on Empirical Methods in Natural Language
+001650	     Processing, pp. 3419–3448 (2022)
+001651	
+001652	[47] Muennighoff, N., Liu, Q., Zebaze, A., Zheng, Q., Hui, B., Zhuo, T.Y., Singh,
+001653	     S., Tang, X., Werra, L., Longpre, S.: OctoPack: Instruction Tuning Code Large
+001654	     Language Models (2024). https://arxiv.org/abs/2308.07124
+001655	
+001656	[48] Rasheed, Z., Sami, M.A., Waseem, M., Kemell, K.-K., Wang, X., Nguyen, A.,
+001657	     Systä, K., Abrahamsson, P.: AI-powered Code Review with LLMs: Early Results
+001658	     (2024). https://arxiv.org/abs/2404.18496
+001659	
+001660	[49] Fragiadakis, G., Diou, C., Kousiouris, G., Nikolaidou, M.: Evaluating Human-AI
+001661	     Collaboration: A Review and Methodological Framework (2025). https://arxiv.
+001662	     org/abs/2407.19098
+001663	
+001664	[50] Zhu, L., Wang, X., Wang, X.: JudgeLM: Fine-tuned Large Language Models are
+001665	     Scalable Judges (2025). https://arxiv.org/abs/2310.17631
+001666	
+001667	[51] Wang, J., Chen, Y.: A review on code generation with llms: Application and eval-
+001668	     uation. In: 2023 IEEE International Conference on Medical Artificial Intelligence
+001669	     (MedAI), pp. 284–289 (2023). https://doi.org/10.1109/MedAI59581.2023.00044
+001670	
+001671	[52] Joel, S., Wu, J.J., Fard, F.H.: A Survey on LLM-based Code Generation for Low-
+001672	     Resource and Domain-Specific Programming Languages (2024). https://arxiv.or
+001673	     g/abs/2410.03981
+001674	
+001675	[53] Weyssow, M., Kamanda, A., Zhou, X., Sahraoui, H.: CodeUltraFeedback: An
+001676	     LLM-as-a-Judge Dataset for Aligning Large Language Models to Coding Prefer-
+001677	     ences (2024). https://arxiv.org/abs/2403.09032
+001678	
+001679	[54] Wei, J., Wang, X., Schuurmans, D., Bosma, M., Ichter, B., Xia, F., Chi, E., Le,
+001680	     Q., Zhou, D.: Chain-of-Thought Prompting Elicits Reasoning in Large Language
+001681	     Models (2023). https://arxiv.org/abs/2201.11903
+001682	
+001683	[55] Jin, B., Xie, C., Zhang, J., Roy, K.K., Zhang, Y., Li, Z., Li, R., Tang, X., Wang,
+001684	     S., Meng, Y., Han, J.: Graph Chain-of-Thought: Augmenting Large Language
+001685	     Models by Reasoning on Graphs (2024). https://arxiv.org/abs/2404.07103
+001686	
+001687	[56] Araya, R.: Do Chains-of-Thoughts of Large Language Models Suffer from Hal-
+001688	     lucinations, Cognitive Biases, or Phobias in Bayesian Reasoning? (2025). https:
+001689	     //arxiv.org/abs/2503.15268
+001690	
+001691	[57] Akbar, S.A., Hossain, M.M., Wood, T., Chin, S.-C., Salinas, E.M., Alvarez,
+001692	     V., Cornejo, E.: Hallumeasure: Fine-grained hallucination measurement using
+001693	     chain-of-thought reasoning. In: Proceedings of the 2024 Conference on Empirical
+001694	
+001695	
+001696	                                          32
+001697	
+001698	    Methods in Natural Language Processing, pp. 15020–15037 (2024)
+001699	
+001700	[58] Yin, X., Ni, C., Wang, S., Li, Z., Zeng, L., Yang, X.: Thinkrepair: Self-
+001701	     directed automated program repair. In: Proceedings of the 33rd ACM SIGSOFT
+001702	     International Symposium on Software Testing and Analysis, pp. 1274–1286
+001703	     (2024)
+001704	
+001705	[59] Wang, Y., Ji, P., Yang, C., Li, K., Hu, M., Li, J., Sartoretti, G.: Mcts-judge:
+001706	     Test-time scaling in llm-as-a-judge for code correctness evaluation. arXiv preprint
+001707	     arXiv:2502.12468 (2025)
+001708	
+001709	[60] Turpin, M., Michael, J., Perez, E., Bowman, S.: Language models don’t always
+001710	     say what they think: Unfaithful explanations in chain-of-thought prompting.
+001711	     Advances in Neural Information Processing Systems 36, 74952–74965 (2023)
+001712	
+001713	[61] Paul, D., West, R., Bosselut, A., Faltings, B.: Making reasoning matter: Mea-
+001714	     suring and improving faithfulness of chain-of-thought reasoning. In: Findings of
+001715	     the Association for Computational Linguistics: EMNLP 2024, pp. 15012–15032
+001716	     (2024)
+001717	
+001718	[62] Lanham, T., Chen, A., Radhakrishnan, A., Steiner, B., Denison, C., Hernandez,
+001719	     D., Li, D., Durmus, E., Hubinger, E., Kernion, J., et al.: Measuring faithfulness
+001720	     in chain-of-thought reasoning. arXiv preprint arXiv:2307.13702 (2023)
+001721	
+001722	[63] Paul, D., West, R., Bosselut, A., Faltings, B.: Making reasoning matter: Measur-
+001723	     ing and improving faithfulness of chain-of-thought reasoning. In: Al-Onaizan, Y.,
+001724	     Bansal, M., Chen, Y.-N. (eds.) Findings of the Association for Computational
+001725	     Linguistics: EMNLP 2024, pp. 15012–15032. Association for Computational Lin-
+001726	     guistics, Miami, Florida, USA (2024). https://doi.org/10.18653/v1/2024.finding
+001727	     s-emnlp.882 . https://aclanthology.org/2024.findings-emnlp.882/
+001728	
+001729	[64] Alansari, A., Luqman, H.: Large Language Models Hallucination: A Comprehen-
+001730	     sive Survey (2025). https://arxiv.org/abs/2510.06265
+001731	
+001732	[65] Zhu, K., Wang, J., Zhou, J., Wang, Z., Chen, H., Wang, Y., Yang, L., Ye, W.,
+001733	     Zhang, Y., Gong, N., et al.: Promptrobust: Towards evaluating the robustness of
+001734	     large language models on adversarial prompts. In: Proceedings of the 1st ACM
+001735	     Workshop on Large AI Systems and Models with Privacy and Safety Analysis,
+001736	     pp. 57–68 (2023)
+001737	
+001738	
+001739	
+001740	
+001741	                                          33
+001742	

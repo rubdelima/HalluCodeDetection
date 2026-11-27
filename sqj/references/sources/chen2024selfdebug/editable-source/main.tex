@@ -1,0 +1,97 @@
+\documentclass{article}
+
+
+% if you need to pass options to natbib, use, e.g.:
+%     \PassOptionsToPackage{numbers, compress}{natbib}
+% before loading neurips_2023
+
+
+% ready for submission
+\usepackage{iclr2024_conference,times}
+\iclrfinalcopy
+
+% to compile a preprint version, e.g., for submission to arXiv, add add the
+% [preprint] option:
+%     \usepackage[preprint]{neurips_2023}
+
+
+% to compile a camera-ready version, add the [final] option, e.g.:
+%     \usepackage[final]{neurips_2023}
+
+
+% to avoid loading the natbib package, add option nonatbib:
+%    \usepackage[nonatbib]{neurips_2023}
+
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % colors
+
+% added
+\usepackage{multirow}
+\usepackage{arydshln}
+\usepackage{verbatim}
+\usepackage{sourcecodepro}
+\usepackage{tcolorbox}
+\tcbuselibrary{raster}
+\tcbuselibrary{breakable}
+\usepackage{graphicx}
+\usepackage[framemethod=TikZ]{mdframed}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{soul}
+\usepackage{enumitem} % format the enumerated items
+
+\input{macros}
+
+\title{Teaching Large Language Models to Self-Debug}
+
+\author{%
+  Xinyun Chen\textsuperscript{\textnormal{1}} \hspace{.5em} Maxwell Lin\textsuperscript{\textnormal{2}} \hspace{.5em} Nathanael Sch\"arli\textsuperscript{\textnormal{1}} \hspace{.5em} Denny Zhou\textsuperscript{\textnormal{1}}
+  \\[0.5ex]
+  \textsuperscript{1}\,Google DeepMind ~
+  \textsuperscript{2}\,UC Berkeley\\[0.5ex]
+\scalebox{0.9}{\texttt{\{xinyunchen,schaerli,dennyzhou\}@google.com, mxlin@berkeley.edu}}
+}
+
+\pagestyle{fancy}
+\renewcommand{\headrulewidth}{1pt}
+\fancypagestyle{firstpage}{
+  \lhead{\begin{picture}(0,0)\put(0,-3){\includegraphics[width=0.25\linewidth]{figs/template-figure/deepmind_logo.pdf}}\end{picture}}
+}
+
+\begin{document}
+
+\maketitle
+
+\thispagestyle{firstpage}
+
+\begin{abstract}
+Large language models (LLMs) have achieved impressive performance on code generation. However, for complex programming tasks, generating the correct solution in one go becomes challenging, thus some prior works have designed program repair approaches to improve code generation performance. In this work, we propose \ours{}, which teaches a large language model to debug its predicted program via few-shot demonstrations. In particular, we demonstrate that \ours{} can teach the large language model to perform \emph{rubber duck debugging}; i.e., without any human feedback on the code correctness or error messages, the model is able to identify its mistakes by investigating the execution results and explaining the generated code in natural language. \ours{} achieves the state-of-the-art performance on several code generation benchmarks, including the Spider dataset for text-to-SQL generation, TransCoder for C++-to-Python translation, and MBPP for text-to-Python generation. On the Spider benchmark where there are no unit tests to verify the correctness of predictions, \ours{} with code explanation consistently improves the baseline by $2-3\%$, and improves the prediction accuracy on problems of the hardest level by $9\%$. On TransCoder and MBPP where unit tests are available, \ours{} improves the baseline accuracy by up to $12\%$. Meanwhile, by leveraging feedback messages and reusing failed predictions, \ours{} notably improves sample efficiency, and can match or outperform baseline models that generate more than 10$\times$ candidate programs.
+\end{abstract}
+
+\input{intro}
+\input{background}
+\input{approach}
+\input{setup}
+\input{exp}
+\input{work}
+\input{conc}
+
+\section*{Acknowledgement}
+We would like to thank Jacob Austin, Quoc V. Le, Charles Sutton, Hanjun Dai, and Olivier Bousquet for helpful discussion and feedback.
+
+\bibliographystyle{iclr2024_conference}
+\bibliography{ref}
+
+\appendix
+\input{app}
+
+\end{document}

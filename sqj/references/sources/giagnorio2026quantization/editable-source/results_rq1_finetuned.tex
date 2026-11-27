@@ -1,0 +1,40 @@
+\begin{table*}[htpb]
+    
+    \caption{Pass@1 accuracy of the quantized models compared to their fine-tuned versions\vspace{-0.4cm}}
+    \centering
+    \small
+    \resizebox{0.8\linewidth}{!}{%
+  \begin{tabular}{l|lr|lr|rrr|rrr}
+    \toprule
+    & Model & Params & Precision & Size & \multicolumn{3}{c|}{\textbf{Python}} & \multicolumn{3}{c}{\textbf{Java}} \\
+    \cmidrule{6-11}
+    & & & & & pass@1 & p-value & OR & pass@1 & p-value & OR \\
+  \midrule
+
+  \multirow{10}{*}{\rotatebox[origin=c]{90}{\textbf{MultiPL-E}}} & \multirow{2}*{\makecell[l]{CodeLlama - Base~\\\cite{roziere2023code}}}   & \multirow{2}*{7B}  & Float16 - Baseline & 13.48 GB & 29.8 & ------ & ------ & 32.2 & ------ & ------    \\
+& &                                                      & \verylightgray{3-bit} & \verylightgray{3.80 GB} & \verylightgray{24.3} & \verylightgray{------} & \verylightgray{------} & \verylightgray{26.5} & \verylightgray{------} & \verylightgray{------}    \\
+& &                                                      & \verylightgray{2-bit} & \verylightgray{2.26 GB} & \verylightgray{16.4} & \verylightgray{------} & \verylightgray{------} & \verylightgray{14.1} & \verylightgray{------} & \verylightgray{------}    \\
+& &                                                      & \gray{3-bit + Fine-tuning} & \gray{3.80 GB} & \color{red}\raisebox{0ex}{$\blacktriangledown$} \gray{\textcolor{black}{\textbf{24.0}}} & \gray{} & \gray{0.91} & \color{green}\raisebox{0ex}{$\blacktriangle$} \gray{\textcolor{black}{\textbf{27.8}}} & \gray{*} & \gray{1.31}    \\
+& &                                                      & \gray{2-bit + Fine-tuning} & \gray{2.26 GB} & \color{green}\raisebox{0ex}{$\blacktriangle$} \gray{\textcolor{black}{\textbf{19.9}}} & \gray{***} & \gray{2.01} & \color{green}\raisebox{0ex}{$\blacktriangle$} \gray{\textcolor{black}{\textbf{19.0}}} & \gray{***} & \gray{2.87}    \\\cline{2-11}
+& \multirow{2}*{\makecell[l]{DeepSeek-Coder - Base\\\cite{deepseekcoder}}}  & \multirow{2}*{7B}  & Float16 - Baseline & 13.48 GB & 45.8 & ------ & ------ & 41.4 & ------ & ------    \\
+& &                                                      & \verylightgray{3-bit} & \verylightgray{3.80 GB} & \verylightgray{41.1} & \verylightgray{------} & \verylightgray{------} & \verylightgray{37.7} & \verylightgray{------} & \verylightgray{------}    \\
+& &                                                      & \verylightgray{2-bit} & \verylightgray{2.27 GB} & \verylightgray{27.6} & \verylightgray{------} & \verylightgray{------} & \verylightgray{23.2} & \verylightgray{------} & \verylightgray{------}    \\
+& &                                                      & \gray{3-bit + Fine-tuning} & \gray{3.80 GB} & \color{green}\raisebox{0ex}{$\blacktriangle$} \gray{\textcolor{black}{\textbf{41.8}}} & \gray{} & \gray{1.13} & \color{red}\raisebox{0ex}{$\blacktriangledown$} \gray{\textcolor{black}{\textbf{37.7}}} & \gray{} & \gray{0.99}    \\
+& &                                                      & \gray{2-bit + Fine-tuning} & \gray{2.27 GB} & \color{green}\raisebox{0ex}{$\blacktriangle$} \gray{\textcolor{black}{\textbf{33.0}}} & \gray{***} & \gray{2.67} & \color{green}\raisebox{0ex}{$\blacktriangle$} \gray{\textcolor{black}{\textbf{26.8}}} & \gray{***} & \gray{1.6}    \\
+\bottomrule
+\multirow{10}{*}{\rotatebox[origin=c]{90}{\textbf{McEval}}} & \multirow{2}*{\makecell[l]{CodeLlama - Base~\\\cite{roziere2023code}}}   & \multirow{2}*{7B}  & Float16 - Baseline & 13.48 GB & 12.9 & ----- & ----- & 29.3 & ----- & -----    \\
+& &                                                      & \lightgray{3-bit} & \lightgray{3.80 GB} & \lightgray{10.0} & \lightgray{-----} & \lightgray{-----} & \lightgray{21.3} & \lightgray{-----} & \lightgray{-----}    \\
+& &                                                      & \lightgray{2-bit} & \lightgray{2.26 GB} & \lightgray{5.6} & \lightgray{-----} & \lightgray{-----} & \lightgray{11.4} & \lightgray{-----} & \lightgray{-----}    \\
+& &                                                      & \gray{3-bit + Fine-tuning} & \gray{3.80 GB} & \color{green}\raisebox{0ex}{$\blacktriangle$} \gray{\textcolor{black}{{\textbf{10.8}}}} & \gray{} & \gray{1.37} & \color{green}\raisebox{0ex}{$\blacktriangle$} \gray{\textcolor{black}{{\textbf{22.0}}}} & \gray{} & \gray{1.13}    \\
+& &                                                      & \gray{2-bit + Fine-tuning} & \gray{2.26 GB} & \color{green}\raisebox{0ex}{$\blacktriangle$} \hspace{0.5em}\gray{\textcolor{black}{{\textbf{7.6}}}} & \gray{*} & \gray{1.81} & \color{green}\raisebox{0ex}{$\blacktriangle$} \gray{\textcolor{black}{{\textbf{14.3}}}} & \gray{**} & \gray{1.84}    \\\cline{2-11}
+& \multirow{2}*{\makecell[l]{DeepSeek-Coder - Base\\\cite{deepseekcoder}}}  & \multirow{2}*{7B}  & Float16 - Baseline & 13.48 GB & 41.8 & ----- & ----- & 42.6 & ----- & -----    \\
+& &                                                      & \lightgray{3-bit} & \lightgray{3.80 GB} & \lightgray{36.2} & \lightgray{-----} & \lightgray{-----} & \lightgray{34.5} & \lightgray{-----} & \lightgray{-----}    \\
+& &                                                      & \lightgray{2-bit} & \lightgray{2.27 GB} & \lightgray{13.7} & \lightgray{-----} & \lightgray{-----} & \lightgray{23.6} & \lightgray{-----} & \lightgray{-----}    \\
+& &                                                      & \gray{3-bit + Fine-tuning} & \gray{3.80 GB} & \color{red}\raisebox{0ex}{$\blacktriangledown$} \hspace{0.25em}\gray{\textcolor{black}{{\gray{35.6}}}} & \gray{} & \gray{0.9} & \color{red}\raisebox{0ex}{$\blacktriangledown$} \hspace{0.25em}\gray{\textcolor{black}{{\gray{32.4}}}} & \gray{} & \gray{0.79}    \\
+& &                                                      & \gray{2-bit + Fine-tuning} & \gray{2.27 GB} & \color{green}\raisebox{0ex}{$\blacktriangle$} \gray{\textcolor{black}{{\textbf{20.2}}}} & \gray{***} & \gray{2.38} & \color{green}\raisebox{0ex}{$\blacktriangle$} \gray{\textcolor{black}{{\textbf{27.0}}}} & \gray{**} & \gray{1.49}    \\
+\bottomrule
+\end{tabular}
+\label{tab:results_rq1_finetuned}
+    }
+    \vspace{-0.2cm}
+\end{table*}

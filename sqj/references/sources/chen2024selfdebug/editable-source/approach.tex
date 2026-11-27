@@ -1,0 +1,22 @@
+\section{\ours{} Framework}
+\label{sec:approach}
+
+Figure~\ref{fig:framework} illustrates our \ours{} framework for iterative debugging, where we utilize a pretrained large language model without finetuning it. One turn of \ours{} consists of 3 steps: Generation, Explanation, and Feedback.
+\begin{itemize}[leftmargin=2em,topsep=0pt,partopsep=1ex,parsep=0ex]
+\item For the Generation step, given the problem description, the model predicts candidate programs.
+\item During the Explanation step, the model is prompted to process the predictions in a semantically useful way, such as explaining the prediction in natural language, or creating an execution trace of the predicted code for a sample input.
+\item Finally, for the Feedback step, a feedback message concerning the correctness of the predicted code is generated. This can be determined by asking the model itself, or can be generated externally from unit tests.
+\end{itemize}
+The debugging process terminates when the feedback message states that the prediction is correct, or a maximum allowed number of debugging turns is reached.
+
+In practice, a \ours{} turn does not always include all steps above. We discuss different types of feedback that can be automatically acquired and generated for \ours{} below.
+
+\textbf{Simple feedback.} The simplest form of automatic feedback is a sentence that just indicates the code correctness without more detailed information, which omits the Explanation step in a full \ours{} turn. For instance, in text-to-SQL generation, the few-shot prompt provides the feedback message \textit{``The SQL prediction above is correct!''} for all correct SQL queries, and \textit{``The SQL prediction above is wrong. Please fix the SQL.''} for wrong predictions.
+
+\textbf{Unit test feedback (UT).} For code generation tasks where the problem description includes unit tests, besides utilizing code execution to check code correctness, we can also incorporate the execution results in the feedback, which provides richer information for debugging. Figure~\ref{fig:prompt-transcoder} presents a sample unit test feedback message. Intuitively, inspecting runtime errors and execution results of failed unit tests also helps human programmers debug more effectively. In our experiments, we will demonstrate that leveraging unit tests whenever available consistently boosts the \ours{} performance.
+
+\textbf{Code Explanation feedback (Expl).} Despite recent promising progress showing that large language models can generate critiques to avoid harmful model outputs~\citep{ganguli2023capacity,bai2022constitutional} and improve their performance on some natural language tasks~\citep{shinn2023reflexion,kim2023language,saunders2022self}, prior work has yet to show the effectiveness of model-generated feedback on code generation~\citep{chen2023improving}. On the other hand, large language models have been shown to be capable of describing their generated problem solutions in both text~\citep{wei2022chain,kojima2022large,zhou2022least} and code~\citep{gao2022pal,chen2022program} formats.
+
+Inspired by these observations, instead of teaching the large language model to predict error messages, we propose \ours{} via explaining the generated code. This debugging process is reminiscent of \emph{rubber duck debugging}, where a programmer debugs code by explaining it line-by-line to a rubber duck~\citep{hunt2000pragmatic}. By describing the code implementation and comparing it to the problem description, human programmers are usually able to identify the bugs without extra guidance. Empirically, we observe that a large language model can also benefit from rubber duck debugging, especially when unit tests are not available.
+
+\textbf{Execution trace feedback (Trace).} Besides explaining the code itself, human programmers also often understand the code semantic meaning by simulating the execution process. Prior work on code repair has demonstrated that training the repair model on execution traces improves the debugging performance~\citep{wang2018dynamicnp,gupta2020synthesize}. Therefore, when unit tests are available, we examine another explanation feedback format where the LLM is instructed to explain the intermediate execution steps line-by-line. Note that both the execution trace and the line-by-line explanation come from model generation instead of code execution, thus the trace feedback does not require more information than the pure code explanation feedback; i.e., no access to intermediate execution states.

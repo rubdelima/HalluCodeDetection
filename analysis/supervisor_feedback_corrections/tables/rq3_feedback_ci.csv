@@ -1,0 +1,4 @@
+metric,estimate,lo,hi,undefined_draws,draws
+exact_delta,-0.01067,-0.045778,0.015592,0,2000
+recall_delta,0.051548,0.012284,0.098453,0,2000
+fpr_delta,0.044921,0.000836,0.103319,0,2000

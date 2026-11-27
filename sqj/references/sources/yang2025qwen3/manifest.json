@@ -1,0 +1,25 @@
+{
+  "key": "yang2025qwen3",
+  "captures": [
+    {
+      "requested_url": "https://arxiv.org/abs/2505.09388",
+      "file": "arxiv.html",
+      "retrieved_utc": "2026-11-27T13:34:53.470060+00:00",
+      "final_url": "https://arxiv.org/abs/2505.09388",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 50469,
+      "sha256": "2d65e4e15e6de89bd7eca7329348dd74ec866b1c344e3a5246b16ba91292e86a"
+    },
+    {
+      "requested_url": "https://arxiv.org/pdf/2505.09388",
+      "file": "paper.pdf",
+      "retrieved_utc": "2026-11-27T13:34:56.756776+00:00",
+      "final_url": "https://arxiv.org/pdf/2505.09388",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "bytes": 779424,
+      "sha256": "84a5e2b1fa04bb774bf12ae606d1e6d9dd2147ed2ebe78a4cfeb91ba380ffdd5"
+    }
+  ]
+}

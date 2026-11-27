@@ -1,0 +1,5 @@
+area,scope,key,tp,fp,fn,tn,precision,recall
+static,test,compile:syntax,17,0,0,1226,1.0,1.0
+static,test,pyright:runtime,7,20,72,1144,0.259259,0.088608
+static,corpus,compile:syntax,73,2,0,4875,0.973333,1.0
+static,corpus,pyright:runtime,38,115,291,4506,0.248366,0.115502

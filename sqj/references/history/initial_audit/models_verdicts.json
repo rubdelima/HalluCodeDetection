@@ -1,0 +1,15 @@
+[
+  {"occurrence":"C021","key":"gemmateam2025gemma3","verdict":"CONFIRMED","note":"Relatório real; família 4B/IT sustentada; identificadores locais distinguem as condições."},
+  {"occurrence":"C021","key":"gemmateam2026gemma4","verdict":"CONFIRMED","note":"Relatório real; 31B e designações E2B/E4B sustentados; separar totais de efetivos."},
+  {"occurrence":"C022","key":"openai2025gptoss","verdict":"PARTIAL","note":"Identidade e metadados confirmados; tabela chama 20B de total, mas relatório informa 20,91B totais."},
+  {"occurrence":"C023","key":"rastogi2025devstral","verdict":"CONFIRMED","note":"Relatório original Devstral-Small real; Small 2 depende da fonte complementar na mesma chamada."},
+  {"occurrence":"C023","key":"mistralai2025devstral2","verdict":"CONFIRMED","note":"Lançamento oficial 09/12/2025 distingue Small 2 24B de Devstral 2 123B."},
+  {"occurrence":"C024","key":"zai2025glm47flash","verdict":"PARTIAL","note":"URL/cartão correspondem; ano 2025 não sustentado (repo criado 19/01/2026); 30B é classe nominal e API conta 31,22B."},
+  {"occurrence":"C025","key":"meta2026museglimmer","verdict":"PARTIAL","note":"Fonte/autoria/data reais; cartão informa aproximadamente 29,6B totais em vez do total 30B da tabela."},
+  {"occurrence":"C026","key":"ornithteam2026ornith15","verdict":"CONFIRMED","note":"Relatório oficial agosto 2026 confirma escala 35B MoE; papéis no estudo dependem dos registros locais."},
+  {"occurrence":"C027","key":"hui2024qwen25coder","verdict":"CONFIRMED","note":"Relatório arXiv real confirma ambas as escalas 7B e 32B."},
+  {"occurrence":"C028","key":"yang2025qwen3","verdict":"PARTIAL","note":"Relatório Qwen3 real; não demonstra Qwen3.8-27B. Cartão correto suplementar encontrado e arquivado, mas ainda não citado."},
+  {"occurrence":"C029","key":"qwenteam2025qwen3coder","verdict":"PARTIAL","note":"Lançamento real enfatiza 480B-A35B; cartão 30B-A3B complementar arquivado informa 30,5B totais/3,3B ativos."},
+  {"occurrence":"C030","key":"deepseekai2026deepseekv41flash","verdict":"PARTIAL","note":"Cartão real e metadados corretos; 552B qualificado como backbone, não total universal; Engram descrito separadamente."},
+  {"occurrence":"C031","key":"xiaomimimo2026mimov26flash","verdict":"PARTIAL","note":"Cartão real sustenta 309B totais, mas título original é MiMo-V2.6-Flash-RL; equivalência ao endpoint sem RL requer proveniência."}
+]

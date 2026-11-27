@@ -1,0 +1,382 @@
+{
+  "direct|gpt-oss:20b|HumanEval/118": {
+    "kind": "early",
+    "rounds": [
+      {
+        "n": 1,
+        "code_sha": "3c9c4d16ee48",
+        "code_len": 220,
+        "decision": "revise",
+        "assessment": "The candidate code had indentation errors and was missing a function definition. The revised code defines the function correctly, handles edge cases, and follows the problem requirements.",
+        "compile_ok": false,
+        "pyright_ok": false,
+        "compile_diag": "['IndentationError: unexpected indent (candidate.py, line 18)']",
+        "diff_from_prev": ""
+      },
+      {
+        "n": 2,
+        "code_sha": "7feb868e8a1a",
+        "code_len": 530,
+        "decision": "submit",
+        "assessment": "The implementation correctly scans from right to left, checks for a vowel surrounded by consonants, and handles edge cases such as short words and vowels at the ends. No logical or runtime issues are apparent.",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": "--- \n+++ \n@@ -1,3 +1,11 @@\n-vowels = set('AEIOUaeiou')\n+def get_closest_vowel(word: str) -> str:\n+    '''\n+    Return the closest vowel that stands between two consonants from the right side of the word.\n+    Vowels at the beginning or end of the word are not considered.\n+    If no such vowel exists, return an empty string.\n+    '''\n+    vowels = set('AEIOUaeiou')\n     n = len(word)"
+      }
+    ],
+    "final_sha": "7feb868e8a1a",
+    "final_len": 530,
+    "levels": [
+      {
+        "level_name": "correct",
+        "evidences": []
+      }
+    ],
+    "exception": null
+  },
+  "direct|gemma3:4b|Mbpp/141": {
+    "kind": "cap",
+    "rounds": [
+      {
+        "n": 1,
+        "code_sha": "568040cf6852",
+        "code_len": 433,
+        "decision": "revise",
+        "assessment": "The code implements a basic pancake sort but doesn't fully adhere to the algorithm's logic. It flips the array multiple times without ensuring the largest element is at the beginning of the unsorted portion. The algorithm requires flipping ",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": ""
+      },
+      {
+        "n": 2,
+        "code_sha": "1414f95f41c9",
+        "code_len": 375,
+        "decision": "revise",
+        "assessment": "The current solution does not correctly implement the pancake sort algorithm. It sorts the list but does not flip the specified portions as required by the algorithm. The logic for flipping is also incorrect, and it doesn't handle the case ",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": "--- \n+++ \n@@ -1,6 +1,2 @@\n-```python\n def pancake_sort(nums):\n-    \"\"\"\n-    Sorts a list of elements using the pancake sort algorithm.\n-    \"\"\"\n     n = len(nums)\n@@ -12,5 +8,5 @@\n         if max_index != i:\n-            nums[0:max_index + 1] = nums[0:max_index + 1][::-1]"
+      },
+      {
+        "n": 3,
+        "code_sha": "1f97d9e84f95",
+        "code_len": 384,
+        "decision": "revise",
+        "assessment": "The current implementation does not correctly implement the pancake sort algorithm. It sorts the list but does not flip the array as required by the algorithm. The logic for flipping the array is also incorrect.",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": "--- \n+++ \n@@ -7,2 +7,3 @@\n                 max_index = j\n+        \n         if max_index != i:"
+      },
+      {
+        "n": 4,
+        "code_sha": "8337a8da8e12",
+        "code_len": 478,
+        "decision": "revise",
+        "assessment": "The current solution does not implement the pancake sort algorithm correctly. It sorts the entire array in ascending order, which is not the intended behavior of the pancake sort algorithm. It also has issues with flipping the array in the ",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": "--- \n+++ \n@@ -3,2 +3,5 @@\n     for i in range(n):\n+        if i == 0:\n+            nums.sort() # Sort the entire array in ascending order\n+            return nums\n         max_index = i\n@@ -12,2 +15 @@\n             nums[:i + 1] = nums[:i + 1][::-1]\n-    return nums"
+      },
+      {
+        "n": 5,
+        "code_sha": "0ac550fbcf72",
+        "code_len": 489,
+        "decision": null,
+        "assessment": "",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": "--- \n+++ \n@@ -4,4 +4,5 @@\n         if i == 0:\n-            nums.sort() # Sort the entire array in ascending order\n+            nums.sort()\n             return nums\n+        \n         max_index = i\n@@ -10,5 +11,6 @@\n                 max_index = j\n-        "
+      }
+    ],
+    "final_sha": "0ac550fbcf72",
+    "final_len": 489,
+    "levels": [
+      {
+        "level_name": "correct",
+        "evidences": []
+      }
+    ],
+    "exception": null
+  },
+  "agentic|gpt-oss:20b|HumanEval/132": {
+    "kind": "cap",
+    "rounds": [
+      {
+        "n": 1,
+        "code_sha": "da39a3ee5e6b",
+        "code_len": 0,
+        "decision": "revise",
+        "assessment": "No candidate code was provided to evaluate; therefore the solution cannot be judged for correctness.",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": ""
+      },
+      {
+        "n": 2,
+        "code_sha": "7033cce791cf",
+        "code_len": 948,
+        "decision": "revise",
+        "assessment": "The Analyzer did not return a valid decision JSON; revise using the static-tool feedback.",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": "--- \n+++ \n@@ -0,0 +1,27 @@\n+def is_nested(string):\n+    '''\n+    Create a function that takes a string as input which contains only square brackets.\n+    The function should return True if and only if there is a valid subsequence of brackets \n+    where at least one bracket in the subsequence is nested.\n+\n+    is_nested('[[]]') \u279e True\n+    is_nested('[]]]]]]][[[[[]') \u279e False\n+    is_nested('[][]') \u279e False"
+      },
+      {
+        "n": 3,
+        "code_sha": "45208f75fb36",
+        "code_len": 913,
+        "decision": "revise",
+        "assessment": "The Analyzer did not return a valid decision JSON; revise using the static-tool feedback.",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": "--- \n+++ \n@@ -13,15 +13,14 @@\n     '''\n-    # Find the first ']' that has at least two '[' before it\n-    left_brackets = 0\n-    candidate_index = None\n+    n = len(string)\n+    # suffix array indicating if there is any ']' after position i\n+    has_right = [False] * (n + 1)\n+    for i in range(n - 1, -1, -1):\n+        has_right[i] = has_right[i + 1] or string[i] == ']'"
+      },
+      {
+        "n": 4,
+        "code_sha": "40b12934a3ca",
+        "code_len": 831,
+        "decision": "revise",
+        "assessment": "The Analyzer did not return a valid decision JSON; revise using the static-tool feedback.",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": "--- \n+++ \n@@ -13,14 +13,16 @@\n     '''\n-    n = len(string)\n-    # suffix array indicating if there is any ']' after position i\n-    has_right = [False] * (n + 1)\n-    for i in range(n - 1, -1, -1):\n-        has_right[i] = has_right[i + 1] or string[i] == ']'\n-    open_count = 0\n-    for i, ch in enumerate(string):\n-        if ch == '[':"
+      },
+      {
+        "n": 5,
+        "code_sha": "9b98708984fb",
+        "code_len": 906,
+        "decision": "revise",
+        "assessment": "The Analyzer did not return a valid decision JSON; revise using the static-tool feedback.",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": "--- \n+++ \n@@ -13,16 +13,14 @@\n     '''\n-    # Find first '['\n-    i = string.find('[')\n-    if i == -1:\n-        return False\n-    # Find second '[' after i\n-    j = string.find('[', i + 1)\n-    if j == -1:\n-        return False"
+      }
+    ],
+    "final_sha": "9b98708984fb",
+    "final_len": 906,
+    "levels": [
+      {
+        "level_name": "functional",
+        "evidences": [
+          "[plus] input=['[][][]']: expected False, got True",
+          "[plus] input=['[[][][']: expected False, got True",
+          "[plus] input=['][[][][']: expected False, got True",
+          "[plus] input=['[[][[][']: expected False, got True",
+          "[plus] input=['][]][][]][[][]']: expected False, got True",
+          "[plus] input=['][]]][[][]']: expected False, got True",
+          "[plus] input=['][][][][]][[][]']: expected False, got True",
+          "[plus] input=['][][][[[]']: expected False, got True",
+          "[plus] input=['[][][][][][]']: expected False, got True",
+          "[plus] input=['][][][][][][][]][[[]']: expected False, got True",
+          "[plus] input=['[][][][][]][]][]][][]][[][]']: expected False, got True",
+          "[plus] input=[']][[][[]']: expected False, got True",
+          "[plus] input=['][]]][][][]']: expected False, got True",
+          "[plus] input=['[[[][[][']: expected False, got True",
+          "[plus] input=['[][][][][][[]']: expected False, got True",
+          "[plus] input=[']]][[][[]']: expected False, got True",
+          "[plus] input=['][][][][][][][]][[][]']: expected False, got True",
+          "[plus] input=['[][][][][]']: expected False, got True",
+          "[plus] input=['[][]]]']: expected False, got True",
+          "[plus] input=['[]][]]]']: expected False, got True"
+        ]
+      }
+    ],
+    "exception": null
+  },
+  "agentic|gpt-oss:20b|HumanEval/153": {
+    "kind": "early",
+    "rounds": [
+      {
+        "n": 1,
+        "code_sha": "5748cf472421",
+        "code_len": 374,
+        "decision": "revise",
+        "assessment": "The code has an indentation error and is missing the function definition. It should be wrapped in a properly indented function named Strongest_Extension that takes class_name and extensions as parameters and returns the formatted string. Th",
+        "compile_ok": false,
+        "pyright_ok": false,
+        "compile_diag": "['IndentationError: unexpected indent (candidate.py, line 20)']",
+        "diff_from_prev": ""
+      },
+      {
+        "n": 2,
+        "code_sha": "21f5cc9831c3",
+        "code_len": 427,
+        "decision": "submit",
+        "assessment": "The implementation correctly computes the strength (CAP - SM), selects the strongest extension with proper tie-breaking, and returns the formatted string as required. No syntax or runtime issues are present.",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": "--- \n+++ \n@@ -1,2 +1,3 @@\n-best_extension = None\n+def Strongest_Extension(class_name, extensions):\n+    best_extension = None\n     best_strength = None"
+      }
+    ],
+    "final_sha": "21f5cc9831c3",
+    "final_len": 427,
+    "levels": [
+      {
+        "level_name": "correct",
+        "evidences": []
+      }
+    ],
+    "exception": null
+  },
+  "hosted|mimo-v2.5|HumanEval/132": {
+    "kind": "early",
+    "rounds": [
+      {
+        "n": 1,
+        "code_sha": "85de1d4707da",
+        "code_len": 387,
+        "decision": "revise",
+        "assessment": "The current solution incorrectly returns True when a closing bracket is encountered and the stack is non-empty after popping. This condition does not correctly detect nesting; it only indicates that there was at least one unmatched opening ",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": ""
+      },
+      {
+        "n": 2,
+        "code_sha": "c7edd41677a4",
+        "code_len": 323,
+        "decision": "submit",
+        "assessment": "The solution correctly tracks depth and max depth while ensuring the string is a valid sequence (no negative depth). It returns True if max depth >= 2, indicating at least one nested bracket pair exists. This matches the problem requirement",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": "--- \n+++ \n@@ -1,13 +1,13 @@\n def is_nested(string):\n-    stack = []\n+    depth = 0\n+    max_depth = 0\n     for char in string:\n         if char == '[':\n-            stack.append(char)\n+            depth += 1\n+            if depth > max_depth:"
+      }
+    ],
+    "final_sha": "c7edd41677a4",
+    "final_len": 323,
+    "levels": [
+      {
+        "level_name": "functional",
+        "evidences": [
+          "[base] input=['[[]']: expected False, got True",
+          "[base] input=['[[[[[[[[']: expected False, got True",
+          "[plus] input=['[[]]]']: expected True, got False",
+          "[plus] input=['[[][][']: expected False, got True",
+          "[plus] input=['[[[]]]]']: expected True, got False",
+          "[plus] input=['[[][[][']: expected False, got True",
+          "[plus] input=['[[[[][]]]]][]']: expected True, got False",
+          "[plus] input=[']][[][[[]]]][']: expected True, got False",
+          "[plus] input=[']][[][[]]]][']: expected True, got False",
+          "[plus] input=['[[[][]][[][][]]]]][]']: expected True, got False",
+          "[plus] input=[']][[][[]]]][[[[[[][]]]]][][]]]][][']: expected True, got False",
+          "[plus] input=['[[[[[[]]]]]]][[][[]]]][[[[[[][]]]]][][]]]][][]']: expected True, got False",
+          "[plus] input=['][]][[[]]']: expected True, got False",
+          "[plus] input=['][]][[[][]]]]]][[][[]]]][[[[[[][]]]]][][]]]][][']: expected True, got False",
+          "[plus] input=['[[[[[[]]]]]]]']: expected True, got False",
+          "[plus] input=['[[]]]]]]][]']: expected True, got False",
+          "[plus] input=['[[[]]]][]][][]][[][]]']: expected True, got False",
+          "[plus] input=['][][]][[[]]][[[]']: expected True, got False",
+          "[plus] input=['[[[[[[]]]]]]][[][[]]]][[[[[[][]]]]][][]]]][][']: expected True, got False",
+          "[plus] input=['[[]]]]][[][[]]]][']: expected True, got False",
+          "[plus] input=['[[]]]]]]][[[]]]][]][][]][[][]][]]']: expected True, got False",
+          "[plus] input=['[[[[[[]]]]][]]]']: expected True, got False"
+        ]
+      }
+    ],
+    "exception": null
+  },
+  "hosted|mimo-v2.5|Mbpp/440": {
+    "kind": "cap",
+    "rounds": [
+      {
+        "n": 1,
+        "code_sha": "76c69ac523a2",
+        "code_len": 345,
+        "decision": "revise",
+        "assessment": "The current solution uses a simple regex that matches any word ending in 'ly', but it doesn't account for punctuation attached to the adverb (like 'clearly!!'). The test case expects the adverb to be 'clearly' without punctuation, but the r",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": ""
+      },
+      {
+        "n": 2,
+        "code_sha": "fc83a80123f6",
+        "code_len": 331,
+        "decision": "revise",
+        "assessment": "The current solution uses a simple regex pattern that matches words ending in 'ly', but it doesn't handle punctuation correctly. For example, in the test case 'clearly!! we can see the sky', the pattern matches 'clearly' but the end positio",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": "--- \n+++ \n@@ -1,2 +1 @@\n-```python\n import re\n@@ -13,2 +12 @@\n     return None\n-```"
+      },
+      {
+        "n": 3,
+        "code_sha": "fc83a80123f6",
+        "code_len": 331,
+        "decision": "revise",
+        "assessment": "The current solution uses a simple regex pattern that matches any word ending in 'ly', but it doesn't account for punctuation attached to the adverb (like 'clearly!!' in the example). The pattern \\b\\w+ly\\b will match 'clearly' but the end p",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": ""
+      },
+      {
+        "n": 4,
+        "code_sha": "fc83a80123f6",
+        "code_len": 331,
+        "decision": "revise",
+        "assessment": "The current solution uses a simple regex pattern that matches any word ending in 'ly', but it doesn't account for punctuation attached to the adverb (like 'clearly!!' in the example). The pattern \\b\\w+ly\\b will match 'clearly' but the end p",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": ""
+      },
+      {
+        "n": 5,
+        "code_sha": "29f623f204d3",
+        "code_len": 326,
+        "decision": null,
+        "assessment": "",
+        "compile_ok": true,
+        "pyright_ok": true,
+        "compile_diag": "[]",
+        "diff_from_prev": "--- \n+++ \n@@ -3,3 +3,3 @@\n def find_adverb_position(text):\n-    # Pattern to match adverbs ending in 'ly' with optional punctuation\n+    # Pattern to match adverbs ending in 'ly' with word boundaries\n     pattern = r'\\b\\w+ly\\b'"
+      }
+    ],
+    "final_sha": "29f623f204d3",
+    "final_len": 326,
+    "levels": [
+      {
+        "level_name": "functional",
+        "evidences": [
+          "[plus] input=['awaquicklyy']: expected (0, 10, 'awaquickly'), got None",
+          "[plus] input=['awaquickalyy']: expected (0, 11, 'awaquickaly'), got None",
+          "[plus] input=['silentlywe']: expected (0, 8, 'silently'), got None",
+          "[plus] input=['fswiftlylew']: expected (0, 8, 'fswiftly'), got None",
+          "[plus] input=['awfsilentlyayfle']: expected (0, 11, 'awfsilently'), got None",
+          "[plus] input=['awefsilentlyayfle']: expected (0, 12, 'awefsilently'), got None",
+          "[plus] input=['awilentlyayfle']: expected (0, 9, 'awilently'), got None",
+          "[plus] input=['awfsilentlyale']: expected (0, 11, 'awfsilently'), got None",
+          "[plus] input=['thesdhilllrkwiftlyy swiftly and silentlywe tiptoede through the dark om']: expected (0, 18, 'thesdhilllrkwiftly'), got (20, 27, 'swiftly')",
+          "[plus] input=['thesdhilllrkwiftlyy']: expected (0, 18, 'thesdhilllrkwiftly'), got None",
+          "[plus] input=['fswiftlysilentlywellew']: expected (0, 16, 'fswiftlysilently'), got None",
+          "[plus] input=['theyfswiftlysilentlywellewy and silentlywe dtiptoede through the dark om']: expected (0, 20, 'theyfswiftlysilently'), got None",
+          "[plus] input=['quicklydehillhrdtiptoed']: expected (0, 7, 'quickly'), got None",
+          "[plus] input=['dand silentlywfe tndranrk']: expected (5, 13, 'silently'), got None",
+          "[plus] input=['thesdquroom flew awayitlyy']: expected (17, 25, 'awayitly'), got None",
+          "[plus] input=['thesdhtlyy']: expected (0, 9, 'thesdhtly'), got None",
+          "[plus] input=['awaquiyckalyy']: expected (0, 12, 'awaquiyckaly'), got None",
+          "[plus] input=['fswiftlysilentlywe']: expected (0, 16, 'fswiftlysilently'), got None",
+          "[plus] input=['tsdhilllrkwiftlytiptoed']: expected (0, 16, 'tsdhilllrkwiftly'), got None",
+          "[plus] input=['theyfswiftlysilentlywellewy and silentlywe dtiptoede throrugh the dark om']: expected (0, 20, 'theyfswiftlysilently'), got None"
+        ]
+      }
+    ],
+    "exception": null
+  }
+}

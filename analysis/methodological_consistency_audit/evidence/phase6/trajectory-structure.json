@@ -1,0 +1,349 @@
+{
+  "direct_legacy": {
+    "final_eq_last_round": 6193,
+    "final_eq_first_round": 4247,
+    "versions": {
+      "1": 4232,
+      "2": 904,
+      "3": 393,
+      "4": 329,
+      "5": 335
+    },
+    "last_decision": {
+      "submit": 5208,
+      "null": 985
+    }
+  },
+  "direct_legacy_sample": {
+    "cap": {
+      "model": "gemma3:4b",
+      "task": "Mbpp/141",
+      "rounds": [
+        {
+          "n": 1,
+          "code_sha": "568040cf6852",
+          "decision": "revise",
+          "compile_ok": true,
+          "pyright_ok": true
+        },
+        {
+          "n": 2,
+          "code_sha": "1414f95f41c9",
+          "decision": "revise",
+          "compile_ok": true,
+          "pyright_ok": true
+        },
+        {
+          "n": 3,
+          "code_sha": "1f97d9e84f95",
+          "decision": "revise",
+          "compile_ok": true,
+          "pyright_ok": true
+        },
+        {
+          "n": 4,
+          "code_sha": "8337a8da8e12",
+          "decision": "revise",
+          "compile_ok": true,
+          "pyright_ok": true
+        },
+        {
+          "n": 5,
+          "code_sha": "0ac550fbcf72",
+          "decision": null,
+          "compile_ok": true,
+          "pyright_ok": true
+        }
+      ],
+      "final_sha": "0ac550fbcf72",
+      "levels": [
+        {
+          "level_name": "correct",
+          "evidences": []
+        }
+      ],
+      "exception": "None"
+    },
+    "early": {
+      "model": "gpt-oss:20b",
+      "task": "HumanEval/118",
+      "rounds": [
+        {
+          "n": 1,
+          "code_sha": "3c9c4d16ee48",
+          "decision": "revise",
+          "compile_ok": false,
+          "pyright_ok": false
+        },
+        {
+          "n": 2,
+          "code_sha": "7feb868e8a1a",
+          "decision": "submit",
+          "compile_ok": true,
+          "pyright_ok": true
+        }
+      ],
+      "final_sha": "7feb868e8a1a",
+      "levels": [
+        {
+          "level_name": "correct",
+          "evidences": []
+        }
+      ],
+      "exception": "None"
+    }
+  },
+  "agentic_local": {
+    "final_eq_last_round": 6193,
+    "final_eq_first_round": 4662,
+    "versions": {
+      "1": 4649,
+      "2": 1158,
+      "3": 265,
+      "4": 77,
+      "5": 44
+    },
+    "last_decision": {
+      "submit": 5830,
+      "revise": 363
+    }
+  },
+  "agentic_local_sample": {
+    "cap": {
+      "model": "gpt-oss:20b",
+      "task": "HumanEval/132",
+      "rounds": [
+        {
+          "n": 1,
+          "code_sha": "da39a3ee5e6b",
+          "decision": "revise",
+          "compile_ok": true,
+          "pyright_ok": true
+        },
+        {
+          "n": 2,
+          "code_sha": "7033cce791cf",
+          "decision": "revise",
+          "compile_ok": true,
+          "pyright_ok": true
+        },
+        {
+          "n": 3,
+          "code_sha": "45208f75fb36",
+          "decision": "revise",
+          "compile_ok": true,
+          "pyright_ok": true
+        },
+        {
+          "n": 4,
+          "code_sha": "40b12934a3ca",
+          "decision": "revise",
+          "compile_ok": true,
+          "pyright_ok": true
+        },
+        {
+          "n": 5,
+          "code_sha": "9b98708984fb",
+          "decision": "revise",
+          "compile_ok": true,
+          "pyright_ok": true
+        }
+      ],
+      "final_sha": "9b98708984fb",
+      "levels": [
+        {
+          "level_name": "functional",
+          "evidences": [
+            "[plus] input=['[][][]']: expected False, got True",
+            "[plus] input=['[[][][']: expected False, got True",
+            "[plus] input=['][[][][']: expected False, got True",
+            "[plus] input=['[[][[][']: expected False, got True",
+            "[plus] input=['][]][][]][[][]']: expected False, got True",
+            "[plus] input=['][]]][[][]']: expected False, got True",
+            "[plus] input=['][][][][]][[][]']: expected False, got True",
+            "[plus] input=['][][][[[]']: expected False, got True",
+            "[plus] input=['[][][][][][]']: expected False, got True",
+            "[plus] input=['][][][][][][][]][[[]']: expected False, got True",
+            "[plus] input=['[][][][][]][]][]][][]][[][]']: expected False, got True",
+            "[plus] input=[']][[][[]']: expected False, got True",
+            "[plus] input=['][]]][][][]']: expected False, got True",
+            "[plus] input=['[[[][[][']: expected False, got True",
+            "[plus] input=['[][][][][][[]']: expected False, got True",
+            "[plus] input=[']]][[][[]']: expected False, got True",
+            "[plus] input=['][][][][][][][]][[][]']: expected False, got True",
+            "[plus] input=['[][][][][]']: expected False, got True",
+            "[plus] input=['[][]]]']: expected False, got True",
+            "[plus] input=['[]][]]]']: expected False, got True"
+          ]
+        }
+      ],
+      "exception": "None"
+    },
+    "early": {
+      "model": "gpt-oss:20b",
+      "task": "HumanEval/153",
+      "rounds": [
+        {
+          "n": 1,
+          "code_sha": "5748cf472421",
+          "decision": "revise",
+          "compile_ok": false,
+          "pyright_ok": false
+        },
+        {
+          "n": 2,
+          "code_sha": "21f5cc9831c3",
+          "decision": "submit",
+          "compile_ok": true,
+          "pyright_ok": true
+        }
+      ],
+      "final_sha": "21f5cc9831c3",
+      "levels": [
+        {
+          "level_name": "correct",
+          "evidences": []
+        }
+      ],
+      "exception": "None"
+    }
+  },
+  "hosted_phase6": {
+    "final_eq_last_round": 1126,
+    "final_eq_first_round": 1012,
+    "versions": {
+      "1": 1012,
+      "2": 93,
+      "3": 11,
+      "4": 8,
+      "5": 2
+    },
+    "last_decision": {
+      "submit": 1116,
+      "null": 10
+    }
+  },
+  "hosted_phase6_sample": {
+    "cap": {
+      "model": "mimo-v2.5",
+      "task": "Mbpp/440",
+      "rounds": [
+        {
+          "n": 1,
+          "code_sha": "76c69ac523a2",
+          "decision": "revise",
+          "compile_ok": true,
+          "pyright_ok": true
+        },
+        {
+          "n": 2,
+          "code_sha": "fc83a80123f6",
+          "decision": "revise",
+          "compile_ok": true,
+          "pyright_ok": true
+        },
+        {
+          "n": 3,
+          "code_sha": "fc83a80123f6",
+          "decision": "revise",
+          "compile_ok": true,
+          "pyright_ok": true
+        },
+        {
+          "n": 4,
+          "code_sha": "fc83a80123f6",
+          "decision": "revise",
+          "compile_ok": true,
+          "pyright_ok": true
+        },
+        {
+          "n": 5,
+          "code_sha": "29f623f204d3",
+          "decision": null,
+          "compile_ok": true,
+          "pyright_ok": true
+        }
+      ],
+      "final_sha": "29f623f204d3",
+      "levels": [
+        {
+          "level_name": "functional",
+          "evidences": [
+            "[plus] input=['awaquicklyy']: expected (0, 10, 'awaquickly'), got None",
+            "[plus] input=['awaquickalyy']: expected (0, 11, 'awaquickaly'), got None",
+            "[plus] input=['silentlywe']: expected (0, 8, 'silently'), got None",
+            "[plus] input=['fswiftlylew']: expected (0, 8, 'fswiftly'), got None",
+            "[plus] input=['awfsilentlyayfle']: expected (0, 11, 'awfsilently'), got None",
+            "[plus] input=['awefsilentlyayfle']: expected (0, 12, 'awefsilently'), got None",
+            "[plus] input=['awilentlyayfle']: expected (0, 9, 'awilently'), got None",
+            "[plus] input=['awfsilentlyale']: expected (0, 11, 'awfsilently'), got None",
+            "[plus] input=['thesdhilllrkwiftlyy swiftly and silentlywe tiptoede through the dark om']: expected (0, 18, 'thesdhilllrkwiftly'), got (20, 27, 'swiftly')",
+            "[plus] input=['thesdhilllrkwiftlyy']: expected (0, 18, 'thesdhilllrkwiftly'), got None",
+            "[plus] input=['fswiftlysilentlywellew']: expected (0, 16, 'fswiftlysilently'), got None",
+            "[plus] input=['theyfswiftlysilentlywellewy and silentlywe dtiptoede through the dark om']: expected (0, 20, 'theyfswiftlysilently'), got None",
+            "[plus] input=['quicklydehillhrdtiptoed']: expected (0, 7, 'quickly'), got None",
+            "[plus] input=['dand silentlywfe tndranrk']: expected (5, 13, 'silently'), got None",
+            "[plus] input=['thesdquroom flew awayitlyy']: expected (17, 25, 'awayitly'), got None",
+            "[plus] input=['thesdhtlyy']: expected (0, 9, 'thesdhtly'), got None",
+            "[plus] input=['awaquiyckalyy']: expected (0, 12, 'awaquiyckaly'), got None",
+            "[plus] input=['fswiftlysilentlywe']: expected (0, 16, 'fswiftlysilently'), got None",
+            "[plus] input=['tsdhilllrkwiftlytiptoed']: expected (0, 16, 'tsdhilllrkwiftly'), got None",
+            "[plus] input=['theyfswiftlysilentlywellewy and silentlywe dtiptoede throrugh the dark om']: expected (0, 20, 'theyfswiftlysilently'), got None"
+          ]
+        }
+      ],
+      "exception": "None"
+    },
+    "early": {
+      "model": "mimo-v2.5",
+      "task": "HumanEval/132",
+      "rounds": [
+        {
+          "n": 1,
+          "code_sha": "85de1d4707da",
+          "decision": "revise",
+          "compile_ok": true,
+          "pyright_ok": true
+        },
+        {
+          "n": 2,
+          "code_sha": "c7edd41677a4",
+          "decision": "submit",
+          "compile_ok": true,
+          "pyright_ok": true
+        }
+      ],
+      "final_sha": "c7edd41677a4",
+      "levels": [
+        {
+          "level_name": "functional",
+          "evidences": [
+            "[base] input=['[[]']: expected False, got True",
+            "[base] input=['[[[[[[[[']: expected False, got True",
+            "[plus] input=['[[]]]']: expected True, got False",
+            "[plus] input=['[[][][']: expected False, got True",
+            "[plus] input=['[[[]]]]']: expected True, got False",
+            "[plus] input=['[[][[][']: expected False, got True",
+            "[plus] input=['[[[[][]]]]][]']: expected True, got False",
+            "[plus] input=[']][[][[[]]]][']: expected True, got False",
+            "[plus] input=[']][[][[]]]][']: expected True, got False",
+            "[plus] input=['[[[][]][[][][]]]]][]']: expected True, got False",
+            "[plus] input=[']][[][[]]]][[[[[[][]]]]][][]]]][][']: expected True, got False",
+            "[plus] input=['[[[[[[]]]]]]][[][[]]]][[[[[[][]]]]][][]]]][][]']: expected True, got False",
+            "[plus] input=['][]][[[]]']: expected True, got False",
+            "[plus] input=['][]][[[][]]]]]][[][[]]]][[[[[[][]]]]][][]]]][][']: expected True, got False",
+            "[plus] input=['[[[[[[]]]]]]]']: expected True, got False",
+            "[plus] input=['[[]]]]]]][]']: expected True, got False",
+            "[plus] input=['[[[]]]][]][][]][[][]]']: expected True, got False",
+            "[plus] input=['][][]][[[]]][[[]']: expected True, got False",
+            "[plus] input=['[[[[[[]]]]]]][[][[]]]][[[[[[][]]]]][][]]]][][']: expected True, got False",
+            "[plus] input=['[[]]]]][[][[]]]][']: expected True, got False",
+            "[plus] input=['[[]]]]]]][[[]]]][]][][]][[][]][]]']: expected True, got False",
+            "[plus] input=['[[[[[[]]]]][]]]']: expected True, got False"
+          ]
+        }
+      ],
+      "exception": "None"
+    }
+  }
+}

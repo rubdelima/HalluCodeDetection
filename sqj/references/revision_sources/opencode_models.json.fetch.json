@@ -1,0 +1,10 @@
+{
+  "requested_url": "https://opencode.ai/inference/go/v1/models",
+  "retrieved_utc": "2026-11-27T14:12:31.488169+00:00",
+  "final_url": "https://opencode.ai/inference/go/v1/models",
+  "http_status": 200,
+  "content_type": "application/json",
+  "file": "opencode_models.json",
+  "bytes": 49432,
+  "sha256": "d3809c0228f46b08db668cb8c5a90570051078fba873dfdf4dbcf0c65d38bc74"
+}

@@ -1,0 +1,53 @@
+\begin{table}[h]
+\centering
+\caption{Comparing \ours{} to prior ranking techniques.}
+\label{tab:baseline-comparison}
+\begin{subtable}{0.49\linewidth}
+\caption{Results on the Spider development set.}
+\label{tab:spider-baseline-comparison}
+\centering
+\begin{tabular}{cc}
+ \toprule
+\hspace{1pt} & Spider (Dev) \\
+ \hline
+ \multicolumn{2}{l}{\textit{w/ training}} \\
+\hdashline\noalign{\vskip 0.5ex}
+T5-3B + N-best Reranking & 80.6 \\
+LEVER~\citep{ni2023lever} & 81.9 \\
+\hline
+ \multicolumn{2}{l}{\textit{Prompting only w/o debugging}} \\
+\hdashline\noalign{\vskip 0.5ex}
+Coder-Reviewer & 74.5 \\
+ MBR-Exec & 75.2 \\
+\hline
+\multicolumn{2}{l}{\ours{} (this work)}\\
+ \hdashline\noalign{\vskip 0.5ex}
+Codex & 81.3 \\
++ Expl. & \textbf{84.1} \\
+\bottomrule 
+\end{tabular}
+\end{subtable}
+\begin{subtable}{0.49\linewidth}
+\caption{Results on MBPP dataset.}
+\label{tab:mbpp-baseline-comparison}
+\centering
+\begin{tabular}{cc}
+ \toprule
+\hspace{1pt} & $n$ samples \\
+ \hline
+ \multicolumn{2}{l}{Prior work} \\
+\hdashline\noalign{\vskip 0.5ex}
+ MBR-Exec & 63.0 ($n=25$)  \\
+ Reviewer & 66.9 ($n=25$) \\
+ LEVER & 68.9 ($n=100$) \\
+\hline
+\multicolumn{2}{l}{\ours{} (this work)}\\
+ \hdashline\noalign{\vskip 0.5ex}
+Codex & 72.2 ($n=10$) \\
+Simple & 73.6 \\
+UT & 75.2 \\
+UT + Expl. & \textbf{75.6} \\
+\bottomrule 
+\end{tabular}
+\end{subtable}
+\end{table}

@@ -1,0 +1,14 @@
+metric,value,denominator,recomputed,status
+compile TP/FP/FN,17/0/0,1243,17/0/0,verified
+pyright TP/FP/FN,7/20/72,1243,7/20/72,verified
+tools alone failing coverage,26,343,26,verified
+SLM only mean recall,0.712,20 detectors,0.7116,verified
+union mean recall,0.722,20 detectors,0.7216,verified
+union mean FP,314.45,20 detectors,314.45,verified
+corrected/regressed,1631/1896,24835,1631/1896,verified
+compile fail + syntax cells,170/1,333,170/1,verified
+compile pass + syntax cells,0/1,2,0/1,verified
+pyright diag + runtime,49/8,140,49/8,verified
+no diag + runtime,9/83,1435,9/83,verified
+false alert + no runtime,1/136,320,1/136,verified
+no diag + no runtime,1402/1667,22605,1402/1667,verified

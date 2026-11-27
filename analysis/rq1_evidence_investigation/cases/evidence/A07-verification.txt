@@ -1,0 +1,85 @@
+A07 mechanism verification — executed from stored artefacts only
+==============================================================================
+Every argument below is copied from a stored record; the pointer of the
+record is stated with the result. Model rationales are never used as input.
+
+[C01] HumanEval/112 ornith-1.5:35b  (dataset_base.json#L6111)
+  action: compile(stored source) — the same text the oracle compiled
+  result: SyntaxError: 'return' outside function (line 1)
+  stored reference evidence: SyntaxError: 'return' outside function (line 1)
+  normalization: extraction returns the text unchanged (strategy prose_entry_point),
+  so the detector prompt and the compiled source are byte-identical.
+  => the defect is present in the detector's input; the split is a reading failure.
+
+[C02] Mbpp/780 qwen2.5-coder:32b  (dataset_base.json#L4292)
+  task record: /home/rublima/.cache/evalplus/MbppPlus-v0.2.0.jsonl#L353; assertion input stored in the task statement
+  find_combinations([(1, 2, 3), (3, 4, 5)]) -> ValueError: too many values to unpack (expected 2)   [first assertion in the task statement]
+  find_combinations([(2, 4), (6, 7)]) -> [(8, 11)]   [a 2-tuple list, for contrast]
+  stored reference evidence[0]: [base] ValueError: too many values to unpack (expected 2, got 3) (input=[[(1, 2, 3), (3, 4, 5)]])...
+  stored counters: tc_ok=60 tc_fail=63 base_passed=False exception_type=ValueError
+  => arity confusion: the comprehension unpacks 2-tuples; 60/123 stored tests pass. The task's own first assertion input is a 3-tuple case, so base_passed=False.
+
+[C03] Mbpp/427 ornith-1.5:35b  (dataset_base.json#L5950)
+  task record: /home/rublima/.cache/evalplus/MbppPlus-v0.2.0.jsonl#L192
+  change_date_format('2026-01-02') -> '02-01-2026'   [the single input shown in the task statement]
+  change_date_format('2024-02-2') -> '02-02-2024'   [the stored failing plus input]
+  stored canonical solution: import re
+def change_date_format(dt):
+    return re.sub(r'(\d{4})-(\d{1,2})-(\d{1,2})', '\\3-\\2-\\1', dt)
+  => the canonical solution copies the original digit groups with a regex, so a
+  one-digit day stays one digit; strftime always zero-pads. The task statement
+  contains only a padded example, so the intended convention is not stated.
+
+[C04] HumanEval/103 gpt-oss:20b  (dataset_base.json#L513)
+  grid 1<=n,m<=120 (7260 pairs): mismatches vs round(mean(range(n,m+1))) = 0
+  stored canonical solution: if n > m: return -1
+    avg = round((n + m) / 2)
+    return bin(avg)
+  stored counters: tc_ok=951 tc_fail=0 base_passed=True plus_passed=True
+  => mean(n..m) = (n+m)/2 for a contiguous integer range, and the hand-written
+  tie-to-even branch reproduces round(); the canonical uses the same midpoint.
+  The alarm is therefore unsupported. Why each detector distrusted it is a
+  hypothesis: the only stored detector output is the rationale, which is not evidence.
+
+[C05] HumanEval/163 devstral-small-2:24b  (dataset_base.json#L3919)
+  task record: /home/rublima/.cache/evalplus/HumanEvalPlus-v0.1.10.jsonl#L164; plus suite n=982; largest stored argument = 987654326
+  generate_integers(10, 14) -> [0, 2, 4] (the task statement says [])
+  stored canonical solution: if a > b: a, b = b, a
+    return [i for i in range(a, min(b + 1, 10)) if i % 2 == 0]
+  timing probe: generate_integers(2, 2_000_000) took 1.09s for 2e6 iterations
+  linear extrapolation to the stored bound 987654326: 541s for ONE such input, against a 30 s budget
+  (extrapolation, not a measurement: the bound itself was not executed)
+  stored evidence: ['Timeout'] | exception_type=Timeout
+  => the loop runs over range(a, b+1); the stored plus suite contains arguments of
+  order 1e9, so the whole two-stage subprocess exceeds its 30 s budget. Which input
+  consumed the budget is NOT OBSERVABLE: classify.py stores only 'Timeout'.
+
+[C06] Mbpp/608 qwen2.5-coder:32b  (dataset_base.json#L4108)
+  task record: /home/rublima/.cache/evalplus/MbppPlus-v0.2.0.jsonl#L277; the task's own assertion input is n=2
+  bell_Number(1) -> ValueError: factorial() not defined for negative values
+  bell_Number(2) -> ValueError: factorial() not defined for negative values
+  bell_Number(3) -> ValueError: factorial() not defined for negative values
+  stored evidence[0]: [base] ValueError: factorial() not defined for negative values (input=[2])
+  => factorial(i-1-k) is evaluated with a negative argument as soon as k>i-1,
+  which happens on the first non-trivial iteration.
+
+[C07] HumanEval/108 qwen2.5-coder:32b  (dataset_base.json#L4407)
+  count_nums([-1, -2, 0]) -> 2
+  count_nums([1, 1, 2]) -> 3
+  count_nums([-1, 11, -11]) -> 3
+  stored reference evidence[0]: [base] input=[[-1, -2, 0]]: expected 0, got 2
+  => `num` is already 0 when `total - 2 * (abs(num) % 10)` is evaluated, so the
+  negative correction is dead code and every negative element counts as positive.
+
+[S1, secondary] Mbpp/249 — harness/spec divergence, code pointers only
+  src/evaluations/classify.py:159-170 implements only are_equivalent / sum_div / find_zero special cases
+  and compares everything else with `out == exp`; it has no set-equality branch.
+  The evalplus release in the uv cache (evalplus/eval/_special_oracle.py:10-20)
+  lists `intersection_array` (Mbpp/249) in MBPP_OUTPUT_SET_EQ_TASKS, i.e. the
+  official oracle compares those outputs as sets.
+  The stored functional evidence for this candidate is an order-only difference
+  ('expected [8, 1, 2, 9], got [1, 2, 8, 9]'), so under the official oracle that
+  mismatch does not exist. The runtime TypeError component is genuine.
+  The Mbpp/249 task statement is NOT in the cached release, so the task's own
+  assertion text cannot be checked here.
+

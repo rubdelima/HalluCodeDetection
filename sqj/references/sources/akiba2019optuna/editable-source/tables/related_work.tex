@@ -1,0 +1,29 @@
+\newcommand{\K}{\textcolor{blue}{\cmark}}
+\newcommand{\X}{\textcolor{red}{\xmark}}
+\newcommand{\N}{\textbf{--}}
+
+\begin{table*}
+\caption{
+Comparison of previous hyperparameter optimization frameworks and \emph{Optuna}. There is a checkmark for \emph{lightweight} if the setup for the framework is easy and it can be easily used for lightweight purposes.
+}
+\centering
+\fontsize{8pt}{10pt}\selectfont
+\tabcolsep=3.5mm
+\begin{tabular}{c|ccccccc}
+\toprule
+\textbf{Framework} & \textbf{API Style} & \textbf{Pruning} & \textbf{Lightweight} & \textbf{Distributed} & \textbf{Dashboard} & \textbf{OSS} \\
+\midrule
+SMAC~\cite{Hutter:2011:SMO:2177360.2177404}     & define-and-run & \X&\K&\X&\X&\K \\
+GPyOpt & define-and-run & \X&\K&\X&\X&\K \\
+Spearmint~\cite{Snoek:2012:PBO:2999325.2999464} & define-and-run & \X&\K&\K&\X&\K \\
+Hyperopt~\cite{1749-4699-8-1-014008}            & define-and-run & \X&\K&\K&\X&\K \\
+Autotune~\cite{Koch2018autotune}                       & define-and-run & \K&\X&\K&\K&\X \\
+Vizier~\cite{Golovin2017}                       & define-and-run & \K&\X&\K&\K&\X \\
+Katib                         & define-and-run & \K&\X&\K&\K&\K \\
+Tune~\cite{Liaw2018-Tune-hyperparameter-optimization}        & define-and-run &\K&\X&\K&\K&\K \\
+\midrule
+Optuna {\tiny (this work)}                      & define-by-run  &\K&\K&\K&\K&\K \\
+\bottomrule
+\end{tabular}
+\label{tbl:oss-comparison}
+\end{table*}

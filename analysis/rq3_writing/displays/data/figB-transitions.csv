@@ -1,0 +1,13 @@
+# Counts plotted in Figure B. Transcribed verbatim; no derivation.
+# Panel a: V01-denominators.csv, row "valid only" (both_right, corrected, regressed, both_wrong).
+# Panel b: RQ3-final-validated-evidence.md section 4.2 (alert transitions on the same 24,835 pairs);
+#          no per-event CSV exists, so these four counts are not machine-checkable against a table.
+panel,group,event,count,toward_reference
+a,exact,corrected,1631,1
+a,exact,regressed,1896,0
+a,exact,both_right,13526,1
+a,exact,both_wrong,7782,0
+b,failing,newly_flagged,565,1
+b,failing,alert_lost,212,0
+b,correct,false_alarm_added,1639,0
+b,correct,false_alarm_removed,831,1

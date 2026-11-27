@@ -1,0 +1,8 @@
+{
+  "source": "import _hallucode_audit_nonexistent_module_7fd2",
+  "compile_success": true,
+  "python": "3.12.7",
+  "interpretation": "Compiling an import does not execute it or check module availability.",
+  "execution_exception": "ModuleNotFoundError",
+  "execution_message": "No module named '_hallucode_audit_nonexistent_module_7fd2'"
+}

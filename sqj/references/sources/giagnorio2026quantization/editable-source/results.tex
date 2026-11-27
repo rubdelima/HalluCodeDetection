@@ -1,0 +1,76 @@
+% !TEX root = ../main.tex
+\section{Study Results}
+\label{sec:results}
+In this section, we report and discuss the results of our study to address the research questions formulated in \secref{sec:design}. When reporting statistical tests, we adopt the following notation for the significance level: • indicates a $p$-value $x$ being ($0.05 \leq x < 0.1$); 
+
+\noindent
+* ($0.01 \leq x < 0.05$); ** ($0.001 \leq x < 0.01$); and *** ($x < 0.001$).
+
+\subsubsection*{How does low-bit quantization affect the model's code generation ability?}
+\label{subsec:rq1}
+
+\input{results_rq1.tex}
+
+\tabref{tab:result_rq1} reports for each LLM subject of RQ$_1$ (\ie CodeLlama and DeepSeek-Coder 7B) and for both the baseline \texttt{fp16} precision model as well as for all its quantized versions: (i) their memory footprint in terms of GB, (ii) the \textit{pass@1} score they achieved on both the Python and the Java benchmarks; and (iii) the results of the statistical tests (\ie adjusted $p$-value and OR), in which we compare each quantized model against the baseline. For example, looking at CodeLlama 7B, the \texttt{fp16}-precision baseline requires 13.48GB of memory to achieve a 29.8\% of \textit{pass@1} score on the Python MultiPL-E benchmark, while its 4-bit quantized version only uses 4.00GB of memory with a \textit{pass@1} of 29.1\%. This difference in performance is not statistically significant. The 4-bit quantized model, when compared to the \texttt{fp16}-precision baseline, allows achieving a 70\% of memory reduction (\ie $\frac{13.48-4.00}{13.48}$) at the rather small cost of a relative -2\% (\ie $\frac{29.1-29.8}{29.8}$) decrease in \textit{pass@1} score.
+
+Looking at \tabref{tab:result_rq1}, the first conclusion that can be made is that, independently from the model and programming language, 4-bit quantization is a safe bet, ensuring high memory reduction with very similar performance in terms of code generation. 
+The result of the 4-bit CodeLlama model on the Java McEval benchmark is the only exception to this finding, with a statistically significant decrease of \textit{pass@1} by 4\%. To determine whether this behavior is due to the higher complexity of the benchmark, we checked the difficulty level of each prompt for which the base model returned a correct implementation while the quantized model did not. We discovered that 34 failed generations refer to \textit{easy} problems, 16 to \textit{middle-level} tasks, and 14 to \textit{hard} tasks, which is consistent with the distribution of problem levels in the benchmark (30 \textit{easy}, 10 \textit{middle}, and 12 \textit{hard} prompts). After a manual inspection, we found that the quantized model mainly failed due to assertion errors or calls to non-existent APIs.
+
+When moving towards more extreme quantizations (\ie 3 and 2-bit), the price to pay becomes higher, with a statistically significant loss in \textit{pass@1} (see \tabref{tab:result_rq1}) which can reach a relative -67.22\% (2-bit quantization, DeepSeek Coder, McEval Python benchmark). Except for the previous case, DeepSeek-Coder achieves better overall performance than CodeLlama, both in terms of code generation capabilities at \texttt{fp16}-precision as well as in loss of performance with quantization, which is in most of cases lower on DeepSeek-Coder.
+
+\begin{tcolorbox}[top=0pt,bottom=0pt,left=1pt,right=1pt,title=\faLightbulbO~Findings]
+	\small
+	With a 4-bit quantization, it is possible to reduce memory footprint by 70\% while preserving the code generation capabilities of the LLM. At more extreme quantization levels, instead, the models suffer major decreases in performance. The work we partially replicate \cite{wei2023towards} concluded that 8-bit was a safe choice. Our findings, achieved with a more recent quantization technique, push the boundaries further down.
+	\normalsize
+\end{tcolorbox}
+
+As anticipated in \secref{sub:analysis} we also experimented with end-to-end fine-tuning to boost the performances at 3 and 2-bit quantization, as suggested by Egiazarian \etal \cite{egiazarian2024extreme}. \tabref{tab:results_rq1_finetuned} presents a comparison of the \textit{pass@1} score achieved by the 3- and 2-bit precision models, both with (dark grey) and without (light grey) end-to-end fine-tuning. For reference, the \texttt{fp16}-precision baseline is reported as well. In this case, the results of the statistical tests refer to the comparison between a quantized model with end-to-end fine-tuning versus the same quantized models without end-to-end fine-tuning. In other words, a statistically significant $p$-value indicates a significant boost of \textit{pass@1} score given by the additional fine-tuning. 
+
+Our findings show that post-quantization fine-tuning can help in significantly boosting the performance of the 2-bit quantized models, with an average relative increase in the \textit{pass@1} score of 29.31\% for CodeLlama and 24.23\% for DeepSeek-Coder. In the case of 3-bit models, no significant differences are observed. Still, the 2-bit models, despite the significant increase in performance, exhibit considerable degradation when compared to their \texttt{fp16}-precision versions. 
+
+\input{results_rq1_finetuned.tex}
+
+\begin{tcolorbox}[top=0pt,bottom=0pt,left=1pt,right=1pt,title=\faLightbulbO~Findings]
+	\small
+	Fine-tuning after quantization can help in boosting the performance of 2-bit quantized models, while it does not really help already at 3-bit precision. In summary, 4-bit is still the recommended quantization level given the current state-of-the-art.
+	\normalsize
+\end{tcolorbox}
+
+\input{results_rq2.tex}
+
+\subsubsection*{Which impact does the calibration dataset have on model performance?}
+In RQ$_2$, we analyze whether the calibration dataset used at quantization time plays a major role in the code generation capabilities of the quantized LLMs. Specifically, we compare the \textit{pass@1} scores achieved in the previous experiment, \ie using the ``Random'' calibration dataset, with those obtained with the ``Mixed'' and ``Code'' datasets. \tabref{tab:resultrq2} reports the results of the three treatments. 
+
+In \tabref{tab:resultrq2} the statistical tests compare each model quantized with the ``Mixed'' or with the ``Code'' dataset to its same version quantized using the ``Random'' dataset (\eg CodeLlama 8-bit with Mixed dataset \emph{vs} CodeLlama 8-bit with Random dataset).
+
+For 8-bit and 4-bit models, we do not observe a statistically significant difference in \textit{pass@1} score between models quantized with different calibration datasets. This holds both for CodeLlama and DeepSeek-Coder and in both languages (Python and Java). This finding reveals that code models are robust to the calibration dataset provided at quantization time for target precisions greater or equal to 4 bits per parameter. The only exceptions are the CodeLlama 4-bit model on the McEval Java benchmark and the DeepSeek-Coder 4-bit model on the McEval Python benchmark, which are compared with a ``Random'' quantization that already performs better than the \texttt{fp16}-precision baseline. The 4-bit CodeLlama model, instead, shows a statistically significant improvement on the McEval Python benchmark after the ``Mixed'' calibration, thus recovering from the performance gap with the baseline observed in \secref{subsec:rq1}. 
+On the other hand, we notice that 3-bit and 2-bit precision models are more sensible to the samples provided in the calibration dataset. Indeed, both models show a statistically significant improvement in performance when calibration datasets feature code samples, suggesting their need to better approximate the model weights at extreme quantization levels. Thanks to code-related calibration datasets, a 3-bit quantization might be considered an option in very resource-constrained hardware devices. However, when comparing the 3-bit models quantized using the ``Mixed'' dataset against the \texttt{fp16}-precision baseline, the difference in \textit{pass@1} score is still statistically significant.
+
+Similarly, the 2-bit models continue to suffer from a significant performance gap despite major improvements brought by the code-related calibration datasets. This calls for additional research on optimizing calibration datasets for code-related tasks, which could help enhance performance even further. Indeed, we only experimented with three variants of the calibration datasets, which, due to the unavailability of the training sets used for CodeLlama and DeepSeek-Coder, we cannot guarantee to be representative of the training instances (a condition that is expected to help the quantization process \cite{egiazarian2024extreme}).
+Although our results do not show a clear winner between the two datasets, providing both code and technical language generally yields better performance for both models. This is particularly evident in the CodeLlama family of models, as they are more susceptible to sophisticated natural language requirements, such as those found in the McEval dataset. We believe including code and domain-specific natural language in the calibration dataset can help models that frequently struggle to follow complex instructions, like CodeLlama.
+
+\begin{tcolorbox}[top=0pt,bottom=0pt,left=1pt,right=1pt,title=\faLightbulbO~Findings]
+	\small
+	Calibration datasets significantly impact the performance of the quantized models when targeting precision levels lower than 4 bits per parameter. Providing code-related samples improves the quantization process, resulting in more performant code generation models.
+	\normalsize
+\end{tcolorbox}
+
+
+\subsubsection*{How does extreme quantization affect model accuracy across different model sizes?}
+In RQ$_2$, we reported findings related to the quantization of CodeLlama and DeepSeek-Coder when fixing their size to 7B parameters. In RQ$_3$, we explore the impact of extreme quantization on models of different sizes, namely CodeLlama 7B, 13B, and 34B, and DeepSeek-Coder 1B, 7B, and 33B. We decided to focus only on a single quantization level (\ie 2-bit) since the cost of running these experiments with models up to 34B parameters is extremely high. Also, we already observed that a 4-bit quantization can preserve the LLM's code generation capabilities when using a 7B-parameter model. Thus, we wanted to investigate whether larger models could handle the most extreme quantization level. We adopt the ``Mixed'' calibration dataset in this RQ. \tabref{tab:results_rq3} reports the achieved results, with the statistical tests comparing the quantized models to the \texttt{fp16}-precision baseline and the ``Dec (\%)'' column showing the percentage relative decrease in \textit{pass@1} score.
+Note that in this RQ, we use 2-bit quantization without and with end-to-end fine-tuning since we observed its benefits for the 2-bit precision in RQ$_1$.
+
+\input{results_rq3.tex}
+
+As can be seen in the table, an increase in the models' parameters results in a lower performance degradation at the extreme 2-bit quantization level. 
+This finding suggests that extreme quantization is less problematic on very large models. However, \tabref{tab:results_rq3} still highlights a statistically significant difference in performance when comparing the 2-bit quantized models to the \texttt{fp16}-precision baselines. The only exception to this trend is CodeLlama 7B on the Python McEval benchmark, where it closes the gap with the base model due to the significant contribution of the mixed calibration.
+
+More interestingly, 2-bit quantizations of large models may outperform their smaller variants at full precision. As an example, CodeLlama 34B quantized to 2 bits per parameter outperforms its smaller 7B-parameter variant at \texttt{fp16} precision on both Python (37.1 \emph{vs} 29.8) and Java (32.7 \emph{vs} 32.2) MultiPL-E benchmarks while requiring less memory ($\sim$9.38GB vs $\sim$13.48GB). However, there is no clear general trend behind this finding, which seems to be model and language-dependent.
+
+For what concerns the fine-tuned variants, we observe that training after quantization can considerably help smaller models to achieve better accuracy. For example, when fine-tuning DeepSeek-Coder 1B, the performance decrease on Java (MultiPL-E) passes from -77.1\% to -49\%, while the one on Python goes from -51.1\% to -23.6\%. We observe that fine-tuning helps reduce the quantization error on smaller models. However, as the number of model parameters increases, we notice that the impact of fine-tuning gradually diminishes and eventually becomes counterproductive. 
+
+\begin{tcolorbox}[top=0pt,bottom=0pt,left=1pt,right=1pt,title=\faLightbulbO~Findings]
+	\small
+	When the target model features a large number of parameters, 2-bit quantization has a lower negative impact on code generation performance. Given the observed trend, we may expect extremely large code LLMs having hundreds of billions of parameters to possibly be able to support a 2-bit quantization without any significant loss in performance. However, further empirical analyses are needed to generalize this hypothesis.
+	\normalsize
+\end{tcolorbox}

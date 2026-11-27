@@ -1,0 +1,691 @@
+\section{Related Work}\label{cap:related_work}
+
+% This section provides an overview of related works that study topics in the context of this thesis. 
+
+\subsection{Existing Techniques for Source Code Translation}\label{sec:code-translation-related-work}
+
+Automated source code translation methods can be categorised into rule-based, statistical, and neural network-based approaches. This section summarises the primary methodologies and how LLMs relate to them.
+
+\subsubsection{Rule-Based Transpilers}\label{rule-based-methods}
+
+Rule-based approaches rely on converting source code into AST~\cite{mccarthy_formal_1964} and applying handcrafted rules. Tools like C2Rust~\cite{immunant_immunantc2rust_2024}, CxGo~\cite{go_transpile_gotranspilecxgo_2024}, JavaToCSharp~\cite{irwin_paulirwinjavatocsharp_2024}, and Java2CSharp~\cite{java2csharp_java2csharp_2013} operate on such principles. These tools face issues with incomplete language mappings and unidiomatic translations~\cite{pan_lost_2024}, and often require custom libraries or manual modifications. For example, C2Rust achieves 95\myPercent{} accuracy on CodeNet~\cite{pan_lost_2024} but produces unsafe or non-idiomatic Rust code~\cite{tripuramallu_towards_2024}, and does not support C++.
+
+Improvements such as CRustS~\cite{ling_rust_2022} enhance safety and API adherence in C2Rust-generated code using additional transformation rules~\cite{emre_translating_2021}, while CRUST~\cite{shetty_crust_2019} adds support for C++ but lacks external API and module handling~\cite{tripuramallu_towards_2024}.
+
+Transpilers also exist for specific use cases. Pyccel~\cite{bourne_pyccel_2023} translates Python to C/Fortran with human-readable output and support for scientific libraries~\cite{harris_array_2020, virtanen_scipy_2020}, while SequalsK~\cite{schultes_sequalskbidirectional_2021} enables Kotlin/Swift translation through parsing and type inference. However, all rule-based systems require deep expertise, are time-consuming to maintain, and often struggle with idiomatic output~\cite{pan_lost_2024}, especially across dynamic vs. static typing boundaries.
+
+\subsubsection{Statistical Machine Translation (SMT)}\label{statistical-machine-translation-smt}
+
+SMT~\cite{koehn_statistical_2009} learns statistical mappings from bilingual corpora using separate language and translation models. SMT has been adapted to code using phrase-based models like lpSMT~\cite{nguyen_lexical_2013} and tools like Phrasal~\cite{cer_phrasal_2010, green_phrasal_2014}. These approaches require curated parallel datasets~\cite{nguyen_contexts_2016} and have high lexical similarity (e.g., BLEU~81\myPercent{}) but struggle with syntax and semantics~\cite{nguyen_divide-and-conquer_2015}.
+
+Enhancements like grammar filtering~\cite{karaivanov_phrase-based_2014} or semantic-level alignment via ASTs~\cite{nguyen_divide-and-conquer_2015} improve syntactic and semantic correctness. However, SMT still faces limitations: small context windows~\cite{phan_statistical_2020}, language-pair specificity, and dependence on data quality. SMT models cannot generalise to unseen constructs or divergent paradigms like dynamic-to-static typing~\cite{nguyen_divide-and-conquer_2015}.
+
+Further refinements like codeSMT~\cite{nguyen_contexts_2016} include token relationships and program dependencies, boosting semantic accuracy to 80.7\myPercent. In niche use cases such as Python 2 to 3 migration, SMT tools like Moses~\cite{koehn_moses_2007} trained on 2to3~\cite{python_org_2to3_2022} yield BLEU scores above 98\myPercent{}~\cite{aggarwal_using_2015}, though still limited by n-gram context.
+
+\subsubsection{Neural Machine Translation (NMT)}\label{neural-machine-translation-nmt}
+
+NMT uses encoder-decoder models to map between code representations, initially via RNN, CNN, and LSTM. These models often struggle with code syntax and long-term dependencies~\cite{karpathy_visualizing_2015, dong_language_2016}.
+
+Chen et al.~\cite{chen_tree--tree_2018} introduce a tree-to-tree model leveraging parse trees and Tree-LSTM~\cite{tai_improved_2015}, outperforming earlier approaches like lpSMT~\cite{nguyen_lexical_2013}, mppSMT~\cite{nguyen_divide-and-conquer_2015}, and Java2CSharp~\cite{java2csharp_java2csharp_2013}. Their method applies attention over tree structures, including a parent-attention mechanism. Despite improvements, limitations remain: language-pair specificity, vocabulary gaps, and performance issues with long programs or unseen code.
+
+\begin{comment}
+    
+\subsection{Existing Techniques for Source Code Translation}\label{sec:code-translation-related-work}
+
+Automated source code translation has been approached through various methods.
+Generally, they can be divided into rule-based, statistical, and neural network-based methods.
+This section discusses how other researchers have aimed to solve this task and briefly outlines how LLMs are applied in other areas of software engineering.
+
+
+\subsubsection{Rule-Based Transpilers}\label{rule-based-methods}
+
+Rule-based approaches to translation involve tokenising input code from a source programming language, converting it into an AST~\cite{mccarthy_formal_1964}, and applying manually crafted rules to generate the equivalent code in the target language. 
+Well-known examples of these are C2Rust~\cite{immunant_immunantc2rust_2024} and CxGo~\cite{go_transpile_gotranspilecxgo_2024}, which translate from C to Rust and Go, and JavaToCSharp~\cite{irwin_paulirwinjavatocsharp_2024} and Java2CSharp~\cite{java2csharp_java2csharp_2013}, Java to C\# converters.
+Evaluations~\cite{pan_lost_2024} showed that these transpilers do not cover the entire mapping for the language pairs and require developers to manually fix unidiomatic translations for the target language.
+CxGO, which uses a joint AST for mapping~\cite{go_transpile_gotranspilecxgo_2024}, requires specific custom libraries to execute the Go code, i.e., using the \code{stdio} package instead of the \code{fmt} standard library~\cite{pan_lost_2024}.
+This practice diminishes the significance of the 62.3\myPercent{} success rate in the CodeNet dataset~\cite{pan_lost_2024, puri_codenet_2021}.
+Similarly, JavaToCSharp~\cite{irwin_paulirwinjavatocsharp_2024} is not created to perform complete code migration and requires extensive rewriting of library \acp{API}~\cite{pan_lost_2024}.
+Hence, it cannot translate any CodeNet~\cite{puri_codenet_2021} or AVATAR~\cite{ahmad_avatar_2023} dataset instances~\cite{pan_lost_2024}.
+
+C2Rust is a translation tool that takes C code as input and breaks it down into its AST; then, it maps this AST into an equivalent AST for Rust.
+Ultimately, C2Rust generates Rust code from this translated AST.
+The translation between the AST considers the distinct characteristics of both languages, like their respective syntax, memory allocation strategies, and ownership models.
+As a result, C2Rust demonstrates a remarkable 95\myPercent{} success rate on the CodeNet dataset in translating C code into equivalent Rust code~\cite{pan_lost_2024}.
+
+However, it produces unsafe Rust code, which uses compiler directives, types and functions from C libraries~\cite{pan_lost_2024}, meaning that the user does not get the advantage of memory safety and increased speed of Rust~\cite{tripuramallu_towards_2024}. 
+It also does not handle complex C code containing advanced language features, low-level system calls, or macros~\cite{pan_lost_2024, tripuramallu_towards_2024}.
+To use the benefits of Rust, the user needs to put in significant effort, especially as the translations often should be more idiomatic and adhere to Rust's best practices.
+Further, the open-source tool only supports C and cannot handle C++ code.
+
+Several other rule-based transpilers attempt to close these gaps.
+The \ac{CRustS}~\cite{ling_rust_2022}, constructed on top of C2Rust~\cite{immunant_immunantc2rust_2024}, focuses on generating compilable Rust programs with a higher proportion of code passing the Rust compiler's safety checks.
+Because the main objective is to enhance API-safeness, the system aims to minimise the usage of the unsafe keyword in function signatures and the scope of unsafe blocks within safe functions.
+By leveraging code structure pattern matching and transformation, CRustS auto-refactors output from C2Rust without relying on compiler feedback.
+The researchers also added 220 novel rules developed by Emre et al.~\cite{emre_translating_2021} to C2Rust, comprising 198 semantics-preserving and 22 semantics-approximating transformations.
+
+On the other hand, CRUST~\cite{shetty_crust_2019} is a semiautomated transpiler for translating a subset of C and C++ to safe Rust.
+Its design resembles a typical compiler, including lexical analysis and parsing of the input source code.
+The rule-based recursive descent parser is complemented by analysing and tagging mutable or immutable variables and adding debugging information into the translation.
+CRUST has several limitations:
+If the tool does not know how to map to a source function, it inserts the C/C++ code into the Rust translation~\cite{tripuramallu_towards_2024}.
+CRUST cannot handle external API calls, headers or modules in the C/C++ source code~\cite{shetty_crust_2019}, so for complex code bases, its results can only be seen as the basis for manual translations.
+
+Several attempts have already been made to accelerate the computationally expensive parts of Python code that exist due its dynamically typed and interpreted nature.
+Various Python extension compilers have emerged, including Cython~\cite{behnel_cython_2011}, which allows integrating C datatypes and functions into Python, the just-in-time compilers Numba~\cite{lam_numba_2015} for machine code and HOPE~\cite{akeret_hope_2015} for C++, Pythran~\cite{guelton_pythran_2015} supporting type hints as comments for compilation to C++, and PyPy~\cite{bolz_tracing_2009} an interpreter with a just-in-time compiler based on a subset of Python.
+However, these compilers are not designed to write human-readable code.
+
+In contrast, Pyccel~\cite{bourne_pyccel_2023} is a Python library serving as a transpiler and accelerator.
+Pyccel translates Python code into Fortran or C code and creates a wrapper, which makes generated output available from Python.
+Not only does this approach yield brief execution times, but it also creates human-readable code.
+While Pyccel's capabilities extend to support a range of popular scientific libraries in Python, including NumPy~\cite{harris_array_2020} and SciPy~\cite{virtanen_scipy_2020}, it is not universally applicable to convert complete code bases as the great advantage of Python is its vast number of packages that Pyccel as a rule-based system cannot cover.
+Each library in the ever-expanding ecosystem would require its own translation rules.
+
+With the primary idea to provide mobile application developers with cross-platform support, SequalsK~\cite{schultes_sequalskbidirectional_2021} provides bidirectional transpilation for Kotlin and Swift.
+It involves four primary stages: lexical analysis, parsing, type inference, and rule-based code generation.
+The lexer retrieves tokens from the input code, which are then parsed into a parse tree by the parser.
+A type-inference mechanism for the respective language is applied to every node in the parse tree.
+This process is based on a symbol table component storing information about identifiers and their corresponding types.
+The code generator produces the translated code from the rules using information from the parse tree and these symbol tables.
+However, the authors note that the resulting code requires additional supporting files in the target language as well as editing it manually to be functional. They propose coding conventions that help avoid difficult-to-transpile code constructs.
+\\\\
+Some programming languages possess inherent characteristics that enable the development of very efficient rule-based transpilers for particular pairings; however, one should acknowledge the limitations of a rule-based approach.
+Developing a comprehensive rule-based transpiler is time-consuming and demands expert proficiency in the source and target languages.
+Moreover, such systems are inherently incomplete due to the vast number of translation rules required to cover the translation of all functions and objects from the respective standard libraries, let alone those of other commonly used libraries.
+Furthermore, rule-based translations often need more readability, adherence to target language conventions, and manual modifications for proper functionality~\cite{pan_lost_2024}, thereby increasing the complexity and expense of code-translation projects.
+
+Translating code between dynamically typed and statically typed programming languages presents an additional layer of complexity since inferring variable types when translating from a dynamic language, such as Python, to a static language, like Java, is a notoriously difficult, if not impossible, task due to the inherent differences in their typing mechanisms. 
+
+\subsubsection{Statistical Machine Translation (SMT)}\label{statistical-machine-translation-smt}
+
+\acf{SMT}~\cite{koehn_statistical_2009} is a machine translation approach leveraging statistical learning to create a statistical model whose parameters encode the language structure and translation rules. 
+In SMT, language is defined as a collection of word sequences governed by its syntactic rules. 
+Rather than explicitly giving the translation system the mapping rules, the model learns how to transfer sequences from the source to the target language from a bilingual training corpus. 
+
+The SMT model consists of two components: a language model and a translation model. 
+The language model learns the likelihood of feasible sequences from a monolingual dataset, and the translation model derives the probabilities of mapping between sequences from a bilingual corpus.
+The translation process involves tokenising the source text into words as well as searching for the most likely target sequence based on probability. 
+\autoref{fig:phrase-based-SMT} depicts this process.
+There, $s$ and $t$ are the source and target sequences, and $t*$ is the most likely target sequence given the input $s$.
+
+% \begin{figure}[h]
+% \centering
+% \includegraphics[width=0.7\textwidth]{txt/img/image_phrase_based_smt.png}
+% \caption{Statistical Machine Translation. Source: Adapted from~\cite{nguyen_divide-and-conquer_2015}}
+% \label{fig:phrase-based-SMT}
+% \end{figure}
+
+
+
+Since \acf{SMT} successfully translates between natural languages, e.g. in Google Translate, and source code is similarly repetitive and structured in nature, there are multiple attempts to apply this approach to code.
+While word-based, phrase-based, and tree-based SMT approaches exist in general, all of the proposed methods use variations of phrase-based SMT.
+
+The first publication within this field presents \ac{lpSMT} to translate methods from Java to C\#~\cite{nguyen_lexical_2013}.
+lpSMT uses the respective lexers, lexical tokenisers that convert source code into meaningful lexical tokens based on the lexical grammar of the language.
+In this case, lexers tokenise the methods into a sequence of lexical code tokens.
+As an SMT model, the phrase-based SMT tool Phrasal~\cite{cer_phrasal_2010, green_phrasal_2014} is used as it is.
+During training, the SMT model parameters and the phrase table -- a mapping table of phrases -- between the two languages are derived from the aligned and tokenised pairs of methods.
+
+In order to train and test such a model, training data in the form of parallel code is required. 
+So, Nguyen et al.~\cite{Nguyen2021GeneratingAS} gathered a bilingual dataset from open-source projects that exist in both programming languages in part because developers manually migrated them.
+While collecting pairs of corresponding methods could be done semiautomated since the parallel projects have very similar structures and naming conventions, manual verification and filtering of misaligned methods are still required.
+This means that curating such a dataset is very time-consuming and labour-intensive.
+
+The overall approach is limited in the maximal length of phrases the SMT model can analyse, a number that cannot be arbitrarily increased as it would impair computational performance~\cite{nguyen_lexical_2013}.
+Despite reaching a high lexical similarity with the reference implementations (BLEU scores of 81.3 to 82.6\myPercent), around half of the translated methods are syntactically incorrect and do not pass verification by the C\# parser.
+Moreover, only 36.5\myPercent{} of the samples are correctly translated in terms of semantics~\cite{nguyen_divide-and-conquer_2015}.
+These error rates are high since lpSMT does not factor in syntactical or semantical information and is prone to break long sequences irrespective of syntactic units and translate them separately~\cite{nguyen_lexical_2013}.
+
+
+Karaivanov et al.~\cite{karaivanov_phrase-based_2014} use prefix grammars of the programming languages to ensure the SMT model only predicts phrases that are potentially the beginning of some valid syntactic units. 
+Because the translation process in the decoder iteratively completes the predicted sequence, this check removes candidate translations that cannot be completed to a grammatically correct phrase.
+In statistical translation, the decoding (actual translation) process continually builds up prefixes until the entire source sentence is translated.
+Exactly like lpSMT~\cite{nguyen_lexical_2013}, the system is also built on Phrasal~\cite{cer_phrasal_2010, green_phrasal_2014}.
+They conducted a comparative analysis on three different versions of the approach for translating methods from C\# to Java, all utilising a shared phrase table. 
+Specifically, these variants include: (1) the direct phrase-based SMT via Phrasal, mirroring the methodology presented by Nguyen et al.~\cite{nguyen_lexical_2013}; (2) the addition of syntactic filtering via ANTLR grammars converted into prefix grammars; and (3) a hybrid approach combining both techniques with hand-written translation rules in the form of syntax tree mappings transformed into a grammar.
+They find that adding the filtering via the C\# prefix grammar and custom rules improves the syntactical correctness of the translations from less than 50\myPercent{} to around 60\myPercent, and nearly all translations could be parsed with the Java grammar.
+However, a high parse and compile rate does not indicate that the semantic meaning of the original C\# methods was maintained. 
+In fact, out of fifty randomly sampled compilable translations, only 68\myPercent{} proved to be semantically correct upon manual inspection.
+The authors highlight that the BLEU score is not a good indicator of the quality of a translator for programming languages. 
+Details on this translation evaluation metric can be found in \autoref{sec:bleu}.
+
+
+Since translations do not only have to be syntactically correct but also retain semantics, Nguyen et al. build upon the findings of their work on lpSMT and build two subsequent systems called semSMT~\cite{nguyen_migrating_2014} and \ac{mppSMT}~\cite{nguyen_divide-and-conquer_2015}.
+Either publication describes the same divide-and-conquer technique that applies the phrase-based SMT in three phases, both in training and when the system translates methods from Java to C\#.
+First on a syntactic, then a semantic, and finally on a lexical level.
+In the first phase, the system extracts syntactic units from the source code via AST and maps these annotated syntactic structures to their counterpart in the target language.
+On the semantic level, the tokens within the syntactic units of both languages are annotated with their token and data type to support the alignment and translation of API usages.
+In the last phase, these annotated sequences are used to align and combine the lexical tokens for translation.
+To circumvent the sequence length limit in the phrase-based SMT and Phrasal in particular, placeholders are inserted to split up syntactic units with long sequences, translate them separately, and merge the translations into the final code.
+In comparison with lpSMT and the rule-based transpiler Java2CSharp~\cite{java2csharp_java2csharp_2013}, the mppSMT approach achieved better results in terms of syntactical and semantical translation accuracy. 
+While the former is measured as the compilability rate, the latter is inferred by comparing \acp{PDG} of the translation and a reference implementation.
+This way of measuring the semantic correctness of automatically translated code is not feasible in a practical setting because, typically, no reference translation exists.
+mppSMT significantly improves upon the translation accuracy of lpSMT in both metrics and outperforms Java2CSharp~\cite{java2csharp_java2csharp_2013} in terms of semantic accuracy, although the tool only produces syntactically correct code.
+
+The methodology of mppSMT can only be applied for mapping methods one to one, and not if a method is split up, has dependencies to other methods, or multiple implementations of the same methods exist. 
+Not only can the SMT approach not handle situations that are not part of the training data, but its applicability to pairs of fundamentally different programming languages is also limited, e.g. \ac{OOP} vs event-driven programming or static vs dynamic typing~\cite{nguyen_divide-and-conquer_2015}.
+
+Also, building on lpSMT~\cite{nguyen_lexical_2013} for Java to C\# translations, Nguyen et al.~\cite{nguyen_contexts_2016} investigated augmenting the SMT process with the context and relationships between tokens at different levels of abstraction. 
+These additional statistical constraints are incorporated via a method called Direct Maximum Entropy.
+They found that incorporating control dependencies between program elements and lexical consistency between declarations and access does not influence translation success.
+In contrast, the co-occurrence of tokens, visibility or scope of a token, and data dependencies all contribute to a combined relative improvement of the syntactical (19\myPercent) and semantical correctness (26.4\myPercent).
+The 56.8\myPercent{} to 86\myPercent{} and 43.5\myPercent{} to 80.7\myPercent{} syntactic and semantic accuracy of this combined approach, called codeSMT, show that integrating semantic features of code in the stochastic process is a good strategy to enhance SMT for code.
+
+Aggarwal et al. applied SMT to migrate methods from Python 2 to Python 3~\cite{aggarwal_using_2015}.
+They employ the Moses SMT toolchain~\cite{koehn_moses_2007}, including its training tool Giza++ and its decoder on bilingual training data generated from Python 2 projects with the rule-based translation library 2to3~\cite{python_org_2to3_2022}.
+Since the two Python versions are closely related, they also created a simple rule-based mapping to compare their approach.
+Due to the high similarity of the two languages, high BLEU scores above 98\myPercent{} are to be expected.
+Nevertheless, Moses's Python 3 language model, which relies on $n$-grams\footnote{$n$-gram models use sequences of $n$ words, referred to as $n$-grams, to estimate language probability distributions and predict the likelihood of a given sequence within a language.} up to a length of five, is limited in its effectiveness when dealing with longer sequences, resulting in, e.g. unclosed print statements or strings.
+\\\\
+All discussed approaches reveal multiple drawbacks:
+
+\begin{itemize}
+    \item \textbf{Training data}: All approaches require bi-lingual parallel datasets to train the SMT models.
+    If projects are available in multiple programming languages, it is possible to curate such datasets by hand or with the support of automation that extracts parallel code snippets.
+    Consistent naming schemes or file structures in the used project facilitate automated alignment~\cite{nguyen_lexical_2013, nguyen_divide-and-conquer_2015, nguyen_contexts_2016}.
+    Alternatively, a parallel dataset can be generated by an accurate rule-based transpiler~\cite{aggarwal_using_2015}.
+    Nevertheless, it has to be ensured that the translations of the transpiler are of good quality and syntactically and semantically correct.
+    Otherwise, the resulting learns on faulty samples or produces very un-idiomatic code.
+    
+    \item \textbf{Programming languages}: Due to the limited existence of such parallel projects and datasets, SMT models are constrained to only a few programming languages, and a different model has to be trained per language pair.
+    Furthermore, there is no approach to apply SMT to pairs of programming languages of diverse programming paradigms or with different typing systems, e.g. dynamically typed Python to statically typed Java~\cite{nguyen_divide-and-conquer_2015}.
+    
+    \item \textbf{Context length}: SMT has the drawback that it cannot learn information from long sequences of text, e.g. the maximal phrase length Phrasal~\cite{cer_phrasal_2010, green_phrasal_2014} can process is constraint~\cite{phan_statistical_2020}.
+    However, structures in source code can extend over multiple lines, e.g. loops.
+    The limited phrase size cannot capture these constructs in their entirety.
+    Because of the negative impact that increasing this constraint would have on performance, translating source code with a phrase-based SMT is only possible to a limited extent.
+    
+    \item \textbf{Training complexity}: Similarly, the training and translation time rises over-proportionally to the training data~\cite{phan_statistical_2020}.
+    Since a more extensive training corpus amounts to more seen code snippets, models trained on vast datasets are less likely to encounter an entirely unknown situation.
+\end{itemize}
+
+
+\subsubsection{Neural Machine Translation (NMT)}\label{neural-machine-translation-nmt}
+
+To overcome some of these deficiencies, newer translation approaches are built using neural networks instead of statistical models.
+This approach to translating between languages is called \acf{NMT}.
+NMT largely relies on the encoder-decoder architecture to build \ac{seq2seq} models.
+
+Prior to the rise of the Transformer architecture with its self-attention mechanism, other encoder-decoder architectures were explored in NMT.
+These include the \ac{CNN} architecture, \acp{GCN}, and RNN, as well as their successor \ac{LSTM}.
+
+Programming languages differ from natural languages in their strict grammar and intolerance of spelling or grammatical mistakes.
+So, direct application of NMT methods developed for natural language to code is likely to lead to precisely these mistakes.
+Further, prior works~\cite{karpathy_visualizing_2015, dong_language_2016}  on code generation based on RNNs show that generating programs that obey the programming language's syntax rules is problematic, especially for lengthy programs, because the RNN learns the grammar and how to map token sequences simultaneously.
+
+
+With this knowledge, Chen et al.~\cite{chen_tree--tree_2018} are the first to leverage deep neural networks for source code translation.
+Due to the availability of parsers for all programming languages, Chen et al. choose a tree-to-tree approach based on the parse trees of the program code. 
+They exploit the structural information encoded in the trees to translate sub-trees.
+They observe the translation task can be handled in two ways: either by tokenising the program into a sequence of tokens or by converting the program into a parse tree with a parser of the programming language, serialising the parse tree into a sequence of tokens.
+Their Tree-LSTM-based~\cite{tai_improved_2015} encoder-decoder model combines an encoder to transform the source tree and its sub-trees into embeddings and a tree decoder that iteratively decodes and translates these embeddings into the target tree.
+For the expansion of each inner node, the decoder uses an attention mechanism to find its corresponding sub-tree in the source tree.
+Additionally, a novel parent attention feeding mechanism utilises the parent node's attention vector to predict a sub-tree's attention vector.
+It is worth noting that this mechanism differs from the self-attention in the Transformer architecture.
+
+They compare their model against different existing NMT architectures equipped with and without the new attention approach as well as the evaluation results on the Java to C\# dataset in ~\cite{nguyen_divide-and-conquer_2015} that include the rule-based Java2CSharp transpiler~\cite{java2csharp_java2csharp_2013} and the SMT models lpSMT~\cite{nguyen_lexical_2013} and mppSMT~\cite{nguyen_divide-and-conquer_2015}.
+Since the authors argue that only translations exactly matching a reference translation can be meaningfully deemed correct, they apply the \ac{EM} metric. 
+However, this metric does not account for syntactically correct translations with the same semantics as the ground truth but a different implementation.
+The novel attention mechanism improves on other NMT approaches, and the new model outperforms previous code translation systems.
+While the design of the tree-to-tree approach aims for general applicability, it has several limitations:
+\begin{itemize}
+    \item It assumes an aligned, parallel dataset for training, which is scarce. In this case, Chen et al.~\cite{chen_tree--tree_2018} collected a Java-C\# dataset from the same sources as~\cite{nguyen_divide-and-conquer_2015} and created a CoffeeScript-JavaScript dataset with a rule-based transpiler.
+    \item The models struggle if programs are longer than the training samples.
+    \item Each pair of programming languages requires its own model.
+    \item The models cannot handle unknown vocabulary as one typically finds in real-world scenarios.
+\end{itemize}
+
+\end{comment}
+
+\subsection{LLMs and Transformer Models for Code Translation}\label{sec:llms-swe-translation}
+
+Transformer-based models, particularly large language models (LLMs), have significantly advanced neural machine translation (NMT) for code, addressing limitations in classical NMT such as lack of parallel data and syntactic fragility. This section outlines major model families, training strategies, and recent research on LLM-based code translation.
+
+\subsubsection{Transformer-Based Code Translation Models}\label{sec:transformer-nmt}
+
+TransCoder~\cite{roziere_unsupervised_2020} introduced the first unsupervised transformer-based code translation model, trained on monolingual C++, Java, and Python code via cross-lingual masked language modeling, denoising autoencoding (DEA), and back-translation. Its function-level evaluation uses unit tests from GeeksForGeeks~\cite{geeksforgeeks_geeksforgeeks_2024}, introducing the Code Accuracy (CA) metric.
+
+TransCoder-DOBF~\cite{roziere_dobf_2021} improves this by using identifier deobfuscation as a pretraining task. TransCoder-ST~\cite{roziere_leveraging_2022} filters noisy back-translations through EvoSuite-generated unit tests~\cite{fraser_evosuite_2011}, using only passing translations for self-training. TransCoder-IR~\cite{szafraniec_code_2023} adds LLVM-based intermediate representations~\cite{lattner_llvm_2004} during training, achieving up to 26\myPercent{} accuracy gains for Rust.
+
+\subsubsection{Pretrained Multitask Models for Code}\label{sec:general-purpose-transformers}
+
+Several pretrained transformer models support translation as part of broader code understanding:
+
+\begin{itemize}
+    \item \textbf{CodeBERT}~\cite{feng_codebert_2020}, based on BERT~\cite{devlin_bert_2019}, uses masked language modeling but lacks structural awareness.
+    \item \textbf{GraphCodeBERT}~\cite{guo_graphcodebert_2021} adds data-flow edges to represent variable dependencies.
+    \item \textbf{CodeT5}~\cite{wang_codet5_2021} incorporates identifier and comment semantics, and outperforms earlier models on CodeXGLUE~\cite{lu_codexglue_2021}.
+    \item \textbf{PLBART}~\cite{ahmad_unified_2021} adapts BART's seq2seq architecture to source code and natural text using DEA, improving Java–C\# translation over SMT~\cite{koehn_moses_2007}.
+\end{itemize}
+
+\subsubsection{Syntax-Aware and Low-Resource Enhancements}\label{sec:syntax-aware}
+
+SDA-Trans~\cite{liu_syntax_2023} incorporates graph attention over AST-based dependency graphs, yielding results competitive with TransCoder on Java–Python despite using a smaller dataset. Zhu et al.~\cite{zhu_multilingual_2022} propose CoST, a multilingual parallel dataset of code snippets in seven languages, and fine-tune TransCoder-DOBF on snippet-level DEA and translation. This improves BLEU and CodeBLEU scores, particularly for low-resource language pairs.
+
+\subsubsection{Prompting and Evaluation Strategies for LLM Code Translation}\label{sec:llm-evaluation}
+
+Studies such as CodeTransOcean highlight prompt design and hyperparameter tuning for LLM translation across 47 languages. Explicit prompts outperform role-based or chain-of-thought ones, while temperature and top-k have minimal impact. Splitting code for translation reduces accuracy, but one-shot examples provide small gains. Execution-based self-debugging strategies yield moderate improvements, as shown by Pan et al.~\cite{pan_lost_2024}.
+
+These studies demonstrate that LLM-based translation remains sensitive to prompt formulation, output formatting, and evaluation design. While LLMs produce more human-like and context-aware code than traditional approaches, they continue to struggle with syntactic correctness, semantic preservation, and dependency resolution in real-world projects.
+
+\subsubsection{Evaluation Benchmarks and Metrics}
+
+Pan et al.~\cite{pan_lost_2024} compare seven LLMs (e.g., GPT-4, CodeGeeX, Llama 2) on C, C++, Go, Java, and Python translations using compilation, execution, and unit test success as metrics. GPT-4 outperforms all others but even strong models show low reliability (2.1–47.3\myPercent{} success). An iterative error-feedback prompting strategy improves accuracy by 5.5\myPercent{}, but may introduce new bugs.
+
+Qi et al.~\cite{qi_sut_2023} introduce SUT, a benchmark for syntactic compliance, linking unit test failures to syntax errors for Java, Python, C++, and C\#. Their metrics (SUT accuracy, Syntax Element Test Scores) expose issues in operator use and variable declarations, guiding targeted fine-tuning.
+
+\begin{comment}
+\subsubsection{Output Format Normalization}
+Macedo et al.~\cite{macedo_exploring_2024} show that LLM output inconsistencies (e.g., markdown wrapping or explanations) skew benchmarks. Prompt engineering and RegEx post-processing increased Match Success Rate from 52.6\myPercent{} to 93.4\myPercent{}, and Code Accuracy from 4.9\myPercent{} to 31.9\myPercent{} for models like CodeLlama and Mixtral, emphasizing the importance of output normalization in evaluation.
+\end{comment}
+
+\changed{With this work, we complement prior research by providing a comprehensive
+evaluation of modestly sized open-source LLMs across twelve language pairs and
+three benchmark datasets, under the cost-, privacy-, and
+reproducibility-constrained setting of quantized local inference. In contrast
+to existing studies that focus predominantly on large-scale or proprietary
+models, we introduce a reusable evaluation framework,
+CodeTransBenchmark, along with Flexible Extraction, a robust
+post-processing strategy to extract valid outputs from inconsistent model
+generations---a necessity in this regime, where models frequently ignore
+output-format instructions. Our categorization of translation errors offers
+insight into the influence of language-pair characteristics and model training
+on translation quality, and our single-round feedback-based repair establishes
+a minimal self-correction baseline (Section~4.3) against which richer
+pipelines such as UniTrans and TransAGENT can be measured.}
+
+\changed{\subsubsection{Recent Directions} 
+The evaluation landscape has recently broadened
+along several axes. TransAGENT~\cite{yuan2024transagent} improves LLM-based
+translation with a four-agent pipeline (translation, syntax fixing, code
+alignment, semantic fixing) whose key insight is error localization via
+execution alignment between source and target programs, and constructs its
+benchmark from recent tasks to mitigate training-data contamination.
+UniTrans~\cite{yang2024unitrans} augments translation and repair with
+automatically generated test cases across GPT-3.5 and LLaMA models of diverse
+sizes. ClassEval-T~\cite{10.1145/3728940} lifts evaluation to class-level
+translation and shows that all studied LLMs---proprietary and open---degrade
+sharply relative to method level. TRACE~\cite{gong-etal-2026-trace} benchmarks the
+execution efficiency of translated code across 26 models, a dimension
+orthogonal to functional correctness. F2STRANS~\cite{zhang2025functiontostyle}
+introduces function-to-style guidance and style-aware metrics (CCSim) over a
+newly constructed benchmark with ground-truth translations. Finally,
+Cheung~\cite{chen_unleashing_2024} argues that testing-based verification is
+fundamentally insufficient for translation correctness and advocates formal
+compositional reasoning. These works target larger or proprietary models,
+richer repair pipelines, or additional quality dimensions; none addresses the
+regime studied here---small open models under quantized local inference with
+robust output extraction---which is precisely where evaluation-infrastructure
+concerns (format non-compliance, context limits) dominate.}
+
+\begin{comment}
+\subsection{LLMs in Software Engineering}\label{sec:llms-swe-translation}
+To overcome the issues of classical neural networks, later NMT approaches for source code employ some variations of the Transformer architecture and are primarily trained in a self- or unsupervised manner on multiple monolingual code bases.
+Before going into the details of Transformer- and LLM-based code migration in \autoref{transformer-based-code-translators}, we provide an overview of the use of LLMs in other areas of software development in \autoref{llms-in-other-areas-of-programming-and-software-development}.
+
+    % The lack of parallel data between programming languages hinders Neural Machine Translation for code. Apart from a few language pairs, such as Java-C\# (Nguyen et al., 2013; Chen et al., 2018), and specific domains (e.g.~competitive programming code), collecting large datasets of semantically equivalent code in different languages is difficult.
+% TransCoder (Roziere et al., 2020) bridges this gap by introducing unsupervised machine translation to programming languages. They take advantage of large monolingual code bases to learn to translate
+
+% Unfortunately, neural transpilers are unreliable and often fail to accurately translate the input program's semantics. This is a severe limitation, as some of the human work saved by the transpiler has to be reinvested by debugging its output.
+
+
+% \subsubsection{LLMs in Other Areas of Programming and Software Development}\label{llms-in-other-areas-of-programming-and-software-development}
+
+% Recent research has explored the application of LLMs to various tasks within the software engineering process, yielding both encouraging outcomes and opportunities for further exploration~\cite{fan_large_2023, hou_large_2023, zheng_survey_2024}.
+
+% With their proficiency in processing natural language, LLMs have significant potential for growth in requirements engineering because requirements are commonly formulated in natural language, aligning with the LLMs' native domain.
+% However, limited research exists in this area, and many developers hesitate to relinquish control over design, which may hinder a broader adoption in this phase.
+
+% {Code completion and generation} have drawn substantial attention ~\cite{gunasekar_textbooks_2023, nijkamp_codegen_2023, nijkamp_codegen2_2023, li_starcoder_2023, zheng_codegeex_2023, guo_deepseek-coder_2024, zheng_opencodeinterpreter_2024, chen_evaluating_2021, zheng_survey_2024, roziere_code_2024}, leveraging the repetitive and predictable nature of source code.
+% Notably, most benchmarks for code generation favour short programming challenges in Python, the most referenced being HumanEval~\cite{chen_evaluating_2021}, a set of 164 function completion tasks from docstrings, the \ac{MBPP} dataset~\cite{austin_program_2021} with 974 programming tasks designed to be solvable by entry-level programmers, and their counterparts in the EvalPlus framework~\cite{liu_is_2023} that augments the test coverage of these benchmarks. 
+% Other benchmarks also include multiple languages~\cite{zheng_codegeex_2023} or tasks involving non-standalone functions~\cite{yu_codereval_2024}.
+% Despite the unreliable quality of LLM-generated code, developers can incorporate these tools into their workflow via coding assistants such as GitHub Copilot~\cite{github_github_2024}, Continue~\cite{continue_continue_2024}, and Codeium~\cite{codeium_codeium_2024}.
+% Several studies showed that not only do these systems speed up programming measurably, e.g.~56\myPercent{} for the JavaScript implementation of an HTTP server with GitHub Copilot~\cite{peng_impact_2023}, but they are also perceived as valuable by developers in another study~\cite{murali_ai-assisted_2024}, with an acceptance rate of 22\myPercent{} for suggestions and qualitative feedback that was overwhelmingly positive for 92\myPercent{} of the participants.
+% However, additional challenges arise from hallucination, the generated code deviating from intended semantics, and potential security vulnerabilities added by the LLMs.
+% These all increase the need for thorough testing and manual review.
+
+% Many researchers focus on enhancing the performance of code generation models through prompt engineering despite it being less effective than fine-tuning in this domain~\cite{fan_large_2023, hou_large_2023}.
+% In comparison, research has demonstrated that more significant improvements are possible by using fine-tuning, as well as iterative approaches incorporating decomposition and \ac{COT} strategies.
+% Furthermore, hybrid methods yield promising results through the combination of LLMs with other established \ac{SE} techniques. 
+% This illustrates potential synergies between these approaches.
+
+% {Testing} is another area where LLMs have been applied~\cite{wang_software_2023}. 
+% A survey showed that LLMs have been effectively exploited in the software testing lifecycle's mid to late stages, so from the test case preparation onwards~\cite{wang_software_2023}.
+% Automated test generation has been explored to reduce the time and effort required for testing.
+% However, there are two concerns: the generated tests are not necessarily executable because of the limitations of LLMs in generating high-quality, reliable code, and the code coverage of the tests is not optimal~\cite{wang_software_2023, fan_large_2023}.
+% Many researchers mitigated these issues by combining LLM-based approaches with existing techniques, such as search-based or fuzz-based methods, static and program analysis, or syntactic repair.
+% Other challenges include test correctness, test adequacy evaluation, and the less researched augmentation of existing test suites, which could improve test coverage via few-shot learning or fine-tuning.
+% Further research areas include
+% \begin{itemize}
+%     \item test minimisation, where LLMs identify unnecessary tests and reduce test runtime,
+%     \item test output prediction to predict a program's execution trace, and
+%     \item the detection of test flakiness to detect test flakiness, which refers to the phenomenon where a test case fails only in some instances, has been explored.
+% \end{itemize}
+
+% {Maintenance, code evolution, and deployment tasks} can also benefit from LLMs.
+% Debugging, bug detection and localisation, and automated program or bug repair via LLMs have shown promising results, particularly when accompanied by explanations of the fixes that a developer can verify~\cite{fan_large_2023}.
+% However, since the latter does involve some code generation, this process can also introduce additional bugs.
+% Refactoring is an open topic, although oracles for evaluating refactored code exist.
+% Clone detection and performance improvements are other areas where LLMs can contribute, although it remains unclear whether LLM-generated code can achieve the efficiency expected by an expert programmer.
+% It raises questions about equivalency and what constitutes a correct change.
+% This shows the need for a shift in perception from traditional notions of correctness towards more nuanced evaluations.
+% This paradigmatic shift has evolved from "correct by construction" transformations in the 1970s to syntactically correct ones in 2010, and now towards "unconstrained" AI-generated code that may have syntax errors in addition to changing semantics~\cite{fan_large_2023}.
+% The latter makes thorough testing even more vital to ensure the quality and reliability of the generated code.
+
+% {Documentation generation} has been investigated with varying degrees of success~\cite{fan_large_2023, hou_large_2023}. 
+% The results~\cite{sun_automatic_2023} of ChatGPT's~\cite{openai_introducing_2022} decoder-only approach have not been promising in terms of BLEU score compared to models with an encoder such as CodeBERT~\cite{feng_codebert_2020} and CodeT5~\cite{wang_codet5_2021}.
+
+% Other topics that have been researched include \ac{SE} education and process improvement.
+
+% Finally, according to Fan et al.~\cite{fan_large_2023}, several open cross-cutting topics require further research.
+% These include
+% \begin{itemize}
+%     \item building and fine-tuning LLMs for SE tasks and finding the minimal model size for the desired performance,
+%     \item investigating the impact of model parameter settings on LLM output quality, such as the effect of temperature on generated code,
+%     \item developing hybrid approaches combining LLMs with traditional software engineering techniques,
+%     \item leveraging hallucination for software enhancements, and
+%     \item addressing challenges posed by larger input sizes.
+% \end{itemize}
+
+% \subsubsection{Evaluating LLMs in Complex Settings: The SWE-Bench}\label{swe-bench}
+
+% In contrast to other coding benchmarks for LLMs~\cite{chen_evaluating_2021, austin_program_2021, austin_program_2021, zheng_codegeex_2023, yu_codereval_2024}, the \ac{SWE-bench}~\cite{jimenez_swe-bench_2023} does not rely on small coding tasks.
+% Instead, its evaluation strives to simulate a realistic software engineering setting.
+% Jimenez et al.~\cite{jimenez_swe-bench_2023} fine-tuned CodeLlama~\cite{roziere_code_2024} in the 7b and 13b Python versions to resolve issues in GitHub repositories by teaching it to read issue descriptions, find the error in the code, and then write a patch file to fix the located bugs.
+% Since they used open-source projects in Python in their evaluation framework, it presents a challenging task that requires a deep understanding of the often complex issues and the ability to coordinate changes across multiple codebase components, including functions, classes, and files.
+% Jimenez et al.~\cite{jimenez_swe-bench_2023} also use successful proprietary models as a reference baseline, comparing their fine-tuned models with Antropic's Claude 2~\cite{anthropic_model_2023} and OpenAI's ChatGPT~\cite{openai_introducing_2022} and GPT-4~\cite{openai_gpt-4_2024}, on the same tasks. 
+% Specifically, the models struggle with localising problematic code within a large context window, and their performance drops as the total context, more precisely, the provided files from the code base, increases.
+% The LLMs' deficiencies become apparent when comparing the applied patches with the changes made in the actual projects.
+% Specifically, LLMs fail to identify all code areas involved in bug fixes and do not modify all files affected by corresponding pull requests.
+% In reality, real-world pull requests often include non-issue-related modifications or refactorings; however, this does not explain the stark disparity between LLM-generated and actual patch lines.
+
+% Thus, this task is still challenging for current LLMs, even those with high scores in other coding benchmarks.
+% Each model solved less than 5\myPercent{} of the instances in the SWE-bench dataset~\cite{jimenez_swe-bench_2023}, even when only provided with exactly those files altered in the reference patch, which is an unrealistic scenario in practice.
+% The evaluated LLMs tend to generate primitive Python code, neglect implementations in existing third-party libraries or the codebase, and approach problems by prioritising exact solutions over code style and logical constraints in the provided context~\cite{jimenez_swe-bench_2023}.
+% Furthermore, the LLMs have problems generating well-formatted patch files and identifying all relevant code sections to be modified.
+
+%Future research directions include agent-based approaches for identifying relevant context from a codebase, larger-scale models fine-tuned for patch generation, and augmenting LLMs with program analysis and \ac{SE} tools.
+
+\end{comment}
+\begin{comment}
+    \subsubsection{Transformer-Based Code Translators}\label{transformer-based-code-translators}
+
+Recent advances in NMT revealed much potential in translating source code across programming languages.
+However, NMT for code is often hindered by the lack of parallel data between languages.
+In addition, many methods can only be employed on a few pairs of languages as they entirely depend on manual creation or small datasets.
+To address this challenge, researchers have explored alternative approaches, such as unsupervised machine translation models~\cite{roziere_unsupervised_2020}, using identifier obfuscation~\cite{roziere_dobf_2021}, automatically generated unit tests~\cite{roziere_leveraging_2022}, or intermediate compiler representations~\cite{szafraniec_code_2023} to improve translation performance and leveraging large-scale pre-trained models like Codex~\cite{chen_evaluating_2021} for unsupervised code translation.
+
+\subsubsection{TransCoder}\label{transcoder}
+
+TransCoder~\cite{roziere_unsupervised_2020} is the first unsupervised NMT model that leverages an encoder-decoder transformer architecture to translate code written in one programming language to another without paired training data.
+The model is trained on monolingual code from open-source repositories on GitHub in the three select languages: C++, Java, and Python.
+
+The training involves three distinct steps: cross-lingual masked language model pre-training, \ac{DEA}, and back-translation.
+Pre-training the model as a cross-lingual masked language model by randomly masking tokens in the source code and letting the model predict the missing tokens enables the model to build a robust representation of the code syntax and semantics.
+Next, the model becomes independent of variations in the input and improves its ability to complete sequences by employing \ac{DEA}, which corrupts the input code and trains the model to repair the code.
+In the final step, back-translation, the model translates source sequences to generate training data for the target-to-source direction and vice versa.
+Hence, the input or source code can act as a baseline, and the model can learn to map better between programming languages.
+It has to be noted that while back-translation is an effective data augmentation scheme and is highly effective in low-resource translation, it also comes with the limitation of training the model on potentially invalid input-output pairs, which may affect performance.
+
+A distinct tokeniser exists for each programming language to account for and normalise language-specific syntax features, such as whitespace in Python.
+Since the approach focuses on translating code at the function level, the translation can be evaluated via unit tests, which provide a more accurate metric of equivalence than traditional metrics like the BLEU score.
+Since all languages' input-output pairs are identical, this verifies the semantic equivalence of the translations.
+In this case, the assessment uses a dataset of parallel code examples in multiple languages from the GeeksForGeeks coding tutorial platform~\cite{geeksforgeeks_geeksforgeeks_2024}.
+While the authors do report the BLEU score of the translations, they find it lacks correlation to the translation success of code and introduce \ac{CA} as an evaluation metric based on a sample passing all its unit tests.
+
+Since the TransCoder approach still leaves room for improvement, the research group proposed various enhancements, all evaluated with the new \ac{CA} metric.
+
+\subsubsection{Transcoder-DOBF}\label{transcoder-dobf}
+
+Like the encoder-only model CodeBERT~\cite{feng_codebert_2020} leans on the original \ac{MLM} objective proposed by Devlin et al.~\cite{devlin_bert_2019}, TransCoder used the unsupervised machine translation principles of Lample et al.~\cite{lample_unsupervised_2018}.
+Both methods are initially designed for natural languages and do not exploit the unique structural characteristics of source code.
+In their following work, Roziere et al.~\cite{roziere_dobf_2021} show that incorporating a deobfuscation objective into \ac{MLM} can substantially improve the performance of TransCoder and achieves better results than, e.g. CodeBERT~\cite{feng_codebert_2020} on various downstream tasks~\cite{roziere_dobf_2021}.
+This deobfuscation objective leverages the structural aspect of programming languages and pre-training a model to recover the original version of obfuscated source code where uninformative names have replaced the names of functions and variables.
+
+\subsubsection{TransCoder-ST}\label{transcoder-st-self-trained}
+
+As mentioned, the TransCoder models are trained using back-translation, producing potentially invalid code pairs during training.
+Since code is sensitive to small changes and token semantics differ between languages even in similar contexts, compilation failures or erroneous programs are a huge problem.
+To address this issue and to increase overall confidence in the training process, TransCoder-\ac{ST}~\cite{roziere_leveraging_2022} extends TransCoder with an automated unit test generation pipeline to filter out invalid translations and increase the overall confidence in the training process.
+They use EvoSuite~\cite{fraser_evosuite_2011}, a mature and popular open-source tool for automated test generation, to create unit tests for Java functions and translate them to semantically equivalent tests in Python and C++ via TransCoder.
+The parallel fine-tuning dataset includes only those translations that pass a comprehensive set of unit tests.
+In order to achieve optimal test coverage, mutation testing determines the most suitable generated test suite.
+This approach significantly improves the model's performance by reducing noise and increasing accuracy.
+The iterative refinement of the model via fine-tuning with filtered data can be done in stages (offline) or by creating parallel examples during training in real-time (online). 
+In contrast to offline self-training, the online approach allows for dynamic adaptation to new data by always using the current version of the model to generate new translations and avoids overfitting to a fixed dataset.
+A comparative analysis shows that the online self-training method outperforms the offline variants in most cases~\cite{roziere_leveraging_2022}.
+Further, starting with an empty cache of previous examples, which pass the unit tests, slows the training and hinders generalisation.
+
+The pipeline, however, has the caveat that unit tests created using it can be incompatible with those of the evaluation set of TransCoder and that the optimal model for translating the unit tests during training is not necessarily the one with the highest evaluation score, highlighting the need for a more nuanced definition of what comprises a correct translation.
+
+\subsubsection{Transcoder-IR}\label{transcoder-ir}
+
+Transcoder-IR~\cite{szafraniec_code_2023} is another approach towards improvement of the NMT of code with TransCoder.
+The training data and regime of a TransCoder-like model are augmented with information from compiler toolchains. 
+More specifically, Szafraniec et al.~\cite{szafraniec_code_2023} use \acp{IR} from the \ac{LLVM} compiler framework~\cite{lattner_llvm_2004}.
+This helps align embeddings for different languages and enhances the semantic understanding of code.
+When compilers process source code, they generate an \ac{IR}, which is a language-agnostic pseudocode describing the program's semantics.
+Transcoder-IR is trained for code translation and decompilation using four languages: C++, Java, Rust, and Go.
+Experimental results on the GeeksForGeeks dataset~\cite{roziere_leveraging_2022} (extended with parallel samples in Go and Rust) show that utilising both code and \acp{IR} leads to an average relative improvement of 11\myPercent{} in translation accuracy, with particularly significant improvements (26\myPercent{} and 19\myPercent) when translating to/from Rust.
+The Transcoder-IR method benefits languages with less training data, e.g., Rust, and does not require creating \acp{IR} at inference time.
+This method can be applied to any language which has a compiler front-end that uses the same \ac{LLVM} \ac{IR}.
+This makes it a promising approach for code translation.
+
+\subsubsection{CodeBERT}\label{rw-graphcodebert}
+GraphCodeBERT~\cite{guo_graphcodebert_2021} extends CodeBERT~\cite{feng_codebert_2020} with elements of the data flow of variables to leverage dependencies between them and demonstrate that the semantic-level code structure is beneficial for pre-training.
+They chose to incorporate this semantic information as they regard it more sensible than leveraging the complete hierarchy of AST.
+The pre-training of CodeBERT~\cite{feng_codebert_2020} is augmented with two structure-aware objectives: predicting dataflow edges and aligning dataflow nodes to code. 
+It learns from a combination of data flow information, code comments, and sequences of code tokens.
+In comparison with the phrase-based SMT approach of~\cite{nguyen_lexical_2013, karaivanov_phrase-based_2014}, GraphCodeBERT achieves better results on a Java-C\# dataset extracted from the same set of open-source projects.
+
+\subsubsection{CodeT5}\label{codet5}
+CodeT5~\cite{wang_codet5_2021} is a pre-trained encoder-decoder Transformer model based on T5~\cite{raffel_exploring_2023}, which introduces additional pre-training components to exploit the code semantics denoted by code identifiers and comments.
+The model was evaluated and compared with other previously published pre-trained models on the various tasks included in the CodeXGLUE benchmark~\cite{lu_codexglue_2021}, such as defect and clone detection and code generation, summarisation, and translation.
+The results present CodeT5 as very versatile and performing better than previous approaches in most cases.
+However, while the model's training data includes eight programming languages, the report only shows translations between Java and C\# using the inadequate metrics BLEU and \ac{EM}.
+
+\subsubsection{Program and Language BART}\label{rw-plbart}
+\ac{PLBART}~\cite{ahmad_unified_2021} leverages a seq2seq pre-training approach via \ac{DEA} that incorporates token masking, deletion, and infilling tasks and uses a similar model structure as CodeT5~\cite{wang_codet5_2021}. 
+Similar to CodeGraphBERT~\cite{guo_graphcodebert_2021}, PLBART is simultaneously trained on code and natural text.
+The model learns language syntax and semantics this way, enabling it to generate coherent code and fulfil various \ac{SE} tasks.
+Since the main objective behind PLBART was creating a model capable of multiple coding tasks, it was also evaluated on the CodeXGLUE benchmark~\cite{lu_codexglue_2021}.
+The match-based (BLEU, EM, CodeBLEU) evaluation metrics for the Java-C\# translations and vice versa paint PLBART as more capable than BERT descendants~\cite{feng_codebert_2020, guo_graphcodebert_2021}, a classical transformer, and a Moses-based SMT approach~\cite{koehn_moses_2007}.
+
+% NatGen (Chakraborty et al., 2022) forces the model to learn to capture the intent of the source code by setting up "Code-Naturalisation" tasks during pre-training and forces the model to make the generated code closer to the human-written style
+
+\subsubsection{SDA-Trans}\label{sda-trans}
+With the goal in mind to alleviate the need for parallel code data and improve the translation accuracy for low-resource programming languages, Liu et al.~\cite{liu_syntax_2023} devise the \ac{SDA-Trans}, that embraces the syntactical structure of code through its AST-based dependency graph and augments it with domain and language knowledge to facilitate cross-lingual transfer learning.
+A graph attention network encodes the syntax information and promotes structure-aware self-attention.
+Apart from cross-programming masked language modelling and these architectural changes, the remainder of the architecture and training methodology resembles the TransCoder models.
+The advantage of this approach is its similar performance to TransCoder on the GeeksForGeeks testset despite its comparatively small Java-Python training dataset in comparison to that of TransCoder.
+
+\subsubsection{Code Snippet-Level Translation with Transcoder-DOBF}
+To address the scarcity of high-quality parallel code data and further the performance of the mentioned transformer-based code translation models, the multi-lingual \ac{CoST} dataset was created~\cite{zhu_multilingual_2022}.
+It consists of parallel code snippets in seven widely used programming languages, offering finer-grained alignments between languages than existing datasets like CodeNet~\cite{puri_codenet_2021}, which only align at the abstraction of programs.
+Based on that dataset, they train a new Transcoder-DOBF-based~\cite{roziere_dobf_2021} model that exploits multi-lingual code snippet \ac{DEA} and multi-lingual snippet translation for additional pre-training.
+Since some pairs of programming languages have somewhat similar syntax and the snippets are limited in length, they devise that their method also helps in improving translation to languages with less available data.
+Their training strategy successfully enhances the performance of various proposed models in terms of BLEU and CodeBLEU on the CodeXGLUE Java-C\# benchmark.
+
+\subsubsection{Transformer-Based Code Translators}\label{transformer-based-code-translators}
+Recent advances in NMT have revealed strong potential for translating source code across programming languages. However, code NMT is hindered by limited parallel data and approaches often rely on manually created or small datasets, restricting them to a few language pairs. To address this, researchers have explored unsupervised models\cite{roziere_unsupervised_2020}, identifier obfuscation\cite{roziere_dobf_2021}, automated unit tests\cite{roziere_leveraging_2022}, intermediate compiler representations\cite{szafraniec_code_2023}, and large-scale pre-trained models like Codex\cite{chen_evaluating_2021}.
+
+\subsubsection{TransCoder and Its Extensions}\label{transcoder}
+TransCoder\cite{roziere_unsupervised_2020} is the first unsupervised NMT model for code, using an encoder-decoder transformer to translate between C++, Java, and Python without paired data. Training proceeds in three steps: cross-lingual masked language model pre-training (masking tokens to learn syntax and semantics), \ac{DEA} (corrupting and repairing code), and back-translation, where generated translations bootstrap new training data. While effective, back-translation risks introducing invalid code pairs. TransCoder tokenizes each language separately to normalize syntax (e.g., whitespace in Python) and evaluates translations at the function level using unit tests on GeeksForGeeks samples\cite{geeksforgeeks_geeksforgeeks_2024}, introducing \ac{CA} (Code Accuracy) as a better metric than BLEU.
+
+Building on this foundation, TransCoder-DOBF\cite{roziere_dobf_2021} adds a deobfuscation objective, improving performance by pre-training on code where identifiers are obfuscated and must be restored. This leverages code's structural nature and yields better results than models like CodeBERT\cite{feng_codebert_2020}. TransCoder-\ac{ST}\cite{roziere_leveraging_2022} addresses noisy back-translation by filtering outputs through automated unit tests generated via EvoSuite\cite{fraser_evosuite_2011}. Passing translations form a clean fine-tuning dataset, with online self-training outperforming offline variants by dynamically refining translations during training. Finally, TransCoder-IR\cite{szafraniec_code_2023} augments training with compiler-generated \acp{IR} from LLVM\cite{lattner_llvm_2004}, improving semantic alignment across languages. This yields an 11\myPercent{} average translation accuracy gain—up to 26\myPercent{} when translating to or from Rust—while requiring \acp{IR} only during training.
+
+\subsubsection{General-Purpose Pretrained Models for Code}\label{rw-graphcodebert}
+Several transformer-based models pre-trained on code generalize to translation and other tasks. CodeBERT\cite{feng_codebert_2020}, inspired by BERT\cite{devlin_bert_2019}, uses masked language modeling but does not fully exploit code structure. GraphCodeBERT\cite{guo_graphcodebert_2021} extends it with data flow edges, leveraging variable dependencies instead of full AST. CodeT5\cite{wang_codet5_2021}, an encoder-decoder model based on T5\cite{raffel_exploring_2023}, incorporates identifier and comment semantics, outperforming prior models on CodeXGLUE tasks\cite{lu_codexglue_2021}, though its translation results (Java–C\#) rely on weak metrics like BLEU and \ac{EM}. PLBART\cite{ahmad_unified_2021} similarly builds on BART-style seq2seq pre-training with \ac{DEA}, training on both code and natural text and achieving stronger Java–C\# translation than BERT-based and SMT systems\cite{koehn_moses_2007}.
+
+\subsubsection{Syntax-Aware and Fine-Grained Approaches}\label{sda-trans}
+Newer work integrates deeper syntactic and snippet-level information. SDA-Trans\cite{liu_syntax_2023} encodes AST-based dependency graphs with a graph attention network, enhancing structure-aware self-attention. Despite using a smaller Java–Python dataset, it performs comparably to TransCoder on GeeksForGeeks. To further improve performance with limited data, Zhu et al.\cite{zhu_multilingual_2022} introduce the multilingual \ac{CoST} dataset—parallel code snippets in seven languages—and train a TransCoder-DOBF variant on snippet-level \ac{DEA} and translation. This improves BLEU and CodeBLEU on CodeXGLUE Java–C\# tasks, particularly benefiting low-resource languages.
+
+
+
+
+\begin{comment}
+    \subsubsection{Code Translation with Pre-trained Decoder-Based LLMs}\label{sec:dec-only-code-translation}
+%Due to the increasing interest in generative \ac{AI} and the publication of larger, more capable LLMs, the research community's focus changed.
+Since ChatGPT was presented in November 2022, one can observe a gradual shift towards decoder-only architectures for LLMs.
+The subsequently rising interest in generative \ac{AI} and the publication of larger as well as smaller sized LLMs with more capabilities and internalised information has brought an abundance of pre-trained models either proprietary and only accessible over \acp{API} or web interfaces or open-source.
+The abundance of available models and datasets for fine-tuning has also changed the direction of the academic interest in source code translation.
+More recent research focuses on effectively applying such pre-trained LLMs in this area of \ac{SE} as it allows to completely circumvent the issue of creating a dataset for training an LLM for the multi-lingual coding task. 
+
+\subsubsection{LLM Evaluation with G-Trans-Eval}
+Aiming to provide a more meaningful and realistic translation benchmark, G-TransEval ~\cite{jiao_evaluation_2023} is a filtered combination of three other translation datasets~\cite{roziere_unsupervised_2020, lu_codexglue_2021, zhu_xlcost_2022} and samples from GeeksForGeeks~\cite{geeksforgeeks_geeksforgeeks_2024}, HumanEval~\cite{chen_evaluating_2021} and .NET samples.
+Based on an evaluation of the translation performance of four Transformer-based translation models~\cite{roziere_unsupervised_2020, roziere_leveraging_2022, feng_codebert_2020, wang_codet5_2021} in terms of semantics, API mappings, syntactic symbols and structures, identifier consistency and keywords usage, on three translation benchmarks~\cite{roziere_unsupervised_2020, lu_codexglue_2021, zhu_xlcost_2022}, a taxonomy divides tasks in four categories based on complexity and knowledge dependence.
+The accompanying article compares the four models and two decoder-only LLMs on all types of tasks to show the different strengths of the two approaches and point out other benchmarks' deficiencies.
+Hence, trivial translation tasks that only require token-level mappings or transferring syntactic structures are removed from the final benchmark so that it only includes ones that involve API mappings or a reimplementation of some part of the source code with a different algorithm.
+The dataset includes tasks for Python, C++, Java, C\#, and JavaScript, which are all augmented with unit tests to be able to assess translation success.
+
+
+\subsubsection{UniTrans}
+Motivated by the mixed results of an evaluation of the performance of five LLMs (GPT-3.5, LLaMa-7B/14B/33B, and CodeGen) on the translation benchmark of TransCoder~\cite{roziere_unsupervised_2020} in comparison with three unsupervised learning-based models~\cite{roziere_unsupervised_2020, roziere_leveraging_2022, szafraniec_code_2023}, Yang et al. classify the translation mistakes of the best performing LLM~\cite{yang_exploring_2024}.
+The most common problems are ignoring the differences between languages, mistaken logic, and incorrect input or output types. 
+To alleviate these concerns, they devise the UniTrans system, which consists of three phases: the Test Case Generation Phase, the \ac{TAP}, and the \ac{TRP}.  
+TGP leverages LLMs to generate valid inputs for test cases and retrieves the corresponding expected outputs by executing the source programs.
+Then, TAP augments the translation tasks with the type-labelled input/output pairs, while TRP repairs errors in translated programs identified using the newly generated test cases.
+Notably, these test cases are not the evaluation tests of the dataset, which are only used after the auto-generated test passes.
+
+They find that UniTrans, in combination with GPT-3.5 and the LLaMA-13B/7B, consistently improves the performance of the LLMs. 
+They note that excessive test cases can introduce redundancy and hinder improvement for less capable models because they are more easily distracted. 
+In contrast, more powerful LLMs like GPT-3.5 benefit from more examples and require fewer repair attempts to achieve optimal results than smaller models.
+The system generally shows good generalisation capabilities across different LLMs and translation pairs.
+Although the evaluated pre-trained LLMs have once been considered groundbreaking, they might no longer represent the capabilities of current \ac{SOTA} open-source models.
+In the meantime, the landscape of available models has evolved: LLMs with improved training regimes, architectural improvements, and better code generation skills were published.
+
+
+\subsubsection{Evaluating Translation Robustness Through Adversarial Attacks}
+Yang et al. explore~\cite{yang_assessing_2023} the robustness of pre-trained LLMs in the code translation task and ways to ensure that the models are not vulnerable to syntactical errors that change the semantics of the AI-generated code.
+To enhance the syntactical adversarial robustness of LLMs, the authors apply adversarial attack techniques, a methodology more typically found in security research, to expose weaknesses of the examined models that cannot be uncovered with other benchmarks or real-world tasks.
+Their system generates adversarial code samples through program transformation rules that only change the syntax of the translation tasks, not their semantics.
+The new dataset can then score the robustness of different models on the \ac{CA} scale. 
+The assessed models may be retrained through a new training regime that uses semantic distance-based data augmentation to select transformed samples for training and gradient-based adversarial training.
+The results reveal that the quality of the translations generated by the LLMs included in the study significantly degrades with the adversarial transformations, and the new training pipeline can lead to an overall higher translation quality.
+
+\subsubsection{Syntactic Unit Tests for LLM Code Translations}\label{sec:sut}
+Similarly, Qi et al.~\cite{qi_sut_2023} propose a benchmark to evaluate models' ability to adhere to the syntactic rules of Java, Python, C++, and C\#.
+A model is tasked with translating functions with basic syntactic structures termed \ac{SUT} and only passes the associated unit test cases if it can handle the syntax element correctly.
+Thus, each failed test corresponds to a syntax error category, making the models' deficiencies interpretable.
+Since the evaluation harness also introduces two new metrics, the \ac{SUT} accuracy and Syntax Element Test Score based on statistical inference, the benchmark eases the diagnosis of failures for individual syntax elements.
+The interpretable categorisation of deficiencies can, thus, reveal that a model did not learn the semantics of an operator or how variables have to be declared.
+Because many models cannot map syntactic elements that do not exist in the target language to logically equivalent transformations, they devise a fine-tuning strategy to address this issue.
+
+% Code Translation via LLM
+
+\subsubsection{Prompting Strategies for Code Translations}\label{sec:codetransocean}
+The creators of the CodeTransOcean benchmarking datasets~\cite{yan_codetransocean_2023} not only curate translation tasks for ten popular programming languages (MultilingualTrans) and over 37 niche ones (NicheTrans) but also develop an LLM translation testing framework with a subset of the MultilingualTrans dataset (LLMTrans).
+Despite the acknowledgement that match-based metrics have no high correlation with the translation success measured by execution, only LLMTrans can be evaluated via test cases, and it is restricted to translations to Python.
+The assessment of different prompting strategies and hyperparameter settings with ChatGPT~\cite{openai_chatgpt_2023} on the testing pipeline provides valuable findings.
+The results demonstrate that changing either the temperature or the top-k parameter, which restricts how many of the most likely tokens can be used during generation, has no significant influence on the \ac{CA} translation quality.
+Prompt engineering shows that explicit and unambiguous prompts lead to better results than more complex ones, e.g. assigning a role to the model, asking politely, or providing reasoning as to why the code has to be translated.
+Splitting the program up for translation and later merging the outputs bisects the successful translations.
+Including a correct translation pair as an example in a one-shot prompt slightly improves the success rate,
+but diverse \ac{COT} prompting strategies fare less well than a straightforward prompt.
+A basic self-debugging strategy via execution reveals similar improvements, as seen in the study by Pan et al.~\cite{pan_lost_2024}.
+While our study also applies multi-round prompting and experiments with different strategies, our prompts provide more guidance to the LLMs than the ones evaluated here and are independent of the involved programming languages.
+
+
+% LIT
+\subsubsection{Taxonomy of Translation Bugs}\label{sec:lit}
+Pan et al.~\cite{pan_lost_2024} evaluate the performance of seven LLMs, including GPT-4, CodeGeeX~\cite{zheng_codegeex_2023}, StarCoder, Llama 2, CodeGen, and two open source LLMs on code translation tasks.
+These are taken from three datasets, called CodeNet~\cite{puri_codenet_2021}, AVATAR~\cite{ahmad_avatar_2023}, and HumanEval~\cite{chen_evaluating_2021}, and two real-world open source projects that exist in Python and Java (Apache commons and Click).
+They further compare the LLMs to three traditional rule-based approaches on a subset of the data. 
+This study involves five programming languages chosen because of their popularity and widespread use in various domains: C, C++, Go, Java, and Python.
+As a success metric for evaluating translation quality, they check whether the translated code compiles, runs without errors, and passes unit tests.
+In contrast to transpilers, LLMs produce more human-like code but introduce syntactic and semantic bugs.
+Except for GPT-4 and StarCoder, the LLMs perform poorly, even CodeGeeX, which is explicitly trained for translation. 
+The overall success rate ranges from 2.1\myPercent{} to 47.3\myPercent{}.
+
+Based on an analysis of mistakes of GPT-4 during translation, the authors create a taxonomy of translation bugs, which categorises errors into library or API usage, data types, high-level features such as annotations, function calls of self-implemented functions, library functions non-existent in the target language, function overloading, operator mapping, imports, syntax errors, variable names, and type conversions. 
+These categories are necessary to understand LLMs' challenges and limitations in source code translation.
+
+Pan et al. employ an iterative prompt crafting approach to address these deficiencies.
+It involves providing the LLM with initial prompts, the model's previous answer, and error messages collected from the compiler or execution of the test cases.
+This is repeated until improvements do not reach a threshold of 5\myPercent anymore. 
+In this study, the approach improves general translation quality by 5.5\myPercent{} and provides a good way to address compilation errors (GPT-4: 58\myPercent),
+However, it also introduces new bugs and fails to resolve all errors.
+This sparks an investigation into whether this iterative approach can be further improved.
+
+% These models are representative of the best-performing LLMs and open-source alternatives.
+
+The study further highlights several challenges that LLMs face when translating real-world projects that stem from the limited context size of models.
+Not only are many files too large to fit the context window, but the models also fail to grasp the context of the whole file or dependencies to other files.
+One proposal to guide LLMs is providing additional context information about inter-file dependencies.
+Apart from the context, the main challenge is correctly mapping API calls or library usage, which are more common in real projects than the independent programs that can be found in many benchmarks.
+
+Overall, Pan et al. offer valuable insights into the strengths and limitations of LLM-based approaches and traditional transpilers and how to improve LLM-based translation performance through an iterative prompting strategy.
+In the course of our research, these authors released the Codelingua leaderboard~\cite{pan_code_2024} that ranks how successful a variety of LLMs is in translating the AVATAR and CodeNet datasets utilised in this study.
+
+% https://codetlingua.github.io/leaderboard.html
+
+\subsubsection{Influence of the Output Format on Translation Benchmarking}
+Macedo et al.~\cite{macedo_exploring_2024} observe that many LLM evaluations and benchmarking do not factor in the inconsistent format of the generated output and explore the impact of prompt engineering and \ac{RegEx} parsing on the generated output format and measured code quality. 
+They compare the prompt template of Pan et al.~\cite{pan_lost_2024}, a direct prompt, and one that controls the output format through specific instructions to evaluate the devised approach.
+On a subset of the CodeNet benchmark assembled by Pan et al.~\cite{pan_lost_2024} filtered by restricting the maximal token length of the programs, the performance of various LLMs is observed, including Magicoder, WizardCoder~\cite{luo_wizardcoder_2023}, CodeLLama~\cite{roziere_code_2024}, and Mixtral~\cite{jiang_mixtral_2024}.
+Models are prone to disregard instructions to only output the translation and also generate outputs in varying other formats, including markdown-wrapped code, natural language explanations, and a combination of both.
+They find that the integration of prompt engineering with a lightweight post-processing technique can control the output format to achieve a high Match Success Rate (93.40\myPercent{} instead of 52.58\myPercent{}) of the \ac{RegEx}.
+Since different prompts lead to diverse output format distributions, neglecting this factor reduces the effectiveness of LLMs in code translation tasks, so it should be considered during benchmarking.
+The results show that model size is not the sole determinant of effectiveness in code translation. 
+Instead, output format control greatly impacts \ac{CA}, increasing it for the observed LLMs from 4.92\myPercent{} to 31.92\myPercent{}.
+The study stresses the importance of considering output formats when LLMs are benchmarked for code translation tasks.  
+So, researchers should clearly state their assumptions about model output formats in experimental design and evaluation results.
+Since we also observe this effect, we account for different output formats in our post-processing to extract only the generated code and only assess the translation access of the LLMs.
+
+\subsubsection{Code Translation via LLMs: Prompting Strategies and Benchmarking}\label{sec:dec-only-code-translation}
+Code translation using large language models (LLMs) has been extensively studied, with researchers exploring prompting strategies, benchmarking frameworks, and translation quality metrics. For instance, CodeTransOcean curates translation tasks for ten mainstream and 37 niche programming languages, while developing an LLM evaluation framework focused on Python translations. Experiments with ChatGPT reveal that hyperparameters like temperature and top-k have minimal impact on translation quality, while explicit, unambiguous prompts yield better results than complex ones (e.g., role assignment or reasoning-based prompts). Splitting programs for translation and merging outputs halves success rates, whereas including a correct example in one-shot prompts slightly improves performance. Self-debugging strategies via execution show moderate improvements, aligning with findings from Pan et al.~\cite{pan_lost_2024}.
+
+Pan et al.~\cite{pan_lost_2024} assess seven LLMs (including GPT-4, CodeGeeX, and Llama 2) on code translation tasks across C, C++, Go, Java, and Python. They compare LLMs to rule-based systems and evaluate success via compilation, error-free execution, and unit test passage. While GPT-4 and StarCoder outperform others, most LLMs achieve success rates between 2.1\myPercent{} and 47.3\myPercent{}, with GPT-4 translating 58\myPercent{} of compilation errors correctly. The authors propose an iterative prompting strategy, incrementally refining translations using error feedback until improvements plateau. This approach improves overall quality by 5.5\myPercent{} but introduces new bugs, underscoring challenges in real-world projects due to limited context windows and API mapping complexities.
+
+Qi et al.~\cite{qi_sut_2023} develop SUT, a benchmark measuring syntactic compliance in Java, Python, C++, and C\#. By linking failed unit tests to specific syntax errors, the framework enables interpretable diagnostics via SUT accuracy and Syntax Element Test Scores. Their findings highlight common deficiencies in operator semantics and variable declaration, prompting targeted fine-tuning strategies for languages with non-overlapping syntactic elements.
+
+Macedo et al.~\cite{macedo_exploring_2024} emphasize the impact of output format consistency on translation benchmarking. They demonstrate that prompt engineering combined with lightweight post-processing (e.g., \ac{RegEx} parsing) increases Match Success Rate from 52.58\myPercent{} to 93.40\myPercent{}, significantly boosting \ac{CA} from 4.92\myPercent{} to 31.92\myPercent{} across models like CodeLLama and Mixtral. This underscores the need for standardized output format assumptions in experimental design, as diverse outputs (e.g., markdown-wrapped code or natural language explanations) skew benchmarking results.
+
+These studies collectively highlight the importance of iterative prompting, context-aware strategies, and output format control in enhancing LLM-based code translation. While LLMs produce more human-like code than transpilers, they remain prone to syntactic and semantic errors, particularly in real-world projects with complex dependencies. Future work aims to refine iterative approaches and address systemic challenges in API mapping and context comprehension.
+\end{comment}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Oliver: The impact does not seem to fit the topic of this paper. At least not as a seperate section.
+\begin{comment}
+    \subsection{Studies on the Impact of AI-Generated Source Code Translations}
+Research highlights that AI-generated code translations often exhibit flaws akin to human translations, such as conceptual nuances lost across languages, logical/semantic deviations, syntax errors, and maintainability issues. These imperfections raise critical questions about their efficacy in aiding software engineers.
+
+Weisz et al.~\cite{weisz_better_2022} investigate whether AI-assisted translations enhance developer productivity and code quality, even when AI outputs contain errors. In their study, 59\% of participants improved AI-generated Java-to-Python translations, resulting in higher-quality, more complete code with fewer errors compared to manual translations alone. AI integration shifts the task toward debugging or code review, though identifying AI errors remains cognitively demanding. Participants emphasized the need for UIs that: (1) visually link source and AI-generated code, (2) provide alternative translations for ambiguous segments, and (3) explain AI decision-making to aid error detection.
+
+A complementary study\cite{weisz_perfection_2021} tested a GUI prototype with three scenarios: (1) source-code comparisons, (2) confidence-score color-coding, and (3) pop-up alternatives for low-confidence regions. Results showed alternative translations outperformed confidence scores in transparency, despite no correlation between AI confidence and static analysis tools like Pylint\cite{agarwal_quality_2021}. Developers stressed the irreplaceability of manual reviews and testing to validate AI outputs, aligning with test-based evaluation metrics.
+
+Overall, developers reported faster, more efficient workflows with AI assistance, though tools must balance automation with robust validation mechanisms to ensure reliability.
+
+
+    \subsection{Studies on the Impact of AI-Generated Source Code Translations}
+Previous studies have demonstrated that artificially generated code translations exhibit similar imperfections to those produced by human translators, including the failure to accurately convey specific conceptual nuances across programming languages.
+Moreover, these AI-generated translations can introduce logical and semantic changes to the original code, as well as syntax errors, inconsistencies within the translation itself, and poor maintainability issues, which can significantly impact its functionality and overall quality.
+In light of this, it is crucial to investigate the extent to which such translations affect the work of software engineers tasked with translating source code between programming languages. 
+
+In order to address this question, Weisz et al.~\cite{weisz_better_2022} conduct a survey among software engineers to determine whether AI-generated code translations make the developers' work more effective, even if the models produce erroneous translations.
+The study aims to assess the influence of AI-produced translations on the effectiveness of software engineers in translating code from one programming language to another. 
+Weisz et al.~\cite{weisz_better_2022} analyse how varying quality and quantity of the AI translations affect the quality and completeness of developers' translations. 
+Then, they measure the improvement the developers achieve on the given AI output.
+Another examined aspect is the effect of support via AI translations on the code translation work process and whether it eases the translation effort. 
+Lastly, they review the perceived benefits and drawbacks of AI-generated suggestions and whether these help or hinder the software engineers' work.
+
+The participants are tasked to translate two data structures implemented in Java to Python within a limited time constraint. 
+In one round, participants are provided with AI-based code translations generated by the original TransCoder model to Python as offline support. 
+In contrast, they have to do the entire translation without such assistance during the other round.
+The results reveal that providing AI-aided translations enhances the participants' work significantly: it improves the quality and completeness of the translated data structures, accompanied by fewer errors than the translations without support.
+Specifically, 59\myPercent{} of the participants were able to improve upon the initially generated imperfect AI translations, thereby enhancing their quality.
+
+Introducing AI into the work process transforms code production into a more debugging or code review-like task. 
+Notably, identifying errors in AI-generated translations is a demanding activity in its own right.
+To address these challenges, the participants emphasise the importance of designing a well-thought-out user interface that effectively communicates the connection between the source and AI-generated code and indicates the availability of alternative translations. 
+Furthermore, it is crucial for AI-powered translation tools to provide clear explanations of their solution in order to facilitate a more informed assessment of translation quality and to enable accurate error detection.
+Nevertheless, the participating developers report a positive experience, perceiving their work as faster, more straightforward, and of higher quality due to the tool's helpfulness. 
+The performance analysis corroborates this sentiment as it shows improved outcomes.
+
+Another study~\cite{weisz_perfection_2021} with eleven developers assesses through prototyping a \ac{GUI} which of the aforementioned desired features supports the translation process the most and compares three scenarios: only providing a comparison of the source code and its translation, additionally highlighting the AI's confidence level on individual tokens with a colour scale, and providing alternative translations for areas of the code with lower confidence scores through pop-up menus.
+They find that only labelling the code with confidence scores provides less transparency to the users than the alternate translations since those give more insight into the inner workings of the AI system. 
+Upon further inspection, the decoder's confidence levels in terms of prediction probabilities show no correlation with the issues identified by linters such as Pylint~\cite{agarwal_quality_2021}.
+Further, developers underscore the need for classical code reviews and testing in order to be able to trust in the AI-generated code.
+This corroborates with execution-based translation evaluation metrics that leverage test cases to assess the correctness of a translation.
+
+
+\end{comment}

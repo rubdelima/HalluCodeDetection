@@ -1,0 +1,208 @@
+% ============================================================================
+% 03_experimental_setup.tex -- Experimental Setup
+%
+% Written from sqj/guia/05-experimental-setup-guide.md. Candidate
+% acquisition at temperature 1.0; comparison stages at 0.0. Four detector labels with contract mismatch
+% nested under Syntax and timeout nested under Runtime. The harness timeout is
+% 30 seconds per execution process.
+%
+% Style contract: sqj/guia/03-writing-contract.md. No em dash, no monospaced
+% markup, no repository paths. Scientific definitions live in Methodology.
+% ============================================================================
+
+\section{Experimental Setup}\label{sec:setup}
+
+\subsection{Models and Inference Configuration}\label{sec:models}
+
+Language models served four roles, listed with the roster in
+Table~\ref{tab:models}: eleven local generators and zero-shot detectors, three
+base checkpoints, four specialized adapters, and two hosted detection comparators.
+Small language model here means the 14 locally evaluated general detectors up to
+35B; the hosted comparators are separate.
+
+\begin{table}[htbp]
+\centering
+\caption{Models and roles. Sizes are total parameter counts reported by the
+model sources; E2B and E4B are checkpoint designations.}
+\label{tab:models}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.46\columnwidth}>{\raggedright\arraybackslash}p{0.12\columnwidth}>{\raggedright\arraybackslash}p{0.34\columnwidth}@{}}
+\toprule
+\textbf{Model} & \textbf{Size} & \textbf{Role} \\
+\midrule
+\multicolumn{3}{l}{\emph{Local generators and zero-shot detectors}} \\
+\midrule
+Gemma 3 4B & 4B & Generation, detection \\
+Gemma 4 31B & 31B & Generation, detection \\
+GPT-OSS 20B & 20B & Generation, detection \\
+Devstral Small 2 & 24B & Generation, detection \\
+GLM 4.7 Flash & 30B & Generation, detection \\
+Muse Glimmer 30B & 30B & Generation, detection, teacher \\
+Ornith 1.5 35B & 35B & Generation, detection, teacher \\
+Qwen 2.5 Coder 7B & 7B & Generation, detection \\
+Qwen 2.5 Coder 32B & 32B & Generation, detection \\
+Qwen 3 Coder 30B & 30B & Generation, detection \\
+Qwen 3.8 27B & 27B & Generation, detection, teacher \\
+\midrule
+\multicolumn{3}{l}{\emph{Base checkpoints used for specialization}} \\
+\midrule
+Gemma 3 4B IT & 4B & Base detector \\
+Gemma 4 E2B IT & E2B & Base detector \\
+Gemma 4 E4B IT & E4B & Base detector \\
+\midrule
+\multicolumn{3}{l}{\emph{Specialized detectors}} \\
+\midrule
+Gemma 4 E4B, accuracy & E4B & Specialized detection \\
+Gemma 4 E4B, weighted Macro-F1 & E4B & Specialized detection \\
+Gemma 4 E4B, balanced accuracy & E4B & Specialized detection \\
+Gemma 4 E4B, balanced Macro-F1 & E4B & Specialized detection \\
+\midrule
+\multicolumn{3}{l}{\emph{Hosted detection comparators}} \\
+\midrule
+DeepSeek V4.1 Flash & 552B & Detection comparator \\
+MiMo V2.6 Flash & 309B & Detection comparator \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Local generator configurations used 4-bit quantized weights, a setting evaluated
+for code generation in prior work \citep{giagnorio2026quantization}. Local
+checkpoints were loaded from local weights, hosted models were accessed
+through the provider as detection comparators, not as a revision protocol, and
+their precision was not controlled. Candidate acquisition used a temperature of 1.0. Teacher rationales,
+detector judgments, feedback and revision used 0.0, internal reasoning modes
+were disabled where the runtime exposed the option, and other decoding
+parameters were not varied.
+
+Model sources are the technical reports and model cards for each family: Gemma 3
+and Gemma 4 \citep{gemmateam2025gemma3,gemmateam2026gemma4}, GPT-OSS
+\citep{openai2025gptoss}, Devstral
+\citep{rastogi2025devstral,mistralai2025devstral2}, GLM \citep{zai2025glm47flash},
+Muse Glimmer \citep{meta2026museglimmer}, Ornith \citep{ornithteam2026ornith15},
+Qwen 2.5 Coder \citep{hui2024qwen25coder}, Qwen 3 Coder
+\citep{yang2025qwen3,qwenteam2025qwen3coder}, Qwen 3.8
+\citep{qwenteam2026qwen38}, DeepSeek V4.1 Flash
+\citep{deepseekai2026deepseekv41flash}, and MiMo V2.6 Flash
+\citep{xiaomimimo2026mimov26flash}.
+
+\subsection{Code Generation Experiment}\label{sec:generation}
+
+Generation used the task specifications from HumanEval+
+\citep{chen2021humaneval} and MBPP+ \citep{austin2021mbpp}. For HumanEval+ the
+prompt supplies the target function signature and requests the function body;
+for MBPP+ it requests a complete function implementation. A system instruction
+asks for Python code without explanations, tests, or usage examples. Response
+normalization followed the extraction contract in
+Section~\ref{sec:design-taxonomy}. This one-shot generation stage produced the
+candidates used for detection; no static feedback was used.
+
+Reference evaluation executed each candidate against the available tests under a
+30-second limit for each execution process the harness starts, so a process that
+runs several tests is limited as a whole rather than per test case. The assigned
+label followed Table~\ref{tab:outcomes}.
+
+\subsection{Error Detection and Self-Evaluation Experiment}\label{sec:detection}
+
+The detection prompt defined the four labels and required a JavaScript Object
+Notation (JSON) object whose keys are the labels and whose values are short
+natural-language justifications. The predicted set was the set of keys present;
+an unparseable response followed the empty-prediction rule in
+Section~\ref{sec:design-measures}. The self-evaluation subset applied this
+protocol to erroneous candidates produced by the detector's own generator.
+
+\subsection{Specialized Detector Training}\label{sec:training}
+
+\subsubsection{Knowledge Distillation}\label{sec:distillation}
+
+Three teacher models produced the rationales: Muse Glimmer 30B, Qwen 3.8 27B,
+and Ornith 1.5 35B
+\citep{meta2026museglimmer,qwenteam2026qwen38,ornithteam2026ornith15}. For a
+given candidate, each teacher received the task specification, the candidate
+code, and the reference-derived evidence, including compiler information,
+exceptions, and failing tests with expected and observed outputs. The
+candidates expand to three rationale records each (Table~\ref{tab:split}).
+
+\subsubsection{Dataset Partition and Class Distribution}\label{sec:split}
+
+The task-level split uses a fixed seed of 42 and a grouped greedy allocation
+that attempts to preserve the class distribution across partitions;
+Table~\ref{tab:split} reports the resulting task and record counts.
+Some training configurations balanced classes by undersampling majority labels
+at ratios such as 1:1:1 and 3:3:1, and some excluded the Syntax class from
+training. Both settings applied to training only and left the validation and
+test partitions unchanged.
+
+\begin{table}[htbp]
+\centering
+\caption{Task-level split. Records are candidate-rationale pairs; tasks are the
+grouping unit.}
+\label{tab:split}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Split} & \textbf{Tasks} & \textbf{Rationale records} \\
+\midrule
+Training & 366 & 12,078 \\
+Validation & 84 & 2,772 \\
+Testing & 113 & 3,729 \\
+\midrule
+Total & 563 & 18,579 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Fine-Tuning and Hyperparameter Search}\label{sec:finetuning}
+
+Adaptation used quantized low-rank adaptation (QLoRA) with 4-bit NormalFloat
+quantization and low-rank adaptation (LoRA) adapters
+\citep{dettmers2023qlora,hu2022lora}. The
+base checkpoints were Gemma 3 4B IT, Gemma 4 E2B IT, and Gemma 4 E4B IT; Optuna
+with Tree-structured Parzen Estimator sampling searched LoRA rank and alpha in
+{8, 16, 32}, dropout in {0.05, 0.1}, learning rate in {5e-5, 1e-4}, adapter bias
+in {none, all, lora\_only}, and three or four epochs \citep{akiba2019optuna}.
+Training used causal
+language-model cross-entropy; a class-token weighting option increased the loss
+weight of the four label names where enabled, with exact-set accuracy or
+macro-F1 on the validation partition as the selection criterion.
+
+
+
+\subsection{Static Analysis Configuration}\label{sec:static}
+
+Static checking used Python 3.13.15 and the built-in compiler
+\citep{pythoncompile}, together with Pyright 1.1.414 \citep{microsoftpyright}.
+Compilation tests the grammar of the normalized source, not delivery-contract
+compliance, so its coverage of the Syntax label is limited to the grammar
+subtype and compiler success is not evidence that a candidate satisfies the
+delivery contract. Pyright reports those five diagnostic groups, whose identifiers and inclusion rules were fixed
+before the analysis and applied identically to all candidates. It does not
+observe the reference tests, the absence of a diagnostic is not evidence that a
+candidate passes, and the timeout subtype is outside its scope.
+
+
+
+\subsection{Tool-Assisted Experiments}\label{sec:tool-experiments}
+
+\subsubsection{Error Detection with Static Feedback}\label{sec:feedback-detection}
+
+The feedback condition reused the held-out tasks, candidates, detection
+instruction, response schema, and temperature of the no-feedback condition. It
+added an input block with compiler and Pyright diagnostics, which stated that
+the diagnostics may be incomplete or incorrect. The response was parsed with the
+same rule, and corrected and newly incorrect decisions were counted separately.
+The no-feedback baseline aggregates three responses by whole-set majority,
+whereas the feedback condition uses one response, so the comparison differs in
+aggregation as well as prompt content.
+
+\subsubsection{Iterative Code Generation with Static Feedback}\label{sec:iterative-generation}
+
+We evaluated two static-feedback revision protocols. In single-agent revision,
+the generating model reviews the current candidate and may submit or replace it.
+In dual-agent revision, a Developer generates or revises code while an Analyzer
+with a separate history decides whether to submit or request revision. Each
+static-analysis round checks compilation and runs Pyright only if compilation
+succeeds. Both allow at most
+five rounds and four applied revision steps; at the fifth round, single-agent
+stops before review and dual-agent may record a decision without revision.
+EvalPlus results are not exposed during revision.

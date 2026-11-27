@@ -1,0 +1,15 @@
+claim_id,claim_text,status,evidence_path,recomputation,note
+C1,Compilation detects every reference Syntax candidate in the held-out cohort,VERIFIED_WITH_QUALIFIER,final_verification/tables/V03-tool-scopes.csv,17/17 raw-input compile signal; 15 grammar + 1 no-usable + 1 contract,Composite label; not a grammar rate
+C2,Pyright has low Runtime recall and substantial false alerts,VERIFIED,final_verification/tables/V03-tool-scopes.csv,"7/79 recall; 20 FP/1,164; 0/17 timeouts",Exceptions only
+C3,Offline OR of detector and tools adds little recall at small precision cost,VERIFIED,final_verification/tables/V03-combination-aggregates.csv,0.712 to 0.722 recall; FP +6.3; tools alone 26/343,All-20 roster; retrospective rule
+C4,Static feedback raises alert sensitivity but not exact agreement on average,REVISED,final_verification/tables/V01-denominators.csv,"1,631 corrected / 1,896 regressed over 24,835 valid; mean exact -1.07 pp; recall +5.15 pp",6 missing responses excluded; 19 ties
+C5,Feedback effects are strongly model-specific,VERIFIED,final_verification/tables/V01-per-detector.csv,"12 improve, 8 worsen; -25.3 to +6.4 pp",Two models dominate
+C6,Correct diagnostics help and false diagnostics harm,REVISED,final_verification/tables/V02-conditional-corrected.csv,compile 170/1; Pyright 49/8; false alert 1/136; no warning 9/83,Class-level matches; pooled detectors
+C7,Iterative revision improves net correctness with regressions,VERIFIED,final_verification/tables/V05-transition-checks.csv,"direct 472/255, +3.64 pp (2.55 to 4.81)",No iteration-only control
+C8,Agentic and hosted protocols show larger net gains,VERIFIED,final_verification/tables/V05-transition-checks.csv,agentic +6.51 (5.24 to 7.94); hosted +5.81 (4.06 to 7.56),Not a controlled comparison
+C9,Revision can fix the static diagnostic and keep a functional defect,VERIFIED,final_verification/tables/V04-case-audit.csv,R3: syntax to functional; final tools clean,Single case
+C10,A clean static report does not imply functional correctness,VERIFIED,final_verification/tables/V04-case-audit.csv,S10: functional reference with tools clean,Single case
+C11,Absence of a Pyright warning is not protective for runtime positives,VERIFIED,final_verification/tables/V02-conditional-corrected.csv,9 corrected / 83 regressed,Pooled detectors
+C12,The mechanism behind feedback effects is not identifiable,VERIFIED,feedback/RQ3-positive-negative-tool-evidence.md,No internal state or prompt ablation stored,Limitation
+C13,Phase 5 and Phase 7 compile signals disagree for two candidates due to normalization,REVISED,final_verification/tables/V02-pipeline-differences.csv,2 detector-candidate cells (MiMo) + 5 error rows,"Row-level, not candidate-level"
+C14,Syntax recall rises while timeout recall falls with feedback,VERIFIED,tables/RQ3-subtypes-validated.csv,0.469 to 0.925; 0.094 to 0.012,Sparse supports

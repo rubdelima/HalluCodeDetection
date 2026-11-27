@@ -1,0 +1,21 @@
+import optuna
+import ...
+
+def objective(trial):
+    n_layers = trial.suggest_int('n_layers', 1, 4)
+
+    layers = []
+    for i in range(n_layers):
+        layers.append(trial.suggest_int('n_units_l{}'.format(i), 1, 128))
+
+    clf = MLPClassifier(tuple(layers))
+
+    mnist = fetch_mldata('MNIST original')
+    x_train, x_test, y_train, y_test = train_test_split(mnist.data, mnist.target)
+
+    clf.fit(x_train, y_train)
+
+    return 1.0 - clf.score(x_test, y_test)
+
+study = optuna.create_study()
+study.optimize(objective, n_trials=100)

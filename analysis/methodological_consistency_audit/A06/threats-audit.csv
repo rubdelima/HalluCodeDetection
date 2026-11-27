@@ -1,0 +1,16 @@
+threat,type,disclosed_in_manuscript,evidence,status
+hosted cohort is not a protocol,internal,partial (two models stated),A01-F2,OPEN
+no iteration-only control,internal,yes,06 revision text,KNOWN_LIMITATION
+derived initial labels,internal,no,A01-F5,OPEN
+oracle version asymmetry,internal,no,A01-F6,UNVERIFIED
+cache drift 21 tasks,reproducibility,partial (21 MBPP absent),A02-O1,OPEN
+frozen labels not reproducible with current extractor,reproducibility,no,A02-finding3,OPEN
+aggregation rule differs RQ1/RQ2 vs RQ3,internal,no,A04-F1,OPEN
+error rows policy differs,internal,no,A04-F2,OPEN
+McNemar/Holm scope mismatch,statistical,no,A04-F4,OPEN
+MiMo V2.5 revision cohort vs V2.6 roster,identity,no,A01-F8,OPEN
+global 0.0 temperature claim,reporting,no,B track (prior audit),OPEN
+17/17 described as raw-input,reporting,no,A05-F1,OPEN
+function-level only,external,yes,threats section,DISCLOSED
+four checkpoints,internal,yes (one family),threats section,DISCLOSED
+no rationale ablation,internal,yes,02:138,KNOWN_LIMITATION

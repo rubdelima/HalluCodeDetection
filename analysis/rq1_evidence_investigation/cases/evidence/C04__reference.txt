@@ -1,0 +1,7 @@
+case_id	C04
+candidate_key	HumanEval/103:fd83ccc2ba1c61bb9be8c9f212820aa8706a3fd6:gpt-oss:20b
+dataset_base_pointer	data/results/evalplus/dataset_base.json#L513
+reference_labels	correct
+base_passed=True, plus_passed=True, tc_ok=951, tc_fail=0, exception_type=None, failure_stage=None
+normalization	extract(prose_entry_point) -> entry point defined; no wrapper
+fenced_raw	False

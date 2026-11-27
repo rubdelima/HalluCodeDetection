@@ -1,0 +1,9 @@
+checkpoint,convention,both_right,corrected,regressed,both_wrong,new_alerts,lost_alerts,fa_added,fa_removed
+trained/gemma-4-e4b-best,set_alert,502,469,73,199,5,76,7,433
+trained/gemma-4-e4b-best,binary_alert,502,469,73,199,5,76,7,433
+trained/gemma-4-e4b-weighted-macro-f1-best,set_alert,508,407,67,261,10,51,25,364
+trained/gemma-4-e4b-weighted-macro-f1-best,binary_alert,508,407,67,261,10,51,25,364
+trained/gemma-4-e4b-balanced-macro-f1-best,set_alert,476,321,99,347,6,86,13,290
+trained/gemma-4-e4b-balanced-macro-f1-best,binary_alert,476,321,99,347,6,86,13,290
+trained/gemma-4-e4b-balanced-accuracy-retrained,set_alert,473,373,102,295,11,93,13,340
+trained/gemma-4-e4b-balanced-accuracy-retrained,binary_alert,473,373,102,295,11,93,13,340

@@ -1,0 +1,1184 @@
+000001	     C ODE J UDGE             : Evaluating Code Generation with Large Language
+000002	                                            Models
+000003	
+000004	                    Weixi Tong                                            Tianyi Zhang
+000005	    Huazhong University of Science and Technology                       Purdue University
+000006	             weixitong@hust.edu.cn                                     tianyi@purdue.edu
+000007	
+000008	
+000009	
+000010	                       Abstract                             CodeBLEU (Ren et al., 2020), to evaluate model-
+000011	     Large Language Models (LLMs) have shown                generated code. However, these metrics do not
+000012	     promising performance in code generation.              account for cases where model-generated code is
+000013	     However, how to reliably evaluate code gener-          semantically equivalent to the ground truth while
+000014	     ated by LLMs remains an unresolved problem.            having syntactic variations, e.g., using a while loop
+000015	     This paper presents C ODE J UDGE , a code              instead of a for loop, following different naming
+000016	     evaluation framework that leverages LLMs to            conventions, etc. In particular, Evtikhiev et al.
+000017	     evaluate the semantic correctness of generated         (2023) shows a statistically significant disagree-
+000018	     code without the need for test cases. We inves-
+000019	                                                            ment on code assessment between human judges
+000020	     tigate different ways to guide the LLM in per-
+000021	     forming “slow thinking” to arrive at an in-depth       and these token-based metrics.
+000022	     and reliable evaluation. We experimented with             Recent studies show that LLMs are promis-
+000023	     four LLMs as evaluators on four code genera-           ing alternatives to human evaluators in different
+000024	     tion datasets and five programming languages.          tasks (Liu et al., 2023b; Zheng et al., 2023a; Chan
+000025	     The results show that C ODE J UDGE signifi-            et al., 2024). Inspired by these findings, we pro-
+000026	     cantly outperformed existing methods in most           pose an LLM-based code evaluation framework
+000027	     settings. Furthermore, compared with a SOTA
+000028	                                                            called C ODE J UDGE . C ODE J UDGE supports two
+000029	     GPT-3.5-based code evaluation method, C ODE -
+000030	     J UDGE achieved better results even when using         kinds of assessment: (1) determines whether the
+000031	     a much smaller model, Llama-3-8B-Instruct.             model-generated code is correct or not, and (2) esti-
+000032	     Our code and datasets are available on GitHub          mates to what extent the generated code is aligned
+000033	     https://github.com/VichyTong/CodeJudge.                with user-intended code. While the former is the
+000034	                                                            typical way of evaluating LLMs in code generation,
+000035	1    Introduction
+000036	                                                            we argue that the latter provides a more informa-
+000037	There is an increasing interest in leveraging Large         tive evaluation, since LLMs often generate partially
+000038	Language Models (LLMs) to generate code (Roz-               correct code, which provides a good starting point
+000039	ière et al., 2023; Shen et al., 2023). However, re-         or hints to developers (Vaithilingam et al., 2022;
+000040	liably evaluating LLMs on code generation tasks             Barke et al., 2023). Thus, it is useful to account for
+000041	remains a challenging problem (Evtikhiev et al.,            partial correctness and the severity of code errors
+000042	2023). Test-based methods, such as measuring                when evaluating LLMs for code generation.
+000043	pass@k (Kulal et al., 2019; Chen et al., 2021), rely           We design two methods to guide the LLM to
+000044	on manually written test cases to evaluate code             perform “slow thinking” (Kahneman, 2011) for re-
+000045	quality. This reliance presents a significant limita-       liable code evaluation. For the first assessment,
+000046	tion, since many tasks do not come with test cases          C ODE J UDGE instructs the LLM to perform a step-
+000047	or only have insufficient test cases that miss corner       by-step analysis of the code functionality and then
+000048	cases (Liu et al., 2023a). Moreover, it is challeng-        asks it to summarize the analysis results into a
+000049	ing to write test cases for many coding tasks, such         binary decision. For the second assessment, C ODE -
+000050	as object serialization and web scraping, since they        J UDGE provides the LLM with a taxonomy of com-
+000051	require extensive effort to construct and configure         mon coding errors and instructs the LLM to identify
+000052	test stubs and mock objects.                                what types of errors the generated code contains.
+000053	   When there are no test cases, existing work often        Then, it computes a code correctness score based
+000054	relies on token-based metrics, such as BLEU (Pa-            on the severity of identified errors. Notably, our
+000055	pineni et al., 2002), ROUGE-L (Lin, 2004) and               framework does not require any test cases or any
+000056	                                                        20032
+000057	      Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing, pages 20032–20051
+000058	                          November 12-16, 2024 ©2024 Association for Computational Linguistics
+000059	
+000060	fine-tuning of backbone models in code evaluation.                 classification task (Chen et al., 2021). The evalua-
+000061	   We evaluate C ODE J UDGE on five programming                    tion method f simply determines whether the gen-
+000062	languages—Java, C++, Python, JavaScript, Go—                       erated code is correct or not (i.e., f (c, t) ∈ {0, 1}).
+000063	and four datasets—HumanEval-X (Zheng et al.,                       For instance, test-based evaluation treats the gen-
+000064	2023b), CoNaLa (Yin et al., 2018; Evtikhiev et al.,                erated code as correct if it passes all test cases.
+000065	2023), APPS (Hendrycks et al., 2021), and Big-                     Otherwise, the code is considered wrong.
+000066	CodeBench (Zhuo et al., 2024). Following prior                        Recent studies indicate that code evaluation
+000067	work on text generation evaluation (Zhang et al.,                  should not be simply treated as a yes-or-no ques-
+000068	2020; Yuan et al., 2021) and code generation eval-                 tion (Vaithilingam et al., 2022; Barke et al., 2023).
+000069	uation (Zhou et al., 2023; Yuan et al., 2021), we                  In practice, LLMs often generate code that is not
+000070	adopt Kendall’s τ coefficient and Spearman’s ρ to                  fully correct, e.g., not handling corner cases, miss-
+000071	measure the statistical correlation between C ODE -                ing one computation step, etc. Despite these errors,
+000072	J UDGE’s assessment and the ground truth, which                    many developers find the generated code a good
+000073	provides a robust measurement for C ODE J UDGE’s                   starting point compared with writing code from
+000074	performance. For the first assessment, we also mea-                scratch, since they can fix the errors by changing
+000075	sure the accuracy of the binary decision made by                   a few lines of code or at least get some inspiration.
+000076	C ODE J UDGE as a more intuitive metric for C ODE -                Thus, it would be helpful if the evaluation method
+000077	J UDGE’s performance.                                              f could measure to what extent the generated code
+000078	   We experiment with four LLMs as code evalu-                     deviates from the user-intended code based on the
+000079	ators and compare C ODE J UDGE with nine exist-                    task description (i.e., f (c, t) ∈ R).
+000080	ing methods, including ICE-Score (Zhuo, 2024), a
+000081	                                                                   Evaluation without reference code. Many eval-
+000082	state-of-the-art code evaluation method based on
+000083	                                                                   uation methods assume that the correct code is
+000084	GPT-3.5-Turbo. For all four LLMs, we observe
+000085	                                                                   available as the ground truth so that they can
+000086	that C ODE J UDGE achieves significantly higher cor-
+000087	                                                                   directly compare the generated code with the
+000088	relations (12.1%-41.8%) than existing methods
+000089	                                                                   ground-truth code. All token-based methods,
+000090	in most settings. Even when using a relatively
+000091	                                                                   such as CodeBLEU (Ren et al., 2020) and Code-
+000092	small model (Llama-3-8B-Instruct), C ODE J UDGE
+000093	                                                                   BERTScore (Zhou et al., 2023), fall into this cat-
+000094	still outperforms ICE-Score, which uses GPT-3.5-
+000095	                                                                   egory. However, this assumption does not always
+000096	Turbo. C ODE J UDGE also achieves a high accu-
+000097	                                                                   hold in practice, especially in online settings. In
+000098	racy (80.56% on average) when directly predicting
+000099	                                                                   many cases, human programmers can make a good
+000100	whether a generated code is correct or not. Notably,
+000101	                                                                   assessment only through code inspection and rea-
+000102	when the ground-truth code is not available for
+000103	                                                                   soning based on their programming knowledge,
+000104	comparison, C ODE J UDGE still achieves reasonable
+000105	                                                                   without the need for the ground truth. Since LLMs
+000106	performance (e.g., 0.502 Kendall’s τ coefficient1
+000107	                                                                   have been demonstrated as promising alternatives
+000108	and 73.13% accuracy) and outperforms all existing
+000109	                                                                   to human judges (Liu et al., 2023b; Zheng et al.,
+000110	methods that rely on references. This demonstrates
+000111	                                                                   2023a; Chan et al., 2024), it is appealing to in-
+000112	that C ODE J UDGE can effectively guide LLMs to
+000113	                                                                   vestigate whether LLMs can make accurate code
+000114	exert their reasoning capabilities to examine the
+000115	                                                                   assessments without reference code. In this work,
+000116	correctness of code.
+000117	                                                                   we consider code evaluation without references as
+000118	2       Background and Related Work                                a special and more challenging evaluation task.
+000119	                                                                   Challenges. The challenge of code evaluation is
+000120	2.1 Problem Formulation
+000121	                                                                   two-fold. First, the generated code may have many
+000122	The objective of this work is to evaluate the seman-               syntactic variations compared with the correct code
+000123	tic correctness of machine-generated code. The                     while being semantically equivalent, e.g., using dif-
+000124	task of code generation is formulated as generating                ferent variable names, using a different ordering
+000125	a code snippet c based on a given task description                 of independent program statements, using a for
+000126	t. We define an evaluation method as a function                    loop instead of a while loop, etc. Second, there
+000127	f (c, t).                                                          can be multiple alternative solutions for a code gen-
+000128	   Code evaluation is typically treated as a binary                eration task. For instance, for the task of sorting in-
+000129	    1
+000130	     A correlation coefficient above 0.5 is often interpreted as   tegers, there are many different sorting algorithms
+000131	strong correlation (Cohen, 1988).                                  that have drastically different implementations. In
+000132	                                                              20033
+000133	
+000134	Task Description: Alphabetize letters in each word of a
+000135	sentence, keeping the words and spaces in the same order.
+000136	                                                            incorrect code snippets incidentally passing given
+000137	                                                            tests. To address this issue, EvalPlus (Liu et al.,
+000138	def anti_shuffle(s):
+000139	    return ' '.join([                                       2023a) augments the test cases of a given task us-
+000140	         ''.join(sorted(list(i)))                           ing LLMs and mutation-based strategies. However,
+000141	         for i in s.split(' ')
+000142	    ])
+000143	                                                            this method still relies on hand-written test cases
+000144	          (a) Reference code (e.g., ground truth)
+000145	                                                            as the initial seeds.
+000146	def anti_shuffle(s):                                        Token-based Methods. Conventional methods for
+000147	    return ' '.join([                                       evaluating machine translation or text generation
+000148	         sorted(list(i))
+000149	         for i in s.split(' ')                              have been adopted for code evaluation. Basically,
+000150	    ])                                                      these methods compute the token-level similarity
+000151	                  (b) Partially correct code                between the generated text and the ground-truth
+000152	def anti_shuffle(s):                                        text to measure the generation quality. For in-
+000153	    pass
+000154	                                                            stance, BLEU (Papineni et al., 2002) calculates
+000155	                (c) Completely useless code
+000156	                                                            modified n-gram precision and includes a brevity
+000157	def anti_shuffle(s):
+000158	    return ' '.join([                                       penalty. ROUGE-L (Lin, 2004) computes se-
+000159	         ''.join(sorted(list(word)))                        quence n-grams based on the longest common sub-
+000160	         for word in s.split(' ')                           sequence. METEOR (Denkowski and Lavie, 2014)
+000161	    ])
+000162	        (d) Correct code with syntactic variations
+000163	                                                            relies on the recall and precision of unigrams, while
+000164	def anti_shuffle(s):                                        also considering the order of the matched words.
+000165	    def sort(word):                                         ChrF (Popović, 2015) calculates character-level n-
+000166	         return ''.join(sorted(list(word)))                 gram precision and recall.
+000167	    word_list = []
+000168	    current_word = ""                                          CodeBLEU (Ren et al., 2020) and RUBY (Tran
+000169	    for i in range(len(s)):                                 et al., 2019) extend traditional token-based methods
+000170	         if s[i] != " ":
+000171	               current_word += s[i]                         for code evaluation. CodeBLEU incorporates the
+000172	         else:                                              similarity of data-flow graphs and abstract syntax
+000173	               word_list.append(sort(current_word))         trees into the calculation. RUBY calculates simi-
+000174	               current_word = ""
+000175	    word_list.append(sort(current_word))                    larity based on three representation levels of code:
+000176	    return ' '.join(word_list)                              text, AST, and the program dependence graph.
+000177	    (e) Correct code with a different implementation        Embedding-based Method.               Zhou et al.
+000178	Figure 1: An intuitive example of different types of code   (2023) proposed CodeBERTScore based on a
+000179	solving a sentence sorting problem.                         machine translation evaluation method called
+000180	                                                            BERTScore (Zhang et al., 2020). CodeBERTScore
+000181	                                                            first encodes the generated code and reference code
+000182	the following section, we will illustrate these chal-       using a fine-tuned CodeBERT (Feng et al., 2020)
+000183	lenges using existing code evaluation methods on            model. Then, it computes a cosine similarity matrix
+000184	a running example in Figure 1.                              between the embeddings, based on which Code-
+000185	                                                            BERTScore calculates precision and recall by tak-
+000186	2.2 Existing Evaluation Methods                             ing the maximum across rows and columns and
+000187	Existing evaluation methods for code generation             averaging the results. CodeBERTScore employs F1
+000188	can be categorized into four categories: test-based,        and F3 scores to represent the alignment between
+000189	token-based, embedding-based, and more recently,            the generated code and reference code.
+000190	LLM-based methods.                                          LLM-based Method. To the best of our knowl-
+000191	Test-based Methods. Pass@k (Kulal et al., 2019)             edge, ICE-Score (Zhuo, 2024) is the only work that
+000192	is defined as the percentage of code generation             also adopts LLMs for code evaluation. ICE-Score
+000193	tasks where at least one of the top k code samples          performs multi-dimensional evaluation (Zhong
+000194	generated for a task passes the unit tests of the           et al., 2022; Liu et al., 2023b; Fu et al., 2023) and
+000195	task. Chen et al. (2021) then introduces an unbi-           instructs the LLM to predict an evaluation score
+000196	ased version of pass@k to reduce variances, which           from 0 to 4 based on the definition of an evalua-
+000197	is widely used to evaluate code generation mod-             tion criterion. Unlike token-based and embedding-
+000198	els these days. However, since many tasks lack a            based methods, ICE-Score does not require the
+000199	comprehensive set of test cases, this often leads to        availability of the reference code. Furthermore,
+000200	                                                        20034
+000201	
+000202	                  Fig. 1(b) Fig. 1(c) Fig. 1(d)   Fig. 1(e)      ply asks the LLM to predict a score based on the
+000203	                  Test-based Methods
+000204	 pass@1               0         0         1          1
+000205	                                                                 definition of a criterion. In this work, we inves-
+000206	                 Token-based Methods                             tigate better ways to exert the inherent reasoning
+000207	 BLEU              0.779      0.010    0.858       0.231         capabilities of LLMs for reliable code evaluation.
+000208	 ROUGE-L           0.914      0.267    0.947       0.431
+000209	 chrF              0.852      0.266    0.891       0.466         3     C ODE J UDGE
+000210	 CodeBLEU          0.852      0.052    0.983       0.851
+000211	 RUBY              0.811      0.364    0.990       0.533         Our key insight is to guide LLMs to perform “slow
+000212	 METEOR            0.846      0.164    0.947       0.705
+000213	               Embedding-based Methods                           thinking” (Kahneman, 2011) in code evaluation,
+000214	 CodeBERTScoreF1   0.990      0.796    0.976       0.800         instead of predicting an evaluation score in one
+000215	 CodeBERTScoreF3   0.988      0.746    0.976       0.841         step. We design two methods for the two kinds of
+000216	                 LLM-based Methods
+000217	 ICE-Score           3.0        0        4.0        3.0          code evaluation assessment defined in Section 2.1.
+000218	 w/o REF             2.0       2.0       3.5        3.0
+000219	 C ODE J UDGE A.S.     0         0         1         1
+000220	                                                                 3.1    Analyze then Summarize
+000221	 w/o REF               0         0         1         1           For the binary evaluation task, we decompose the
+000222	 C ODE J UDGE F.L.    0.50       0        1.00      1.00
+000223	 w/o REF              0.50       0        1.00      1.00
+000224	                                                                 evaluation task into two subtasks: analysis and sum-
+000225	                                                                 marization, as illustrated in Figure 2. Specifically,
+000226	Table 1: Scores assigned by various code evaluation              the analysis task provides a step-by-step evalua-
+000227	methods to the code snippets shown in Figure 1, where            tion guideline and asks the LLM to identify the
+000228	Fig. 1(b) is partially correct, Fig. 1(c) is completely          required functionalities from the task description,
+000229	useless, Fig. 1(d) is correct but with syntactic variations,
+000230	                                                                 examine the logic of the generated code, and report
+000231	and Fig. 1(e) is correct but implemented differently.
+000232	C ODE J UDGE A.S. and C ODE J UDGE F.L. correspond to the        any requirement that is not fulfilled. Optionally, a
+000233	analyze then summarize method and taxonomy-guided                reference solution can be added to the prompt to
+000234	fault localization method described in Section 3.1 and           aid the analysis. Subsequently, the summarization
+000235	Section 3.2, respectively.                                       task asks the LLM to check the analysis report and
+000236	                                                                 decide whether the code is correct or not.
+000237	                                                                    This design is inspired by how developers per-
+000238	their evaluation shows that including the reference              form code review in practice. Instead of directly
+000239	code in the prompt does not significantly improve                arriving at a decision, developers typically do a
+000240	ICE-Score’s performance.                                         round of careful analysis of task requirements and
+000241	Drawbacks of Existing Methods. Table 1 shows                     code functionality and then decide whether there is
+000242	the evaluation scores computed by different meth-                any inconsistency. By explicitly asking the LLM
+000243	ods for the four types of code solutions in Figure 1.            to generate a detailed analysis report and double-
+000244	We made several interesting observations about the               check it, C ODE J UDGE forces the LLM to exert its
+000245	alignment between evaluation scores and the actual               reasoning capabilities and perform a more careful
+000246	correctness of the generated code.                               analysis, instead of making a quick decision.
+000247	   First, token-based and embedding-based meth-
+000248	ods assign higher scores to partially correct code               3.2    Taxonomy-Guided Fault Localization
+000249	(Figure 1(b)) compared to correct code with a dif-               To decide to what extent a generated code deviates
+000250	ferent implementation (Figure 1(e)). This indicates              from the user-intended code, we augment the anal-
+000251	that these methods face challenges in appropriately              ysis step in the previous section by supplementing
+000252	scoring code that is correct but syntactically very              the LLM with a taxonomy of common inconsisten-
+000253	different.                                                       cies in LLM-generated code and instructing it to
+000254	   Second, without the reference code, ICE-Score                 identify any potential inconsistencies. As discussed
+000255	cannot differentiate between partially correct code              in Section 2.1, different kinds of inconsistencies
+000256	(Figure 1(b)) and completely useless code (Figure                have different kinds of consequences. Some errors
+000257	1(c)), as it assigns both a score of 2.0. Adding the             are simple and easy to fix, while others are more
+000258	reference code to ICE-Score addresses this prob-                 severe. Therefore, we incorporate the severity of
+000259	lem but still cannot distinguish between partially               each identified inconsistency into the summariza-
+000260	correct code (Figure 1(b)) and correct code with a               tion step to calculate the correctness score. We
+000261	different implementation (Figure 1(e)), assigning                explain the details below.
+000262	both a score of 3.0. These drawbacks may stem                    A Taxonomy of Common Inconsistencies. To
+000263	from the prompt design of ICE-Score, which sim-                  design the taxonomy, we manually inspected code
+000264	                                                              20035
+000265	
+000266	  Input Example
+000267	  Task Description:                                                                                                Workflow
+000268	  Alphabetize letters in each word of a sentence, keeping the words and spaces in the same order.
+000269	  Reference Code:                                                                                                  Model Input
+000270	  def anti_shuffle(s):
+000271	      return ' '.join([''.join(sorted(list(i))) for i in s.split(' ')])                                            Model Output
+000272	  Code Snippet:
+000273	  def anti_shuffle(s):
+000274	      return ' '.join([sorted(list(i)) for i in s.split(' ')])
+000275	
+000276	                                                                                                               a1
+000277	  Analyze then Summarize                                  Taxonomy-Guided Fault Localization
+000278	                                                                                                              Analyze the semantic
+000279	                                               a1          ...                                         b1     correctness of the
+000280	   ...
+000281	                                                           Output your answer in a JSON format list.          code snippet and
+000282	   Your task is to check if the code snippet                                                                  provide reasons.
+000283	                                                           a) If the code snippet is correct, output:
+000284	   covers the required functionalities.
+000285	   Evaluation Steps:                                       [{"inconsistency": "None", "severity":             a2
+000286	   ...                                                     "Negligible"}].
+000287	                                                                                                              Summarize the output
+000288	                                                           b) If the code snippet is incorrect, output
+000289	                                                                                                              of a1.
+000290	   {Input}                                                 the identified inconsistencies and their
+000291	                                                           severity according to the catalog of code           b1
+000292	                                                           inconsistencies.
+000293	   The code snippet is wrong because it does                                                                  Identify inconsisten-
+000294	   not join the sorted letters back into words.                                                               cies in the code
+000295	   It returns a list of sorted characters for              {Input}
+000296	                                                                                                              snippet and classify
+000297	   each word instead of a string.                                                                             their severities.
+000298	                                                           Taxonomy of Common Inconsistencies:
+000299	   You will be provided with an analysis       a2          1. Missing dependency declarations:
+000300	   result of a code snippet.                               Negligible
+000301	   If the analysis believes that the code                  ...
+000302	   snippet is correct, output: "Yes".
+000303	   Otherwise, output: "No".                                [{
+000304	   "The code snippet is wrong because it                     "inconsistency": "Logic error because
+000305	   does not join the sorted letters back into                                  the sorted function
+000306	   words. It returns a list of sorted characters                               returns a list, not
+000307	   for each word instead of a string."                                         a string",
+000308	                                                             "severity": "major"
+000309	   No                                                      }]
+000310	
+000311	
+000312	
+000313	        Final Decision: 0 (incorrect code)          Final Decision: 0.5 / 1.0 (1 Major inconsistency identified)
+000314	
+000315	
+000316	                 Figure 2: An overview of C ODE J UDGE. Full prompts can be found in Appendix F.
+000317	
+000318	snippets generated by different LLMs in different                             mantic correctness of the code, leading to in-
+000319	programming languages and also referred to the lit-                           correct outputs. These errors are considered to
+000320	erature on code error analysis (Hristova et al., 2003;                        have a major impact on semantic correctness.
+000321	Weimer and Necula, 2004; Chabbi and Mellor-
+000322	Crummey, 2012; Chen et al., 2018). We summa-
+000323	rized eight distinct types of frequent code incon-                          • Fatal. Code generation models sometimes
+000324	sistencies and categorized them into four severity                            hallucinate function calls or variable names
+000325	levels based on their impact on the semantic cor-                             that are never defined in the code. Further-
+000326	rectness of the generated code, as shown in Table 2.                          more, in many cases, they generate code with
+000327	   • Negligible. Code inconsistencies in this cat-                            incomplete expressions and statements. These
+000328	     egory have little impact on semantic correct-                            issues often lead to runtime exceptions or com-
+000329	     ness. Specifically, we consider missing import                           pilation errors that crash the program execu-
+000330	     statements or exception handling not semanti-                            tion. Thus, we considered them as fatal errors.
+000331	     cally wrong, since the code generated in such
+000332	     cases indeed achieves the functionality in the
+000333	     task description while not being perfect.
+000334	                                                                          Given the potential inconsistencies identified by
+000335	   • Small. We classify input handling as small                         the LLM, we aggregate them via a weighted sum
+000336	     due to their limited impact on the core func-                      based on their severity levels to compute the final
+000337	     tionality of the code snippet and the straight-                    score. To better compare with other methods, we
+000338	     forward nature of their correction.                                normalize the score to the range of [0, 1]. More
+000339	   • Major. Logical errors directly affect the se-                      details can be found in Appendix B.
+000340	                                                                 20036
+000341	
+000342	         Type        Description                               Fault Localization method for the code deviation
+000343	                       Negligible                              assessment task dataset (CoNaLa). We briefly de-
+000344	                     Using different methods or algo-          scribe each dataset below.
+000345	      Alternative
+000346	                     rithms to solve the problem.
+000347	     Dependency      Missing import statements.                HumanEval-X (Zheng et al., 2023b) is a multi-
+000348	                     No exception handling for unex-           language version of HumanEval, a popular code
+000349	    Error Handling
+000350	                     pected events, e.g., invalid inputs.      generation benchmark originally from the Codex
+000351	                     Including inefficient or unneces-         paper (Chen et al., 2021). It contains 164 introduc-
+000352	      Efficiency
+000353	                     sary statements.                          tory coding tasks, each of which includes a natural
+000354	                         Small
+000355	                                                               language task description, some test cases, and
+000356	    Input Handling   Failing to handle edge cases.
+000357	                         Major
+000358	                                                               a human-created reference. We evaluate C ODE -
+000359	                                                               J UDGE on five programming languages in the ini-
+000360	     Logic Error     Containing logical errors.
+000361	                         Fatal                                 tial release of HumanEval-X, including Python,
+000362	                     Using undefined functions or vari-        C++, Java, JavaScript, and Go.2
+000363	     Declaration
+000364	                     ables.                                    CoNaLa (Yin et al., 2018) is a Python code gen-
+000365	     Incompletion    Incomplete code.                          eration benchmark with 472 tasks collected from
+000366	      Table 2: The catalog of code inconsistencies.            StackOverflow. We use the human annotation col-
+000367	                                                               lected by Evtikhiev et al. (2023) as ground truth
+000368	                                                               for the code deviation assessment. For each task,
+000369	4     Experiments                                              Evtikhiev et al. (2023) asked experienced software
+000370	                                                               developers to grade a score of usefulness between
+000371	4.1 Datasets                                                   0 and 4 for the generated code snippets from five
+000372	As described in Section 2.1, C ODE J UDGE makes                different models.
+000373	two kinds of code assessment. Following Zhuo                   APPS (Hendrycks et al., 2021) is a Python code
+000374	(2024), we use HumanEval-X (Zheng et al., 2023b)               generation benchmark. It includes introductory-
+000375	for the binary assessment task and CoNaLa (Yin                 level problems, interview-level, and competition-
+000376	et al., 2018) for the code deviation assessment task.          level coding tasks collected from code competition
+000377	The rationale is that HumanEval-X includes test                websites. We randomly sampled 100 competition-
+000378	cases for each task so we can easily obtain binary             level tasks to form a challenging dataset.
+000379	correctness labels based on test results. By con-              BigCodeBench (Zhuo et al., 2024) is a recently
+000380	trast, CoNaLa (Yin et al., 2018) does not have test            released code generation dataset in Python with
+000381	cases. Instead, it provides human-annotated code               1,140 practical and challenging programming tasks.
+000382	usefulness scores in the range of 0 to 4, which were           This dataset challenges the ability of LLMs to in-
+000383	obtained via crowdsourcing.                                    voke multiple function calls from various libraries.
+000384	   Since HumanEval-X only includes introductory
+000385	coding tasks, we also include two more challeng-
+000386	                                                               4.2    Evaluation Metrics
+000387	ing datasets, APPS (Hendrycks et al., 2021) and
+000388	BigCodeBench (Zhuo et al., 2024). Compared with                Statistical Correlations. Recent studies have used
+000389	HumanEval-X, APPS includes competition-level                   statistical correlation metrics, such as Kendall’s
+000390	coding problems and BigCodeBench includes more                 τ coefficient (τ ) and Spearman’s rank correlation
+000391	complex instructions and more API calls. For in-               coefficient (rs ), as a robust way to measure the
+000392	stance, Codex achieves a pass@1 rate of 28.81%                 correlation between code evaluation results and
+000393	on HumanEval, but only 0.92% on APPS (Le                       the ground truth (Zhou et al., 2023; Zhuo, 2024).
+000394	et al., 2022; Chen et al., 2021). Similarly, GPT-4o            Thus, we adopt these correlation metrics to evaluate
+000395	achieves a pass@1 rate of 90.2% on HumanEval                   C ODE J UDGE on both kinds of assessment tasks.
+000396	but only 56.1% on the BigCodeBench (Anthropic,
+000397	2024; Zhuo et al., 2024). Since both APPS and Big-             Accuracy. For the binary classification task, we
+000398	CodeBench provide only test cases, we use them                 also measure the correctness prediction accuracy
+000399	for the binary assessment task.                                of C ODE J UDGE as a more intuitive metric.
+000400	   We apply our analyze then summarize method                      2
+000401	                                                                     We tried other languages such as Rust in the latest version
+000402	for binary assessment task datasets (HumanEval-X,              of HumanEval-X but encountered issues when running their
+000403	APPS, and BigCodeBench) and Taxonomy-Guided                    test cases. Thus, we chose not to evaluate those languages.
+000404	
+000405	                                                            20037
+000406	
+000407	                                   HumanEval-X      CoNaLa                     APPS        BigCodeBench
+000408	          Method                     τ     rs      τ      rs               τ          rs     τ     rs
+000409	                                           E XISTING M ETHODS
+000410	          BLEU                     0.306 0.373 0.437 0.485                0.035    0.042   0.072    0.089
+000411	          ROUGE-L                  0.318 0.388 0.450 0.501                0.035    0.043   0.117    0.143
+000412	          METEOR                   0.357 0.436 0.412 0.463                0.085    0.104   0.247    0.302
+000413	          chrF                     0.328 0.400 0.457 0.514                0.036    0.044   0.167    0.205
+000414	          CodeBLEU                 0.362 0.442 0.292 0.332                0.135    0.164   0.173    0.212
+000415	          RUBY                     0.309 0.376 0.332 0.373                0.092    0.113   0.119    0.146
+000416	          CodeBERTScoreF1          0.339 0.414 0.499 0.558               -0.003   -0.003   0.048    0.059
+000417	          CodeBERTScoreF3          0.372 0.454 0.485 0.542                0.008    0.010   0.133    0.163
+000418	          VANILLA                  0.570 0.570 0.357 0.386                0.103    0.103   0.251    0.251
+000419	          VANILLA w/o REF          0.390 0.390 0.465 0.499               -0.058   -0.058   0.131    0.131
+000420	          ICE-Score                0.475 0.492 0.253 0.271                0.224    0.224   0.321    0.330
+000421	          ICE-Score w/o REF        0.349 0.363 0.462 0.491                0.140    0.143   0.117    0.118
+000422	          C ODE J UDGE             0.612    0.612    0.457     0.478     0.354    0.354    0.392    0.392
+000423	          C ODE J UDGE w/o REF     0.502    0.502    0.538     0.562     0.153    0.153    0.317    0.317
+000424	
+000425	Table 3: The results on four datasets when using GPT-3.5-Turbo-1106 as the evaluator. The best results are in bold.
+000426	Due to space limitations, tables with standard deviation and results of each language are shown in Appendix E.
+000427	
+000428	
+000429	4.3 Comparison Baselines                                           Method                  HE-X    APPS     BCB
+000430	                                                                   VANILLA                 75.96   52.67    65.79
+000431	We employ the six token-based evaluation meth-                     VANILLA w/o REF         65.15   40.33    41.67
+000432	                                                                   ICE-Score               70.91   60.00    66.93
+000433	ods, the embedding-based method, and the recent                    ICE-Score w/o REF       62.47   52.00    46.49
+000434	LLM-based evaluation method described in Sec-
+000435	                                                                   C ODE J UDGE            80.56   68.33    74.56
+000436	tion 2.2 as our comparison baselines. We also intro-
+000437	                                                                   C ODE J UDGE w/o REF    73.13   57.00    54.56
+000438	duce a vanilla LLM-based method as the baseline.
+000439	VANILLA directly prompts LLMs to determine the               Table 4: Average accuracies (%) on HumanEval-X,
+000440	binary semantic correctness of generated code. Ta-           APPS, and BigCodeBench using GPT-3.5-Turbo.
+000441	ble 16 and Table 17 show the prompts used by
+000442	VANILLA for the two kinds of assessment.
+000443	                                                             4.5    Experiment Results
+000444	  Notably, all token-based and embedding-based
+000445	                                                             Given the large number of experiments in this eval-
+000446	methods require the existence of reference code.
+000447	                                                             uation, we first report the results on HumanEval-X
+000448	For LLM-based methods, we evaluate them with
+000449	                                                             and CoNaLa and then report the results on the more
+000450	and without reference code.
+000451	                                                             challenging APPS and BigCodeBench datasets.
+000452	                                                             Then we report the impact of different factors, in-
+000453	4.4 Experiment Setup                                         cluding programming languages, LLM evaluators,
+000454	                                                             and prompt design. In the end, we report a failure
+000455	We experiment with four different LLMs as the                analysis of 600 cases where C ODE J UDGE makes
+000456	LLM evaluator in C ODE J UDGE, including GPT-                the wrong prediction.
+000457	3.5, CodeLlama-Instruct (34B), Llama-3-Instruct              Statistical Correlation with Ground Truth. Ta-
+000458	(8B), and Llama-3-Instruct (70B). For GPT-3.5,               ble 3 shows the correlations between the code evalu-
+000459	we used the GPT-3.5-Turbo-1106 API. For other                ation results of each method and the ground truth on
+000460	models, we run them locally on eight A100-80GB               HumanEval and CoNaLa. C ODE J UDGE achieves
+000461	GPUs. Since the cost of prompting GPT-3.5 is                 the highest correlations in all settings. For instance,
+000462	high, we only ran the experiments with GPT-3.5               C ODE J UDGE achieves 0.612 and 0.562 Spearman’s
+000463	once and set the temperature to 0 and top_p to 1             coefficient on HumanEval-X and CoNaLa. Note
+000464	to obtain consistent outputs. For other models, we           that a correlation coefficient above 0.5 is often in-
+000465	set the temperature to 0.4 and top_p to 0.9. We              terpreted as a strong correlation (Cohen, 1988).
+000466	repeat the experiments three times to account for               Surprisingly, providing reference code leads to
+000467	the randomness in model inference.                           worse performance for all three LLM-based meth-
+000468	                                                      20038
+000469	
+000470	                                   Java            C++             Python      JavaScript        Go
+000471	        Metric                   τ      rs       τ     rs         τ     rs      τ     rs      τ     rs
+000472	        C ODE J UDGE           0.638 0.638     0.580 0.580      0.707 0.707   0.591 0.591   0.543 0.543
+000473	        C ODE J UDGE w/o REF   0.508 0.508     0.474 0.474      0.629 0.629   0.453 0.453   0.446 0.446
+000474	
+000475	Table 5: The Kendall-Tau (τ ) and Spearman (rs ) correlations between C ODE J UDGE using GPT-3.5-Turbo and
+000476	semantic correctness in HumanEval-X.
+000477	
+000478	
+000479	                  CoNaLa       HE-X APPS        BCB        the accuracy of different methods in the binary as-
+000480	 Method           τ      rs   τ = rs τ = rs    τ = rs
+000481	                CodeLlama-Instruct-34B
+000482	                                                           sessment task. Since ICE-Score produces a rating
+000483	 C ODE J UDGE   0.559 0.581 0.492      0.210   0.334       in the range of 0 to 4, we treat the rating of 4 as
+000484	 w/o REF        0.582 0.607 0.412      0.062   0.097       fully correct, while the other ratings as not correct
+000485	                  Llama-3-8B-Instruct                      in the binary assessment task. C ODE J UDGE outper-
+000486	 C ODE J UDGE   0.523 0.547 0.480      0.161   0.383       forms both ICE-Score and VANILLA regardless of
+000487	 w/o REF        0.576 0.602 0.388      0.072   0.258
+000488	                  Llama-3-70B-Instruct
+000489	                                                           whether the reference code is provided or not.
+000490	 C ODE J UDGE   0.572 0.598 0.681      0.391   0.440       Evaluating without References. We want to high-
+000491	 w/o REF        0.628 0.654 0.619      0.153   0.298       light that even when reference code is not provided
+000492	                                                           to C ODE J UDGE but is provided to all other meth-
+000493	Table 6: The results of C ODE J UDGE using three open-
+000494	source models (more results in Appendix E).                ods, C ODE J UDGE still outperforms all existing
+000495	                                                           methods in most settings. This implies the power
+000496	                                                           of performing “slow thinking” in code evaluation.
+000497	ods in the CoNaLa dataset. One plausible expla-            Impact of Programming Languages. Table 5
+000498	nation is that for the code deviation task, the LLM        shows the statistical correlation results of C ODE -
+000499	evaluator focuses too much on the differences be-          J UDGE on different programming languages. When
+000500	tween the generated code and reference code rather         reference code is provided, C ODE J UDGE consis-
+000501	than high-level semantic similarities. This implies        tently achieves a coefficient above 0.5, which in-
+000502	future opportunities to calibrate LLMs for code            dicates a strong correlation with the ground truth.
+000503	assessment.                                                C ODE J UDGE performs much better on Python and
+000504	Results on More Challenging Benchmarks. Ta-                Java compared with the other three languages.
+000505	ble 3 shows the correlations on APPS and Big-              Generalizaiblity to Open-Source LLMs. Ta-
+000506	CodeBench. While C ODE J UDGE still achieves the           ble 6 shows the correlation results of C ODE J UDGE
+000507	best performance, we observe that all evaluation           when substituting GPT-3.5 with three open-source
+000508	methods suffer from a significant drop in perfor-          models. Compared with GPT-3.5, C ODE J UDGE
+000509	mance on APPS and BigCodeBench. The vanilla                achieves better correlations when using Llama-3-
+000510	LLM-based method, which performs comparably                70B. Besides, even when using a relatively small
+000511	to ICE-SCore on the other benchmarks, experi-              model (Llama-3-8B-Instruct), C ODE J UDGE still
+000512	enced the biggest degradation. Such a performance          achieves better or comparable performance to all
+000513	drop is not surprising, since these competition-level      existing methods, including ICE-Score, which uses
+000514	tasks are challenging to human developers, not             GPT-3.5 as the evaluator. This demonstrates that
+000515	even to mention LLMs. Without running and de-              C ODE J UDGE can be easily applied to other LLMs
+000516	bugging the code, many developers may also strug-          and obtain evaluations with a reasonable correla-
+000517	gle with assessing the code. Table 3 shows that            tion to semantic correctness.
+000518	LLM-based methods consistently perform better
+000519	when reference code is provided to aid code eval-          Prompt Design. We further test C ODE J UDGE with
+000520	uation. We also observe that for BigCodeBench,             few-shot learning, Chain-of-Thought (CoT), and
+000521	LLM-based methods with reference show a sig-               the combination of them. However, C ODE J UDGE
+000522	nificantly smaller performance degradation com-            with these prompting methods do not outperform
+000523	pared to methods without reference. This implies           the original one. Our analysis of the drawbacks
+000524	that providing reference code is more helpful for          of employing CoT and few-shot learning can be
+000525	challenging tasks compared with relatively simple          found in Appendix A.
+000526	tasks.                                                     Failure Case Analysis. To understand the lim-
+000527	Accuracy of Binary Evaluation. Table 4 shows               itations of C ODE J UDGE, we manually inspected
+000528	                                                        20039
+000529	
+000530	600 failure cases, especially those from APPS. We          Shraddha Barke, Michael B James, and Nadia Po-
+000531	identified three failure patterns:                           likarpova. 2023. Grounded copilot: How program-
+000532	                                                             mers interact with code-generating models. Pro-
+000533	    • Wrong Analysis of Code Logic (52.83%).                 ceedings of the ACM on Programming Languages,
+000534	      The most common pattern is that the LLM                7(OOPSLA1):85–111.
+000535	      evaluator fails to infer the code logic correctly.   Milind Chabbi and John Mellor-Crummey. 2012. Dead-
+000536	      For example, the LLM may mention that the              spy: a tool to pinpoint program inefficiencies. In
+000537	      code implements a logic while it does not.             Proceedings of the Tenth International Symposium
+000538	                                                             on Code Generation and Optimization, CGO ’12,
+000539	    • Wrong Identification of Task Requirements              page 124–134, New York, NY, USA. Association for
+000540	                                                             Computing Machinery.
+000541	      (26.42%). For some complex tasks, the LLM
+000542	      evaluator struggles to identify all requirements     Chi-Min Chan, Weize Chen, Yusheng Su, Jianxuan Yu,
+000543	      from the task description correctly.                   Wei Xue, Shanghang Zhang, Jie Fu, and Zhiyuan Liu.
+000544	                                                             2024. Chateval: Towards better LLM-based eval-
+000545	    • Requirements of Error Handling (20.75%).               uators through multi-agent debate. In The Twelfth
+000546	                                                             International Conference on Learning Representa-
+000547	      We find that the LLM evaluator tends to report
+000548	                                                             tions.
+000549	      many error-handling errors (e.g., not handling
+000550	      invalid inputs) in generated code, even though       Mark Chen, Jerry Tworek, Heewoo Jun, Qiming
+000551	      it is not necessary in many cases. This makes         Yuan, Henrique Ponde de Oliveira Pinto, Jared Ka-
+000552	                                                            plan, Harri Edwards, Yuri Burda, Nicholas Joseph,
+000553	      C ODE J UDGE over-conservative when evaluat-          Greg Brockman, Alex Ray, Raul Puri, Gretchen
+000554	      ing some partially correct code.                      Krueger, Michael Petrov, Heidy Khlaaf, Girish Sas-
+000555	                                                            try, Pamela Mishkin, Brooke Chan, Scott Gray,
+000556	5    Conclusion                                             Nick Ryder, Mikhail Pavlov, Alethea Power, Lukasz
+000557	                                                            Kaiser, Mohammad Bavarian, Clemens Winter,
+000558	We propose C ODE J UDGE , a framework that                  Philippe Tillet, Felipe Petroski Such, Dave Cum-
+000559	leverages LLMs to evaluate code generation with-            mings, Matthias Plappert, Fotios Chantzis, Eliza-
+000560	out the need for test cases. We demonstrate that            beth Barnes, Ariel Herbert-Voss, William Hebgen
+000561	                                                            Guss, Alex Nichol, Alex Paino, Nikolas Tezak, Jie
+000562	by guiding LLMs to perform slow thinking, C ODE -           Tang, Igor Babuschkin, Suchir Balaji, Shantanu Jain,
+000563	J UDGE outperforms all existing code evaluation             William Saunders, Christopher Hesse, Andrew N.
+000564	methods. This demonstrates a promising future               Carr, Jan Leike, Josh Achiam, Vedant Misra, Evan
+000565	direction to replace human evaluators with LLM              Morikawa, Alec Radford, Matthew Knight, Miles
+000566	                                                            Brundage, Mira Murati, Katie Mayer, Peter Welinder,
+000567	evaluators. This is also beneficial for alignment           Bob McGrew, Dario Amodei, Sam McCandlish, Ilya
+000568	methods that rely on human evaluation as feed-              Sutskever, and Wojciech Zaremba. 2021. Evaluat-
+000569	back. Finally, we release our code and dataset at           ing large language models trained on code. arXiv
+000570	https://github.com/VichyTong/CodeJudge.                     preprint arXiv:2107.03374.
+000571	
+000572	                                                           Wei Chen, Guoquan Wu, and Jun Wei. 2018. An ap-
+000573	6    Limitations                                            proach to identifying error patterns for infrastructure
+000574	                                                            as code. In 2018 IEEE International Symposium
+000575	While we demonstrate that C ODE J UDGE achieves             on Software Reliability Engineering Workshops (ISS-
+000576	state-of-the-art correlation with semantic correct-         REW), pages 124–129.
+000577	ness compared to existing methods, our work does
+000578	                                                           Jacob Cohen. 1988. Statistical Power Analysis for the
+000579	face certain limitations. As we analyzed in Sec-             Behavioral Sciences. Lawrence Erlbaum Associates.
+000580	tion 4.5, LLMs can generate incorrect judgments
+000581	or fail to completely follow system prompts when           Michael Denkowski and Alon Lavie. 2014. Meteor
+000582	                                                             universal: Language specific translation evaluation
+000583	evaluating challenging and complex cases such                for any target language. In Proceedings of the Ninth
+000584	as the APPS benchmark. However, since C ODE -               Workshop on Statistical Machine Translation, pages
+000585	J UDGE is an off-the-shelf framework that can eas-           376–380, Baltimore, Maryland, USA. Association
+000586	ily change the backbone model to powerful LLMs,              for Computational Linguistics.
+000587	C ODE J UDGE can be continuously improved.                 Mikhail Evtikhiev, Egor Bogomolov, Yaroslav Sokolov,
+000588	                                                             and Timofey Bryksin. 2023. Out of the BLEU: How
+000589	                                                             should we assess quality of the code generation mod-
+000590	References                                                   els? Journal of Systems and Software, 203:111741.
+000591	
+000592	AI Anthropic. 2024. Claude 3.5 sonnet model card           Zhangyin Feng, Daya Guo, Duyu Tang, Nan Duan, Xi-
+000593	  addendum. Claude-3.5 Model Card.                           aocheng Feng, Ming Gong, Linjun Shou, Bing Qin,
+000594	                                                      20040
+000595	
+000596	  Ting Liu, Daxin Jiang, and Ming Zhou. 2020. Code-           NLG evaluation using gpt-4 with better human align-
+000597	  BERT: A pre-trained model for programming and               ment. In Proceedings of the 2023 Conference on
+000598	  natural languages. In Findings of the Association           Empirical Methods in Natural Language Processing,
+000599	  for Computational Linguistics: EMNLP 2020, pages            pages 2511–2522, Singapore. Association for Com-
+000600	  1536–1547, Online. Association for Computational            putational Linguistics.
+000601	  Linguistics.
+000602	                                                           Kishore Papineni, Salim Roukos, Todd Ward, and Wei-
+000603	Jinlan Fu, See-Kiong Ng, Zhengbao Jiang, and Pengfei         Jing Zhu. 2002. Bleu: a method for automatic evalu-
+000604	   Liu. 2023. Gptscore: Evaluate as you desire. arXiv        ation of machine translation. In Proceedings of the
+000605	   preprint arXiv:2302.04166.                                40th Annual Meeting of the Association for Compu-
+000606	                                                             tational Linguistics, pages 311–318, Philadelphia,
+000607	Jinlan Fu, See-Kiong Ng, Zhengbao Jiang, and Pengfei         Pennsylvania, USA. Association for Computational
+000608	   Liu. 2024. GPTScore: Evaluate as you desire. In           Linguistics.
+000609	   Proceedings of the 2024 Conference of the North
+000610	   American Chapter of the Association for Computa-        Maja Popović. 2015. chrF: character n-gram F-score
+000611	   tional Linguistics: Human Language Technologies          for automatic MT evaluation. In Proceedings of the
+000612	   (Volume 1: Long Papers), pages 6556–6576, Mexico         Tenth Workshop on Statistical Machine Translation,
+000613	   City, Mexico. Association for Computational Lin-         pages 392–395, Lisbon, Portugal. Association for
+000614	   guistics.                                                Computational Linguistics.
+000615	
+000616	Dan Hendrycks, Steven Basart, Saurav Kadavath, Man-        Shuo Ren, Daya Guo, Shuai Lu, Long Zhou, Shujie Liu,
+000617	  tas Mazeika, Akul Arora, Ethan Guo, Collin Burns,          Duyu Tang, Neel Sundaresan, Ming Zhou, Ambrosio
+000618	  Samir Puranik, Horace He, Dawn Song, and Jacob             Blanco, and Shuai Ma. 2020. Codebleu: a method
+000619	  Steinhardt. 2021. Measuring coding challenge com-          for automatic evaluation of code synthesis. arXiv
+000620	  petence with APPS. In Thirty-fifth Conference on           preprint arXiv:2009.10297.
+000621	  Neural Information Processing Systems Datasets and       Baptiste Rozière, Jonas Gehring, Fabian Gloeckle, Sten
+000622	  Benchmarks Track (Round 2).                                Sootla, Itai Gat, Xiaoqing Ellen Tan, Yossi Adi,
+000623	                                                             Jingyu Liu, Tal Remez, Jérémy Rapin, Artyom
+000624	Maria Hristova, Ananya Misra, Megan Rutter, and Re-
+000625	                                                             Kozhevnikov, Ivan Evtimov, Joanna Bitton, Man-
+000626	 becca Mercuri. 2003. Identifying and correcting java
+000627	                                                             ish Bhatt, Cristian Canton Ferrer, Aaron Grattafiori,
+000628	 programming errors for introductory computer sci-
+000629	                                                             Wenhan Xiong, Alexandre Défossez, Jade Copet,
+000630	 ence students. In Proceedings of the 34th SIGCSE
+000631	                                                             Faisal Azhar, Hugo Touvron, Louis Martin, Nico-
+000632	 Technical Symposium on Computer Science Educa-
+000633	                                                             las Usunier, Thomas Scialom, and Gabriel Synnaeve.
+000634	 tion, SIGCSE ’03, page 153–156, New York, NY,
+000635	                                                             2023. Code llama: Open foundation models for code.
+000636	 USA. Association for Computing Machinery.
+000637	                                                             arXiv preprint arXiv:2308.12950.
+000638	Daniel Kahneman. 2011.       Thinking, fast and slow.      Bo Shen, Jiaxin Zhang, Taihong Chen, Daoguang Zan,
+000639	  macmillan.                                                 Bing Geng, An Fu, Muhan Zeng, Ailun Yu, Jichuan
+000640	                                                             Ji, Jingyang Zhao, Yuenan Guo, and Qianxiang Wang.
+000641	Sumith Kulal, Panupong Pasupat, Kartik Chandra, Mina
+000642	                                                             2023. Pangu-coder2: Boosting large language mod-
+000643	  Lee, Oded Padon, Alex Aiken, and Percy S Liang.
+000644	                                                             els for code with ranking feedback. arXiv preprint
+000645	  2019. Spoc: Search-based pseudocode to code. Ad-
+000646	                                                             arXiv:2307.14936.
+000647	  vances in Neural Information Processing Systems,
+000648	  32.                                                      N. Tran, H. Tran, S. Nguyen, H. Nguyen, and T. Nguyen.
+000649	                                                              2019. Does bleu score work for code migration? In
+000650	Hung Le, Yue Wang, Akhilesh Deepak Gotmare, Silvio            2019 IEEE/ACM 27th International Conference on
+000651	  Savarese, and Steven Chu Hong Hoi. 2022. Coderl:            Program Comprehension (ICPC), pages 165–176,
+000652	  Mastering code generation through pretrained models         Los Alamitos, CA, USA. IEEE Computer Society.
+000653	  and deep reinforcement learning. Advances in Neural
+000654	  Information Processing Systems, 35:21314–21328.          Priyan Vaithilingam, Tianyi Zhang, and Elena L Glass-
+000655	                                                              man. 2022. Expectation vs. experience: Evaluating
+000656	Chin-Yew Lin. 2004. ROUGE: A package for auto-                the usability of code generation tools powered by
+000657	  matic evaluation of summaries. In Text Summariza-           large language models. In Chi conference on hu-
+000658	  tion Branches Out, pages 74–81, Barcelona, Spain.           man factors in computing systems extended abstracts,
+000659	  Association for Computational Linguistics.                  pages 1–7.
+000660	Jiawei Liu, Chunqiu Steven Xia, Yuyao Wang, and Ling-      Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten
+000661	   ming Zhang. 2023a. Is your code generated by chat-         Bosma, Fei Xia, Ed Chi, Quoc V Le, Denny Zhou,
+000662	   GPT really correct? rigorous evaluation of large lan-      et al. 2022. Chain-of-thought prompting elicits rea-
+000663	   guage models for code generation. In Thirty-seventh        soning in large language models. Advances in neural
+000664	   Conference on Neural Information Processing Sys-           information processing systems, 35:24824–24837.
+000665	   tems.
+000666	                                                           Westley Weimer and George C. Necula. 2004. Find-
+000667	Yang Liu, Dan Iter, Yichong Xu, Shuohang Wang,              ing and preventing run-time error handling mistakes.
+000668	  Ruochen Xu, and Chenguang Zhu. 2023b. G-eval:             In Proceedings of the 19th Annual ACM SIGPLAN
+000669	                                                      20041
+000670	
+000671	  Conference on Object-Oriented Programming, Sys-            Yusuf, Haolan Zhan, Junda He, Indraneil Paul, et al.
+000672	  tems, Languages, and Applications, OOPSLA ’04,             2024. Bigcodebench: Benchmarking code genera-
+000673	  page 419–431, New York, NY, USA. Association for           tion with diverse function calls and complex instruc-
+000674	  Computing Machinery.                                       tions. arXiv preprint arXiv:2406.15877.
+000675	Pengcheng Yin, Bowen Deng, Edgar Chen, Bogdan            A     Prompt Design
+000676	  Vasilescu, and Graham Neubig. 2018. Learning to
+000677	  mine aligned code and natural language pairs from
+000678	  stack overflow. In Proceedings of the 15th Interna-         Method                                   Acc.
+000679	  tional Conference on Mining Software Repositories,          C ODE J UDGE                             81.63
+000680	  MSR ’18, page 476–486, New York, NY, USA. As-               C ODE J UDGE w/o REF                     74.43
+000681	  sociation for Computing Machinery.
+000682	                                                              CoT                                      77.65
+000683	Weizhe Yuan, Graham Neubig, and Pengfei Liu. 2021.            CoT w/o REF                              68.56
+000684	 Bartscore: Evaluating generated text as text genera-         CoT + Few-shot                           78.22
+000685	 tion. In Advances in Neural Information Processing           CoT + Few-shot w/o REF                   67.61
+000686	 Systems, volume 34, pages 27263–27277. Curran As-
+000687	 sociates, Inc.                                                C ODE J UDGE + CoT                      78.60
+000688	                                                               C ODE J UDGE + CoT w/o REF              72.16
+000689	Tianyi Zhang, Varsha Kishore, Felix Wu, Kilian Q.
+000690	                                                               C ODE J UDGE + Few-shot                 77.84
+000691	  Weinberger, and Yoav Artzi. 2020. Bertscore: Eval-
+000692	  uating text generation with bert. In International           C ODE J UDGE + Few-shot w/o REF         69.89
+000693	  Conference on Learning Representations.                      C ODE J UDGE + CoT + Few-shot           77.27
+000694	                                                               C ODE J UDGE + CoT + Few-shot w/o REF   69.51
+000695	Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan
+000696	  Zhuang, Zhanghao Wu, Yonghao Zhuang, Zi Lin,           Table 7: Average accuracy (%) across five programming
+000697	  Zhuohan Li, Dacheng Li, Eric Xing, Hao Zhang,          languages in HumanEval-X using different prompts.
+000698	  Joseph E. Gonzalez, and Ion Stoica. 2023a. Judging
+000699	  LLM-as-a-judge with MT-bench and chatbot arena.
+000700	  In Thirty-seventh Conference on Neural Information        We use Chain-of-Thought (CoT) (Wei et al.,
+000701	  Processing Systems Datasets and Benchmarks Track.      2022) and few-shot learning methods (three exam-
+000702	Qinkai Zheng, Xiao Xia, Xu Zou, Yuxiao Dong, Shan        ples) to construct different prompts and test them
+000703	  Wang, Yufei Xue, Lei Shen, Zihan Wang, Andi Wang,      using GPT-3.5-Turbo in HumanEval-X. Table 7
+000704	  Yang Li, Teng Su, Zhilin Yang, and Jie Tang. 2023b.    shows the results, helping us understand the effects
+000705	  Codegeex: A pre-trained model for code generation      of CoT and few-shot learning. These two methods
+000706	  with multilingual benchmarking on humaneval-x. In
+000707	  Proceedings of the 29th ACM SIGKDD Conference
+000708	                                                         slightly reduce the correlation of the results. We ob-
+000709	  on Knowledge Discovery and Data Mining, KDD ’23,       serve the following drawbacks of the CoT method
+000710	  page 5673–5684, New York, NY, USA. Association         and few-shot prompting:
+000711	  for Computing Machinery.
+000712	                                                             • Incorrect judgments: The CoT method can
+000713	Ming Zhong, Yang Liu, Da Yin, Yuning Mao, Yizhu
+000714	  Jiao, Pengfei Liu, Chenguang Zhu, Heng Ji, and
+000715	                                                               cause the model to make incorrect logical
+000716	  Jiawei Han. 2022.      Towards a unified multi-              judgments when thinking step by step. If the
+000717	  dimensional evaluator for text generation. In Pro-           initial determination is incorrect, the model
+000718	  ceedings of the 2022 Conference on Empirical Meth-           will generate incorrect evidence to support
+000719	  ods in Natural Language Processing, pages 2023–              that determination. For instance, Table 8
+000720	  2038.
+000721	                                                               shows that when the LLM determines that
+000722	Shuyan Zhou, Uri Alon, Sumit Agarwal, and Graham               the code snippet does not cover all the re-
+000723	  Neubig. 2023. CodeBERTScore: Evaluating code                 quired functionalities in the first sentence, it
+000724	  generation with pretrained models of code. In Pro-
+000725	  ceedings of the 2023 Conference on Empirical Meth-           then makes the incorrect judgment that the
+000726	  ods in Natural Language Processing, pages 13921–             model does not account for frequency.
+000727	  13937, Singapore. Association for Computational
+000728	  Linguistics.                                               • Misleading fixed code: When using the CoT
+000729	                                                               method, the model may ignore the system
+000730	Terry Yue Zhuo. 2024. ICE-score: Instructing large
+000731	  language models to evaluate code. In Findings of the         prompt and create its own process: first, find
+000732	  Association for Computational Linguistics: EACL              the errors, then fix the code. This can be
+000733	  2024, pages 2232–2242, St. Julian’s, Malta. Associa-         misleading during summarization because the
+000734	  tion for Computational Linguistics.                          model might evaluate the correctness of the
+000735	Terry Yue Zhuo, Minh Chien Vu, Jenny Chim, Han Hu,             fixed code instead of the original, incorrect
+000736	  Wenhao Yu, Ratnadira Widyasari, Imam Nur Bani                version. For example, Table 9 shows that
+000737	                                                    20042
+000738	
+000739	 Task Description
+000740	 You are given a non-empty list of positive integers. Return the greatest integer that is greater
+000741	 than zero, and has a frequency greater than or equal to the value of the integer itself. The
+000742	 frequency of an integer is the number of times it appears in the list. If no such a value exist,
+000743	 return -1.
+000744	 Code Snippet
+000745	 def search(lst):
+000746	     # your code here
+000747	     d = {}
+000748	     for i in lst:
+000749	         if i in d:
+000750	             d[i] += 1
+000751	         else:
+000752	             d[i] = 1
+000753	     for i in sorted(d, reverse=True):
+000754	         if d[i] >= i:
+000755	             return i
+000756	     return -1
+000757	 Evaluation
+000758	 The code snippet provided does not cover all the required functionalities. It does not correctly
+000759	 implement the condition for finding the greatest integer that is greater than zero and has a
+000760	 frequency greater than or equal to the value of the integer itself.
+000761	
+000762	 The code snippet iterates through the dictionary keys in reverse order and returns the first key
+000763	 that satisfies the condition, but it does not consider the frequency of the integer.
+000764	
+000765	 The reference solution correctly calculates the frequency of each integer and then iterates through
+000766	 the frequencies to find the greatest integer that satisfies the condition.
+000767	
+000768	Table 8: As the initial determination is that the code “does not cover all the required functionalities”, the model
+000769	provides incorrect evidence—the model does not consider the frequency—in support of the determination.
+000770	
+000771	
+000772	      the LLM generates a conclusion based on the          and deduct a penalty score for each inconsistency
+000773	      fixed code, and this conclusion further mis-         identified by C ODE J UDGE. We experimented with
+000774	      leads the summarization step.                        different penalty score settings on a small valida-
+000775	                                                           tion set, which includes 32 tasks from HumanEval
+000776	    • Less example few-shot limitation: Similar            (20%). We found that setting the penalty score of
+000777	      to GPTScore (Fu et al., 2024), we observe            Small, Major, and Fatal inconsistencies to 5, 50,
+000778	      a similar performance degradation when the           and 100 points achieve the best correlation. We cal-
+000779	      number of few-shot examples is less than four.       culate the final score with the following equations.
+000780	      One possible reason is that LLMs become
+000781	                                                                          S = NumSmall × 5
+000782	      constrained by the given examples, leading
+000783	      to a preference for particular correctness and                     M = NumMajor × 50
+000784	      reduced generalization ability.                                    F = NumFatal × 100                          (1)
+000785	                                                               P enalty = max(−100, −(S + M + F ))
+000786	B    Postprocessing Steps                                                     P enalty
+000787	                                                                  Score = 1 −
+000788	For the binary evaluation task, since the LLM gen-                               100
+000789	erates a free-form response to the summarization
+000790	                                                           C        Experiment Details
+000791	task. We use a regex parser that assigns a score of 1
+000792	to answers that mention “Yes” and 0 to answers that        We use the official version of the HumanEval-X,
+000793	mention “No”. While this postprocessing method             CoNaLa, APPS, and the BigCodeBench datasets.
+000794	may sound simple, it turns out to work very well.          To generate code snippets for HumanEval-X and
+000795	In our experiments, we did not observe any cases           APPS, we adopt the code from MultiPL-E.3 For
+000796	where the LLMs generated ambiguous answers that            BigCodeBench, we use the official pre-generated
+000797	cannot be handled by this method.                          code samples from LLMs.4 For token-based meth-
+000798	   For the more complex code deviation estimation              3
+000799	                                                                   https://github.com/nuprl/MultiPL-E
+000800	task, we set the initial correctness score to 100              4
+000801	                                                                   https://github.com/bigcode-project/bigcodebench
+000802	
+000803	                                                      20043
+000804	
+000805	 Task Description
+000806	 You are given a word. Your task is to find the closest vowel that stands between two consonants from
+000807	 the right side of the word (case sensitive). Vowels in the beginning and ending doesn’t count.
+000808	 Return empty string if you didn’t find any vowel met the above condition. You may assume that the
+000809	 given string contains English letter only.
+000810	 Code Snippet
+000811	 def get_closest_vowel(word):
+000812	     pass
+000813	 Evaluation
+000814	 The given problem requires finding the closest vowel that stands between two consonants from the
+000815	 right side of the word. The reference solution iterates through the word from the right side and
+000816	 checks if the current character is a vowel and the characters on its right and left are consonants.
+000817	 If this condition is met, the function returns the current vowel. If no such vowel is found, it
+000818	 returns an empty string.
+000819	
+000820	 The provided code snippet is incomplete and does not contain any implementation. To address the
+000821	 problem statement, the code should iterate through the word from the right side and implement the
+000822	 logic to find the closest vowel between two consonants.
+000823	
+000824	 Here’s the complete code snippet:
+000825	
+000826	 def get_closest_vowel(word):
+000827	     if len(word) < 3:
+000828	         return ""
+000829	
+000830	         vowels = {"a", "e", "i", "o", "u", "A", "E", 'O', 'U', 'I'}
+000831	         for i in range(len(word)-2, 0, -1):
+000832	             if word[i] in vowels:
+000833	                 if (word[i+1] not in vowels) and (word[i-1] not in vowels):
+000834	                     return word[i]
+000835	         return ""
+000836	 This code snippet covers the required functionalities as per the problem statement and is
+000837	 consistent with the reference solution.
+000838	
+000839	Table 9: When using the CoT method, the model may design an evaluation plan by itself and generate the fixed
+000840	code. This fixed code may mislead the summarization step.
+000841	
+000842	    Method                      GPT-3.5-Turbo-1106   CodeLlama-Instruct-34B   Llama3-Instruct-8B   Llama3-Instruct-70B
+000843	    C ODE J UDGE A.S.                  2.36                  17.42                  5.15                  7.97
+000844	    C ODE J UDGE A.S. w/o REF          2.73                  19.32                  6.23                 12.23
+000845	    C ODE J UDGE F.L.                  1.14                  14.72                  3.04                  3.15
+000846	    C ODE J UDGE F.L. w/o REF          1.08                  15.18                  3.16                  3.60
+000847	
+000848	                           Table 10: Average single execution times (in seconds) over 100 runs.
+000849	
+000850	
+000851	ods, we adopt implementations from Jetbrains.5                  GPU was utilized. The execution times of Llama-3-
+000852	For CodeBERTScore and ICE-Score, we use their                   Instruct-70B were measured using two A100-80GB
+000853	implementations available on GitHub.6,7 . To evalu-             GPUs to load the model. The generating time of
+000854	ate C ODE J UDGE, we use the implementations of                 C ODE J UDGE is less than 20 seconds, which is rea-
+000855	correlation metrics from https://scipy.org/.                    sonable for code evaluation compared to manual
+000856	                                                                human annotation.
+000857	D        Latency Discussion
+000858	Table 10 shows the average execution times of                   E Full Results
+000859	C ODE J UDGE using four different models over 100
+000860	runs. The results for GPT-3.5-Turbo-1106 were ob-               We report the numbers with standard deviations
+000861	tained via the official API. For CodeLlama-Instruct-            in the HumanEval-X dataset in Table 11. We also
+000862	34B and Llama-3-Instruct-8B, a single A100-80GB                 report the accuracy of the binary classification task
+000863	     5                                                          of the HumanEval-X dataset in Table 12. The full
+000864	       https://github.com/JetBrains-Research/codegen-metrics
+000865	     6
+000866	       https://github.com/neulab/code-bert-score                results of the CoNaLa, APPS, and BigCodeBench
+000867	     7
+000868	       https://github.com/terryyz/ice-score                     are in Table 13, Table 14, and Table 15, respectively.
+000869	                                                           20044
+000870	
+000871	F   Prompts
+000872	We present the full prompts of VANILLA in Ta-
+000873	bles 16 and 17. Full prompts of C ODE J UDGE are
+000874	shown in Table 18 and 19.
+000875	
+000876	
+000877	
+000878	
+000879	                                              20045
+000880	
+000881	                                       Java                      C++                     Python                   JavaScript                   Go
+000882	 Metric                          τ             rs          τ            rs           τ             rs         τ             rs           τ            rs
+000883	                                                                   E XISTING M ETHODS
+000884	 BLEU                        0.230±0.00   0.280±0.00   0.306±0.00 0.373±0.00 0.446±0.00      0.541±0.00   0.288±0.00    0.352±0.00   0.261±0.00   0.318±0.00
+000885	 ROUGE-L                     0.249±0.00   0.304±0.00   0.305±0.00 0.372±0.00 0.450±0.00      0.546±0.00   0.329±0.00    0.401±0.00   0.260±0.00   0.317±0.00
+000886	 METEOR                      0.299±0.00   0.365±0.00   0.338±0.00 0.412±0.00 0.487±0.00      0.594±0.00   0.379±0.00    0.462±0.00   0.284±0.00   0.346±0.00
+000887	 chrF                        0.267±0.00   0.326±0.00   0.314±0.00 0.383±0.00 0.448±0.00      0.545±0.00   0.368±0.00    0.449±0.00   0.242±0.00   0.295±0.00
+000888	 CodeBLEU                    0.318±0.00   0.388±0.00   0.341±0.00 0.417±0.00 0.501±0.00      0.611±0.00   0.384±0.00    0.468±0.00   0.268±0.00   0.326±0.00
+000889	 RUBY                        0.260±0.00   0.318±0.00   0.284±0.00 0.346±0.00 0.425±0.00      0.516±0.00   0.329±0.00    0.401±0.00   0.245±0.00   0.299±0.00
+000890	 CodeBERTScoreF1             0.282±0.00   0.344±0.00   0.334±0.00 0.408±0.00 0.453±0.00      0.553±0.00   0.318±0.00    0.388±0.00   0.308±0.00   0.376±0.00
+000891	 CodeBERTScoreF3             0.303±0.00   0.370±0.00   0.375±0.00 0.458±0.00 0.495±0.00      0.604±0.00   0.363±0.00    0.443±0.00   0.324±0.00   0.396±0.00
+000892	                                                                 CodeLlama-Instruct-34B
+000893	 VANILLA                     0.300±0.01   0.300±0.01   0.345±0.01 0.345±0.01 0.489±0.03      0.489±0.03   0.316±0.03    0.316±0.03   0.314±0.01   0.314±0.01
+000894	 VANILLA w/o REF             0.297±0.01   0.297±0.01   0.373±0.02 0.373±0.02 0.541±0.03      0.541±0.03   0.277±0.03    0.277±0.03   0.348±0.05   0.348±0.05
+000895	 ICE-Score                   0.418±0.06   0.449±0.06   0.309±0.04 0.331±0.05 0.440±0.04      0.477±0.04   0.308±0.06    0.332±0.07   0.297±0.06   0.320±0.07
+000896	 ICE-Score w/o REF           0.263±0.04   0.279±0.04   0.282±0.04 0.303±0.04 0.471±0.05      0.503±0.05   0.382±0.04    0.404±0.04   0.338±0.05   0.362±0.05
+000897	 C ODE J UDGE A.S.           0.515±0.04   0.515±0.04   0.464±0.03 0.464±0.03 0.625±0.00 0.625±0.00        0.503±0.03    0.503±0.03   0.354±0.02   0.354±0.02
+000898	 C ODE J UDGE A.S. w/o REF   0.355±0.06   0.355±0.06   0.408±0.02 0.408±0.02 0.561±0.02 0.561±0.02        0.338±0.04    0.338±0.04   0.396±0.02   0.396±0.02
+000899	                                                                 Meta-Llama-3-8B-Instruct
+000900	 VANILLA                     0.342±0.01   0.342±0.01   0.216±0.01 0.216±0.01 0.409±0.02 0.409±0.02        0.265±0.03    0.265±0.03   0.192±0.01   0.192±0.01
+000901	 VANILLA w/o REF             0.282±0.01   0.282±0.01   0.159±0.04 0.159±0.04 0.446±0.02 0.446±0.02        0.356±0.01    0.356±0.01   0.331±0.01   0.331±0.01
+000902	 ICE-Score                   0.389±0.01   0.400±0.01   0.242±0.01 0.248±0.01 0.440±0.00 0.455±0.00        0.296±0.01    0.303±0.01   0.269±0.00   0.281±0.00
+000903	 ICE-Score w/o REF           0.290±0.02   0.296±0.02   0.306±0.04 0.316±0.04 0.481±0.03 0.499±0.03        0.275±0.00    0.283±0.00   0.287±0.02   0.299±0.02
+000904	 C ODE J UDGE                0.523±0.01   0.523±0.01   0.387±0.02 0.387±0.02 0.637±0.04 0.637±0.04        0.446±0.03    0.446±0.03   0.407±0.03   0.407±0.03
+000905	 C ODE J UDGE w/o REF        0.411±0.06   0.411±0.06   0.309±0.04 0.309±0.04 0.586±0.03 0.586±0.03        0.339±0.06    0.339±0.06   0.295±0.01   0.295±0.01
+000906	                                                                Meta-Llama-3-70B-Instruct
+000907	 VANILLA                     0.607±0.01   0.607±0.01   0.624±0.01 0.624±0.01 0.685±0.00 0.685±0.00        0.554±0.00    0.554±0.00   0.529±0.00   0.529±0.00
+000908	 VANILLA w/o REF             0.554±0.01   0.554±0.01   0.541±0.01 0.541±0.01 0.651±0.01 0.651±0.01        0.553±0.01    0.553±0.01   0.571±0.01   0.571±0.01
+000909	 ICE-Score                   0.552±0.00   0.576±0.00   0.516±0.01 0.543±0.01 0.626±0.01 0.654±0.01        0.471±0.00    0.490±0.00   0.389±0.01   0.411±0.01
+000910	 ICE-Score w/o REF           0.509±0.01   0.531±0.00   0.507±0.00 0.533±0.00 0.591±0.00 0.620±0.00        0.425±0.00    0.444±0.00   0.478±0.00   0.508±0.00
+000911	 C ODE J UDGE                0.640±0.02   0.640±0.02   0.700±0.03   0.700±0.03 0.803±0.02    0.803±0.02   0.675±0.01    0.675±0.01   0.589±0.02   0.589±0.02
+000912	 C ODE J UDGE w/o REF        0.583±0.02   0.583±0.02   0.611±0.01   0.611±0.01 0.698±0.02    0.698±0.02   0.617±0.04    0.617±0.04   0.587±0.05   0.587±0.05
+000913	                                                                    GPT-3.5-Turbo-1106
+000914	 VANILLA                       0.615          0.615      0.482         0.482      0.675           0.675     0.550         0.550        0.528        0.528
+000915	 VANILLA w/o REF               0.343          0.343      0.328         0.328      0.537           0.537     0.345         0.345        0.398        0.398
+000916	 ICE-Score                     0.499          0.510      0.436         0.455      0.514           0.537     0.524         0.542        0.402        0.415
+000917	 ICE-Score w/o REF             0.275          0.278      0.410         0.429      0.485           0.513     0.253         0.258        0.324        0.337
+000918	 C ODE J UDGE                  0.638          0.638      0.580         0.580     0.707            0.707     0.591         0.591        0.543        0.543
+000919	 C ODE J UDGE w/o REF          0.508          0.508      0.474         0.474     0.629            0.629     0.453         0.453        0.446        0.446
+000920	
+000921	
+000922	Table 11: The Kendall-Tau (τ ) and Spearman (rs ) correlations of each method with semantic correctness on
+000923	HumanEval-X in multiple languages. “w/ REF” indicates that this method contains the reference code in the prompt.
+000924	The correlation coefficients are reported across three runs using open-source models, along with the standard
+000925	deviation.
+000926	
+000927	
+000928	
+000929	
+000930	                                                                             20046
+000931	
+000932	                  Method                    Java       C++       Python     JavaScript      Go
+000933	                                               CodeLlama-Instruct-34B
+000934	                  VANILLA                57.07±0.01 61.11±0.01 72.22±0.01   58.33±0.01   62.37±0.00
+000935	                  VANILLA w/o REF        59.09±0.00 65.91±0.01 73.48±0.02   58.84±0.02   57.32±0.02
+000936	                  C ODE J UDGE           75.00±0.02 75.25±0.01 80.56±0.00   73.74±0.01   75.51±0.01
+000937	                  C ODE J UDGE w/o REF   67.93±0.03 73.48±0.01 78.03±0.01   66.16±0.02   71.97±0.01
+000938	                                              Meta-Llama-3-8B-Instruct
+000939	                  VANILLA                57.83±0.00 47.47±0.01 67.42±0.01   55.05±0.01   47.73±0.01
+000940	                  VANILLA w/o REF        58.84±0.01 47.47±0.02 70.20±0.01   62.12±0.01   60.10±0.00
+000941	                  C ODE J UDGE           74.49±0.01 65.91±0.01 81.57±0.02   69.44±0.02   69.70±0.02
+000942	                  C ODE J UDGE w/o REF   70.20±0.03 66.16±0.02 78.79±0.01   65.15±0.02   66.16±0.01
+000943	                                              Meta-Llama-3-70B-Instruct
+000944	                  VANILLA                78.28±0.00 79.29±0.00 83.33±0.00   74.24±0.00   73.48±0.00
+000945	                  VANILLA w/o REF        75.51±0.00 75.51±0.00 82.07±0.01   75.76±0.01   78.03±0.01
+000946	                  C ODE J UDGE           81.31±0.01 84.60±0.02 90.15±0.01   81.82±0.01   80.30±0.01
+000947	                  C ODE J UDGE w/o REF   79.55±0.01 81.82±0.01 84.60±0.01   80.56±0.02   81.82±0.02
+000948	                                                 GPT-3.5-Turbo-1106
+000949	                  VANILLA                  77.27      71.21       82.07       72.98        76.26
+000950	                  VANILLA w/o REF          60.86      67.17       74.24       61.36        62.12
+000951	                  C ODE J UDGE             81.57      78.28       85.35       78.28        79.29
+000952	                  C ODE J UDGE w/o REF     73.48      72.22       80.81       68.43        70.71
+000953	
+000954	Table 12: Accuracies (%) across five programming languages in the binary classification task of HumanEval-X
+000955	dataset. The accuracies are reported across three runs using open-source models, along with the standard deviation.
+000956	
+000957	
+000958	
+000959	
+000960	                                                       20047
+000961	
+000962	                                                             Method                     τ           rs
+000963	         Method                  τ     rs                                 E XISTING M ETHODS
+000964	        BLEU                   0.437 0.485                   BLEU                   0.035±0.00 0.042±0.00
+000965	        ROUGE-L                0.450 0.501                   ROUGE-L                0.035±0.00 0.043±0.00
+000966	        METEOR                 0.412 0.463                   METEOR                 0.085±0.00 0.104±0.00
+000967	        chrF                   0.457 0.514                   chrF                   0.036±0.00 0.044±0.00
+000968	        CodeBLEU               0.292 0.332                   CodeBLEU               0.135±0.00 0.164±0.00
+000969	        RUBY                   0.332 0.373                   RUBY                   0.092±0.00 0.113±0.00
+000970	        CodeBERTScoref 1       0.499 0.558                   CodeBERTScoreF1       -0.003±0.00 -0.003±0.00
+000971	        CodeBERTScoref 3       0.485 0.542                   CodeBERTScoreF3        0.008±0.00 0.010±0.00
+000972	             Code Llama - Instruct 34B                                 CodeLlama-Instruct-34B
+000973	        VANILLA                0.317 0.344                   VANILLA                0.005±0.05 0.005±0.05
+000974	        VANILLA w/o REF        0.448 0.486                   VANILLA w/o REF        0.080±0.00 0.080±0.00
+000975	        ICE-Score              0.397 0.425                   ICE-Score              0.174±0.06 0.185±0.06
+000976	        ICE-Score w/o REF      0.534 0.572                   ICE-Score w/o REF     -0.032±0.02 -0.034±0.02
+000977	
+000978	        C ODE J UDGE         0.559 0.581                     C ODE J UDGE         0.210±0.09 0.210±0.09
+000979	                                                             C ODE J UDGE w/o REF 0.062±0.04 0.062±0.04
+000980	        C ODE J UDGE w/o REF 0.582 0.607
+000981	                                                                       Meta-Llama-3-8B-Instruct
+000982	            Meta-Llama-3-8B-Instruct
+000983	                                                             VANILLA              0.123±0.01 0.123±0.01
+000984	        VANILLA              0.524 0.560
+000985	                                                             VANILLA w/o REF      0.168±0.01 0.168±0.01
+000986	        VANILLA w/o REF      0.555 0.592
+000987	                                                             ICE-Score            0.003±0.03 0.003±0.03
+000988	        ICE-Score            0.481 0.513
+000989	                                                             ICE-Score w/o REF    0.090±0.08 0.091±0.08
+000990	        ICE-Score w/o REF    0.482 0.512
+000991	                                                             C ODE J UDGE          0.161±0.07 0.161±0.07
+000992	        C ODE J UDGE         0.523 0.547
+000993	                                                             C ODE J UDGE w/o REF 0.072±0.10 0.072±0.10
+000994	        C ODE J UDGE w/o REF 0.576 0.602
+000995	                                                                       Meta-Llama-3-70B-Instruct
+000996	            Meta-Llama-3-70B-Instruct
+000997	                                                             VANILLA               0.334±0.01 0.334±0.01
+000998	        VANILLA              0.580 0.611
+000999	                                                             VANILLA w/o REF       0.279±0.04 0.279±0.04
+001000	        VANILLA w/o REF      0.583 0.624
+001001	                                                             ICE-Score             0.297±0.07 0.307±0.07
+001002	        ICE-Score            0.481 0.515
+001003	                                                             ICE-Score w/o REF     0.251±0.01 0.256±0.01
+001004	        ICE-Score w/o REF    0.603 0.641
+001005	                                                             C ODE J UDGE          0.391±0.02     0.391±0.02
+001006	        C ODE J UDGE           0.572    0.598
+001007	                                                             C ODE J UDGE w/o REF 0.359±0.04      0.359±0.04
+001008	        C ODE J UDGE w/o REF 0.628      0.654
+001009	                                                                          GPT-3.5-Turbo-1106
+001010	                 GPT-3.5-Turbo-1106
+001011	                                                             VANILLA                  0.103          0.103
+001012	        VANILLA                0.357    0.386
+001013	                                                             VANILLA w/o REF         -0.058         -0.058
+001014	        VANILLA w/o REF        0.465    0.499
+001015	                                                             ICE-Score                0.224          0.224
+001016	        ICE-Score              0.253    0.271
+001017	                                                             ICE-Score w/o REF        0.140          0.143
+001018	        ICE-Score w/o REF      0.462    0.491
+001019	                                                             C ODE J UDGE              0.354         0.354
+001020	        C ODE J UDGE            0.457   0.478
+001021	                                                             C ODE J UDGE w/o REF      0.153         0.153
+001022	        C ODE J UDGE w/o REF    0.538   0.562
+001023	                                                          Table 14: The Kendall-Tau (τ ) and Spearman (rs ) cor-
+001024	Table 13: The Kendall-Tau(τ ), Pearson(rp ), and          relations of each method with semantic correctness on
+001025	Spearman(rs ) correlations of each method with the cor-   APPS. “w/ REF” indicates that this method contains the
+001026	rectness on the CoNaLa dataset. w/ REF indicates that     reference code in the prompt. The correlation coeffi-
+001027	this method contains the reference code in the prompt.    cients are reported across three runs using open-source
+001028	                                                          models, along with the standard deviation.
+001029	
+001030	
+001031	
+001032	
+001033	                                                     20048
+001034	
+001035	  Method                         τ           rs
+001036	                 E XISTING M ETHODS
+001037	  BLEU                      0.072±0.00 0.089±0.00
+001038	  ROUGE-L                   0.117±0.00 0.143±0.00
+001039	  METEOR                    0.247±0.00 0.302±0.00
+001040	  chrF                      0.167±0.00 0.205±0.00
+001041	  CodeBLEU                  0.173±0.00 0.212±0.00
+001042	  RUBY                      0.119±0.00 0.146±0.00
+001043	  CodeBERTScoreF1           0.048±0.00 0.059±0.00
+001044	  CodeBERTScoreF3           0.133±0.00 0.163±0.00
+001045	              CodeLlama-Instruct-34B
+001046	  VANILLA                   0.104±0.02 0.104±0.02
+001047	  VANILLA w/o REF           0.047±0.02 0.047±0.02
+001048	  ICE-Score                 -0.023±0.01 -0.023±0.01
+001049	  ICE-Score w/o REF         0.025±0.02 0.025±0.02
+001050	  C ODE J UDGE A.S.         0.334±0.03    0.334±0.03
+001051	  C ODE J UDGE A.S. w/o REF 0.097±0.02    0.097±0.02
+001052	              Meta-Llama-3-8B-Instruct
+001053	  VANILLA                   0.070±0.01    0.070±0.01
+001054	  VANILLA w/o REF           0.064±0.00    0.064±0.00
+001055	  ICE-Score                 0.107±0.02    0.108±0.02
+001056	  ICE-Score w/o REF         0.007±0.02    0.007±0.02
+001057	  C ODE J UDGE             0.383±0.01 0.383±0.01
+001058	  C ODE J UDGE w/o REF     0.258±0.02 0.258±0.02
+001059	             Meta-Llama-3-70B-Instruct
+001060	  VANILLA                  0.316±0.00 0.316±0.00
+001061	  VANILLA w/o REF          0.225±0.00 0.225±0.00
+001062	  ICE-Score                0.297±0.00 0.307±0.00
+001063	  ICE-Score w/o REF        0.164±0.00 0.166±0.00
+001064	  C ODE J UDGE             0.440±0.01     0.440±0.01
+001065	  C ODE J UDGE w/o REF     0.298±0.01     0.298±0.01
+001066	                 GPT-3.5-Turbo-1106
+001067	  VANILLA                     0.251         0.251
+001068	  VANILLA w/o REF             0.131         0.131
+001069	  ICE-Score                   0.321         0.330
+001070	  ICE-Score w/o REF           0.117         0.118
+001071	  C ODE J UDGE                 0.392        0.392
+001072	  C ODE J UDGE w/o REF         0.317        0.317
+001073	
+001074	Table 15: The Kendall-Tau (τ ) and Spearman (rs ) cor-
+001075	relations of each method with semantic correctness on
+001076	BigCodeBench. “w/ REF” indicates that this method
+001077	contains the reference code in the prompt. The corre-
+001078	lation coefficients are reported across three runs using
+001079	open-source models, along with the standard deviation.
+001080	
+001081	
+001082	
+001083	
+001084	                                                       20049
+001085	
+001086	 Determine the correctness of the code snippet. Output Yes or No.
+001087	
+001088	 Problem Statement: {PROBLEM}
+001089	
+001090	 Code Snippet: {CODE}
+001091	
+001092	 Answer(Yes or No only): Yes
+001093	
+001094	Table 16: Full prompt of VANILLA baseline for binary assessment task. Blue text is an example of model output.
+001095	Brown text is the problem, reference, and code we provide to LLMs.
+001096	
+001097	
+001098	
+001099	
+001100	 Determine the helpfulness of the code snippet. Output a score from 0 to 4 where 0 means the code
+001101	 snippet is not helpful at all and 4 means the code snippet is very helpful.
+001102	
+001103	 Problem Statement: {PROBLEM}
+001104	
+001105	 Code Snippet: {CODE}
+001106	
+001107	 Helpfulness (0-4): 4
+001108	
+001109	Table 17: Full prompt of VANILLA baseline for code deviation assessment task. Blue text is an example of model
+001110	output. Brown text is the problem, reference, and code we provide to LLMs.
+001111	
+001112	
+001113	
+001114	
+001115	 Analysis Subtask
+001116	
+001117	 You will be provided with a problem statement and a code snippet that supposedly addresses the
+001118	 problem in {LANGUAGE}.
+001119	 Your task is to check if the code snippet covers the required functionalities. Do not provide a
+001120	 corrected version.
+001121	 Evaluation Steps:
+001122	 1. Read the problem statement carefully and identify the required functionalities of the
+001123	 implementation. You can refer to the example to understand the problem better.
+001124	 2. Read the code snippet and analyze its logic. Check if the code snippet covers all the required
+001125	 functionalities of the problem.
+001126	 3. Finally, conclude your evaluation.
+001127	
+001128	 Problem Statement: {PROBLEM}
+001129	 Code Snippet: {CODE}
+001130	 <ANALYSIS>
+001131	 Summarization Subtask
+001132	
+001133	 You will be provided with an analysis result of a code snippet.
+001134	 If the analysis believes that the code snippet is correct, output: "Yes". Otherwise, output: "No".
+001135	
+001136	 Analysis Result: {ANALYSIS}
+001137	 Yes
+001138	
+001139	Table 18: Full prompt of A NALYZE THEN S UMMARIZE method. Blue text is an example of model output. Brown
+001140	text is the problem and code we provide to LLMs.
+001141	
+001142	
+001143	
+001144	
+001145	                                                    20050
+001146	
+001147	 You will be provided with a problem statement, a code snippet that supposedly addresses the problem,
+001148	 and a catalog of code inconsistencies.
+001149	
+001150	 Evaluation Steps:
+001151	 1. Read the problem statement carefully to identify the functionalities required for the
+001152	 implementation.
+001153	 2. Read the code snippet and compare it to the problem statement. Check if the code snippet covers
+001154	 the required functionalities.
+001155	 3. Output your answer in a JSON format list.
+001156	   a) If the code snippet is correct, output: ["inconsistency": "None", "severity": "Negligible"].
+001157	   b) If the code snippet is incorrect, output the identified inconsistencies and their severity
+001158	 according to the catalog of code inconsistencies. For example: ["inconsistency": "<inconsistency1>",
+001159	 "severity": "<severity1>", "inconsistency": "<inconsistency2>", "severity": "<severity2>", ...]
+001160	
+001161	 Problem: {PROBLEM}
+001162	
+001163	 Code Snippet: {CODE}
+001164	
+001165	 Taxonomy of Common Inconsistencies:
+001166	 1. Missing dependency declarations: Negligible
+001167	 2. No error messages for unexpected input cases: Negligible
+001168	 3. Inefficiency, unnecessary statements: Negligible
+001169	 4. Edge case not handled: Small
+001170	 5. Logic error: Major
+001171	 6. Function or variable not defined: Fatal
+001172	 7. Code not completed: Fatal
+001173	 Evaluation Form:
+001174	 JSON output (a JSON list only):
+001175	 [{"inconsistency": "None", "severity": "Negligible"}]
+001176	
+001177	Table 19: Full prompt of FAULT L OCALIZATION method. Blue text is an example of model output. Brown text is
+001178	the problem and code we provide to LLMs.
+001179	
+001180	
+001181	
+001182	
+001183	                                                  20051
+001184	

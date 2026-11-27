@@ -1,0 +1,108 @@
+%%%%%%%%%%% Iterative Approach 
+
+% \begin{lstlisting}[label=lst:compile_runtime_error_evalplus_template, style=promptstyle]
+% You are a skilled software developer proficient in multiple programming languages. Your task is to re-write the input source code. Below is the input source code written in {source_pl} that you should re-write into {target_pl} programming language. You must respond with the {target_pl} output code only placed in a Markdown code block.
+
+% Source code:
+% ```
+% {source_code}
+% ```
+
+% ### Response:
+% ```{target_pl_md}
+% {translated_code}
+% ```
+
+% Executing your generated code gives the following error because it is syntactically incorrect.
+
+% Error message:
+
+% {stderr}
+
+% Please re-generate your response and translate the above {source_pl} code to {target_pl}. You must respond with the {target_pl} output code only placed in a Markdown code block. Make sure your generated code is syntactically correct.
+
+% ### Response:
+% ```{target_pl_md}
+% \end{lstlisting}
+
+
+\begin{lstlisting}[caption=Error-fixing prompt for compile and runtime errors; the \{error\_class\} variable is instantiated with the detected error class, label=lst:compile_runtime_error_template, style=promptstyle]
+You are a skilled software developer proficient in multiple programming languages. Your task is to re-write the input source code. Below is the input source code written in {source_pl} that you should re-write into {target_pl} programming language. You must respond with the {target_pl} output code only placed in a Markdown code block.
+
+Source code:
+```
+{source_code}
+```
+
+### Response:
+```{target_pl_md}
+{translated_code}
+```
+
+Executing your generated code gives the following {error_class} error.
+
+Error message:
+
+{stderr}
+
+Please re-generate your response and translate the above {source_pl} code to {target_pl}. You must respond with the {target_pl} output code only placed in a Markdown code block. Make sure your generated code is syntactically correct.
+
+### Response:
+```{target_pl_md}
+\end{lstlisting}
+
+
+% \begin{lstlisting}[label=lst:test_failure_evalplus_template, style=promptstyle]
+% You are a skilled software developer proficient in multiple programming languages. Your task is to re-write the input source code. Below is the input source code written in {source_pl} that you should re-write into {target_pl} programming language. You must respond with the {target_pl} output code only placed in a Markdown code block.
+
+% Source code:
+% ```
+% {source_code}
+% ```
+
+% ### Response:
+% ```{target_pl_md}
+% {translated_code}
+% ```
+
+% Executing your generated code gives the following test failure:
+
+% {stderr}
+
+% Please re-generate your response and translate the above {source_pl} code to {target_pl}. You must respond with the {target_pl} output code only placed in a Markdown code block and keep the method signature from the incorrect translation. Make sure your generated code is syntactically correct.
+
+% ### Response:
+% ```{target_pl_md}
+% \end{lstlisting}
+
+
+\begin{lstlisting}[caption=Error-fixing prompt for test failures, label=lst:test_failure_io_based_template, style=promptstyle]
+You are a skilled software developer proficient in multiple programming languages. Your task is to re-write the input source code. Below is the input source code written in {source_pl} that you should re-write into {target_pl} programming language. You must respond with the {target_pl} output code only placed in a Markdown code block.
+
+Source code:
+```
+{source_code}
+```
+
+### Response:
+```{target_pl_md}
+{translated_code}
+```
+
+Executing your generated code gives the following output:
+{generated_output}
+
+instead of the following expected output:
+{test_outputs}
+
+Please re-generate your response and translate the above {source_pl} code to {target_pl}. You must respond with the {target_pl} output code only placed in a Markdown code block and keep the method signature from the incorrect translation. Make sure your generated code is syntactically correct. Your generated {target_pl} code should take the following input and generate the expected output:
+
+Input:
+{test_inputs}
+
+Expected Output:
+{test_outputs}
+
+### Response:
+```{target_pl_md}
+\end{lstlisting}

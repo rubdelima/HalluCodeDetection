@@ -1,0 +1,57 @@
+{
+  "key": "akiba2019optuna",
+  "retrieved_utc": "2026-11-27T13:37:15.627096+00:00",
+  "files": [
+    {
+      "file": "metadata.json",
+      "requested_url": "https://api.crossref.org/works/10.1145/3292500.3330701",
+      "final_url": "https://api.crossref.org/works/10.1145/3292500.3330701",
+      "http_status": 200,
+      "content_type": "application/json",
+      "sha256": "f0f69b4616142fd0561144e350a6d1907c1b41f47554bd7832cdb04d3e5c0361",
+      "bytes": 10389,
+      "retrieved_utc": "2026-11-27T13:34:59.629987+00:00"
+    },
+    {
+      "file": "landing.html",
+      "requested_url": "https://arxiv.org/abs/1907.10902",
+      "final_url": "https://arxiv.org/abs/1907.10902",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "sha256": "84b9ce3f1b7db25795abf07138edd06b0d2c213f8093257f002bc78e820dd83a",
+      "bytes": 43222,
+      "retrieved_utc": "2026-11-27T13:35:00.928170+00:00"
+    },
+    {
+      "file": "paper.pdf",
+      "requested_url": "https://arxiv.org/pdf/1907.10902",
+      "final_url": "https://arxiv.org/pdf/1907.10902",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "sha256": "a1ec86ba21a3f2e7bb774c00f8b108dc955993f39feed72f5d8ee3910b6d8a51",
+      "bytes": 1096378,
+      "retrieved_utc": "2026-11-27T13:35:02.514965+00:00"
+    },
+    {
+      "file": "source.tar",
+      "requested_url": "https://arxiv.org/src/1907.10902",
+      "final_url": "https://arxiv.org/src/1907.10902",
+      "http_status": 200,
+      "content_type": "application/gzip",
+      "sha256": "07ac784603a70d76a5483cd0f114ab781dbba6ebe6c2b17a115ffad886359830",
+      "bytes": 873349,
+      "retrieved_utc": "2026-11-27T13:35:04.188271+00:00"
+    },
+    {
+      "file": "reproducibility.html",
+      "requested_url": "https://optuna.readthedocs.io/en/stable/faq.html#how-can-i-obtain-reproducible-optimization-results",
+      "final_url": "https://optuna.readthedocs.io/en/stable/faq.html#how-can-i-obtain-reproducible-optimization-results",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "sha256": "f5bd379d897508e1ca12d88dbfc98ea0d52642af94ccf42cc3fa472e7e513a30",
+      "bytes": 124586,
+      "retrieved_utc": "2026-11-27T13:37:16.286633+00:00"
+    }
+  ],
+  "failures": []
+}

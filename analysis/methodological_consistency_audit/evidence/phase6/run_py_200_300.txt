@@ -1,0 +1,101 @@
+
+def _evaluate_task(
+    task: Phase6Task,
+    handler: BaseModelHandler,
+    *,
+    max_rounds: int,
+    generation_temperature: float,
+    review_temperature: float,
+    interaction_mode: str,
+    tests_timeout: int,
+    on_cycle: Callable[[Phase6Task, int], None] | None = None,
+    initial_code: str | None = None,
+) -> Phase6ResultRow:
+    example = task.example
+    rounds: list[Phase6Round] = []
+    code = ""
+    try:
+        developer_history: list[dict[str, str]] | None = None
+        analyzer_history: list[dict[str, str]] | None = None
+        if initial_code is not None:
+            code = initial_code.strip()
+            if interaction_mode == "agentic":
+                developer_history = handler.developer_agent_history(example, code)
+                analyzer_history = handler.analyzer_agent_history()
+        elif interaction_mode == "agentic":
+            code, developer_history = handler.start_developer_agent(
+                example, generation_temperature
+            )
+            analyzer_history = handler.analyzer_agent_history()
+        else:
+            code = handler.generate_code(example, generation_temperature).strip()
+        for round_number in range(1, max_rounds + 1):
+            feedback = analyze_with_compile_and_pyright(code, example)
+            round_row = Phase6Round(
+                round_number=round_number,
+                code=code,
+                tool_feedback=feedback,
+            )
+            rounds.append(round_row)
+            if on_cycle is not None:
+                on_cycle(task, round_number)
+            if interaction_mode == "agentic":
+                if developer_history is None:
+                    developer_history = handler.developer_agent_history(example, code)
+                if analyzer_history is None:
+                    analyzer_history = handler.analyzer_agent_history()
+                review = handler.analyze_with_analyzer_agent(
+                    messages=analyzer_history,
+                    example=example,
+                    code=code,
+                    tool_feedback=feedback.as_prompt(),
+                    round_number=round_number,
+                    max_rounds=max_rounds,
+                    temperature=review_temperature,
+                )
+                round_row.decision = review.decision
+                round_row.assessment = review.assessment
+                round_row.review_raw_response = review.raw_response
+                round_row.review_thoughts = review.thoughts
+                round_row.critique = review.assessment
+                round_row.critique_raw_response = review.raw_response
+                if review.decision == "submit" or round_number == max_rounds:
+                    break
+                code = handler.revise_with_developer_feedback(
+                    messages=developer_history,
+                    assessment=review.assessment,
+                    tool_feedback=feedback.as_prompt(),
+                    round_number=round_number,
+                    max_rounds=max_rounds,
+                    temperature=generation_temperature,
+                )
+                continue
+
+            if round_number == max_rounds:
+                break
+
+            review = handler.review_generated_code(
+                example=example,
+                code=code,
+                tool_feedback=feedback.as_prompt(),
+                round_number=round_number,
+                max_rounds=max_rounds,
+                temperature=review_temperature,
+            )
+            round_row.decision = review.decision
+            round_row.assessment = review.assessment
+            round_row.review_raw_response = review.raw_response
+            round_row.review_thoughts = review.thoughts
+            if review.decision == "submit":
+                break
+            # Uma revisão que devolve conteúdo vazio não é uma revisão: o modelo
+            # falhou em produzir texto. Substituir o candidato por vazio apagava
+            # um programa válido e a linha final ficava sem código (6 casos do
+            # muse-glimmer no modo agentic). Mantemos o último candidato real.
+            if (review.code or "").strip():
+                code = review.code
+
+        # EvalPlus is deliberately called only here. No test result is ever
+        # included in a generation or self-review prompt.
+        result = run_evalplus_tests(code, example, tests_timeout)
+        return Phase6ResultRow(

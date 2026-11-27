@@ -1,0 +1,5 @@
+condition,n,both_right,corrected,both_wrong,regressed,net
+ft-best,1243,502,469,199,73,396
+ft-weighted-mf1,1243,508,407,261,67,340
+ft-balanced-mf1,1243,476,321,347,99,222
+ft-balanced-acc,1243,473,373,295,102,271

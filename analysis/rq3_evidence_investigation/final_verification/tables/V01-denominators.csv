@@ -1,0 +1,4 @@
+cohort,total,valid,phase4_tie,phase4_missing,phase7_missing,phase7_error,phase7_empty,both_right,corrected,regressed,both_wrong
+all pairs,24860,24835,19,,,6,,,,,
+valid only,,,,,,,,13526,1631,1896,7782
+valid + empty-as-empty,,,,,,,,13526,1631,1896,7782

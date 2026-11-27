@@ -1,0 +1,10 @@
+detector,candidate_key,replica1,replica2,replica3
+gpt-oss:20b,HumanEval/75:3426114adca0093294f07a4ab656108ec5052a96:muse-glimmer:30b,correct,syntax,functional|runtime
+gpt-oss:20b,HumanEval/61:aa82b609ea104eb9710391f7ead8359c637a87d0:glm-4.7-flash:latest,syntax,correct,functional
+glm-4.7-flash:latest,Mbpp/170:3d95b791d67b7270f856bef230e23659e60d3f40:qwen3-coder:30b,syntax,functional,runtime
+qwen3-coder:30b,Mbpp/260:77644a2be49c1900548026103ffb6088babcbb35:gpt-oss:20b,syntax,runtime,functional
+glm-4.7-flash:latest,Mbpp/794:75ec80c23ac8aae82b342f20b94e51903e719bb2:gemma4:31b,correct,functional,syntax
+glm-4.7-flash:latest,Mbpp/170:3d95b791d67b7270f856bef230e23659e60d3f40:ornith-1.5:35b,correct,runtime,syntax
+gpt-oss:20b,HumanEval/143:f2c83e69ece515bb7b05f3dbce0fdb9cd20526d9:glm-4.7-flash:latest,functional|runtime,correct,syntax
+glm-4.7-flash:latest,Mbpp/780:6096c2d3ac27dd0efd32bae6153346f51fd30d30:qwen2.5-coder:32b,syntax,functional,runtime
+glm-4.7-flash:latest,Mbpp/470:e43e8d46805b4125e3ea0fca74cd8d8e9bea34e4:glm-4.7-flash:latest,functional,syntax,correct

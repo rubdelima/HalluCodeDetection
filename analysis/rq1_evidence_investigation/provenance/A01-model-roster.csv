@@ -1,0 +1,48 @@
+model_id,role,provider,corpus,rows,notes
+devstral-small-2:24b,generator_local,ollama,"main corpus dataset_base.json (T=1.0), 563 tasks",563,also evaluated as a general-purpose detector
+gemma3:4b,generator_local,ollama,"main corpus dataset_base.json (T=1.0), 563 tasks",563,also evaluated as a general-purpose detector
+gemma4:31b,generator_local,ollama,"main corpus dataset_base.json (T=1.0), 563 tasks",563,also evaluated as a general-purpose detector
+glm-4.7-flash:latest,generator_local,ollama,"main corpus dataset_base.json (T=1.0), 563 tasks",563,also evaluated as a general-purpose detector
+gpt-oss:20b,generator_local,ollama,"main corpus dataset_base.json (T=1.0), 563 tasks",563,also evaluated as a general-purpose detector
+muse-glimmer:30b,generator_local,ollama,"main corpus dataset_base.json (T=1.0), 563 tasks",563,also evaluated as a general-purpose detector
+ornith-1.5:35b,generator_local,ollama,"main corpus dataset_base.json (T=1.0), 563 tasks",563,also evaluated as a general-purpose detector
+qwen2.5-coder:32b,generator_local,ollama,"main corpus dataset_base.json (T=1.0), 563 tasks",563,also evaluated as a general-purpose detector
+qwen2.5-coder:7b,generator_local,ollama,"main corpus dataset_base.json (T=1.0), 563 tasks",563,also evaluated as a general-purpose detector
+qwen3-coder:30b,generator_local,ollama,"main corpus dataset_base.json (T=1.0), 563 tasks",563,also evaluated as a general-purpose detector
+qwen3.8:27b,generator_local,ollama,"main corpus dataset_base.json (T=1.0), 563 tasks",563,also evaluated as a general-purpose detector
+devstral-small-2:24b,generator_local_temp0,ollama,"phase1_temp0/ollama/dataset_base.json (T=0.0), 563 tasks",563,secondary temperature-0.0 local corpus; NOT the detection cohort source
+gemma3:4b,generator_local_temp0,ollama,"phase1_temp0/ollama/dataset_base.json (T=0.0), 563 tasks",563,secondary temperature-0.0 local corpus; NOT the detection cohort source
+gemma4:31b,generator_local_temp0,ollama,"phase1_temp0/ollama/dataset_base.json (T=0.0), 563 tasks",563,secondary temperature-0.0 local corpus; NOT the detection cohort source
+glm-4.7-flash:latest,generator_local_temp0,ollama,"phase1_temp0/ollama/dataset_base.json (T=0.0), 563 tasks",563,secondary temperature-0.0 local corpus; NOT the detection cohort source
+gpt-oss:20b,generator_local_temp0,ollama,"phase1_temp0/ollama/dataset_base.json (T=0.0), 563 tasks",563,secondary temperature-0.0 local corpus; NOT the detection cohort source
+muse-glimmer:30b,generator_local_temp0,ollama,"phase1_temp0/ollama/dataset_base.json (T=0.0), 563 tasks",563,secondary temperature-0.0 local corpus; NOT the detection cohort source
+ornith-1.5:35b,generator_local_temp0,ollama,"phase1_temp0/ollama/dataset_base.json (T=0.0), 563 tasks",563,secondary temperature-0.0 local corpus; NOT the detection cohort source
+qwen2.5-coder:32b,generator_local_temp0,ollama,"phase1_temp0/ollama/dataset_base.json (T=0.0), 563 tasks",563,secondary temperature-0.0 local corpus; NOT the detection cohort source
+qwen2.5-coder:7b,generator_local_temp0,ollama,"phase1_temp0/ollama/dataset_base.json (T=0.0), 563 tasks",563,secondary temperature-0.0 local corpus; NOT the detection cohort source
+qwen3-coder:30b,generator_local_temp0,ollama,"phase1_temp0/ollama/dataset_base.json (T=0.0), 563 tasks",563,secondary temperature-0.0 local corpus; NOT the detection cohort source
+qwen3.8:27b,generator_local_temp0,ollama,"phase1_temp0/ollama/dataset_base.json (T=0.0), 563 tasks",563,secondary temperature-0.0 local corpus; NOT the detection cohort source
+deepseek-v4.1-flash,generator_hosted,opencode_go,"phase1_temp0/hosted/dataset_base.json (T=0.0), 563 tasks",563,"hosted generation comparator; separate corpus, never merged into detection cohort"
+mimo-v2.6-flash,generator_hosted,opencode_go,"phase1_temp0/hosted/dataset_base.json (T=0.0), 563 tasks",563,"hosted generation comparator; separate corpus, never merged into detection cohort"
+devstral-small-2:24b,detector_general_local,ollama,"DETECTION_TEST, 563-task split (test side), 3729 rows",3729,general-purpose SLM detector; also a generator of the judged code
+gemma3:4b,detector_general_local,ollama,"DETECTION_TEST, 563-task split (test side), 3729 rows",3729,general-purpose SLM detector; also a generator of the judged code
+gemma4:31b,detector_general_local,ollama,"DETECTION_TEST, 563-task split (test side), 3729 rows",3729,general-purpose SLM detector; also a generator of the judged code
+glm-4.7-flash:latest,detector_general_local,ollama,"DETECTION_TEST, 563-task split (test side), 3729 rows",3729,general-purpose SLM detector; also a generator of the judged code
+gpt-oss:20b,detector_general_local,ollama,"DETECTION_TEST, 563-task split (test side), 3729 rows",3729,general-purpose SLM detector; also a generator of the judged code
+muse-glimmer:30b,detector_general_local,ollama,"DETECTION_TEST, 563-task split (test side), 3729 rows",3729,general-purpose SLM detector; also a generator of the judged code
+ornith-1.5:35b,detector_general_local,ollama,"DETECTION_TEST, 563-task split (test side), 3729 rows",3729,general-purpose SLM detector; also a generator of the judged code
+qwen2.5-coder:32b,detector_general_local,ollama,"DETECTION_TEST, 563-task split (test side), 3729 rows",3729,general-purpose SLM detector; also a generator of the judged code
+qwen2.5-coder:7b,detector_general_local,ollama,"DETECTION_TEST, 563-task split (test side), 3729 rows",3729,general-purpose SLM detector; also a generator of the judged code
+qwen3-coder:30b,detector_general_local,ollama,"DETECTION_TEST, 563-task split (test side), 3729 rows",3729,general-purpose SLM detector; also a generator of the judged code
+qwen3.8:27b,detector_general_local,ollama,"DETECTION_TEST, 563-task split (test side), 3729 rows",3729,general-purpose SLM detector; also a generator of the judged code
+google/gemma-3-4b-it,detector_general_hf_gemma,huggingface,"DETECTION_TEST, 3729 rows",3729,"general-purpose HF Gemma detector, untuned"
+google/gemma-4-E2B-it,detector_general_hf_gemma,huggingface,"DETECTION_TEST, 3729 rows",3729,"general-purpose HF Gemma detector, untuned"
+google/gemma-4-E4B-it,detector_general_hf_gemma,huggingface,"DETECTION_TEST, 3729 rows",3729,"general-purpose HF Gemma detector, untuned"
+trained/gemma-4-e4b-balanced-accuracy-retrained,detector_finetuned,huggingface_local_finetune,"DETECTION_TEST, 3729 rows",3729,QLoRA fine-tuned Gemma 4 E4B artifact; RQ2/RQ3 candidate material
+trained/gemma-4-e4b-balanced-macro-f1-best,detector_finetuned,huggingface_local_finetune,"DETECTION_TEST, 3729 rows",3729,QLoRA fine-tuned Gemma 4 E4B artifact; RQ2/RQ3 candidate material
+trained/gemma-4-e4b-best,detector_finetuned,huggingface_local_finetune,"DETECTION_TEST, 3729 rows",3729,QLoRA fine-tuned Gemma 4 E4B artifact; RQ2/RQ3 candidate material
+trained/gemma-4-e4b-weighted-macro-f1-best,detector_finetuned,huggingface_local_finetune,"DETECTION_TEST, 3729 rows",3729,QLoRA fine-tuned Gemma 4 E4B artifact; RQ2/RQ3 candidate material
+deepseek-v4.1-flash,detector_hosted,opencode_go,"DETECTION_TEST, 3729 rows",3729,larger-LLM/hosted comparison detector on the local-corpus candidates
+mimo-v2.6-flash,detector_hosted,opencode_go,"DETECTION_TEST, 3729 rows",3729,larger-LLM/hosted comparison detector on the local-corpus candidates
+muse-glimmer:30b,teacher_rationale,ollama,"Phase-2 judge rows, 563 tasks x 11 generators",6193,"rationale teacher; supervision for fine-tuning, not ground truth"
+ornith-1.5:35b,teacher_rationale,ollama,"Phase-2 judge rows, 563 tasks x 11 generators",6193,"rationale teacher; supervision for fine-tuning, not ground truth"
+qwen3.8:27b,teacher_rationale,ollama,"Phase-2 judge rows, 563 tasks x 11 generators",6193,"rationale teacher; supervision for fine-tuning, not ground truth"

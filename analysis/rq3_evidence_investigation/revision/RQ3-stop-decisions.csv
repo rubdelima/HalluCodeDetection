@@ -1,0 +1,4 @@
+protocol,rows,capped,single_cycle,last_decision_submit,last_decision_revise
+direct,6193,985,4205,5208,0
+agentic,6193,405,4525,5830,363
+hosted,1126,10,1012,1116,0

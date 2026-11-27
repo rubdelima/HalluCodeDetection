@@ -1,0 +1,567 @@
+{
+  "file": "sqj/refs.bib",
+  "checked_at": "2026-11-27T14:28:40Z",
+  "mode": "online",
+  "verdict": "PARTIAL-PASS",
+  "verdict_line": "PARTIAL-PASS: 26/36 verified, 0 errors, 6 warnings (0 checks skipped) \u2014 3 MISSING_DOI, 2 CANONICAL_INSTANCE, 1 AUTHOR_LIST_DIFFERS, 1 ENTRY_TYPE_MISMATCH, 1 VENUE_MISMATCH",
+  "skipped_checks": [
+    "title fallback, citation counts & co-citation (Semantic Scholar)"
+  ],
+  "entries": [
+    {
+      "key": "liu2023evalplus",
+      "type": "inproceedings",
+      "line": 1,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "Crossref",
+        "url": "https://doi.org/10.52202/075280-0943",
+        "doi": "10.52202/075280-0943"
+      },
+      "flags": []
+    },
+    {
+      "key": "tian2025codehalu",
+      "type": "article",
+      "line": 12,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "Crossref",
+        "url": "https://doi.org/10.1609/aaai.v39i24.34717",
+        "doi": "10.1609/aaai.v39i24.34717"
+      },
+      "flags": []
+    },
+    {
+      "key": "dou2026wrongcode",
+      "type": "article",
+      "line": 25,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "Crossref",
+        "url": "https://doi.org/10.1007/s11432-025-4632-8",
+        "doi": "10.1007/s11432-025-4632-8"
+      },
+      "flags": []
+    },
+    {
+      "key": "lee2025hallucination",
+      "type": "misc",
+      "line": 35,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "arXiv",
+        "url": "https://arxiv.org/abs/2504.20799",
+        "doi": null
+      },
+      "flags": [
+        {
+          "severity": "INFO",
+          "code": "CANONICAL_INSTANCE",
+          "message": "this title exists as multiple artifacts; citation counts unavailable to rank them: journal [arXiv.org, 2025; 24 citations]: https://doi.org/10.48550/arXiv.2504.20799. Verify you cite the instance the field cites."
+        }
+      ]
+    },
+    {
+      "key": "liu2024evalperf",
+      "type": "inproceedings",
+      "line": 47,
+      "status": "VERIFIED*",
+      "resolved": {
+        "source": "Semantic Scholar",
+        "url": "https://doi.org/10.48550/arXiv.2408.06450",
+        "doi": "10.48550/arXiv.2408.06450"
+      },
+      "flags": [
+        {
+          "severity": "INFO",
+          "code": "RESOLVED_VIA_SEARCH",
+          "message": "matched by title in Semantic Scholar: https://doi.org/10.48550/arXiv.2408.06450"
+        },
+        {
+          "severity": "WARN",
+          "code": "MISSING_DOI",
+          "message": "add doi = {10.48550/arXiv.2408.06450} so the entry is unambiguous"
+        },
+        {
+          "severity": "WARN",
+          "code": "VENUE_MISMATCH",
+          "message": ".bib venue 'First Conference on Language Modeling ({COLM})' vs Semantic Scholar 'arXiv.org' \u2014 may be an alias; see references/triage-guide.md"
+        },
+        {
+          "severity": "WARN",
+          "code": "ENTRY_TYPE_MISMATCH",
+          "message": "@inproceedings but venue class 'preprint' indicates @article/@misc/@unpublished; set the correct BibTeX type and pull author/journal/booktitle from the canonical record"
+        }
+      ]
+    },
+    {
+      "key": "kowalczuk2027codetrans",
+      "type": "article",
+      "line": 55,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "Crossref",
+        "url": "https://doi.org/10.1007/s10664-026-10968-3",
+        "doi": "10.1007/s10664-026-10968-3"
+      },
+      "flags": []
+    },
+    {
+      "key": "tong2024codejudge",
+      "type": "inproceedings",
+      "line": 68,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "Crossref",
+        "url": "https://doi.org/10.18653/v1/2024.emnlp-main.1118",
+        "doi": "10.18653/v1/2024.emnlp-main.1118"
+      },
+      "flags": []
+    },
+    {
+      "key": "jin2026reviewers",
+      "type": "article",
+      "line": 80,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "Crossref",
+        "url": "https://doi.org/10.1007/s10515-026-00638-5",
+        "doi": "10.1007/s10515-026-00638-5"
+      },
+      "flags": []
+    },
+    {
+      "key": "zhan2026judge",
+      "type": "inproceedings",
+      "line": 90,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "DataCite",
+        "url": "https://doi.org/10.4230/LIPIcs.ESEM.2026.21",
+        "doi": "10.4230/LIPIcs.ESEM.2026.21"
+      },
+      "flags": []
+    },
+    {
+      "key": "andriushchenko2026efficient",
+      "type": "inproceedings",
+      "line": 103,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "Crossref",
+        "url": "https://doi.org/10.18653/v1/2026.findings-acl.2143",
+        "doi": "10.18653/v1/2026.findings-acl.2143"
+      },
+      "flags": []
+    },
+    {
+      "key": "hsieh2023distilling",
+      "type": "inproceedings",
+      "line": 117,
+      "status": "VERIFIED*",
+      "resolved": {
+        "source": "Crossref",
+        "url": "https://doi.org/10.18653/v1/2023.findings-acl.507",
+        "doi": "10.18653/v1/2023.findings-acl.507"
+      },
+      "flags": [
+        {
+          "severity": "WARN",
+          "code": "CANONICAL_INSTANCE",
+          "message": "this title also exists as a more-cited artifact the field may prefer \u2014 cited instance has ~335 citations, alternative(s): conference [Annual Meeting of the Association for Computational Linguistics, 2023; 1306 citations]: https://doi.org/10.48550/arXiv.2305.02301. Confirm you are citing the instance your readers cite (see references/triage-guide.md#canonical_instance)."
+        }
+      ]
+    },
+    {
+      "key": "dolcetti2026feedback",
+      "type": "article",
+      "line": 131,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "Crossref",
+        "url": "https://doi.org/10.1007/s44163-026-01009-5",
+        "doi": "10.1007/s44163-026-01009-5"
+      },
+      "flags": []
+    },
+    {
+      "key": "chen2024selfdebug",
+      "type": "inproceedings",
+      "line": 141,
+      "status": "VERIFIED*",
+      "resolved": {
+        "source": "Semantic Scholar",
+        "url": "https://doi.org/10.48550/arXiv.2304.05128",
+        "doi": "10.48550/arXiv.2304.05128"
+      },
+      "flags": [
+        {
+          "severity": "INFO",
+          "code": "RESOLVED_VIA_SEARCH",
+          "message": "matched by title in Semantic Scholar: https://doi.org/10.48550/arXiv.2304.05128"
+        },
+        {
+          "severity": "WARN",
+          "code": "MISSING_DOI",
+          "message": "add doi = {10.48550/arXiv.2304.05128} so the entry is unambiguous"
+        }
+      ]
+    },
+    {
+      "key": "patcas2026codequality",
+      "type": "article",
+      "line": 149,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "Crossref",
+        "url": "https://doi.org/10.1007/s10664-026-10858-8",
+        "doi": "10.1007/s10664-026-10858-8"
+      },
+      "flags": []
+    },
+    {
+      "key": "huang2024effibench",
+      "type": "inproceedings",
+      "line": 161,
+      "status": "VERIFIED*",
+      "resolved": {
+        "source": "Crossref",
+        "url": "https://doi.org/10.52202/079017-0367",
+        "doi": "10.52202/079017-0367"
+      },
+      "flags": [
+        {
+          "severity": "WARN",
+          "code": "CANONICAL_INSTANCE",
+          "message": "this title also exists as a more-cited artifact the field may prefer \u2014 cited instance has ~17 citations, alternative(s): journal [Neural Information Processing Systems, 2024; 161 citations]: https://doi.org/10.48550/arXiv.2402.02037. Confirm you are citing the instance your readers cite (see references/triage-guide.md#canonical_instance)."
+        }
+      ]
+    },
+    {
+      "key": "rastogi2025devstral",
+      "type": "misc",
+      "line": 172,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "arXiv",
+        "url": "https://arxiv.org/abs/2509.25193",
+        "doi": null
+      },
+      "flags": []
+    },
+    {
+      "key": "mistralai2025devstral2",
+      "type": "misc",
+      "line": 183,
+      "status": "UNVERIFIED",
+      "resolved": null,
+      "flags": [
+        {
+          "severity": "INFO",
+          "code": "UNVERIFIABLE_TYPE",
+          "message": "@misc without DOI/arXiv ID (website/software?) \u2014 check the URL by hand"
+        }
+      ]
+    },
+    {
+      "key": "zai2026glm47flash",
+      "type": "misc",
+      "line": 193,
+      "status": "UNVERIFIED",
+      "resolved": null,
+      "flags": [
+        {
+          "severity": "INFO",
+          "code": "UNVERIFIABLE_TYPE",
+          "message": "@misc without DOI/arXiv ID (website/software?) \u2014 check the URL by hand"
+        }
+      ]
+    },
+    {
+      "key": "gemmateam2025gemma3",
+      "type": "misc",
+      "line": 202,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "arXiv",
+        "url": "https://arxiv.org/abs/2503.19786",
+        "doi": null
+      },
+      "flags": [
+        {
+          "severity": "INFO",
+          "code": "CANONICAL_INSTANCE",
+          "message": "this title exists as multiple artifacts; citation counts unavailable to rank them: journal [arXiv.org, 2025; 2329 citations]: https://doi.org/10.48550/arXiv.2503.19786; journal [arXiv.org, 2025; 122 citations]: https://doi.org/10.48550/arXiv.2507.15493. Verify you cite the instance the field cites."
+        }
+      ]
+    },
+    {
+      "key": "gemmateam2026gemma4",
+      "type": "misc",
+      "line": 213,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "arXiv",
+        "url": "https://arxiv.org/abs/2607.02770",
+        "doi": null
+      },
+      "flags": []
+    },
+    {
+      "key": "openai2025gptoss",
+      "type": "misc",
+      "line": 224,
+      "status": "VERIFIED*",
+      "resolved": {
+        "source": "arXiv",
+        "url": "https://arxiv.org/abs/2508.10925",
+        "doi": null
+      },
+      "flags": [
+        {
+          "severity": "WARN",
+          "code": "AUTHOR_LIST_DIFFERS",
+          "message": ".bib lists 126 authors, arXiv lists 127"
+        }
+      ]
+    },
+    {
+      "key": "meta2026museglimmer",
+      "type": "misc",
+      "line": 235,
+      "status": "UNVERIFIED",
+      "resolved": null,
+      "flags": [
+        {
+          "severity": "INFO",
+          "code": "UNVERIFIABLE_TYPE",
+          "message": "@misc without DOI/arXiv ID (website/software?) \u2014 check the URL by hand"
+        }
+      ]
+    },
+    {
+      "key": "ornithteam2026ornith15",
+      "type": "misc",
+      "line": 245,
+      "status": "UNVERIFIED",
+      "resolved": null,
+      "flags": [
+        {
+          "severity": "INFO",
+          "code": "UNVERIFIABLE_TYPE",
+          "message": "@misc without DOI/arXiv ID (website/software?) \u2014 check the URL by hand"
+        }
+      ]
+    },
+    {
+      "key": "hui2024qwen25coder",
+      "type": "misc",
+      "line": 254,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "arXiv",
+        "url": "https://arxiv.org/abs/2409.12186",
+        "doi": null
+      },
+      "flags": []
+    },
+    {
+      "key": "qwenteam2026qwen38",
+      "type": "misc",
+      "line": 265,
+      "status": "UNVERIFIED",
+      "resolved": null,
+      "flags": [
+        {
+          "severity": "INFO",
+          "code": "UNVERIFIABLE_TYPE",
+          "message": "@misc without DOI/arXiv ID (website/software?) \u2014 check the URL by hand"
+        }
+      ]
+    },
+    {
+      "key": "qwenteam2025qwen3coder30b",
+      "type": "misc",
+      "line": 274,
+      "status": "UNVERIFIED",
+      "resolved": null,
+      "flags": [
+        {
+          "severity": "INFO",
+          "code": "UNVERIFIABLE_TYPE",
+          "message": "@misc without DOI/arXiv ID (website/software?) \u2014 check the URL by hand"
+        }
+      ]
+    },
+    {
+      "key": "deepseekai2026deepseekv41flash",
+      "type": "misc",
+      "line": 285,
+      "status": "UNVERIFIED",
+      "resolved": null,
+      "flags": [
+        {
+          "severity": "INFO",
+          "code": "UNVERIFIABLE_TYPE",
+          "message": "@misc without DOI/arXiv ID (website/software?) \u2014 check the URL by hand"
+        }
+      ]
+    },
+    {
+      "key": "xiaomimimo2026mimov26flash",
+      "type": "misc",
+      "line": 294,
+      "status": "UNVERIFIED",
+      "resolved": null,
+      "flags": [
+        {
+          "severity": "INFO",
+          "code": "UNVERIFIABLE_TYPE",
+          "message": "@misc without DOI/arXiv ID (website/software?) \u2014 check the URL by hand"
+        }
+      ]
+    },
+    {
+      "key": "hu2022lora",
+      "type": "inproceedings",
+      "line": 303,
+      "status": "VERIFIED*",
+      "resolved": {
+        "source": "Semantic Scholar",
+        "url": "https://doi.org/10.48550/arXiv.2106.09685",
+        "doi": "10.48550/arXiv.2106.09685"
+      },
+      "flags": [
+        {
+          "severity": "INFO",
+          "code": "RESOLVED_VIA_SEARCH",
+          "message": "matched by title in Semantic Scholar: https://doi.org/10.48550/arXiv.2106.09685"
+        },
+        {
+          "severity": "WARN",
+          "code": "MISSING_DOI",
+          "message": "add doi = {10.48550/arXiv.2106.09685} so the entry is unambiguous"
+        }
+      ]
+    },
+    {
+      "key": "dettmers2023qlora",
+      "type": "inproceedings",
+      "line": 311,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "Crossref",
+        "url": "https://doi.org/10.52202/075280-0441",
+        "doi": "10.52202/075280-0441"
+      },
+      "flags": []
+    },
+    {
+      "key": "akiba2019optuna",
+      "type": "inproceedings",
+      "line": 324,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "Crossref",
+        "url": "https://doi.org/10.1145/3292500.3330701",
+        "doi": "10.1145/3292500.3330701"
+      },
+      "flags": []
+    },
+    {
+      "key": "chen2021humaneval",
+      "type": "misc",
+      "line": 334,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "arXiv",
+        "url": "https://arxiv.org/abs/2107.03374",
+        "doi": null
+      },
+      "flags": [
+        {
+          "severity": "INFO",
+          "code": "CANONICAL_INSTANCE",
+          "message": "this title exists as multiple artifacts; citation counts unavailable to rank them: journal [arXiv.org, 2021; 13054 citations]: https://doi.org/10.48550/arXiv.2107.03374. Verify you cite the instance the field cites."
+        }
+      ]
+    },
+    {
+      "key": "austin2021mbpp",
+      "type": "misc",
+      "line": 345,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "arXiv",
+        "url": "https://arxiv.org/abs/2108.07732",
+        "doi": null
+      },
+      "flags": [
+        {
+          "severity": "INFO",
+          "code": "CANONICAL_INSTANCE",
+          "message": "this title exists as multiple artifacts; citation counts unavailable to rank them: journal [arXiv.org, 2021; 5202 citations]: https://doi.org/10.48550/arXiv.2108.07732; journal [Algorithms, 2024; 26 citations]: https://doi.org/10.3390/a17070287; conference [International Conference on Computer Aided Verification, 2024; 25 citations]: https://doi.org/10.48550/arXiv.2403.03997. Verify you cite the instance the field cites."
+        }
+      ]
+    },
+    {
+      "key": "pythoncompile",
+      "type": "misc",
+      "line": 356,
+      "status": "UNVERIFIED",
+      "resolved": null,
+      "flags": [
+        {
+          "severity": "INFO",
+          "code": "UNVERIFIABLE_TYPE",
+          "message": "@misc without DOI/arXiv ID (website/software?) \u2014 check the URL by hand"
+        }
+      ]
+    },
+    {
+      "key": "microsoftpyright",
+      "type": "misc",
+      "line": 365,
+      "status": "UNVERIFIED",
+      "resolved": null,
+      "flags": [
+        {
+          "severity": "INFO",
+          "code": "UNVERIFIABLE_TYPE",
+          "message": "@misc without DOI/arXiv ID (website/software?) \u2014 check the URL by hand"
+        }
+      ]
+    },
+    {
+      "key": "giagnorio2026quantization",
+      "type": "inproceedings",
+      "line": 374,
+      "status": "VERIFIED",
+      "resolved": {
+        "source": "Crossref",
+        "url": "https://doi.org/10.1145/3794763.3794810",
+        "doi": "10.1145/3794763.3794810"
+      },
+      "flags": []
+    }
+  ],
+  "summary": {
+    "total": 36,
+    "verified": 26,
+    "errors": 0,
+    "warnings_only": 6,
+    "warnings_by_flag": {
+      "MISSING_DOI": 3,
+      "CANONICAL_INSTANCE": 2,
+      "AUTHOR_LIST_DIFFERS": 1,
+      "ENTRY_TYPE_MISMATCH": 1,
+      "VENUE_MISMATCH": 1
+    },
+    "unresolved": 0,
+    "retracted": 0,
+    "canonical_instance": 6,
+    "low_relevance": 0,
+    "checks_skipped": 0
+  }
+}

@@ -1,0 +1,8 @@
+case_id	C01
+candidate_key	HumanEval/112:5bc783b774db7e6fed8e2dc861872e8acd59ed90:ornith-1.5:35b
+dataset_base_pointer	data/results/evalplus/dataset_base.json#L6111
+reference_labels	syntax
+base_passed=False, plus_passed=False, tc_ok=0, tc_fail=1006, exception_type=SyntaxError, failure_stage=syntax
+normalization	extract(prose_entry_point) -> entry point defined; no wrapper
+fenced_raw	False
+evidence[syntax][0]	SyntaxError: 'return' outside function (line 1)

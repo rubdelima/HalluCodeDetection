@@ -1,0 +1,26 @@
+{
+  "key": "lee2025hallucination",
+  "doi": "10.48550/arXiv.2504.20799",
+  "artifacts": [
+    {
+      "requested_url": "https://arxiv.org/pdf/2504.20799",
+      "retrieved_utc": "2026-11-27T13:34:45.663173+00:00",
+      "final_url": "https://arxiv.org/pdf/2504.20799",
+      "status": 200,
+      "content_type": "application/pdf",
+      "file": "paper.pdf",
+      "bytes": 603572,
+      "sha256": "4078915ff27d3e5d3d78689369634fb954d07b04fb2ea2235cb545b31750787e"
+    },
+    {
+      "requested_url": "https://arxiv.org/abs/2504.20799",
+      "retrieved_utc": "2026-11-27T13:34:46.211131+00:00",
+      "final_url": "https://arxiv.org/abs/2504.20799",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "file": "landing.html",
+      "bytes": 41662,
+      "sha256": "a70655b1b9dc63032156fa0e7e9c7b2132a5ae6a7c2c191b7277d839693b6874"
+    }
+  ]
+}

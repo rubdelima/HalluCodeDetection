@@ -1,0 +1,54 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{class} \PYG{n+nc}{Solution}\PYG{p}{:}
+    \PYG{k}{def} \PYG{n+nf}{openLock}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{deadends}\PYG{p}{:} \PYG{n}{List}\PYG{p}{[}\PYG{n+nb}{str}\PYG{p}{],} \PYG{n}{target}\PYG{p}{:} \PYG{n+nb}{str}\PYG{p}{)} \PYG{o}{\PYGZhy{}\PYGZgt{}} \PYG{n+nb}{int}\PYG{p}{:}
+        \PYG{c+c1}{\PYGZsh{} Function to generate all possible next states for a given state}
+        \PYG{k}{def} \PYG{n+nf}{next}\PYG{p}{(}\PYG{n}{s}\PYG{p}{):}
+            \PYG{n}{res} \PYG{o}{=} \PYG{p}{[]}
+            \PYG{n}{s} \PYG{o}{=} \PYG{n+nb}{list}\PYG{p}{(}\PYG{n}{s}\PYG{p}{)}
+            \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{l+m+mi}{4}\PYG{p}{):}
+                \PYG{n}{c} \PYG{o}{=} \PYG{n}{s}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]}
+                \PYG{c+c1}{\PYGZsh{} Decrement the wheel value}
+                \PYG{n}{s}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]} \PYG{o}{=} \PYG{l+s+s1}{\PYGZsq{}9\PYGZsq{}} \PYG{k}{if} \PYG{n}{c} \PYG{o}{==} \PYG{l+s+s1}{\PYGZsq{}0\PYGZsq{}} \PYG{k}{else} \PYG{n+nb}{str}\PYG{p}{(}\PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{c}\PYG{p}{)} \PYG{o}{\PYGZhy{}} \PYG{l+m+mi}{1}\PYG{p}{)}
+                \PYG{n}{res}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{l+s+s1}{\PYGZsq{}\PYGZsq{}}\PYG{o}{.}\PYG{n}{join}\PYG{p}{(}\PYG{n}{s}\PYG{p}{))}
+                \PYG{c+c1}{\PYGZsh{} Increment the wheel value}
+                \PYG{n}{s}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]} \PYG{o}{=} \PYG{l+s+s1}{\PYGZsq{}0\PYGZsq{}} \PYG{k}{if} \PYG{n}{c} \PYG{o}{==} \PYG{l+s+s1}{\PYGZsq{}9\PYGZsq{}} \PYG{k}{else} \PYG{n+nb}{str}\PYG{p}{(}\PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{c}\PYG{p}{)} \PYG{o}{+} \PYG{l+m+mi}{1}\PYG{p}{)}
+                \PYG{n}{res}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{l+s+s1}{\PYGZsq{}\PYGZsq{}}\PYG{o}{.}\PYG{n}{join}\PYG{p}{(}\PYG{n}{s}\PYG{p}{))}
+                \PYG{c+c1}{\PYGZsh{} Restore original wheel value}
+                \PYG{n}{s}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]} \PYG{o}{=} \PYG{n}{c}
+            \PYG{k}{return} \PYG{n}{res}
+
+        \PYG{c+c1}{\PYGZsh{} Function to expand the search frontier in one direction}
+        \PYG{k}{def} \PYG{n+nf}{extend}\PYG{p}{(}\PYG{n}{m1}\PYG{p}{,} \PYG{n}{m2}\PYG{p}{,} \PYG{n}{q}\PYG{p}{):}
+            \PYG{k}{for} \PYG{n}{\PYGZus{}} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{q}\PYG{p}{)):}
+                \PYG{n}{p} \PYG{o}{=} \PYG{n}{q}\PYG{o}{.}\PYG{n}{popleft}\PYG{p}{()}  \PYG{c+c1}{\PYGZsh{} Efficient pop from deque}
+                \PYG{n}{step} \PYG{o}{=} \PYG{n}{m1}\PYG{p}{[}\PYG{n}{p}\PYG{p}{]}
+                \PYG{k}{for} \PYG{n}{t} \PYG{o+ow}{in} \PYG{n+nb}{next}\PYG{p}{(}\PYG{n}{p}\PYG{p}{):}
+                    \PYG{k}{if} \PYG{n}{t} \PYG{o+ow}{in} \PYG{n}{s} \PYG{o+ow}{or} \PYG{n}{t} \PYG{o+ow}{in} \PYG{n}{m1}\PYG{p}{:}
+                        \PYG{k}{continue}
+                    \PYG{c+c1}{\PYGZsh{} Check if paths meet; if so, return the combined steps}
+                    \PYG{k}{if} \PYG{n}{t} \PYG{o+ow}{in} \PYG{n}{m2}\PYG{p}{:}
+                        \PYG{k}{return} \PYG{n}{step} \PYG{o}{+} \PYG{l+m+mi}{1} \PYG{o}{+} \PYG{n}{m2}\PYG{p}{[}\PYG{n}{t}\PYG{p}{]}  \PYG{c+c1}{\PYGZsh{} Early termination when paths intersect}
+                    \PYG{c+c1}{\PYGZsh{} Record steps to reach new state and add to the queue}
+                    \PYG{n}{m1}\PYG{p}{[}\PYG{n}{t}\PYG{p}{]} \PYG{o}{=} \PYG{n}{step} \PYG{o}{+} \PYG{l+m+mi}{1}
+                    \PYG{n}{q}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{t}\PYG{p}{)}
+            \PYG{k}{return} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}
+
+        \PYG{c+c1}{\PYGZsh{} Main function to perform bidirectional BFS}
+        \PYG{k}{def} \PYG{n+nf}{bfs}\PYG{p}{():}
+            \PYG{c+c1}{\PYGZsh{} Initial setups for BFS: maps and queues for both directions}
+            \PYG{n}{m1}\PYG{p}{,} \PYG{n}{m2} \PYG{o}{=} \PYG{p}{\PYGZob{}}\PYG{l+s+s2}{\PYGZdq{}0000\PYGZdq{}}\PYG{p}{:} \PYG{l+m+mi}{0}\PYG{p}{\PYGZcb{},} \PYG{p}{\PYGZob{}}\PYG{n}{target}\PYG{p}{:} \PYG{l+m+mi}{0}\PYG{p}{\PYGZcb{}}
+            \PYG{n}{q1}\PYG{p}{,} \PYG{n}{q2} \PYG{o}{=} \PYG{n}{deque}\PYG{p}{([}\PYG{l+s+s1}{\PYGZsq{}0000\PYGZsq{}}\PYG{p}{]),} \PYG{n}{deque}\PYG{p}{([}\PYG{n}{target}\PYG{p}{])}
+            \PYG{k}{while} \PYG{n}{q1} \PYG{o+ow}{and} \PYG{n}{q2}\PYG{p}{:}
+                \PYG{c+c1}{\PYGZsh{} Alternate between expanding the front from start and target}
+                \PYG{n}{t} \PYG{o}{=} \PYG{n}{extend}\PYG{p}{(}\PYG{n}{m1}\PYG{p}{,} \PYG{n}{m2}\PYG{p}{,} \PYG{n}{q1}\PYG{p}{)} \PYG{k}{if} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{q1}\PYG{p}{)} \PYG{o}{\PYGZlt{}=} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{q2}\PYG{p}{)} \PYG{k}{else} \PYG{n}{extend}\PYG{p}{(}\PYG{n}{m2}\PYG{p}{,} \PYG{n}{m1}\PYG{p}{,} \PYG{n}{q2}\PYG{p}{)}
+                \PYG{k}{if} \PYG{n}{t} \PYG{o}{!=} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{:}
+                    \PYG{k}{return} \PYG{n}{t}  \PYG{c+c1}{\PYGZsh{} Return the total steps if a meeting point is found}
+            \PYG{k}{return} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}
+
+        \PYG{k}{if} \PYG{n}{target} \PYG{o}{==} \PYG{l+s+s1}{\PYGZsq{}0000\PYGZsq{}}\PYG{p}{:}
+            \PYG{k}{return} \PYG{l+m+mi}{0}
+        \PYG{n}{s} \PYG{o}{=} \PYG{n+nb}{set}\PYG{p}{(}\PYG{n}{deadends}\PYG{p}{)}
+        \PYG{k}{if} \PYG{l+s+s1}{\PYGZsq{}0000\PYGZsq{}} \PYG{o+ow}{in} \PYG{n}{s}\PYG{p}{:}
+            \PYG{k}{return} \PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}
+        \PYG{k}{return} \PYG{n}{bfs}\PYG{p}{()}  \PYG{c+c1}{\PYGZsh{} Start the bidirectional BFS process}
+\end{Verbatim}

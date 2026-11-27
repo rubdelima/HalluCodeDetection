@@ -1,0 +1,109 @@
+\section{Design} \label{sec:design}
+The \emph{goal} of this study is to conduct a differentiated replication of the work by Wei \etal \cite{wei2023towards} to investigate the impact of AQLM on the performance of LLMs when applied to the code generation task. Also, we aim at studying the impact of different types of calibration datasets on the quantization process, an aspect not covered in the original study \cite{wei2023towards}.
+As previously explained, AQLM allows the exploration of extreme quantization levels, down to 2 bits, which may unlock new possibilities in the deployment of LLM-based code generators on constrained hardware environments.
+The \emph{context} of the study consists of two state-of-the-art code LLMs, \ie CodeLlama \cite{roziere2023code} and DeepSeek-Coder \cite{deepseekcoder}, and two multilingual code generation benchmarks, \ie MultiPL-E \cite{cassano:tse2023} and McEval \cite{chai2024mceval}.
+
+We aim at addressing the following research questions (RQs):
+
+
+\textbf{RQ$_1$:} \emph{How does low-bit quantization affect the model's code generation ability?} In RQ$_1$, we aim to investigate the effect of low-bit quantization on the model's ability to generate code starting from a textual description. As compared to the work by \cite{wei2023towards}, which mostly focuses on 8-bit quantization, we experiment with 8, 4, 3, and 2-bit quantization. The goal is to carefully study the trade-off between loss in code generation accuracy and savings in terms of memory footprint. The RQ$_1$'s findings will provide insights into the extent to which LLM-based code generators can be compressed without significantly compromising their performance. \\
+	
+\textbf{RQ$_2$:} \emph{What impact does the calibration dataset have on model performance?} In RQ$_2$, we analyze the impact of the calibration dataset on model performance. The calibration dataset is used by the quantization technique to learn how to best approximate the original model's weights. We experiment with various types of calibration datasets, including code-specific ones, which may be more suitable in the context of code generation and help in minimizing the loss in performance. Such an analysis is particularly important for the quantization of models targeting software engineering tasks and has not been conducted in the work of Wei \etal \cite{wei2023towards} where the authors focus solely on examining the extent to which the size of the calibration dataset, built on CodeSearchNet \cite{husain:arxiv2019}, affects quantization performance.\\
+	
+	
+\textbf{RQ$_3$:} \emph{How does extreme quantization affect model accuracy across different model sizes?}  
+	In RQ$_1$ and RQ$_2$ we fix the size of the experimented models to 7B for both CodeLlama and DeepSeek Coder while experimenting with four quantization levels (8, 4, 3, and 2 bits). 
+	In this research question, we are interested in determining the extent to which the findings of the previous RQs remain valid when quantizing LLMs featuring tens of billions of parameters. More specifically, in RQ$_3$ we consider models having different sizes (\ie 1B, 7B, 13B, 33B, and 34B) while fixing the quantization level to 2 bits.  
+
+\subsection{Code-Specific LLMs Used in the Study}
+We focus on two state-of-the-art code LLMs, namely CodeLlama and DeepSeek-Coder. Both these LLMs have shown their effectiveness when applied to code generation tasks \cite{li2023structured,coignion2024performance,ren2024reflectioncoder}.
+
+\subsubsection{CodeLlama \cite{roziere2023code}}
+CodeLlama is a family of open-source LLMs tailored for coding applications, built on the general-purpose Llama 2 \cite{touvron2023llama} LLM. CodeLlama features Llama 2 models further trained on a corpus of 500 billion tokens, including code and natural language. Multiple versions of these models are publicly accessible and are available in various sizes, with parameters ranging from 7B to 70B. Additionally, CodeLlama is available in three specialized formats: A general-purpose version for coding, an Instruct version optimized for instruction tuning, and a Python-specialized variant. CodeLlama has been selected as a representative model of code-related LLMs given its former successful applications in the automation of various code-related tasks  \cite{weyssow2023exploring, huang2024template, sun2024source}. In our study, we exploit the general-purpose CodeLlama versions featuring 7B, 13B, and 34B parameters. While we attempted to experiment with the 70B version, the computational cost would have been too high for our infrastructure. However, given the results obtained with the 34B version, we believe that similar trends would be observed with the 70B version as well.
+
+\subsubsection{DeepSeek-Coder \cite{deepseekcoder}}
+DeepSeek-Coder features open-source LLMs ranging in size from 1B to 33B parameters. Each model is available in two operational modes: Instruct (optimized for instruction tuning) and Base. These models have undergone extensive pre-training on 2 trillion tokens (including code-related documents) and have shown superior performance compared to many state-of-the-art LLMs for automating software engineering tasks. Notably, DeepSeek-Coder has outperformed much larger models like GPT-3.5 \cite{brown2020language}. Additionally, the mid-sized version of DeepSeek-Coder, with 6.7B parameters, has proven competitive with the 33B version of CodeLlama.
+In our study, we use the Base version of DeepSeek-Coder in its sizes 1B, 7B, 13B, and 33B parameters. 
+
+\subsection{Quantization Technique}
+\label{sub:technique}
+
+As previously explained, we rely on the state-of-the-art method for quantization proposed by Egiazarian \etal \cite{egiazarian2024extreme}, namely AQLM. To clarify the specifics of our study, let us briefly review the fundamental workings of AQLM. Given a codebook consisting of $2^{B}$ candidate vectors and \textit{M} being the number of available codebooks, AQLM encodes groups of \textit{g} consecutive weights from each model layer by expressing them as the sum of vectors selected from \textit{M} distinct codebooks. 
+
+A model can be quantized at different levels of precision, measured in bits per parameter, based on the values assigned to \textit{g} (number of weights to quantize together), \textit{M} (number of codebooks), and \textit{B} (number of bits per codebook). The choice of these values may have an impact on quantization time, inference latency, and on the final memory footprint and accuracy of the quantized model. In this work we focus on memory footprint and accuracy. Inference latency is a different optimization objective, which we leave as future work.
+The specific configurations we use for each experimented quantization level are reported in \tabref{tab:quantization_values}. A few clarifications are needed about these configurations. First, the values for the \textit{g}, \textit{M}, and \textit{B} parameters are derived from the targeted quantization level. For example, setting \textit{g} = 8, \textit{M} = 4, \textit{B} = 15 results in $\sim$8 bits per model's parameters, while lowering \textit{M} = 2 halves the precision to 4 bits. Second, given a parameters' configuration, the obtained precision slightly varies among the models. For example, CodeLlama 7B quantized using \textit{g}=8, \textit{M}=1, and \textit{B}=15, results in an average of  2.02 bits per parameter, compared to 1.92 bits per parameter for the 33B version. Finally, for the smallest model (\ie DeepSeek-Coder 1B), which is only used in the context of RQ$_3$ with the extreme 2-bit quantization, we had to lower \textit{B} to 14 (rather than 15) to obtain a quantization level close to 2 bits (\ie 2.05 bits per parameter).  
+
+\begin{table}[htpb]
+	\caption{AQLM configuration used for quantization\vspace{-0.3cm}}
+	\label{tab:quantization_values}
+	\centering
+	\relsize{-1}
+	\begin{tabular}{c|r}
+		\hline
+		\multicolumn{1}{c|}{\textbf{Precision}} & \multicolumn{1}{c}{\textbf{Values}} \\ \hline
+		8 bit                          & \textit{g} = 8, \textit{M} = 4, \textit{B} = 15       \\
+		4 bit                          & \textit{g} = 8, \textit{M} = 2, \textit{B} = 15       \\
+		3 bit                          & \textit{g} = 8, \textit{M} = 2, \textit{B} = 12       \\
+		2 bit                          & \textit{g} = 8, \textit{M} = 1, \textit{B} = 15       \\ \hline
+	\end{tabular}
+	\vspace{-0.3cm}
+\end{table}
+
+
+Besides the specific AQLM parameters' configuration, we had to create the calibration dataset used by the technique to minimize the quantization error (see \secref{sec:bac-aqlm}).
+
+This dataset is usually composed of textual documents either sourced from the training set of the model being quantized or mined from publicly available sources \cite{williams2024impact}. Since the authors of CodeLlama and DeepSeek-Coder have not made their training datasets publicly available, we extracted calibration samples from RedPajama \cite{redpajama}, one of the largest open-source datasets. RedPajama features 1.2 trillion tokens collected from diverse sources, including Common Crawl \cite{commoncrawl}, C4 \cite{raffel2019exploring}, GitHub \cite{github}, Arxiv, Wikipedia, and StackExchange. Most of these sources are very likely to be part of the tuning datasets used for the experimented models.
+
+We create three different calibration datasets since they will be the focus of RQ$_2$. For each of them, we selected 1,024 samples from RedPajama, each having a sequence length of 4,096 tokens, mimicking what was done by Egiazarian \etal \cite{egiazarian2024extreme} when presenting AQLM. This means that from each of the 1,024 documents selected from RedPajama (\eg a Wikipedia article), we only extract 4,096 consecutive tokens. The three variations of the calibration dataset differ in the ``nature'' of the documents they feature:
+
+
+\textbf{Random dataset:} We randomly sampled the 1,024 samples from all the documents in the RedPajama dataset. Such a dataset simulates the choice of a ``general purpose'' calibration dataset, which may or may not be optimal in the context of code generation. \tabref{tab:random_datasets} shows the distribution of the selected samples for both families of models. Note that we had to build different calibration datasets for the two families of LLMs since they exploit different tokenizers. Thus, a document may feature $n$ tokens for CodeLlama and $m$ for DeepSeek-Coder, with $n \neq m$.
+	
+\textbf{Mixed dataset:} This dataset features 50\% of samples coming from GitHub code file instances, with an equal distribution of Python and Java code (since those are the two languages we experiment with), and the remaining 50\% of samples coming from Stack Overflow discussions having a question score greater than 10 and at least one reference to the terms ``Python" or ``Java". In both cases, the samples are again extracted from the RedPajama dataset, \eg we randomly select 512 GitHub files (256 Java and 256 Python) from RedPajama.
+	
+\textbf{Code dataset:} The whole 1,024 instances come from the GitHub subset of RedPajama, with 512 being Java files and 512 Python files. 
+	
+
+
+\begin{table}[h]
+    \centering
+    \caption{Distribution of the Random dataset for the two LLMs\vspace{-0.3cm}}
+    \label{tab:random_datasets}
+	\relsize{-1}
+    \begin{tabular}{l|r|r}
+        \hline
+        \textbf{Source} & \textbf{CodeLlama} & \textbf{DeepSeek-Coder} \\ \hline
+        Common Crawl    & 834                & 835                    \\
+        C4              & 76                 & 70                     \\
+        Github          & 62                 & 61                     \\
+        Arxiv           & 28                 & 30                     \\
+        Wikipedia       & 20                 & 24                     \\
+        StackExchange   & 4                  & 4                      \\ \hline
+    \end{tabular}
+    \vspace{-0.2cm}
+\end{table}
+
+\noindent We use the Random dataset to address RQ$_1$, while all three datasets are used to answer RQ$_2$. In RQ$_3$, we will exploit the dataset providing the best results as output of RQ$_2$.
+
+
+\subsection{Evaluation Dataset}
+Similarly to previous studies \cite{humaneval,wei2023towards,cassano2023knowledge}, we evaluate the model's code generation ability by providing a specification as input and expecting a valid implementation as output. More specifically, the code generation task considers a function's signature and documentation (\ie natural language description) as a specification and its body as the expected implementation.
+
+We rely on two multilingual benchmarks: MultiPL-E \cite{cassano:tse2023} and McEval \cite{chai2024mceval}. The first includes two popular code generation datasets, \ie HumanEval \cite{humaneval} and MBPP \cite{mbpp}. Among these two datasets, we only used HumanEval, which was found to be more challenging than MBPP \cite{cassano:tse2023}. HumanEval originally included 164 hand-written Python prompts along with canonical solutions and unit test cases for evaluating model generations. The MultiPL-E benchmark retains 161 of these Python tasks, 158 of which have also been translated into Java. Note that three tasks were not translated because they used a Pythonic syntax not directly mappable into Java constructs. McEval is a collection of human-annotated coding tasks spanning different programming languages. Each problem has a signature, a docstring with an exhaustive description of the program requirements, a list of test cases, and a label indicating the level of difficulty (easy, middle, or hard) of the code to implement. We extracted the Python and Java problems from this benchmark, which amounted to 50 and 53 samples, respectively. We removed 8 problems from the Python samples that overlap with the HumanEval dataset, thus reducing the total number of Python samples to 42. The final Python (Java) problems feature 23 (30) easy tasks, 10 (13) middle-level samples, and 9 (10) hard problems. Our decision of focusing on Python and Java is due to their popularity and to the fact that they are considered high-resource languages, namely languages for which LLMs can exploit massive training material, thus usually exhibiting good code generation performances. This cannot really be said for low-resource languages (\eg R, Racket), which would have introduced an additional challenge for the LLMs besides the extreme quantization we experiment with.
+
+\subsection{Study Procedure and Data Analysis}
+\label{sub:analysis}
+To answer RQ$_1$ we start by quantizing CodeLlama 7B and DeepSeek-Coder 7B via AQLM \cite{egiazarian2024extreme} by leveraging the ``Random'' calibration dataset. The quantization is performed at 8, 4, 3, and 2 bits following the configurations in \tabref{tab:quantization_values}. Note that we experiment with only the 7B versions to contain the computational cost of the study while still being able to observe the impact of quantization on reasonably sized models.
+The resulting models and the baseline (\ie the non-quantized model) are then tested against the Java and Python samples from the two benchmarks to see how quantization affects model performance. In particular, given a code generation task, the candidate code (\ie the one generated by an LLM) is validated against task-specific unit tests and labeled as ``pass" if it satisfies all assertions or ``fail" otherwise.
+As done by Wei \etal \cite{wei2023towards}, as a performance metric, we use \textit{pass@1}, which assesses the ability of the model to predict a correct solution with a single attempt \cite{humaneval} (\ie the model is only allowed to output a single candidate solution). To account for the nondeterminism of the LLM, we invoke the model 20 times per code generation problem using a temperature of 0.2 and a maximum output length of 1,024 tokens for MultiPL-E problems and 1,500 tokens for the McEval benchmark, ensuring an output window capable of handling the more demanding requirements of McEval.
+As anticipated, at each of the 20 invocations, the model is only allowed to generate a single candidate solution. Finally, we compute the \textit{pass@1} score for each code generation task, \ie the percentage of cases (out of 20) in which the LLM produced a correct solution with the given single attempt. Finally, we report the average score across all code generation tasks. 
+
+We compare the base model's \textit{pass@1} score on the Java and Python benchmarks to that of its quantized version. We complement this metric with statistical tests that consider the distribution of correct and incorrect predictions for each code generation task. In particular, we employ McNemar's test~\cite{mcnemar} for pairwise comparisons of dichotomous results from two distinct treatments and the Odds Ratio (OR) effect size to determine the magnitude of these differences. To adjust \emph{p}-values for multiple comparisons, we use the Benjamini-Hochberg procedure~\cite{yoav:jstor1995}.
+
+To answer RQ$_2$, we quantized CodeLlama 7B and DeepSeek-Coder 7B again at the same quantization levels used in RQ$_1$ (\ie 8, 4, 3, and 2 bits) using, however, the two additional calibration datasets presented in \secref{sub:technique} (\ie ``Mixed'' and ``Code'' dataset). Given the goal of RQ$_2$ (\ie investigating the impact on the performance of different calibration datasets), the baseline is represented by the quantized models used in RQ$_1$, which exploited the ``Random'' calibration dataset. 
+Thus, we compare the \textit{pass@1} achieved by the models quantized with the ``Mixed'' and ``Code'' calibration datasets against one of the models quantized with the ``Random'' dataset. We use the same statistical tests described for RQ$_1$.
+
+As per RQ$_3$, we quantize models of different sizes (\eg  7B, 13B, and 34B versions of CodeLlama and 1B, 7B and 33B versions of DeepSeek-Coder) to the lowest precision, \ie 2 bits per parameter. We then observe how the performance drop between the base (non-quantized) model and the 2-bit quantized version varies with respect to the number of model's parameters, because we want to check the extent to which larger models are impacted by extreme quantization.
+In RQ$_3$ we leverage the best-performing calibration dataset resulting from RQ$_2$ during the quantization procedure. Again, \textit{pass@1} score is our dependent variable, and we mirror the previously described statistical analysis also in this RQ.
+
+Finally, in RQ$_1$ and RQ$_3$, we also experiment with an additional recently proposed strategy to further boost the performance of quantized models \cite{tseng2024quip,egiazarian2024extreme,leconte2024real}. Such a strategy, known as ``end-to-end fine-tuning'', can potentially extend the boundaries of the Pareto optimality, particularly when quantizing at low bit-size precision, such as 2 bits. The basic idea behind this additional fine-tuning (details in Appendix A of \cite{egiazarian2024extreme}) is to use the non-quantized LLM as a teacher model from which its quantized version can distill knowledge in order to minimize differences in their predictions on a given dataset. We run the end-to-end fine-tuning on the calibration dataset employed for the quantization process and re-used the same hyperparameter configuration by \cite{egiazarian2024extreme}: 5 training epochs, a learning rate of 1e-5 combined with the Adam optimizer \cite{zhang2018improved}, and an early stopping mechanism to prevent overfitting. We discuss the effect that this further ``optimization strategy'' has on the performance of quantized models at 3 and 2-bit levels. We do not present this analysis in RQ$_2$ since our only goal there is to isolate the impact of the type of calibration dataset. 

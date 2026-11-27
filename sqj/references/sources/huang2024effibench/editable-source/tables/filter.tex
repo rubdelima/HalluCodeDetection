@@ -1,0 +1,21 @@
+\begin{table*}
+\caption{Efficiency results of closed-source LLMs with 210 problems correctly addressed by all models in the Table. Although GPT-3.5-turbo models have the same ET (i.e., 0.37s), the NET is not the same since the task level NET does not have the same distribution (e.g., the max NET of the 0301 model is 16.24x while it only requires 4.05x in 0613 model).}
+    \centering
+    \label{tab:filter_problems}
+    \resizebox{0.99\textwidth}{!}{
+    \begin{tabular}{l|rrrr|rrrr|rrrr}
+        \toprule
+        Model&max NET&NET&NET$>$5&ET (s)&max NMU&NMU&NMU$>$5&MU (Mb)&max NTMU&NTMU&NTMU$>$5&TMU (Mb*s)\\
+        \midrule
+gpt-3.5-turbo-0301&16.24&3.10&0.5&0.37&\cellcolor[rgb]{0.9,0.9,0.9}\textbf{2.05}&1.90&0.0&66.91&46.95&6.32&88.6&20.89\\
+gpt-3.5-turbo-0613&4.05&\cellcolor[rgb]{0.9,0.9,0.9}\textbf{3.05}&0.0&0.37&2.64&1.90&0.0&66.99&10.21&6.18&89.5&20.92\\
+gpt-3.5-turbo-1106&6.12&3.07&0.5&0.37&2.06&1.90&0.0&66.94&15.53&6.22&89.0&\cellcolor[rgb]{0.9,0.9,0.9}\textbf{20.78}\\
+gpt-4&\cellcolor[rgb]{0.9,0.9,0.9}\textbf{4.04}&3.06&\cellcolor[rgb]{0.9,0.9,0.9}\textbf{0.0}&\cellcolor[rgb]{0.9,0.9,0.9}\textbf{0.37}&2.06&\cellcolor[rgb]{0.9,0.9,0.9}\textbf{1.90}&\cellcolor[rgb]{0.9,0.9,0.9}\textbf{0.0}&66.91&9.22&\cellcolor[rgb]{0.9,0.9,0.9}\textbf{6.17}&\cellcolor[rgb]{0.9,0.9,0.9}\textbf{89.0}&21.17\\
+gpt-4-turbo-preview&4.09&3.10&0.0&0.37&2.05&1.90&0.0&66.92&\cellcolor[rgb]{0.9,0.9,0.9}\textbf{8.92}&6.28&89.0&20.78\\
+claude-3-haiku&11.06&3.27&0.5&0.39&2.05&1.90&0.0&\cellcolor[rgb]{0.9,0.9,0.9}\textbf{66.90}&29.68&6.68&89.0&22.52\\
+claude-3-sonnet&17.43&3.20&0.5&0.38&2.06&1.90&0.0&66.93&50.78&6.55&89.0&21.52\\
+
+        \bottomrule
+    \end{tabular}}
+   \vspace{-0.3cm}
+\end{table*}

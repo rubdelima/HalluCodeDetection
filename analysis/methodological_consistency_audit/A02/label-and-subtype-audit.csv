@@ -1,0 +1,14 @@
+group,label_set,rows,note
+all_corpus,correct,4486,72.44% of 6193
+all_corpus,functional,1209,single label
+all_corpus,runtime,296,single label
+all_corpus,functional|runtime,112,overlap
+all_corpus,syntax,90,parent label
+test_cohort,correct,900,72.41% of 1243
+test_cohort,functional,247,single label
+test_cohort,functional|runtime,25,overlap
+test_cohort,runtime,37,single label
+test_cohort,runtime_timeout,17,subtype; runtime label retained
+test_cohort,syntax_grammar,16,fails current normalization
+test_cohort,syntax_contract,1,Mbpp/638 compiles after normalization
+test_cohort,syntax_no_usable,1,Mbpp/249 empty/non-code

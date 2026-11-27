@@ -1,0 +1,25 @@
+import sklearn
+import ...
+
+def create_rf(trial):
+    rf_max_depth = trial.suggest_int('rf_max_depth', 2, 32)
+    return RandomForestClassifier(max_depth= rf_max_depth)
+
+def create_mlp(trial):
+    n_layers = trial.suggest_int('n_layers', 1, 4)
+
+    layers = []
+    for i in range(n_layers):
+        layers.append(trial.suggest_int('n_units_l{}'.format(i), 1, 128))
+
+    return MLPClassifier(tuple(layers))
+
+def objective(trial):
+    classifier_name = trial.suggest_categorical('classifier', ['rf' , 'mlp'])
+
+    if classifier_name == 'rf':
+        classifier_obj = create_rf(trial)
+    else:
+        classifier_obj = create_mlp(trial)
+
+    ...

@@ -1,0 +1,100 @@
+CodeTransBenchmark: evaluating LLM-based code translation and repair across programming languages | Empirical Software Engineering | Springer Nature Link (https://link.springer.com/article/10.1007/s10664-026-10968-3)
+citeturn12view0 [wordlim: 200] Crawled: today; Content type: text/html; Source: open({"ref_id":"https://link.springer.com/article/10.1007/s10664-026-10968-3","lineno":null}); Total lines: 743
+L0: Account
+L1: 
+L2: 【0†Menu】
+L3: 
+L4: 【1†Find a journal】 【2†Publish with us†www.springernature.com】 【3†Track your research†link.springernature.com】
+L5: 
+L6: 【4†Search】
+L7: 
+L8: 【5†Saved research】
+L9: 
+L10: 【6†Cart†order.springer.com】
+L11: # CodeTransBenchmark: evaluating LLM-based code translation and repair across programming languages
+L12: 
+L13:   * 【7†Open access†www.springernature.com】
+L14:   * Published: 03 November 2026
+L15: 
+L16:   * Volume 32, article number 55 (2027)
+L17:   * 【8†Cite this article】
+L18: 
+L19: You have full access to this open access article
+L20: 
+L21: 【9†Download PDF】
+L22: 
+L23: [Input] Save article
+L24: 
+L25: 【5†View saved research】
+L26: 
+L27: 【10†Empirical Software Engineering】 【11†Aims and scope】 【12†Submit manuscript†www.editorialmanager.com】
+L28: CodeTransBenchmark: evaluating LLM-based code translation and repair across programming languages
+L29: 
+L30: 【9†Download PDF】
+L31: 
+L32:   * 【13†Vera Kowalczuk】^{【14†1】},
+L33:   * 【15†Oliver Weißl】^{【14†1】},
+L34:   * 【16†Severin Kacianka】^{【17†2】} &
+L35:   * …
+L36:   * 【18†Andrea Stocco】  【19†ORCID: orcid.org/0000-0001-8956-3894†orcid.org】^{【14†1】,【17†2】}
+L37: Show authors
+L38: 
+L39:   * 887 Accesses
+L40: 
+L41:   * 【20†Explore all metrics】
+L42: ## Abstract
+L43: Large Language Models (LLMs) pre-trained on expansive text and code corpora have revealed promising code generation abilities and have attracted increasing attention in code translation. In this work, we investigate the effectiveness of LLMs in code translation and translation error repair. First, we present CodeTransBenchmark, a framework for evaluating LLM-based translation and repair and devise a post-processing strategy to extract code from inconsistent LLM outputs.
+L44: Then, we discuss an empirical study evaluates eight models on three datasets and 12 language pairs, in which we categorize incorrect translations by errors to identify weaknesses of existing LLMs. Our work shows that while LLMs specifically trained for multi-lingual coding, like Codestral, correctly translate the majority of code, most general-purpose models struggle with the syntactic rules of the target language.
+L45: The analysis of erroneous translations reveals the substantial impact of the interrelationship between involved programming languages and training data on the effectiveness. We show that a general post-processing approach must tolerate inconsistencies and leverage the predictability of LLM answers. Further, we show that iterative translation repair via automated feedback significantly improves translation accuracy.
+L46: While our combined findings highlight the potential of LLMs to automate code translation, an effective deployment of LLM-based code translation in practice would require models with larger context windows.
+L47: ### Similar content being viewed by others
+L48: 
+L49: 【21†Image†media.springernature.com】
+L50: 
+L51: ### 【22†Revisiting the Role of Natural Language Code Comments in Code Translation】
+L52: 
+L53: Chapter © 2026
+L54: 
+L55: 【23†Image†media.springernature.com】
+L56: 
+L57: ### 【24†CodeRankEval: Benchmarking and Analyzing LLM Performance for Code Ranking】
+L58: 
+L59: Article 01 September 2025
+L60: 
+L61: 【25†Image†media.springernature.com】
+L62: 
+L63: ### 【26†Assessing Code Understanding in LLMs】
+L64: 
+L65: Chapter © 2025
+L66: ## 1 Introduction
+L67: Code translation, or code migration, refers to converting source code from one programming language to another while preserving its functionality. This process has practical importance across many software engineering tasks. Maintaining a unified codebase in a modern language simplifies development, improves readability, and facilitates maintenance.
+L68: Developers may also translate code to take advantage of newer language features, adapt to modern frameworks, or achieve performance, security, or scalability improvements. A common example is prototyping in a dynamically typed language such as Python, followed by porting to a compiled language with a static type system for production deployment. Similarly, teams often translate code to enable cross-language integration, avoid abstraction layers, or unify components across projects.
+L69: Code translation also plays a crucial role in porting software across operating systems and modernizing legacy or proprietary systems to align with evolving business and technological needs.
+L70: Legacy systems written in outdated languages pose particular challenges. They are often inefficient, insecure, and difficult to maintain (Khan 【27†2023】). As expertise in such languages declines (Irrera 【28†2017】), migration to modern alternatives becomes essential but costly. The Commonwealth Bank of Australia, for instance, spent over 750 million USD and five years porting its platform from COBOL to Java (Irrera 【28†2017】), highlighting the scale of manual translation efforts.
+L71: Early attempts to automate code translation relied on rule-based transpilers (Java2CSharp 【29†2013】; Go Transpile 【30†2024】; Shetty et al. 【31†2019】), in which each rule mapped constructs between source and target languages. While effective in constrained domains, such systems are expensive to maintain, incomplete, and prone to producing unnatural or incorrect code (Pan et al. 【32†2024a】). Statistical machine translation (SMT) later introduced data-driven mappings (Nguyen et al.
+L72: 【33†2013】, 【34†2016】; Karaivanov et al. 【35†2014】), but its reliance on parallel datasets and limited context made it unsuitable for handling larger code structures. Similar constraints affected early neural methods such as CNNs, RNNs, and LSTMs (Chen et al. 【36†2018】).
+L73: With the rise of Transformer architectures, encoder–decoder models trained on large monolingual code corpora achieved significant progress in unsupervised code translation (Roziere et al. 【37†2020】, 【38†2021】, 【39†2022】; Szafraniec et al. 【40†2023】; Liu et al. 【41†2023a】; Zhu et al. 【42†2022b】). While these approaches improved translation quality, they remained costly to train and often unstable. The advent of pre-trained large language models (LLMs) has shifted this landscape.
+L74: LLMs trained on both text and code demonstrate strong generalization across programming tasks, including code completion (Rozière et al. 【43†2024】; Chen et al. 【44†2021】), summarization, test generation (Wang et al. 【45†2023】), and debugging (Fan et al. 【46†2023】; Hou et al. 【47†2023】). Leveraging such pre-trained models for code translation avoids retraining from scratch and offers a more resource-efficient alternative.
+L75: Recent studies have investigated how to adapt general-purpose LLMs for code translation. Yan et al. (【48†2023b】) demonstrated that prompt design substantially affects translation success. Pan et al. (【32†2024a】) categorized common translation errors in GPT-4 outputs (Openai et al. 【49†2024】) and proposed iterative prompting for improvement. Macedo et al. (【50†2024】) analyzed how LLM output structures impact evaluation reliability but found no post-processing strategy that generalizes across models.
+L76: Yang et al. (【51†2024a】) showed that incorporating test cases into prompts and repair cycles enhances translation outcomes, particularly for capable models.
+L77: Building on these findings, this paper evaluates whether open-source LLMs can serve as effective and practical alternatives to proprietary ones for automated code translation. We focus on sized, open-source models that can be deployed on local hardware under quantized inference.
+L78: This regime is practically important—it is the only option when cost, data privacy, or reproducibility constraints rule out proprietary APIs —yet it is not covered by recent studies that concentrate on leading proprietary models or large-scale open models (Pan et al. 【32†2024a】; Xue et al. 【52†2025】; Gong et al. 【53†2026】). Open-source models offer advantages in cost efficiency, reproducibility, and data privacy, as they can be deployed locally.
+L79: However, they face challenges such as smaller context windows, reduced fine-tuning scope, and varying translation reliability, and—as we show—they frequently ignore output-format instructions, which complicates automated evaluation.
+L80: To this end, we introduce CodeTransBenchmark, a framework for evaluating LLM-based code translation with integrated validation and adaptive post-processing. Through an extensive empirical study, we analyze open-source LLMs’ ability to perform language-to-language translation and iteratively repair their own outputs based on automated feedback.
+L81: By expanding the range of programming languages studied and standardizing evaluation, our work contributes to developing reliable, transparent, and extensible tools for automating code migration in practice.
+L82: This paper makes the following contributions:
+L83: 
+L84:   * Framework. We present CodeTransBenchmark, a unified, backend-agnostic framework for automated code translation, post-processing, validation, and iterative repair with locally deployed LLMs. Throughout the paper we use the term benchmark to denote this reusable evaluation framework together with the curated evaluation datasets it operates on, rather than a single dataset–metric pair as the term is sometimes used in the NLP community.
+L85:   * Post-processing method. We devise Flexible Extraction, an adaptive, model-agnostic method to extract code from inconsistent free-form LLM outputs, and show that it changes measured accuracy substantially (by roughly 53% relative on average) and generalizes across all studied models.
+L86:   * Empirical analysis. We evaluate eight open-source LLMs across three datasets and twelve language pairs (67,071 translations), systematically studying the sensitivity of translation outcomes to prompt design, post-processing strategies, language-specific effects, the distribution of translation errors, and single-round feedback-based repair (15,182 regenerations).
+L87: The remainder of this paper is organized as follows. Section 【54†2】 presents CodeTransBenchmark and its main components. Section 【55†3】 describes the empirical study design, datasets, and evaluation procedure. Section 【56†4】 reports the quantitative findings, followed by the qualitative analysis and discussion in the subsequent sections. Section 【57†7】 concludes the paper and outlines future work.
+L88: ## 2 Approach
+L89: 
+L90: Fig. 1
+L91: 
+L92: 【58†Image: Fig. 1†media.springernature.com】
+L93: 
+L94: 【59†Full size image】
+L95: 
+L96: Overview of the ansBenchmark workflow. The blue components correspond to the LLM-driven translation and repair steps
+L97: We developed a modular and extensible LLM code translation benchmarking pipeline called ansBenchmark. The framework was designed with a modular architecture to enable the seamless interchange of models, LLM execution frameworks, prompt strategies, and datasets. The main components of CodeTransBenchmark are shown in Fig. 【60†1】.

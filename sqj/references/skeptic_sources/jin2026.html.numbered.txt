@@ -1,0 +1,122 @@
+000001	[2603.00539] Are LLMs Reliable Code Reviewers? Systematic Overcorrection in Requirement Conformance Judgement
+000002	Skip to main content
+000003	Search
+000004	Submit
+000005	Donate
+000006	Log in
+000007	Search arXiv
+000008	Press Enter to search · Advanced search
+000009	Computer Science > Software Engineering
+000010	arXiv:2603.00539 (cs)
+000011	[Submitted on 28 Feb 2026]
+000012	Title:Are LLMs Reliable Code Reviewers? Systematic Overcorrection in Requirement Conformance Judgement
+000013	Authors:Haolin Jin, Huaming Chen
+000014	View a PDF of the paper titled Are LLMs Reliable Code Reviewers? Systematic Overcorrection in Requirement Conformance Judgement, by Haolin Jin and 1 other authors
+000015	View PDF
+000016	HTML (experimental)
+000017	Abstract:Large language models (LLMs) have become essential tools in software development, widely used for requirements engineering, code generation and review tasks. Software engineers often rely on LLMs to verify if code implementation satisfy task requirements, thereby ensuring code robustness and accuracy. However, it remains unclear whether LLMs can reliably determine code against the given task descriptions, which is usually in a form of natural language specifications. In this paper, we uncover a systematic failure of LLMs in matching code to natural language requirements. Specifically, with widely adopted benchmarks and unified prompts design, we demonstrate that LLMs frequently misclassify correct code implementation as non-compliant or defective. Surprisingly, we find that more detailed prompt design, particularly with those requiring explanations and proposed corrections, leads to higher misjudgment rates, highlighting critical reliability issues for LLM-based code assistants. We further analyze the mechanisms driving these failures and evaluate the reliability of rationale-required judgments. Building on these findings, we propose a Fix-guided Verification Filter that treats the model proposed fix as executable counterfactual evidence, and validates the original and revised implementations using benchmark tests and spec-constrained augmented tests. Our results expose previously under-explored limitations in LLM-based code review capabilities, and provide practical guidance for integrating LLM-based reviewers with safeguards in automated review and development pipelines.
+000018	Subjects:
+000019	Software Engineering (cs.SE); Artificial Intelligence (cs.AI)
+000020	Cite as:
+000021	arXiv:2603.00539 [cs.SE]
+000022	(or
+000023	arXiv:2603.00539v1 [cs.SE] for this version)
+000024	https://doi.org/10.48550/arXiv.2603.00539
+000025	Focus to learn more
+000026	arXiv-issued DOI via DataCite
+000027	Submission history
+000028	From: Haolin Jin [view email]
+000029	[v1]
+000030	Sat, 28 Feb 2026 08:35:25 UTC (730 KB)
+000031	Full-text links:
+000032	Access Paper:
+000033	View a PDF of the paper titled Are LLMs Reliable Code Reviewers? Systematic Overcorrection in Requirement Conformance Judgement, by Haolin Jin and 1 other authors
+000034	View PDF
+000035	HTML (experimental)
+000036	TeX Source
+000037	view license
+000038	Additional Features
+000039	Audio Summary
+000040	Current browse context:
+000041	cs.SE
+000042	< prev
+000043	|
+000044	next >
+000045	new
+000046	|
+000047	recent
+000048	| 2026-03
+000049	Change to browse by:
+000050	cs
+000051	cs.AI
+000052	References & Citations
+000053	SciX
+000054	Google Scholar
+000055	Semantic Scholar
+000056	export BibTeX citation
+000057	Loading...
+000058	BibTeX formatted citation
+000059	×
+000060	loading...
+000061	Data provided by:
+000062	Bookmark
+000063	Bibliographic Tools
+000064	Bibliographic and Citation Tools
+000065	Bibliographic Explorer Toggle
+000066	Bibliographic Explorer (What is the Explorer?)
+000067	Connected Papers Toggle
+000068	Connected Papers (What is Connected Papers?)
+000069	Litmaps Toggle
+000070	Litmaps (What is Litmaps?)
+000071	scite.ai Toggle
+000072	scite Smart Citations (What are Smart Citations?)
+000073	Code, Data, Media
+000074	Code, Data and Media Associated with this Article
+000075	alphaXiv Toggle
+000076	alphaXiv (What is alphaXiv?)
+000077	Links to Code Toggle
+000078	CatalyzeX Code Finder for Papers (What is CatalyzeX?)
+000079	DagsHub Toggle
+000080	DagsHub (What is DagsHub?)
+000081	GotitPub Toggle
+000082	Gotit.pub (What is GotitPub?)
+000083	Huggingface Toggle
+000084	Hugging Face (What is Huggingface?)
+000085	ScienceCast Toggle
+000086	ScienceCast (What is ScienceCast?)
+000087	Demos
+000088	Demos
+000089	Replicate Toggle
+000090	Replicate (What is Replicate?)
+000091	Spaces Toggle
+000092	Hugging Face Spaces (What is Spaces?)
+000093	Spaces Toggle
+000094	TXYZ.AI (What is TXYZ.AI?)
+000095	Related Papers
+000096	Recommenders and Search Tools
+000097	Link to Influence Flower
+000098	Influence Flower (What are Influence Flowers?)
+000099	Core recommender toggle
+000100	CORE Recommender (What is CORE?)
+000101	Author
+000102	Venue
+000103	Institution
+000104	Topic
+000105	About arXivLabs
+000106	arXivLabs: experimental projects with community collaborators
+000107	arXivLabs is a framework that allows collaborators to develop and share new arXiv features directly on our website.
+000108	Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.
+000109	Have an idea for a project that will add value for arXiv's community? Learn more about arXivLabs.
+000110	Which authors of this paper are endorsers? |
+000111	Disable MathJax (What is MathJax?)
+000112	We gratefully acknowledge support from our major funders,
+000113	member institutions, ,
+000114	and all contributors.
+000115	About ·
+000116	Help ·
+000117	Contact ·
+000118	Subscribe ·
+000119	Copyright ·
+000120	Privacy ·
+000121	Accessibility ·
+000122	Operational Status (opens in new tab)

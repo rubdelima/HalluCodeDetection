@@ -1,0 +1,70 @@
+\section{Scalable and versatile System that is Easy to setup}
+
+\begin{figure}
+	  \begin{center}
+          \includegraphics[width=7.5cm]{./fig/system_return.png}
+          \captionof{figure}{Overview of \emph{Optuna}'s system design. Each worker executes one instance of an objective function in each \emph{study}.
+          The Objective function runs its \emph{trial} using \emph{Optuna} APIs.
+          When the API is invoked, the objective function accesses the shared storage and obtains the information of the past \emph{studies} from the storage when necessary.
+          Each worker runs the objective function independently and shares the progress of the current \emph{study} via the storage.
+          }
+          %\knote{\emph{Optuna}'s system design. For optimizing a \emph{study}, a worker process executes the objective function defined by a user. The objective function run its \emph{trial} by utilizing \emph{Optuna} APIs. When an \emph{Optuna} API is invoked, it accesses the shared storage to store and retrieve the information of the \emph{study} if necessary. You can enable parallel or distributed optimization by simply increasing the number of workers optimize the \emph{study}. Each worker runs the objective function independently and shares the progress of the current information of \emph{study} via the storage.}}
+          \label{fig:system}
+	  \end{center}
+\end{figure}
+
+Our last criterion for the next generation optimization software is a scalable system that can handle a wide variety of tasks, ranging from a heavy experiment that requires a massive number of workers to a trial-level, light-weight computation conducted through interactive interfaces like \emph{Jupyter Notebook}.
+The figure \ref{fig:system} illustrates how the database(\emph{storage}) is incorporated into the system of \emph{Optuna}; the \textit{trial} objects shares the evaluations history of objective functions via storage.
+\emph{Optuna} features a mechanism that allows the user to change the storage backend to meet his/her need.
+
+\begin{sloppypar}
+For example, when the user wants to run experiment with \emph{Jupyter Notebook} in a local machine, the
+user may want to avoid spending effort in accessing a multi-tenant system deployed by some organization or in deploying a database on his/her own.
+When there is no specification given, \emph{Optuna} automatically uses its built-in in-memory data-structure as the storage back-end.
+From general user's perspective, that the framework can be easily used for lightweight purposes is one of the most essential strengths of \emph{Optuna}, and it is a particularly important part of our criteria for next-generation optimization frameworks.
+This \emph{lightweight purpose compatibility} is also featured by select few frameworks like \emph{Hyperopt} and \emph{GPyOt} as well.
+The user of \emph{Optuna} can also conduct more involved analysis by exporting the results in the \emph{pandas}~\cite{pandas} dataframe, which is highly compatible with interactive analysis frameworks like \emph{Jupyter Notebooks}~\cite{Kluyver:2016aa}.
+\emph{Optuna} also provides web-dashboard for visualization and analysis of  \emph{studies} in real time (see Figure \ref{fig:dashboard}).
+\end{sloppypar}
+
+Meanwhile, when the user wants to conduct distributed computation, the user of \emph{Optuna} can deploy relational database as the backend.
+The user of \emph{Optuna} can also use \emph{SQLite} database as well.
+The figure \ref{fig:parallel_example_shell} is an example code that deploys \emph{SQLite} database.
+This code conducts distributed computation by simply executing run.py multiple times with the same \emph{study} identifier and the same storage URL.
+
+\begin{figure}
+\centering
+\subfloat[][Python code: run.py]{
+    \parbox[]{\columnwidth}{
+            \pythonexternal{codes/parallel_python.txt}
+            \label{fig:parallel_example_python}
+    }
+} \\
+
+\subfloat[][Shell]{
+    \parbox[]{\columnwidth}{
+            \bashexternal{codes/parallel_shell.txt}
+            \label{fig:parallel_example_shell}
+    }
+}
+\caption{Distributed optimization in \emph{Optuna}. Figure (a) is the optimization script executed by one worker. Figure (b) is an example \emph{shell} for the optimization with multiple workers in a distributed environment.}
+\label{fig:parallel_example}
+\end{figure}
+
+\emph{Optuna}'s new design thus significantly reduces the effort required for storage deployment.
+This new design can be easily incorporated into a container-orchestration system like \emph{Kubernetes} as well.
+As we verify in the experiment section, the distributed computations conducted with our flexible system-design scales linearly with the number of workers.
+\emph{Optuna} is also an open source software that can be installed to user's system with one command.
+
+
+
+
+
+
+
+\begin{figure}[t]
+\centering
+	\includegraphics[width=8cm]{./fig/dashboard.png}
+	\captionof{figure}{\emph{Optuna} dashboard. This example shows the online transition of objective values, the parallel coordinates plot of sampled parameters, the learning curves, and the tabular descriptions of investigated \textit{trials}.}
+	\label{fig:dashboard}
+\end{figure}

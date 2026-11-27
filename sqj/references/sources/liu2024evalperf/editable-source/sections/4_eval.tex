@@ -1,0 +1,231 @@
+\section{\EvalPerf{}: A Benchmark for Code Efficiency Evaluation}\label{sec:evalperf}
+
+Based on \DiffPerfEval{}, we build  \EvalPerf{}, a new dataset with \numTasks{} performance-exercising programming tasks, for effective evaluation of code efficiency.
+
+We put HumanEval+ (164 tasks) and MBPP+ (399 tasks) together as the initial tasks to \DPE{},
+given their more rigorous tests~\cite{evalplus} to safeguard correctness.
+To echo \Cref{sec:validcurate}, we sample and test code solutions from 21 open \llm{s} that achieve over a \passat{1} score of 50 on the EvalPlus leaderboard~\cite{evalplusleaderboard}, 
+where we sample 50 solutions for each model at a temperature of 0.8 for diversified generation.
+Next, we generate test input samplers (\Cref{sec:sas}) using two few-shot samples and we start the generation at the ``Chain of Thoughts'' block in \Cref{fig:sas-prompt} right after providing the ground-truth solution. %
+Specifically, we use AWQ-quantized~\cite{awq} \dscoder{-instruct-33B}~\cite{dscoder} as the generative \llm{} to produce 16 input generator samples for each task at a temperature of 0.8.
+We then sample concrete test inputs from these generators, starting with a scale factor of $2^1$ and increasing it exponentially until hitting the 20-second time wall or the 16GB memory wall.
+Of course, some generators could be broken and we filter them out via the running itself and its generated tests.
+
+Task selection and clustering require profiling of these solutions.
+Specifically, we use the number of executed assembly instructions as the profile metric.
+This profile can be easily and natively obtained by querying the Performance Monitoring Units (PMU) of modern CPUs through system calls, such as  \texttt{perf\_event}~\cite{pevent} in Linux, which is pervasively available on most platforms.
+Compared to physical runtime, the \#instruction is much more stable, resulting in negligible variation.
+Compared to software profilers such as architecture simulators, 
+hardware counters provide low overhead~\cite{perfcounter} and are easy to use through simple system calls.
+As such, we profile the \#instructions for each solution over the performance-exercising input and filter the tasks using the criteria in \Cref{sec:taskselect}.
+Specifically, we filter out tasks whose solutions can finish in $t_{thresh}=\rtThresh{}$ instructions which is the scale of instructions for printing ``hello world''.
+We omit the variation criterion as we use the hardware performance counters for cost measurement.
+For clustering (\Cref{sec:cluster}), we set the base threshold (\ie $bias$) as 20\% and the weight (\ie $w$) as \rtThresh{} instructions for the adaptive threshold function in \Cref{fig:dpe-cluster}, and for diversity require each task to have at least $K=4$ performance clusters.
+As such, we build \EvalPerf{}, a dataset with \numTasks{} performance-exercising coding tasks, equipped with computationally challenging inputs and solutions for performance reference.
+
+Lastly, our future efforts will continuously extend \EvalPerf{} using more coding tasks.
+
+
+
+
+
+\newcommand{\fns}[1]{{\fontsize{7.5pt}{9.5pt}\selectfont #1}}
+\newcommand{\typefmt}[1]{\underline{\texttt{#1\xspace}}}
+\newcommand{\hl}[1]{\textbf{\color{blue}{#1}}}
+
+
+\section{Evaluation}\label{sec:eval}
+
+In \Cref{sec:eval:eff} we study the code efficiency of recent code \llm{s} on \EvalPerf{}
+and in \Cref{sec:eval:sas} we evaluate the effectiveness of \DiffPerfEval{}.
+
+
+
+
+
+
+\subsection{Evaluating Code Efficiency}\label{sec:eval:eff}
+
+\parabf{Setup.}
+Following recent work~\cite{starcoder2}, we evaluate the performance as well as the correctness of programs synthesized by a series of open model families,
+including
+\codellama~\cite{codellama},
+\dscoder~\cite{dscoder},
+\starcoder~\cite{starcoder},
+and \starcoder{2}~\cite{starcoder2}.
+For proprietary models, we evaluate GPT-4 Turbo~\cite{gpt4} (\ie \texttt{gpt-4-0125-preview}) which is to date the leading model on the EvalPlus leaderboard~\cite{evalplusleaderboard}.
+Specifically, we use up to four variants for each model type:
+
+\begin{enumerate}[noitemsep, topsep=0pt] 
+    \item \typefmt{base}: the base pre-trained model without instruction tuning.
+    \item \typefmt{instruct}: the instruction-tuned model using its specialized instruction format.
+    \item \typefmt{perf-instruct}: the instruction-tuned model using a prompt asking the model to ``solve the programming task efficiently by writing a fast implementation''.
+    \item \typefmt{perf-CoT}: the instruction-tuned model with a zero-shot chain-of-thought prompt~\cite{sbs} by adding ``Think step by step'' before the \typefmt{perf-instruct} prompt.
+\end{enumerate}
+
+By default, we generate 50 samples at a temperature of 0.2 for each programming task following \citet{starcoder2}.
+Yet, for cost mitigation, we limit it to 10 samples for GPT-4 Turbo.
+This approach is justified by the GPT-4 Turbo's higher accuracy in generating correct code.
+For correctness evaluation, we compute a comprehensive \passat{1} on the sum of 164 HumanEval+ tasks and 399 MBPP+ tasks.
+For code efficiency analysis, 
+for each task, we compute the average \DPS{} and \DPSnorm values for the first 10 correct solutions in the 50 samples and report the score averaged across all tasks.
+Notably, we compare models in a pairwise fashion and compute the efficiency scores over the common set of passing solutions to eliminate correctness inconsistency.
+%
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{figures/perf_prompt_impact.pdf}
+    \caption{Pairwise comparison of \DPS{} with model variant pairs.
+    Each pair of variants is compared over the common set of passing solutions.
+    Within each block, the bottom-left number comes from the corresponding variant in the y-axis and the top-right number is for the x-axis.}
+    \label{fig:prompt_impact_norm}
+\end{figure}
+
+
+\parabf{Impact of instruction tuning.}
+Code instruction tuning finetunes the base model over high-quality code which can significantly improve the correctness in code generation~\cite{magicoder,dscoder}. 
+Surprisingly, 
+as is suggested by~\Cref{fig:prompt_impact_norm},
+correct code generated by instruction-tuned models also tends to be more efficient than that of the base model (except for \starcoder{2-15B}).
+For example, instruction-tuned \dscoder{-6.7B} improves the base model by 19\% regarding \DPS{}.
+This interesting finding implies that general instruction tuning methods can improve multiple code quality aspects beyond correctness, 
+even if the existing instruction tuning methods were not designed to optimize code efficiency. 
+
+
+\parabf{Impact of prompting.}
+For instruction-following models,
+besides the general chat template (\ie \typefmt{instruct}), we also use two performance-encouraging zero-shot prompting methods (\ie  \typefmt{perf-instruct} and \typefmt{perf-CoT}).
+Overall the performance-encouraging prompts neither consistently nor noticeably improve the code efficiency compared to using the basic prompting method.
+This shows that existing models are still weak in following such instructions, 
+calling for future work to improve the instruction-following abilities of code \llm{s}.
+In the Appendix, \Cref{tab:perf:overall} also shows that performance-encouraging prompts commonly lead to correctness degradation in code generation.
+
+
+
+
+
+\begin{wrapstuff}[type=figure,width=.6\textwidth]
+    \centering
+    \includegraphics[width=\textwidth]{figures/perf_param_impact.pdf}
+    \caption{Pairwise \DPS{} comparison with models of different parameter sizes.}
+    \label{fig:param_impact}
+\end{wrapstuff}
+
+\parabf{Impact of model sizes.}
+It has been a general conclusion that larger models within a model family can often generate more accurate code.
+\Cref{fig:param_impact} explores how parameter sizes within the same model family impact the overall code efficiency.
+Within the 12 pairs in \Cref{fig:param_impact}, there are seven cases where a larger model in the family outperforms the smaller one regarding code efficiency, \eg \dscoder{-6.7B-Instruct} improves the \DPS{} of the 1.3B version by 14\% and there is an 8.7\% improvement from StarCoder2 7B to 15B.
+However, performance degradation with $>1$\% loss also happens 4 times, \eg in the worst case, there is a 6\% degradation between the 3B and 7B versions of StarCoder2 base models.
+This underscores a new finding -- the scaling law~\cite{kaplan2020scaling} persists for code correctness but does not seem explicit for code efficiency,
+calling for future research in modeling and data curation to improve efficiency in code generation models.
+
+
+
+
+
+
+Lastly, we defer more evaluation details in \Cref{appendix:eval:perfdetail}.
+
+
+\subsection{Evaluating the Evaluation}\label{sec:eval:sas}
+
+\parabf{\sas{} \emph{vs.} EvalPlus.}
+EvalPlus~\cite{evalplus} generates an abundance of test cases, some of which could be already performance-exercising.
+Therefore, we use EvalPlus as a baseline to evaluate the performance difficulty of test inputs generated by \sas{}.
+Specifically, we use the filtering criteria in \Cref{sec:taskselect} as the evaluator and compare the number of retained tasks using the most challenging inputs of both methods, \ie more is better.
+
+\begin{wrapstuff}[type=table,width=.57\textwidth]
+\small
+    \centering
+    \begin{tblr}{colspec={Q[l] Q[c] Q[r] Q[r]}}
+    \toprule[1pt]
+          & {\textbf{Total}}
+          & {\SetCell[c=2]{c} \textbf{Filtering}}
+          \\
+          \cmidrule{3-4}
+          & ($C\ge 10$)
+          & {$> \rtThresh$ instr.}
+          & {\textbf{+} \# Cluster $> 1$} \\
+    \midrule
+EvalPlus       & \SetCell[r=2]{m} 563 (342)  &  204      &  25          \\
+\sas{} (Ours)  &                             &  271      &  \numTasks{} \\
+    \bottomrule[1pt]
+    \end{tblr}
+   \caption{
+Retained tasks after different filtering phases using inputs from EvalPlus and \sas{}. 
+$C\ge 10$ refers to tasks with at least 10 correct solutions from sampling.}
+\label{tab:evalsas}
+\end{wrapstuff}
+
+\Cref{tab:evalsas} shows the results.
+We start with a total of 563 tasks from HumanEval+ and MBPP+.
+Of these, for 342 tasks, we are able to obtain at least 10 validated solutions (\Cref{sec:evalperf}).
+Using the criteria of ``enough computation'' which asks for test execution of over \rtThresh{} instructions,
+the most performance-challenging EvalPlus inputs pass 204 out of 342 tasks (\ie 60\%), whereas \sas{} improves it by $1.3\times$ for enabling 271 tasks (\ie 79\%) with inputs that exhibit larger computation.
+Meanwhile, since our cost measurement is based on hardware counters (\Cref{sec:evalperf}), the variation-related criterion does not apply here.
+The clustering criterion allows tasks with at least 4 clusters of different performance characteristics.
+By applying this, EvalPlus-enabled tasks further reduce to 25 out of 204 (\ie 88\% drop), 
+whereas \sas{} stands out by passing 121 tasks, resulting in a relative improvement of $4.8\times$. 
+
+
+
+
+
+
+
+
+
+
+\parabf{Cross-platform variation.}
+A usable and reliable benchmark must easily run on various platforms and draw consistent conclusions.
+As such, we study the result consistency of \EvalPerf{} over different test beds.
+\Cref{tab:testbed:var} lists the \DPS{} and \DPSnorm{} of three instruction-tuned models over \emph{4} test-beds,
+covering a wide range of configurations covering desktop-, workstation-, and server-scenarios.
+With the emergence of heterogeneous CPUs, we also include a desktop using a heterogeneous architecture, \ie i9-12900K with 8 performance cores and 8 efficiency cores.
+All of these test beds are equipped with hardware counters (which are widely available), allowing for efficient profiling of \#instructions.
+Specifically, \Cref{tab:testbed:var} demonstrates that \EvalPerf{} overall leads to very consistent conclusions, with a maximum coefficient of variation at 0.4\%.
+Meanwhile, the evaluation takes approximately no more than 15 minutes for most evaluated models (\ie up to 10 profiled solutions for each of \numTasks{} tasks).
+This highlights the reliability and usability of the \EvalPerf{} dataset as well as the \DPE{} methodology.
+The low cross-platform variation comes from two major design choices:
+\emph{(i) Differential evaluation:} 
+in \DPE{} the score is determined by the relative position compared against reference solutions which differentiate each other significantly;
+and 
+\emph{(ii) Hardware performance counters:}
+using hardware counters we can efficiently obtain reliable \#instructions of profiled execution despite system noises.
+
+
+
+\newcommand{\rota}[1]{\rotatebox[origin=c]{0}{#1}}
+
+\begin{table}[b]
+\small
+    \centering
+    \begin{tblr}{
+        row{2,4,6}={bg=azure9},
+        colspec={Q[r,white] Q[l] | Q[r] Q[r] Q[r] Q[r] Q[r]}}
+    \toprule[1pt]
+          & 
+          & {\textbf{Desktop}    \\ \fns{i7-10700K}            \\  \fns{8 Cores} \\ \fns{64GB RAM} } 
+          & {\textbf{Desktop}    \\ \fns{i9-12900K}            \\  \fns{8P \& 8E Cores}  \\ \fns{64GB RAM} } 
+          & {\textbf{Workstation}  \\ \fns{TR Pro 5975WX}      \\  \fns{32 Cores} \\ \fns{256GB RAM}}
+          & {\textbf{Server}       \\ \fns{Xeon 6442Y}         \\  \fns{48 Cores} \\ \fns{512GB RAM} }
+          & {\\ \textbf{CV} \\ (\%)} \\
+    \midrule
+      \SetCell[r=2]{m}{\codellama{-70B} \\ \typefmt{instruct}}
+                 & \fns{\DPS{}}     &   79.2  &  79.4  &  79.4  &  78.8 & 0.3  \\
+                 & \fns{\DPSnorm{}} &  75.4  &  75.9  &  75.2  &  75.1  &  0.4  \\
+      \SetCell[r=2]{m}{\dscoder{-33B} \\ \typefmt{instruct}}     
+                 & \fns{\DPS{}}     &   85.4  &  85.6  &  85.5  &  85.4  & 0.1 \\
+                 & \fns{\DPSnorm{}} &  78.6  &  78.5  &  78.6  &  78.4  &  0.1 \\
+      \SetCell[r=2]{m}{{GPT-4} \typefmt{instruct}}               
+                 & \fns{\DPS{}}     &   90.5   &  90.0  &  90.7  &  89.9  & 0.4 \\
+                 & \fns{\DPSnorm{}} &  79.9  &  79.8  &  79.9  &  79.9  &  0.1  \\
+    \bottomrule[1pt]
+    \end{tblr}
+   \caption{Cross-platform variation of the mean \DiffPerfScore{}.}\label{tab:testbed:var}
+\end{table}
+
+
+
+
+

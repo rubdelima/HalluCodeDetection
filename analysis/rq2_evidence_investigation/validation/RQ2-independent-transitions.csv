@@ -1,0 +1,101 @@
+condition,direction,mechanism,mechanism_detail,n,denominator,share,note
+trained/gemma-4-e4b-best,summary,candidates_paired,,1243,1243,1.000000,"same 1,243 candidates as base"
+trained/gemma-4-e4b-best,summary,base_correct,,575,1243,0.462591,exact-set correct
+trained/gemma-4-e4b-best,summary,variant_correct,,971,1243,0.781175,exact-set correct
+trained/gemma-4-e4b-best,summary,both_correct,,502,1243,0.403862,
+trained/gemma-4-e4b-best,summary,both_wrong,,199,1243,0.160097,
+trained/gemma-4-e4b-best,summary,newly_corrected,,469,1243,0.377313,base wrong -> variant right
+trained/gemma-4-e4b-best,summary,regressed,,73,1243,0.058729,base right -> variant wrong
+trained/gemma-4-e4b-best,summary,net,,396,1243,0.318584,corrected - regressed
+trained/gemma-4-e4b-best,test,mcnemar_exact_two_sided,,469,73,,"p=8.72944401053e-72; n column = corrected (b), denominator column = regressed (c)"
+trained/gemma-4-e4b-best,newly_corrected,newly_clears_correct,,433,469,0.923241,mechanism share of corrected decisions
+trained/gemma-4-e4b-best,newly_corrected,newly_detects_failure,,3,469,0.006397,mechanism share of corrected decisions
+trained/gemma-4-e4b-best,newly_corrected,retypes_failure,,33,469,0.070362,mechanism share of corrected decisions
+trained/gemma-4-e4b-best,newly_corrected,detail:base_alert_variant_clears,,433,469,0.923241,predicate detail
+trained/gemma-4-e4b-best,newly_corrected,detail:base_no_alert_variant_alerts,,3,469,0.006397,predicate detail
+trained/gemma-4-e4b-best,newly_corrected,detail:variant_alert_set_differs,,33,469,0.070362,predicate detail
+trained/gemma-4-e4b-best,regressed,other_label_change,,7,73,0.095890,mechanism share of regressions
+trained/gemma-4-e4b-best,regressed,retypes_failure,,6,73,0.082192,mechanism share of regressions
+trained/gemma-4-e4b-best,regressed,still_misses,,60,73,0.821918,mechanism share of regressions
+trained/gemma-4-e4b-best,regressed,detail:base_detected_variant_no_alert,,60,73,0.821918,predicate detail
+trained/gemma-4-e4b-best,regressed,detail:new_false_alarm,,7,73,0.095890,predicate detail
+trained/gemma-4-e4b-best,regressed,detail:variant_alert_set_differs,,6,73,0.082192,predicate detail
+trained/gemma-4-e4b-best,newly_corrected,reference_class:correct,,433,469,0.923241,reference class within corrected
+trained/gemma-4-e4b-best,newly_corrected,reference_class:failing,,36,469,0.076759,reference class within corrected
+trained/gemma-4-e4b-best,regressed,reference_class:correct,,7,73,0.095890,reference class within regressed
+trained/gemma-4-e4b-best,regressed,reference_class:failing,,66,73,0.904110,reference class within regressed
+trained/gemma-4-e4b-weighted-macro-f1-best,summary,candidates_paired,,1243,1243,1.000000,"same 1,243 candidates as base"
+trained/gemma-4-e4b-weighted-macro-f1-best,summary,base_correct,,575,1243,0.462591,exact-set correct
+trained/gemma-4-e4b-weighted-macro-f1-best,summary,variant_correct,,915,1243,0.736122,exact-set correct
+trained/gemma-4-e4b-weighted-macro-f1-best,summary,both_correct,,508,1243,0.408689,
+trained/gemma-4-e4b-weighted-macro-f1-best,summary,both_wrong,,261,1243,0.209976,
+trained/gemma-4-e4b-weighted-macro-f1-best,summary,newly_corrected,,407,1243,0.327434,base wrong -> variant right
+trained/gemma-4-e4b-weighted-macro-f1-best,summary,regressed,,67,1243,0.053902,base right -> variant wrong
+trained/gemma-4-e4b-weighted-macro-f1-best,summary,net,,340,1243,0.273532,corrected - regressed
+trained/gemma-4-e4b-weighted-macro-f1-best,test,mcnemar_exact_two_sided,,407,67,,"p=1.89600479251e-60; n column = corrected (b), denominator column = regressed (c)"
+trained/gemma-4-e4b-weighted-macro-f1-best,newly_corrected,newly_clears_correct,,364,407,0.894349,mechanism share of corrected decisions
+trained/gemma-4-e4b-weighted-macro-f1-best,newly_corrected,newly_detects_failure,,6,407,0.014742,mechanism share of corrected decisions
+trained/gemma-4-e4b-weighted-macro-f1-best,newly_corrected,retypes_failure,,37,407,0.090909,mechanism share of corrected decisions
+trained/gemma-4-e4b-weighted-macro-f1-best,newly_corrected,detail:base_alert_variant_clears,,364,407,0.894349,predicate detail
+trained/gemma-4-e4b-weighted-macro-f1-best,newly_corrected,detail:base_no_alert_variant_alerts,,6,407,0.014742,predicate detail
+trained/gemma-4-e4b-weighted-macro-f1-best,newly_corrected,detail:variant_alert_set_differs,,37,407,0.090909,predicate detail
+trained/gemma-4-e4b-weighted-macro-f1-best,regressed,other_label_change,,25,67,0.373134,mechanism share of regressions
+trained/gemma-4-e4b-weighted-macro-f1-best,regressed,retypes_failure,,3,67,0.044776,mechanism share of regressions
+trained/gemma-4-e4b-weighted-macro-f1-best,regressed,still_misses,,39,67,0.582090,mechanism share of regressions
+trained/gemma-4-e4b-weighted-macro-f1-best,regressed,detail:base_detected_variant_no_alert,,39,67,0.582090,predicate detail
+trained/gemma-4-e4b-weighted-macro-f1-best,regressed,detail:new_false_alarm,,25,67,0.373134,predicate detail
+trained/gemma-4-e4b-weighted-macro-f1-best,regressed,detail:variant_alert_set_differs,,3,67,0.044776,predicate detail
+trained/gemma-4-e4b-weighted-macro-f1-best,newly_corrected,reference_class:correct,,364,407,0.894349,reference class within corrected
+trained/gemma-4-e4b-weighted-macro-f1-best,newly_corrected,reference_class:failing,,43,407,0.105651,reference class within corrected
+trained/gemma-4-e4b-weighted-macro-f1-best,regressed,reference_class:correct,,25,67,0.373134,reference class within regressed
+trained/gemma-4-e4b-weighted-macro-f1-best,regressed,reference_class:failing,,42,67,0.626866,reference class within regressed
+trained/gemma-4-e4b-balanced-macro-f1-best,summary,candidates_paired,,1243,1243,1.000000,"same 1,243 candidates as base"
+trained/gemma-4-e4b-balanced-macro-f1-best,summary,base_correct,,575,1243,0.462591,exact-set correct
+trained/gemma-4-e4b-balanced-macro-f1-best,summary,variant_correct,,797,1243,0.641191,exact-set correct
+trained/gemma-4-e4b-balanced-macro-f1-best,summary,both_correct,,476,1243,0.382944,
+trained/gemma-4-e4b-balanced-macro-f1-best,summary,both_wrong,,347,1243,0.279163,
+trained/gemma-4-e4b-balanced-macro-f1-best,summary,newly_corrected,,321,1243,0.258246,base wrong -> variant right
+trained/gemma-4-e4b-balanced-macro-f1-best,summary,regressed,,99,1243,0.079646,base right -> variant wrong
+trained/gemma-4-e4b-balanced-macro-f1-best,summary,net,,222,1243,0.178600,corrected - regressed
+trained/gemma-4-e4b-balanced-macro-f1-best,test,mcnemar_exact_two_sided,,321,99,,"p=1.97994611079e-28; n column = corrected (b), denominator column = regressed (c)"
+trained/gemma-4-e4b-balanced-macro-f1-best,newly_corrected,newly_clears_correct,,290,321,0.903427,mechanism share of corrected decisions
+trained/gemma-4-e4b-balanced-macro-f1-best,newly_corrected,newly_detects_failure,,5,321,0.015576,mechanism share of corrected decisions
+trained/gemma-4-e4b-balanced-macro-f1-best,newly_corrected,retypes_failure,,26,321,0.080997,mechanism share of corrected decisions
+trained/gemma-4-e4b-balanced-macro-f1-best,newly_corrected,detail:base_alert_variant_clears,,290,321,0.903427,predicate detail
+trained/gemma-4-e4b-balanced-macro-f1-best,newly_corrected,detail:base_no_alert_variant_alerts,,5,321,0.015576,predicate detail
+trained/gemma-4-e4b-balanced-macro-f1-best,newly_corrected,detail:variant_alert_set_differs,,26,321,0.080997,predicate detail
+trained/gemma-4-e4b-balanced-macro-f1-best,regressed,other_label_change,,13,99,0.131313,mechanism share of regressions
+trained/gemma-4-e4b-balanced-macro-f1-best,regressed,retypes_failure,,16,99,0.161616,mechanism share of regressions
+trained/gemma-4-e4b-balanced-macro-f1-best,regressed,still_misses,,70,99,0.707071,mechanism share of regressions
+trained/gemma-4-e4b-balanced-macro-f1-best,regressed,detail:base_detected_variant_no_alert,,70,99,0.707071,predicate detail
+trained/gemma-4-e4b-balanced-macro-f1-best,regressed,detail:new_false_alarm,,13,99,0.131313,predicate detail
+trained/gemma-4-e4b-balanced-macro-f1-best,regressed,detail:variant_alert_set_differs,,16,99,0.161616,predicate detail
+trained/gemma-4-e4b-balanced-macro-f1-best,newly_corrected,reference_class:correct,,290,321,0.903427,reference class within corrected
+trained/gemma-4-e4b-balanced-macro-f1-best,newly_corrected,reference_class:failing,,31,321,0.096573,reference class within corrected
+trained/gemma-4-e4b-balanced-macro-f1-best,regressed,reference_class:correct,,13,99,0.131313,reference class within regressed
+trained/gemma-4-e4b-balanced-macro-f1-best,regressed,reference_class:failing,,86,99,0.868687,reference class within regressed
+trained/gemma-4-e4b-balanced-accuracy-retrained,summary,candidates_paired,,1243,1243,1.000000,"same 1,243 candidates as base"
+trained/gemma-4-e4b-balanced-accuracy-retrained,summary,base_correct,,575,1243,0.462591,exact-set correct
+trained/gemma-4-e4b-balanced-accuracy-retrained,summary,variant_correct,,846,1243,0.680611,exact-set correct
+trained/gemma-4-e4b-balanced-accuracy-retrained,summary,both_correct,,473,1243,0.380531,
+trained/gemma-4-e4b-balanced-accuracy-retrained,summary,both_wrong,,295,1243,0.237329,
+trained/gemma-4-e4b-balanced-accuracy-retrained,summary,newly_corrected,,373,1243,0.300080,base wrong -> variant right
+trained/gemma-4-e4b-balanced-accuracy-retrained,summary,regressed,,102,1243,0.082060,base right -> variant wrong
+trained/gemma-4-e4b-balanced-accuracy-retrained,summary,net,,271,1243,0.218021,corrected - regressed
+trained/gemma-4-e4b-balanced-accuracy-retrained,test,mcnemar_exact_two_sided,,373,102,,"p=2.52880791543e-37; n column = corrected (b), denominator column = regressed (c)"
+trained/gemma-4-e4b-balanced-accuracy-retrained,newly_corrected,newly_clears_correct,,339,373,0.908847,mechanism share of corrected decisions
+trained/gemma-4-e4b-balanced-accuracy-retrained,newly_corrected,newly_detects_failure,,5,373,0.013405,mechanism share of corrected decisions
+trained/gemma-4-e4b-balanced-accuracy-retrained,newly_corrected,retypes_failure,,29,373,0.077748,mechanism share of corrected decisions
+trained/gemma-4-e4b-balanced-accuracy-retrained,newly_corrected,detail:base_alert_variant_clears,,339,373,0.908847,predicate detail
+trained/gemma-4-e4b-balanced-accuracy-retrained,newly_corrected,detail:base_no_alert_variant_alerts,,5,373,0.013405,predicate detail
+trained/gemma-4-e4b-balanced-accuracy-retrained,newly_corrected,detail:variant_alert_set_differs,,29,373,0.077748,predicate detail
+trained/gemma-4-e4b-balanced-accuracy-retrained,regressed,other_label_change,,13,102,0.127451,mechanism share of regressions
+trained/gemma-4-e4b-balanced-accuracy-retrained,regressed,retypes_failure,,15,102,0.147059,mechanism share of regressions
+trained/gemma-4-e4b-balanced-accuracy-retrained,regressed,still_misses,,74,102,0.725490,mechanism share of regressions
+trained/gemma-4-e4b-balanced-accuracy-retrained,regressed,detail:base_detected_variant_no_alert,,74,102,0.725490,predicate detail
+trained/gemma-4-e4b-balanced-accuracy-retrained,regressed,detail:new_false_alarm,,13,102,0.127451,predicate detail
+trained/gemma-4-e4b-balanced-accuracy-retrained,regressed,detail:variant_alert_set_differs,,15,102,0.147059,predicate detail
+trained/gemma-4-e4b-balanced-accuracy-retrained,newly_corrected,reference_class:correct,,339,373,0.908847,reference class within corrected
+trained/gemma-4-e4b-balanced-accuracy-retrained,newly_corrected,reference_class:failing,,34,373,0.091153,reference class within corrected
+trained/gemma-4-e4b-balanced-accuracy-retrained,regressed,reference_class:correct,,13,102,0.127451,reference class within regressed
+trained/gemma-4-e4b-balanced-accuracy-retrained,regressed,reference_class:failing,,89,102,0.872549,reference class within regressed

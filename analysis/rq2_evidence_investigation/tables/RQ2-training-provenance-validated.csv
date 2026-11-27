@@ -1,0 +1,5 @@
+model_id,documented_path_suffix,matched_study,matched_trial,matched_state,val_acc,val_macro_f1,run_path,checkpoint_available_local,status
+trained/gemma-4-e4b-best,8a59793f,hallucination_detection,14.0,COMPLETE,0.6664788732394367,,/mnt/ssd/HalluCode/checkpoints/8a59793f,no (/mnt/ssd not mounted),directly verified from Optuna + trained_models.jsonl
+trained/gemma-4-e4b-weighted-macro-f1-best,1c41671b,hallucination_detection_macro_f1_weighted,6.0,COMPLETE,0.6315492957746479,0.5238706001644249,/mnt/ssd/HalluCode/checkpoints/macro_f1_weighted/1c41671b,no (/mnt/ssd not mounted),directly verified from Optuna + trained_models.jsonl
+trained/gemma-4-e4b-balanced-macro-f1-best,8e34f894,,,,,,,no (/mnt/ssd not mounted),documented only (AGENTS.md); no local trial or metric record
+trained/gemma-4-e4b-balanced-accuracy-retrained,c0c9e44c,,,,,,,no (/mnt/ssd not mounted),documented only (AGENTS.md); no local trial or metric record

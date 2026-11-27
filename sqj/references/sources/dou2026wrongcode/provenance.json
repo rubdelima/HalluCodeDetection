@@ -1,0 +1,26 @@
+{
+  "key": "dou2026wrongcode",
+  "doi": "10.1007/s11432-025-4632-8",
+  "artifacts": [
+    {
+      "requested_url": "https://arxiv.org/pdf/2407.06153",
+      "retrieved_utc": "2026-11-27T13:34:45.660558+00:00",
+      "final_url": "https://arxiv.org/pdf/2407.06153",
+      "status": 200,
+      "content_type": "application/pdf",
+      "file": "paper.pdf",
+      "bytes": 884263,
+      "sha256": "98c764b01707a5bbd89147ec95f9815f13d4bec476c4c107ceeb111c7e0842f6"
+    },
+    {
+      "requested_url": "https://link.springer.com/article/10.1007/s11432-025-4632-8",
+      "retrieved_utc": "2026-11-27T13:34:46.290173+00:00",
+      "final_url": "https://link.springer.com/article/10.1007/s11432-025-4632-8",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "file": "landing.html",
+      "bytes": 3038,
+      "sha256": "32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea"
+    }
+  ]
+}

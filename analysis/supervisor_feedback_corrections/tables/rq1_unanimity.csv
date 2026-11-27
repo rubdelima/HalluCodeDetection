@@ -1,0 +1,7 @@
+convention,state,candidates,reference_consistent
+binary_alert,all_alert,98,84
+binary_alert,all_silent,69,65
+binary_alert,unanimous_full_set,100,91
+set_alert,all_alert,97,83
+set_alert,all_silent,69,65
+set_alert,unanimous_full_set,100,91

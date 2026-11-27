@@ -1,0 +1,98 @@
+% ============================================================================
+% 00_introduction.tex -- Introduction (Guide 23 structure)
+% ============================================================================
+
+\section{Introduction}\label{sec:introduction}
+
+Generated Python can compile and still fail: it may raise an exception, return
+a value that contradicts the task, or exhaust the execution budget
+\citep{tian2025codehalu,liu2023evalplus}. A validation stage that inspects a
+candidate before its tests run must decide whether to accept, investigate, or
+revise it. A missed failure lets defective code proceed, and an unsupported
+alert interrupts code the available tests would accept. Neither error is
+visible in a single accuracy score.
+
+The judgment is difficult because pre-execution evidence is incomplete. A
+detector reads the task description and the candidate code, but not the
+held-out tests, expected outputs, or failing traces. A syntax or
+delivery-contract violation, a runtime exception or timeout, and a functional
+deviation require different evidence, so exact label-set agreement, failure
+interception, and false-alarm behavior are distinct dimensions of reliability.
+Conventional checks narrow the uncertainty without removing it: compilation
+answers a bounded question about source text, and a type checker reports
+possible faults rather than the exception execution would reveal.
+
+Models can judge code with structured reasoning \citep{tong2024codejudge}, yet
+they overcorrect, reject correct programs, and shift with the evidence
+presented \citep{jin2026reviewers,zhan2026judge}. Specialized detectors exist
+for hallucination localization \citep{andriushchenko2026efficient}, and
+rationale-based supervision has improved compact models elsewhere
+\citep{hsieh2023distilling}. Dolcetti and colleagues combine generation, model
+assessment, static analysis, and iterative repair in one workflow
+\citep{dolcetti2026feedback}, and self-debugging shows that execution feedback
+can improve generated programs \citep{chen2024selfdebug}. These works show that
+models can judge code, that specialization can help, and that feedback can
+guide repair. What they do not establish jointly, on matched candidates with
+execution-derived labels, is how failure interception, exact diagnosis, and
+false alarms trade against one another, how matched specialization changes that
+trade, or how one detector's judgment changes when selected static diagnostics
+are supplied.
+
+This study treats a small language model (SLM) judgment as a prospective
+validation signal and measures its reliability against execution-derived
+outcomes. Reliability here means agreement with the reference across exact
+diagnosis, binary failure detection, and unsupported alerts; it is not
+run-to-run repeatability. Three research questions (RQs) organize the
+evaluation.
+
+\begin{itemize}
+  \item \textbf{RQ1:} How reliably can small language models detect different
+        types of failures in AI-generated code?
+  \item \textbf{RQ2:} To what extent does specialized fine-tuning improve the
+        reliability of code-failure detection?
+  \item \textbf{RQ3:} How do static-analysis tools complement SLM-based failure
+        detection, and how does their feedback affect automated code
+        validation?
+\end{itemize}
+
+EvalPlus supplies 563 Python tasks from HumanEval+ and MBPP+ with executable
+reference tests \citep{liu2023evalplus}; detector comparisons use 1,243
+candidates from a task-held-out subset of 113 tasks. Each judgment assigns a
+set of four labels (Syntax, Runtime, Functional, Correct), where Correct means
+the candidate passed the available tests rather than that it holds for every
+input. The three questions share that reference and differ in condition:
+general-purpose SLMs as detectors, a matched base model against four
+specialized Gemma 4 E4B checkpoints, and compiler and Pyright diagnostics
+evaluated alone, combined retrospectively with fixed predictions, or supplied
+as feedback. Single-agent and dual-agent revision protocols are scored by the
+same tests on a separate cohort and serve as a complementary evaluation.
+
+A rule that always returns Correct matches 900 of the 1,243 held-out reference
+label sets (72.4\%, task-clustered 95\% CI 66.0 to 78.3) while naming no
+failure. Most general-purpose detectors fall below that level on exact sets,
+yet several intercept most failing candidates: detection and diagnosis come
+apart. Unanimous agreement is also not a guarantee, because 100 candidates
+receive the same full label set from all 14 general SLMs and 9 of those sets
+are wrong. Specialization is associated with genuine gains: the
+accuracy-oriented checkpoint raises exact agreement from 575 to 971 of 1,243,
+alert precision from 36.5\% to 65.6\%, and informedness from 0.312 to 0.579,
+while missing 95 rather than 24 failing candidates. Static feedback shifts the
+same detector toward more alerts without improving exact agreement on average,
+and revision is net positive within its cohorts but has no iteration-only
+control. Exact diagnosis, failure interception, and false alarms therefore
+support different conclusions about validation reliability.
+
+Three contributions follow.
+
+\begin{itemize}
+  \item A category-level reliability profile of general-purpose SLM judgments
+        against an execution-derived oracle, with task-clustered uncertainty,
+        false-alarm decomposition, missed failures, and unanimous-verdict
+        denominators.
+  \item Matched evidence that specialization moves a compact detector along the
+        recall--false-alarm frontier, improving exact agreement, precision, and
+        informedness while reducing failure interception.
+  \item A bounded account of what compiler and Pyright evidence add, how
+        supplying it shifts the same detector's operating point, and how
+        tool-assisted revision trades corrections against regressions.
+\end{itemize}

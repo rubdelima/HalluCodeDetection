@@ -1,0 +1,82 @@
+\newpage 
+
+\appendix 
+
+\section{Detailed Experimental Setup}\label{app:setup}
+
+\begin{table}
+    \centering
+    \caption{Overview of evaluated models. 
+    }
+    \label{tab:study}
+    \begin{tabular}{clccc}
+    \toprule
+           & Model Name & Sizes & Release Year & Open-Source  \\
+    \midrule
+    \multirow{10}{*}{\rotatebox[origin=c]{90}{\small {\codesp}}} &
+           \codegen~\cite{codegen}           &  2B, 6B, 16B     & 2022      &      \Y   \\
+           & \incoder~\cite{incoder}         &  1.3B, 6.7B      & 2022      &      \Y   \\
+           & \polycoder~\cite{polycoder}     &  2.7B            & 2022      &      \Y   \\
+           & \santacoder~\cite{santacoder}   &  1.1B            & 2023      &      \Y   \\
+           & \codegentwo~\cite{codegen2}     &  1B, 3B, 7B, 16B & 2023      &      \Y   \\
+           & \starcoder~\cite{starcoder}     &  15B             & 2023      &      \Y   \\
+           & \codetfp~\cite{codet5p}         &  16B             & 2023      &      \Y   \\
+           & \codellama~\cite{codellama}     &  7B,13B,34B      & 2023      &      \Y   \\
+           & \wizardcoder~\cite{wizardcoder} &  34B             & 2023      &      \Y   \\
+           & \phind~\cite{phind}             &  34B             & 2023      &      \Y   \\
+    \midrule
+    \multirow{7}{*}{\rotatebox[origin=c]{90}{\small{\genep}}} 
+           & \gptj~\cite{gptj}              &  6B                    & 2021       &      \Y   \\
+           & \gptneo~\cite{gptneo}          &  2.7B                  & 2021       &      \Y   \\
+           & \chatgpt~\cite{chatgpt}        &  N/A                   & 2022  &           \\
+           & \gptfour~\cite{gptfour}        &  N/A                   & 2023  &           \\
+           & \vicuna~\cite{vicuna}          &  7B, 13B               & 2023  &      \Y   \\
+           & \stablm~\cite{stablelm}        &  7B                    & 2023  &      \Y   \\
+           & \mistral~\cite{mistral}        &  7B                    & 2023 &      \Y   \\
+    \bottomrule
+    \end{tabular}
+\end{table}
+
+
+
+\parabf{Evaluation of \llm{s}.}
+Our goal is to comprehensively evaluate recent and widely used \llm{s}, both specialized for code generation~\cite{codegen, polycoder, incoder, santacoder, phind, wizardcoder, codet5p} and general-purpose tasks~\cite{gptfour, chatgpt, vicuna, stablelm, gptj, gptneo, mistral}. 
+Table~\ref{tab:study} presents an overview of the studied models, with column \textbf{Sizes} reflecting the model sizes in billions of parameters, \textbf{Release Year} showing when the \llm{} is released, and \textbf{Open-Source} marking the models whose weights are publicly available.
+In total, we evaluate \NModel{} of the most representative and popular \llm{s} with a broad range of configurations to fully demonstrate the generalizability of our results. 
+
+Our hyper-parameter configurations follow prior work~\cite{codex,codegen}.
+For each model we randomly sample 200 programs and repeat the experiments over temperature ($\{0.2,0.4,0.6,0.8\}$) and greedy decoding with zero temperature.
+By default, we let each model generate at most 512 new tokens and truncate the produced code with end-of-string (EOS) identifiers suggested in \humaneval{}~\cite{codex}, as well as those favoured by certain models (\eg ``\texttt{<|endoftext|>}'' and ``\texttt{\textbackslash n\`{}\`{}\`{}}'').
+For conversational models (\ie \chatgpt{} and \gptfour), we obtain the code fragments by parsing the code blocks (\ie within ``\texttt{\`{}\`{}\`{}}'') in the output.
+We found \chatgpt{} tends to repeat problem description with detailed explanation, which can consume more than 512 new tokens to complete a solution for around 11\% of problems.
+To align \chatgpt{} with other models, for tasks with very long problem descriptions, we extend the token limit from 512 to 1024.
+For model implementation, we run \chatgpt{} and \gptfour{} via OpenAI APIs, and accelerate \codegen{-6B} and -16B with NVIDIA FasterTransformer via FauxPilot~\cite{fauxpilot}.
+All other \llm{s} are based on the HuggingFace \texttt{transformers} library.
+%
+By default, we follow the official examples of each \llm{} (\eg on HuggingFace model card) to construct their corresponding prompts.
+Specifically, the prompts used for \chatgpt, \gptfour, and \wizardcoder{} is instruction-based, \ie a simple instruction is used to wrap the function signature and docstring to explicitly encourage the \llm{} for code generation.
+
+
+\parabf{Test oracles.}
+An \llm{}-produced solution is regarded to be correct if for all test inputs it returns values that match the expected outputs within a reasonable run time.
+We perform exact matching by default.
+For floating-point comparisons, we tolerate absolute differences to the degrees annotated in \humaneval{} or $10^{-6}$ if not annotated.
+In original \humaneval{}, the default timeout is set to three seconds to run the whole test-suite (\ie all test-cases) for each programming problem.
+Such a setting is neither suitable when having more test-cases
+nor reasonable as each problem could have its own run time characteristics. 
+Consequently, we let the timeout for each test-case to be $\max({\rm 200ms}, 4\times t_{gt})$ where $t_{gt}$ refers to the execution time of the corresponding \gt{} solution.
+In other words, we expect the \llm{}-provided solution to be no slower than the \gt{} by four times or use a base 200-millisecond timeout when $4\times t_{gt} < {\rm 200ms}$ to avoid variance caused by performance randomness.
+
+
+
+
+
+
+
+
+
+
+
+
+
+

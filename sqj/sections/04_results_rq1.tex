@@ -1,0 +1,132 @@
+% ============================================================================
+% 04_results_rq1.tex -- Results 5.1 (Guide 23: no third-level headings)
+% ============================================================================
+
+\section{Results and Discussion}\label{sec:results}
+
+\subsection{RQ1: Detection Reliability}\label{sec:rq1}
+
+RQ1 asks how reliably general-purpose SLMs detect different failure types. The
+unit is the candidate: 1,243 held-out programs from 113 tasks, each judged
+three times by each of the 14 general-purpose detectors. Table~\ref{tab:rq1-reliability}
+reports exact-set agreement, class recall, and alert precision; task-clustered
+intervals for the key contrasts are reported in the text, and the two hosted
+comparators are listed apart.
+
+\begin{table*}[tbp]
+\centering
+\caption{Reliability and detection performance of general-purpose models.}
+\label{tab:rq1-reliability}
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\centering\arraybackslash}p{1.25cm}>{\centering\arraybackslash}p{1.05cm}>{\centering\arraybackslash}p{1.25cm}>{\centering\arraybackslash}p{1.45cm}>{\centering\arraybackslash}p{1.15cm}>{\centering\arraybackslash}p{1.3cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Exact-set (\%)} & \textbf{Macro-F1} &
+\textbf{Runtime recall (\%)} & \textbf{Functional recall (\%)} &
+\textbf{Alert recall (\%)} & \textbf{Alert precision (\%)} \\
+\midrule
+Muse Glimmer 30B & \textbf{79.7} & \textbf{0.55} & 27.8 & 55.5 & 58.9 & \textbf{74.8} \\
+GPT-OSS 20B & 75.8 & 0.53 & 30.4 & 56.2 & 63.0 & 66.1 \\
+Gemma 4 31B & 72.8 & 0.49 & 24.1 & 51.1 & 58.6 & 57.9 \\
+Qwen 2.5 Coder 32B & 65.2 & 0.44 & 12.7 & 40.4 & 48.1 & 43.5 \\
+Qwen 3.8 27B & 63.0 & 0.43 & 12.7 & 76.1 & 79.6 & 45.3 \\
+Qwen 2.5 Coder 7B & 62.3 & 0.34 & 2.5 & 47.1 & 51.9 & 41.3 \\
+Qwen 3 Coder 30B & 60.7 & 0.39 & 8.9 & 65.8 & 72.0 & 43.2 \\
+Ornith 1.5 35B & 56.2 & 0.36 & 7.6 & 77.9 & 80.8 & 40.7 \\
+Devstral Small 2 & 54.0 & 0.39 & 17.7 & 64.0 & 69.7 & 37.1 \\
+Gemma 4 E2B IT & 52.1 & 0.35 & 17.7 & 71.7 & 77.6 & 37.8 \\
+GLM 4.7 Flash & 50.6 & 0.38 & 26.6 & 65.1 & 80.8 & 37.9 \\
+Gemma 4 E4B IT & 46.3 & 0.38 & \textbf{32.9} & \textbf{87.1} & \textbf{93.0} & 36.5 \\
+Gemma 3 4B IT & 38.5 & 0.27 & 10.1 & 82.0 & 85.7 & 31.8 \\
+Gemma 3 4B & 33.0 & 0.24 & 6.3 & 84.6 & 87.8 & 30.2 \\
+\midrule
+Reference: always Correct & 72.4 & 0.21 & 0.0 & 0.0 & 0.0 & undefined \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Hosted comparators, outside the 14-model general pool}} \\
+DeepSeek V4.1 Flash & 76.3 & 0.52 & 13.9 & 52.2 & 55.7 & 68.5 \\
+MiMo V2.6 Flash & 70.6 & 0.48 & 15.2 & 59.9 & 67.6 & 54.2 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\parbox{\textwidth}{\footnotesize\textit{Note:} 1,243 candidates; Runtime and Functional bases are 79 and 272; alert recall uses the 343 failing candidates; bold = maximum among the 14 general models, not significance.}
+\end{table*}
+
+The full uncertainty table, including exact-set and alert-precision intervals,
+is provided as Supplementary File S1.
+
+Exact-set agreement separates models but also rewards silence. The
+always-Correct rule matches 900 of 1,243 reference sets (72.4\%) while raising no alert; 11 of the 14 general detectors fall below
+that level. The spread among the top conditions is modest: Muse Glimmer
+reaches 79.7\%, GPT-OSS 75.8\%, and Gemma 4 31B 72.8\%. Against the rule,
+Muse Glimmer is +7.32 points (95\% CI 3.54 to 11.18) and Gemma 4 31B is +0.40
+points (-3.62 to 4.26), so the models above the rule are not uniformly
+superior. Exact agreement measures how often the whole label set is right, not
+whether a failing program is caught.
+
+Alert behavior exposes the trade that exact sets hide. The Gemma 4 E4B base
+alerts on 875 candidates: it catches 319 of 343 failing programs (93.0\%) but
+also raises 556 false alarms among the 900 correct ones, for precision 36.5\%.
+Muse Glimmer raises 270 alerts and catches 202 failing programs (58.9\%) with
+precision 74.8\%. The paired comparisons do not identify a universal ranking,
+and no general model dominates: the data describe different operating points on a
+recall and false-alarm plane (Figure~\ref{fig:rq1-tradeoff}), not a ranking in
+which one model is reliable on every endpoint.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\columnwidth]{rq1-alert-tradeoff.pdf}
+\caption{Alert recall against false-alarm rate for the 16 general conditions.
+Filled circles are the 14 SLMs; open squares are the hosted comparators. The
+diagonal marks equal recall and false-alarm rate; points toward the upper left
+are better at one observed threshold}
+\label{fig:rq1-tradeoff}
+\end{figure}
+
+Category recall shows where diagnosis fails. No general detector names more
+than 26 of the 79 Runtime positives; the best is Gemma 4 E4B at 26 (32.9\%).
+Functional recall is much higher for the same models (up to 237 of 272,
+87.1\%). On the 54 candidates whose only reference failure is Runtime, the 14
+SLMs named Runtime in 147 of 756 judgments, returned Functional without
+Runtime in 435, returned only Correct in 152, 20 returned Syntax, and two were
+empty aggregated predictions. A Functional answer still stops
+the program for review but misdirects the diagnosis; the 152 clearances
+release a failing program. Runtime is therefore rarely \emph{named}, not
+rarely alerted, and a miss count that merges the two understates how often the
+roster noticed a defect.
+
+Unanimous verdicts are uncommon and not uniformly correct. Across the 14
+general SLMs, 100 candidates receive the same full label set from all
+detectors, and 91 of those sets are exactly right; 9 are wrong. Under the
+alert-of-set convention, binary unanimity splits into 97 all-alert candidates,
+of which 83 are reference failing and 14 are false alarms, and 69 all-silent
+candidates, of which 65 are reference correct and 4 are missed failures. The
+historical direct binary-majority rule gives 98 all-alert and 84 failing. The
+69 candidates that every detector labels only Correct are correct in 65 cases.
+Agreement is informative but not a guarantee: the wrong unanimous sets are a
+small share of 1,243 candidates, and their existence bounds, rather than
+establishes, the value of consensus. Nine of the 24,860 aggregates are empty
+after per-label reduction, which explains the difference between the
+binary-majority and alert-of-set unanimity counts. On MBPP/427, a zero-padding mismatch failed
+109 of 115 tests yet all 14 returned Correct; on HumanEval/103, a candidate
+passing 951 of 951 tests was labelled Functional by all 14.
+
+The three stored judgments are not a repeatability experiment, but they show how much
+of the measured variation is model-side. No stored individual prediction had an empty label set, but 18 records
+carried inference-error indicators and nine per-label aggregates were empty. Across the three stored judgments,
+85.1\% to 99.8\% of candidates receive the same full label set and 90.9\% to
+99.8\% the same binary alert, depending on the detector. The lowest agreement
+is for GLM 4.7 Flash (85.1\% same set). Reliability in this paper means
+agreement with the execution-derived reference, not run-to-run stability.
+
+Self-detection adds a separate limitation. Eleven generators also served as
+detectors; over their 343 own failing candidates they flagged 218 (63.56\%),
+5.19 points below the peer mean of 68.8\% (95\% CI -9.34 to -1.07). The exact-set difference was smaller and its interval included zero.
+Because the prompt never named the generating model, this is an emitted-label
+association, not demonstrated self-recognition.
+
+The RQ1 answer is therefore conditional on the endpoint. For exact diagnosis,
+most general SLMs are at or below a silent rule, and the leaders are only a few
+points above it. For failure interception, several models catch most failing
+programs, but at false-alarm rates that would overwhelm a review queue. For
+category diagnosis, Runtime is the systematic weakness even when a failure is
+noticed. These are descriptive operating points from a fixed roster; the
+intervals do not support a claim that one general model is uniformly superior.

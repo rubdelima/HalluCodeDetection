@@ -1,0 +1,167 @@
+\section{Approach}\label{cap:approach}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\textwidth]{txt/img/CodeTransBenchmark_Diagramm.pdf}
+    \caption{\changed{Overview of the \ctb{} workflow. The blue components correspond to the LLM-driven translation and repair steps.}}
+    \label{fig:codetransbenchmark_system}
+\end{figure}
+
+
+We developed a modular and extensible LLM code translation benchmarking pipeline called \ctb. The framework was designed with a modular architecture to enable the seamless interchange of models, LLM execution frameworks, prompt strategies, and datasets.
+The main components of \ctbs are shown in \autoref{fig:codetransbenchmark_system}. 
+Each component represents a processing step in our pipeline: pre-processing the samples in the datasets, source code translation through LLMs, cleanup of the generated output via post-processing, and the testing framework that evaluates the correctness of the translations. 
+The last step, the iterative error repair, concerns a translation error-fixing approach step.
+
+At a high level, the components have the following purpose and connections.
+As detailed in \autoref{sec:pre-processing}, the pre-processing component sanitizes the input samples in the datasets and excludes samples containing syntactic errors, incomplete code, or invalid data.
+In the next step, the LLM under test is prompted to translate the sanitized code samples.
+Two modules support the translation step, namely, one building the prompt to the LLM and the other abstracting from the underlying LLM and model runtime framework.
+All LLM-generated code are cleaned during post-processing, and the translated code is extracted (see \autoref{sec:post-processing}).
+The testing and evaluation framework compiles, executes, and tests these translations with the test cases included in the dataset, producing a report on the translation's success and feedback on errors.
+We leverage these reports in our analysis and the iterative repair step, where the same LLM is tasked to improve its erroneous translations.
+A central script orchestrates these components to streamline all steps involved in benchmarking LLMs on code translation.
+It allows batch processing of one or multiple datasets with all pairs of programming languages.
+This automation reduces manual effort and ensures consistency and replication. 
+Due to the significant processing time required for inference on all translations and repairs, as well as the execution of the test framework, we included mechanisms that enable task interruption and resumption.
+The remainder of this section delves into the technical specifics of all components.
+
+\subsection{Pre-Processing}\label{sec:pre-processing}
+
+To ensure code translation consistency, we first clean datasets of non-ASCII characters, which may affect translation quality. Concrete results about the filtered code samples are available in \autoref{tab:faulty_source_files_stats}.
+
+\subsection{Translator}\label{sec:codetransbenchmark-translator}
+
+The translation component takes sanitised code samples and the specified language pair and generates a translation using a LLM. Prompt templates are filled with the source code and language metadata, then adapted to the expected input format of the target model. Before inference, the prompt is verified to fit within the model's context window (see \autoref{fig:codetransbenchmark-translation}).
+
+Model interaction and prompt orchestration are handled through a unified abstraction layer built on LangChain~\cite{chase_langchain_2022}, which simplifies prompt management and model switching. The system supports multiple inference backends, including local llama.cpp-based engines such as Llamafile~\cite{tunney_llamafile_2024} and Ollama~\cite{ollama_ollama_2024}, as well as the HuggingFace \code{transformers} interface~\cite{wolf_huggingfaces_2020}. For our experiments, we employed llama.cpp-based models due to their efficiency and support for quantised weights, making them well-suited for local inference.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\textwidth]{txt/img/codetransbench_translation.pdf}
+    \caption{\changed{Translation component of \ctb. The figure shows how sanitized source code and language metadata are inserted into a prompt template, adapted to the selected model interface, and then passed to the LLM to generate a candidate translation.}}
+    \label{fig:codetransbenchmark-translation}
+\end{figure}
+
+\begin{comment}
+   In the translation component, the sanitised code samples are combined with the language pair and translated via the specified LLM.
+The abstraction layer for the models and LLM runtime framework and the prompts used for the translation leverages LangChain~\cite{chase_langchain_2022}, a development framework dedicated to building applications with integrated LLMs.
+LangChain allows the combination of various language models, including LLMs, with external sources and user input components such as templating for prompts.
+It currently is the most used open-source framework in applications utilising LLMs.
+Its module-based design facilitates exchanging or adding models, inference engines, and prompt strategies.
+As depicted in \autoref{fig:codetransbenchmark-translation}, the prompt templates are filled based on the programming languages and the sanitised source code.
+Before invoking the translation, the prompt is customised with the model's chat template, and it is verified that the length of the tokenised prompt does not exceed the model's context window.
+An LLM wrapper automatically provides the selected translation model for inference.
+
+The LLM wrapper is implemented based on LangChain LLM components and provides the llama.cpp-based inference engines Llamafile~\cite{tunney_llamafile_2024} and Ollama~\cite{ollama_ollama_2024} and a generation pipeline for the HuggingFace \code{transformers} library~\cite{wolf_huggingfaces_2020}.
+The former runtimes load the selected models and provide a REST API via a local server.
+The LangChain components for these inference engines handle the communication with the server.
+While a basic implementation using the Python-based \code{transformers} component is already included in our LLM wrapper to facilitate future experiments with unquantised models, we utilised the llama.cpp-based engines for our experiments.
+The primary advantage of these engines lies in their native C++ implementation, which is optimised for local LLM inference and the native support for quantised models.
+Specifically, Llamafile offers explicit control over the number of model layers loaded into the GPU's VRAM, thereby enabling fine-grained management of system resources. 
+Additionally, no installation is required, and it supported the Windows operating system before Ollama. 
+On the other hand, Ollama benefits from a larger development community and automated model downloading capabilities if a model is part of the Ollama library.
+ 
+\end{comment}
+
+\subsection{Post-Processing}\label{sec:post-processing}
+
+\input{tables/scoring_system}
+
+LLM outputs often include extraneous text alongside translations, affecting automated evaluation. Direct prompts to avoid explanations are ineffective due to instruction-tuning limitations. Instead, we propose a heuristic-based code extraction method leveraging Markdown syntax and code-specific patterns (e.g., identifiers, operators). Each line in the output is scored: code receives positive scores, natural text negative scores, and Markdown fences neutral scores (see \autoref{tab:scoring_system_code_heuristic}).
+The post-processor addresses code fence imbalances (e.g., nested or missing fences) by applying the heuristic to identify code segments. For Java files, the main class is renamed to match the filename via RegEx, ensuring compiler compatibility. If no public or \code{Main} class is detected, translations are marked unsuccessful.
+
+\begin{figure}[b]
+    \centering
+    \includegraphics[width=0.9\textwidth]{txt/img/codetransbenchmark_testing.pdf}
+    \caption{\changed{The test and evaluation component of CodeTransBenchmark. Each
+cleaned translation is compiled (where applicable) and executed against the
+dataset's test cases; outcomes are classified as compile error, runtime error
+(uncaught exception or crash), timeout, test failure (wrong output), or
+success.}}
+    \label{fig:codetransbenchmark-testing}
+\end{figure}
+
+\subsubsection{Translation Test und Evaluation System}\label{sec:test_evaluation_pipeline}
+
+The test and evaluation component verifies the correctness of all cleaned translations and classifies resulting errors (\autoref{fig:codetransbenchmark-testing}). It collects and reports errors from the compilation stage, the runtime environment, and functional test execution.
+Each translation is compiled using the target language's compiler. If compilation is successful, the resulting executable is tested using a framework that feeds inputs to the program and compares its outputs to the expected results. A timeout mechanism ensures that non-terminating programs are flagged, and output normalization accounts for platform-specific differences.
+Errors are classified into compilation, runtime, timeout, or functional errors and recorded in a structured report. Language-specific parsing is supported where necessary—for example, to filter noise in compiler messages.
+\ctbs supports parallel execution of test runs and manages isolated environments to prevent interference between runs. \ctbs currently supports seven programming languages, namely C, C++, C\#, Go, Java, Python, and Rust.
+
+\begin{comment}
+    The test and evaluation component evaluates the correctness of all cleaned translations and classifies errors.
+\autoref{fig:codetransbenchmark-testing} illustrates the overall process.
+We gather all errors from the compiler, runtime environment, and tests.
+First, the compiler of the target programming language compiles the translation and logs errors.
+If the compilation of the translation is successful and produces an executable program file, it is executed.
+The test framework communicates with the sample under test via standard input (stdin) and standard output (stdout).
+It writes the inputs for each test case to stdin and collects everything from stdout.
+We set the timeout for each test case at 100 seconds; if the execution exceeds the timeout, the system kills the process, and a timeout error is logged. 
+We count these errors towards functional errors in the evaluation.
+If there is no runtime or timeout error during test execution, the actual output is compared to the expected output, and end-of-line symbols are normalised, which is important for operating system independent testing.
+If a sample passes all tests, it is reported as successful.
+All errors are collected in a report: during compilation, at runtime, if the timeout is exceeded, or if the test fails.
+We use a simple parser to extract C\# errors and filter parts of the messages that the  .NET build system reports, regardless of whether compilation errors exist. 
+
+The design ensures multiple test runs can be executed in parallel for a streamlined testing phase.
+Since the executable files of the translations have the same name as the corresponding source code sample, each test run uses a randomly named temporary directory that only exists during the lifetime of the test run.
+The system currently supports seven programming languages: C, C++, C\#, Go, Java, Python, and Rust.
+\end{comment}
+
+
+
+\subsubsection{Translation Error Repair}\label{sec:codetransbenchmark_repair}
+
+Other than supporting the translation task, we extended \ctbs with an iterative error correction step.
+It uses the same LLM model, prompting, and inference engine abstractions as the translation component and leverages the error reports collected through the translation testing component.
+As described in the previous section, the translation evaluation classifies errors as compile-time, runtime-time or test errors. 
+\ctbs further collects information such as error messages by the respective compiler and runtime environment of the target language and from failing test cases.
+This information is saved for each translation and retrieved for the repair process.
+There, the LLM is tasked to fix its mistakes and prompted to regenerate the translation.
+As mentioned in \autoref{sec:prompts_rq2}, the correct repair prompt is automatically selected depending on the error class.
+With the same technology as in the translation component, the prompt is filled with the pre-processed source code, information on the programming languages involved, the erroneous translation, and the collected feedback information specified by the prompt template before inserting it in the model's chat template.
+Since the repair prompts comprise the previous translations, the latter are sanitised of all non-ASCII characters in comments, using the same technique as in the pre-processing step.
+\changed{It is essential to verify that the final repair prompt does not exceed the context window of the model, because it must embed the original source, the previous translation, and the collected feedback, which---for test failures in particular---can be extensive. We leverage the tokenizers of the LLMs to measure each repair prompt and skip regeneration for samples whose tokenized prompt exceeds the respective limit; error messages are never truncated, so no partial or lossy prompts are sent to the models.}
+
+% hyper param, technical details
+% We use the Q5\_K\_M GGUF files instead of the models at full or half-precision to further increase the computational efficiency.
+
+% Q5_K	GH	5-bit quantisation (q). Super-blocks have eight blocks, and each block has 32 weights. Weight formula: w = q * block_scale(6-bit) + block_min(6-bit), resulting in 5.5 bits-per-weight.
+% https://www.megaputer.com/mastering-language-models-a-deep-dive-into-input-parameters/#section2
+
+\subsubsection{Implementation Details}\label{sec:technical_setup}
+
+% \Andrea{update with info about fortiss cluster} \Oliver{These are the infos already}
+
+% Machine setup
+We run our pipelines locally on one machine with an AMD EPYC 9354P CPU that has 32 cores and 64 logical processors, 188~GB RAM, and an 2x NVIDIA L40S with 48GB VRAM each. 
+
+\begin{comment}
+    % Versions of the programming languages
+Because we use a Windows machine, we use the following versions of the compilers and runtimes to compile and test the translations: 
+\begin{itemize}
+    \item C\#: .NET 7.0.306 with MSBuild version 17.6.8+c70978d4d for .NET
+    \item Go: GoLang 1.12.1
+    \item Java: OpenJDK 17.0.10
+    \item Python: Python 3.11.1, including installed packages such as Numpy and Pandas
+    \item Rust: Rust 1.75.0
+\end{itemize}
+
+% Setup for inference:
+Because of the missing Windows support of Ollama when we began our study, we used Lamafile for all translations except those with Llama 3.
+The support for the Llama 3 architecture was added to Ollama before Llamafile, so we generated the Llama 3-based translations with Ollama version 0.1.46.
+Due to the fast development of the tooling for LLMs, we frequently updated the LLamafile version throughout our study to support newer models. 
+So, we used versions 0.6, 0.6.2, 0.8.1, and 0.8.6.
+\end{comment}
+
+% Quantisation
+Since we run all our experiments locally and aim for a sustainable and efficient translation process, we use quantized versions of the selected models instead of full or half-precision weights. 
+While all selected models fit into VRAM with our hardware, using the quantized versions reduces the required memory to load the models during inference, increases the computational efficiency of our framework, reproducibility for third parties, and speeds up the translation process.
+We specifically selected the \textit{Q5\_K\_M} quantized versions of the selected models, which use a combination of five-bit and six-bit quantization resulting in 5.5 bits per weight.
+
+% Hyperparameters
+\autoref{tab:hyperparameters} lists the hyperparameter settings applied throughout our study.
+The temperature regulated randomness in generation, with values tending toward 0 allowing the least freedom in generation. The selection for the next token is limited to the 50 most probable tokens and the tokens with a cumulative probability above 95\myPercent. Additionally, a token needs a minimum probability of 5\myPercent{} relative to the probability of the most likely token to be considered. Since code can be somewhat repetitive, we do not penalize repeated tokens.
+
+\input{tables/hyperparam}

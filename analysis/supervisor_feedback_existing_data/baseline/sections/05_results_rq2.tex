@@ -1,0 +1,143 @@
+% ============================================================================
+% 05_results_rq2.tex -- Results, RQ2: Specialized Detectors
+%
+% Continues the Results section opened in 04_results_rq1.tex. Do not repeat
+% \section{Results} here.
+%
+% Evidence: analysis/rq2_evidence_investigation/RQ2-final-validated-evidence.md,
+% tables/RQ2-conditions-validated.csv, RQ2-transitions-validated.csv,
+% RQ2-bootstrap-validated.csv, RQ2-cases-validated.csv.
+%
+% Hard limitation: four retained checkpoints, no label-only or rationale-only
+% ablation. The differences describe the bundled training procedure.
+% ============================================================================
+
+\subsection{RQ2: Specialized Detectors}\label{sec:rq2}
+
+Specialized fine-tuning does not raise failure detection across the board. The
+comparison uses the same 1,243 held-out candidates from 113 tasks: 900
+reference-correct and 343 reference-failing. The four retained checkpoints
+agree with the reference more often than the base detector but flag fewer
+failing programs. All 6,215 condition-candidate cells are unanimous across the
+three identical requests, so the candidate is the unit. One out-of-vocabulary
+range prediction does not change the conclusions when removed. The checkpoints
+are the accuracy-oriented Best, the weighted Macro-F1 and balanced Macro-F1
+variants, and the balanced accuracy variant. They are four retained runs with
+different objectives and class treatments rather than replications of one
+treatment.
+
+\subsubsection{Agreement rises while failure sensitivity falls}\label{sec:rq2-matched}
+
+Table~\ref{tab:rq2-conditions} places the conditions against the
+always-correct rule. The Best checkpoint raises exact-set agreement from 575
+of 1,243 (46.3\%) at the base to 971 of 1,243 (78.1\%). That is only 5.71
+points above a rule that detects no failure, and two checkpoints remain below
+the rule. Alert behavior moves the other way: false alarms on the 900 correct
+candidates fall from 556 to 130, while missed failures on the 343 failing
+candidates rise from 24 to 95. Alert recall falls from 93.0\% to 72.3\%.
+Macro-F1 does not follow exact agreement, because the weighted checkpoint
+reaches 0.5466 against the best checkpoint's 0.5255. The task-clustered paired
+bootstrap puts the exact change at $+31.9$ points (95\% CI 24.9 to 39.1) and
+the recall change at $-20.7$ points ($-29.8$ to $-12.5$). All four checkpoints
+lose 12.0 to 23.9 points of recall.
+The 1,243 candidates are eleven per task, and base exact correctness has an
+intraclass correlation of 0.3995 and a design effect of 4.995. Candidate-level
+tests would therefore overstate precision, and the 16 contrasts remain
+exploratory.
+
+\begin{table*}[tbp]
+\centering
+\caption{Performance and alert risk on 1,243 held-out candidates from 113 tasks.
+Exact is exact-set agreement; precision and recall use failure alerts; false
+alarms are among the 900 correct candidates and missed failures among the 343
+failing. The reference rule raises no alert, so its precision is undefined.}
+\label{tab:rq2-conditions}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.55cm}rrrrrr@{}}
+\toprule
+\textbf{Condition} & \textbf{Exact} & \textbf{Macro-F1} & \textbf{Precision} &
+\textbf{Recall} & \textbf{False alarms/900} & \textbf{Missed/343} \\
+\midrule
+Always Correct & 900/1,243 (72.4) & 0.210 & undefined & 0/343 (0.0) & 0 & 343 \\
+Gemma 4 E4B base & 575/1,243 (46.3) & 0.379 & 319/875 (36.5) & 319/343 (93.0) & 556 & 24 \\
+Best exact & 971/1,243 (78.1) & 0.525 & 248/378 (65.6) & 248/343 (72.3) & 130 & 95 \\
+Weighted Macro-F1 & 915/1,243 (73.6) & 0.547 & 278/495 (56.2) & 278/343 (81.0) & 217 & 65 \\
+Balanced Macro-F1 & 797/1,243 (64.1) & 0.358 & 239/518 (46.1) & 239/343 (69.7) & 279 & 104 \\
+Balanced accuracy & 846/1,243 (68.1) & 0.380 & 237/466 (50.9) & 237/343 (69.1) & 229 & 106 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsubsection{What the corrections contain}\label{sec:rq2-transitions}
+
+The agreement gain comes mainly from withdrawn alarms, not newly found
+failures, and Table~\ref{tab:rq2-transitions} reports the paired counts. For
+the Best checkpoint, 469 exact decisions are corrected and 73 regressed. Of
+the 469, 433 remove an alarm on a reference-correct program, 33 retype a
+failure already flagged, and 3 turn a missed failure into an exact match. The
+binary view is a different quantity: 5 failing candidates gain an alert and 76
+lose one, of which 60 were exact at the base and 16 already mislabelled. The
+5/76 pair must therefore not be read as the 3/60 pair. The corrections span 93
+of the 113 tasks and all 11 generators. The weighted checkpoint loses 39
+detections against the best checkpoint's 60, so the highest exact agreement
+does not preserve the most failing candidates.
+
+\begin{table*}[tbp]
+\centering
+\caption{Paired transitions from the base E4B detector. The first block is
+exact-set agreement; the second is binary alert presence on failing candidates.
+The blocks use different outcome definitions and are not combined.}
+\label{tab:rq2-transitions}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.3cm}rrrr@{}}
+\toprule
+\textbf{Transition} & \textbf{Best} & \textbf{Weighted} & \textbf{Balanced MF1} & \textbf{Balanced acc.} \\
+\midrule
+Exact corrected & 469 & 407 & 321 & 373 \\
+Exact regressed & 73 & 67 & 99 & 102 \\
+Net exact & +396 & +340 & +222 & +271 \\
+False alarms cleared & 433 & 364 & 290 & 340 \\
+Detections lost & 60 & 39 & 70 & 74 \\
+New failing alerts & 5 & 10 & 6 & 11 \\
+Cleared failing alerts & 76 & 51 & 86 & 93 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsubsection{Which failure types remain difficult}\label{sec:rq2-classes}
+
+Runtime remains the category the checkpoints do not recover. No checkpoint
+exceeds the base's 26 of 79, and Best recalls 22 of 79 (27.9\%). Its precision
+rises to 22 of 31 only because it raises fewer runtime alerts, so recognition
+cannot be separated from the label distribution. Functional recall falls from
+87.1\% to between 66.5\% and 77.9\%, while Correct recall rises from 38.2\% to
+between 69.0\% and 85.6\%. Syntax follows the design: the weighted checkpoint
+keeps 12 of 17 Syntax cases with 50 false positives, and both balanced
+variants emit no Syntax.
+
+Three verified cases expose the shifts. On Mbpp/238, a candidate passes 105 of 105 tests. The base returns Syntax and all four
+checkpoints return Correct, a recovered false alarm; the response is not
+wrapped in a code fence. On Mbpp/391, a candidate raises IndexError on a plus-suite
+input. The base returns Runtime and every checkpoint returns Correct, a lost
+detection. On Mbpp/794, a candidate has 50 failing inputs. The base returns Correct
+while Best and Weighted return Functional, a newly found failure in the
+direction opposite to the withdrawn alarms.
+
+
+
+
+
+
+\subsubsection{A bounded answer to RQ2}\label{sec:rq2-answer}
+
+RQ2 has a bounded answer. Exact agreement and failure coverage rank the
+checkpoints differently: Best has the highest exact score but misses 95 of 343
+failing candidates, whereas Weighted misses 65 with lower exact agreement.
+Selecting on exact agreement alone can therefore select the wrong validator
+for a task that must intercept failures. The direction of the trade is shared
+across the four checkpoints, although its size is not. The evidence covers
+four non-replicated retained runs, one model family, 113 held-out Python tasks
+and an EvalPlus-derived oracle. No label-only or rationale-only ablation
+exists, so the differences describe the bundled training procedure rather than
+a causal effect of weighting, balancing or rationales.

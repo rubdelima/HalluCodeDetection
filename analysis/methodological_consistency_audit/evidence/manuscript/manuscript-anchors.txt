@@ -1,0 +1,105 @@
+## 02_methodology.tex:105-115
+\subsection{Evaluation Protocol and Measures}\label{sec:design-measures}
+
+The detector receives the task specification, the raw stored candidate
+response, and the detection instructions. The execution oracle evaluates a
+candidate recovered by the documented extraction and normalization
+procedure; extraction improves format compatibility and does not repair
+program logic. It does not receive reference labels, expected
+outputs, or test results, and it returns a set of the four labels. A response
+that cannot be parsed into that set is treated as an empty prediction and
+remains in the evaluated population, so malformed judgments stay in the
+denominator and produce false negatives for the labels that the candidate
+
+## 02_methodology.tex:156-166
+(Section~\ref{sec:tool-experiments}). Offline combinations require a complete
+record with both a tool output and a detector judgment.
+
+\subsection{Statistical Analysis}\label{sec:design-statistics}
+
+Uncertainty is estimated at the task level. The comparison between a specialized
+detector and its base uses a paired bootstrap that resamples tasks and keeps all
+candidates of a task in the same resample; the same clustering applies to
+conditions evaluated on matched candidates, and a comparison that lacks matched
+candidates is reported with its actual counts and pairing rule rather than
+assumed complete. Revision outcomes are reported as initial-to-final transitions with
+
+## 03_experimental_setup.tex:60-84
+\midrule
+\multicolumn{3}{l}{\emph{Hosted detection comparators}} \\
+\midrule
+DeepSeek V4.1 Flash & 552B & Detection comparator \\
+MiMo V2.6 Flash & 309B & Detection comparator \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Local generator configurations used 4-bit quantized weights, a setting evaluated
+for code generation in prior work \citep{giagnorio2026quantization}. Local
+checkpoints were loaded from local weights, hosted models were accessed
+through the provider, and their precision was not controlled. Candidate acquisition used a temperature of 1.0. Teacher rationales,
+detector judgments, feedback and revision used 0.0, internal reasoning modes
+were disabled where the runtime exposed the option, and other decoding
+parameters were not varied.
+
+Model sources are the technical reports and model cards for each family: Gemma 3
+and Gemma 4 \citep{gemmateam2025gemma3,gemmateam2026gemma4}, GPT-OSS
+\citep{openai2025gptoss}, Devstral
+\citep{rastogi2025devstral,mistralai2025devstral2}, GLM \citep{zai2025glm47flash},
+Muse Glimmer \citep{meta2026museglimmer}, Ornith \citep{ornithteam2026ornith15},
+Qwen 2.5 Coder \citep{hui2024qwen25coder}, Qwen 3 Coder
+\citep{yang2025qwen3,qwenteam2025qwen3coder}, Qwen 3.8
+\citep{qwenteam2026qwen38}, DeepSeek V4.1 Flash
+
+## 06_results_rq3.tex:110-160
+Two cases make the pattern concrete. On HumanEval/103 a DeepSeek V4.1 Flash
+detector accepted a fragment and returned Syntax once the compiler reported a
+mismatched indentation block, which the reference confirms. On HumanEval/1 a
+Gemma 4 31B detector read a Pyright warning that List was undefined, an import
+the harness supplies, and turned a passing candidate into a Runtime alert:
+defensible against the snippet, false against the environment.
+
+\subsubsection{Iterative revision and its limits}\label{sec:rq3-iterative}
+
+Each revision run starts from a fresh generation, is shown compilation and
+Pyright output, and may submit or revise for at most five cycles; the reference
+tests are applied only afterward. Direct and agentic cover 11 local models with
+6,193 attempts each. Mean cycles were 1.854 and 1.534, and the five-cycle cap
+bound 985 and 405 runs.
+
+Within those cohorts (Table~\ref{tab:rq3-revision}), failing programs became
+correct more often than correct programs failed. Direct recorded 472
+corrections against 255 regressions ($+3.64$ percentage points, 95\% CI 2.55
+to 4.81) and agentic 533 against 145 ($+6.51$ points, 5.24 to 7.94). Intervals are task-clustered percentile bootstraps
+over 542 tasks, and 21 MBPP tasks are absent from the cached release. The net
+gain also conceals model-level spread: in the direct protocol GLM 4.7 Flash
+gained 91 net programs while Gemma 3 4B lost 97.
+
+On HumanEval/100 (Ornith 1.5 35B, direct protocol) the initial program carried
+a syntax defect; the final candidate compiled cleanly and drew no Pyright
+warning, yet remained functionally wrong. With no functional test in the loop,
+clearing the visible static diagnostics can exchange one failure for another
+that no static tool observes.
+
+\begin{table*}[tbp]
+\centering
+\caption{Iterative revision by protocol. Both protocols cover 542 tasks;
+evaluable runs are the analysis population. Corrections and regressions compare
+the initial and final candidate, and intervals are task-clustered percentile
+bootstraps.}
+\label{tab:rq3-revision}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.7cm}rrrr>{\raggedright\arraybackslash}p{3.1cm}@{}}
+\toprule
+\textbf{Protocol} & \textbf{Evaluable} & \textbf{Err to corr.} & \textbf{Corr. to err.} &
+\textbf{Net} & \textbf{Rate, pp (95\% CI)} \\
+\midrule
+Direct & 5,962 & 472 & 255 & +217 & +3.64 (2.55 to 4.81) \\
+Agentic & 5,957 & 533 & 145 & +388 & +6.51 (5.24 to 7.94) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The design has no iteration-only control, so the net changes belong to the
+complete protocol, which bundles diagnostics, reliability instructions and the

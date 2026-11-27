@@ -1,0 +1,959 @@
+00001	                                                                                                                                                             2026-06-19
+00002	
+00003	
+00004	
+00005	
+00006	                                         Gemma 4 Technical Report
+00007	                                         Gemma Team, Google DeepMind1
+00008	
+00009	
+00010	                                         We introduce Gemma 4, a new generation of open-weight, natively multimodal language models in the
+00011	                                         Gemma model family. Designed to advance compute efficiency and reasoning, the Gemma 4 model suite
+00012	                                         features dense and Mixture-of-Experts architectures, ranging from 2.3B to 31B parameters. Alongside
+00013	                                         improved vision and audio encoders for all model sizes, we propose a unified, encoder-free architecture
+00014	                                         for our 12B model, which ingests raw audio and image patches. Furthermore, we integrate a thinking
+00015	                                         mode, enabling Gemma models to generate reasoning traces prior to responding. We improve inference
+00016	                                         speed, memory, and compute efficiency, as well as long-context abilities through critical design choices.
+00017	                                         Gemma 4 establishes a leap in performance across STEM, multimodal, and long-context benchmarks,
+00018	                                         and rivals larger, frontier open models in human-rated tasks.
+00019	
+00020	
+00021	                                         1. Introduction                                                    sharing (Shazeer, 2019) and the reuse of keys
+00022	                                                                                                            as values in global layers (Kayyam et al., 2026),
+00023	arXiv:2607.02770v2 [cs.CL] 24 Jul 2026
+00024	
+00025	
+00026	
+00027	
+00028	                                         The rapid evolution of large language models                       these optimizations reduce the global KV cache
+00029	                                         has driven the need for open-weight models with                    footprint by up to 37.5%.
+00030	                                         strong multimodal understanding, reasoning, and                  • Compute efficiency: We release an autore-
+00031	                                         computational efficiency. Building upon the                        gressive multi-token prediction (MTP) drafter
+00032	                                         foundations of its predecessors (Gemma Team,                       head (Li et al., 2024) designed for speculative
+00033	                                         2024a,b, 2025a), we introduce Gemma 4, the                         decoding (Leviathan et al., 2023) to improve
+00034	                                         most capable and efficient generation in the                       the decoding speed of our models.
+00035	                                         Gemma model family to date. Gemma 4 offers na-                   • Memory efficiency: We provide quantized ver-
+00036	                                         tively multimodal architectures, capable of seam-                  sions of our models trained with quantization-
+00037	                                         lessly processing text, images, and audio while                    aware training (Jacob et al., 2018, QAT) to
+00038	                                         achieving frontier-level performance on highly                     reduce their parameter memory footprint and
+00039	                                         complex reasoning tasks. The Gemma 4 fam-                          latency with minimal impact on quality.
+00040	                                         ily is built to serve a variety of on-device hard-               • Encoder-free architecture: Gemma 4 models
+00041	                                         ware. The model suite includes both dense archi-                   have frozen vision and audio encoders. We in-
+00042	                                         tectures (2.3B, 4.5B, 12B, and 31B parameters)                     troduce a unified encoder-free architecture for
+00043	                                         and a Mixture-of-Experts (Jacobs et al., 1991,                     the 12B model, which projects raw 40ms audio
+00044	                                         MoE) variant with 3.8B activated and 26B total                     chunks and image patches into the LLM embed-
+00045	                                         parameters. We introduce several architectural                     ding space, alleviating the need for separate
+00046	                                         and methodological innovations:                                    encoders and reducing memory fragmentation.
+00047	
+00048	                                         • Thinking mode for advanced reasoning: We                          In this technical report, we outline the different
+00049	                                           introduce a thinking mode (OpenAI, 2024) to                    model architectures across model sizes as well
+00050	                                           Gemma 4 models. By outputting a reasoning                      as the pre-training and post-training recipe of
+00051	                                           trace before the response, models demonstrate                  Gemma 4. Through comprehensive benchmarks
+00052	                                           improved capabilities in reasoning-heavy do-                   and human evaluations such as Arena (Chiang
+00053	                                           mains such as mathematics and coding.                          et al., 2024), we demonstrate that Gemma 4 op-
+00054	                                         • Long-context efficiency: Extended contexts                     erates at a level comparable to larger, frontier
+00055	                                           lead to a memory explosion in the KV cache.                    open-source models across text, image, and au-
+00056	                                           We conserve a 5:1 ratio of local sliding window                dio modalities. We release the Gemma 4 models
+00057	                                           to global self-attention (4:1 for the 2.3B model)              under an Apache 2.0 license, empowering devel-
+00058	                                           and use 𝑝-RoPE (Barbero et al., 2025) as po-                   opers and researchers everywhere to build upon,
+00059	                                           sitional encoding. Combined with KV cache                      customize, and extend these capabilities.
+00060	
+00061	                                         1 See Contributions and Acknowledgments section for full author list. Please send correspondence to gemma4report@gmail.com.
+00062	
+00063	                                         © 2026 Google DeepMind. All rights reserved
+00064	
+00065	                                          Gemma 4 Technical Report
+00066	
+00067	
+00068	
+00069	                    Audio     Vision
+00070	    Model                                    Embedder                      Einsums            Drafter
+00071	                   Encoder   Encoder
+00072	    E2B              305M       150M      400M + 2,340M                          1,870M         76M
+00073	    E4B              305M       150M      670M + 2,820M                          3,940M         77M
+00074	    12B                  -          -            1,000M                         10,890M        400M
+00075	    26B-A4B*             -      550M               740M         24,500M / 2,800M (active)      430M
+00076	    31B                  -      550M             1,410M                         29,290M        500M
+00077	
+00078	Table 1 | Parameter counts for the Gemma 4 models. The vocabulary we use has 262k entries. The
+00079	model noted with a star is an MoE defined by its number of active parameters. Note that the extra
+00080	embedder parameters in E2B and E4B are per-layer embeddings.
+00081	
+00082	
+00083	2. Model Architecture                                  with 𝑝-RoPE with 𝑝 = 0.25 on global attention
+00084	                                                       layers and with RoPE on local attention layers, ef-
+00085	Gemma 4 models follow a decoder-only Trans-            fectively reducing the global KV cache by 37.5%.
+00086	former architecture (Vaswani et al., 2017).            The RoPE frequencies are set to 1M and 10k on
+00087	Our models have pre-norm and post-norm                 global and local attention layers, respectively. Fi-
+00088	with RMSNorm (Zhang and Sennrich, 2019),               nally, we share the KV cache with ratios of 20/35
+00089	and QKNorm (Henry et al., 2020).                       and 18/42 for the E2B and E4B model.
+00090	Dense and MoE: The Gemma 4 family of
+00091	                                                       2.1. Vision modality
+00092	models comprises dense architectures, with ef-
+00093	fective 2.3B (E2B), effective 4.5B (E4B), 12B          E2B and E4B Gemma models come with a 150M
+00094	and 31B parameters, as well as an MoE model            vision encoder, while larger models use a 550M
+00095	with 3.8B activated parameters for 26B total pa-       encoder (except for the unified 12B). Both are Vi-
+00096	rameters (26B-A4B). E2B and E4B use per-layer          sion Transformers (Dosovitskiy et al., 2021, ViT)
+00097	embeddings as in Gemma 3n (Gemma Team,                 with a patch size of 16, whose architectural differ-
+00098	2025b), making them 2.3B and 4.5B effective            ences are detailed in Table 10 in Appendix. Our
+00099	out of 5B and 8B total parameters respectively.        vision encoders support variable aspect ratios (see
+00100	                                                       Figure 2 and Algorithm 1) and incorporate both
+00101	                                    Shards             axial 2D-RoPE (Heo et al., 2024) with non-causal
+00102	                                                       attention and 2D absolute positional embeddings.
+00103	Model        TPU #Chips Data Seq Replica               We restrict the maximum number of tokens, 𝑁max
+00104	E2B          v6e     4,096     16     8       32       to the values 70, 140, 280, 560 and 1120 (see Al-
+00105	E4B          v6e     6,144     16    16       24       gorithm 1 for implementation details).
+00106	12B          v4     12,288     16    16       48
+00107	26B-A4B*     v6e     6,144     16    16       24
+00108	                                                       2.2. Audio modality
+00109	31B          v6e    10,240     16    16       40
+00110	                                                       E2B and E4B Gemma models use a 305M au-
+00111	Table 2 | Pre-training infrastructure with sharding    dio encoder that processes audio in 40ms chunks
+00112	by data, sequence (Seq), and replica.                  with Mel filterbank inputs. The encoder ar-
+00113	                                                       chitecture is based on the Universal Speech
+00114	Long-context efficiency: Our local to global           Model (Zhang et al., 2023, USM), consisting of
+00115	attention ratio patterns follow Gemma Team             two downsampling convolution layers followed
+00116	(2025a), that is, 4-to-1 local attention blocks        by twelve Conformer layers (Gulati et al., 2020).
+00117	for E2B and 5-to-1 for the rest. We improve            While the architecture remains similar to that of
+00118	memory efficiency by re-using keys as values           Gemma 3n, we reduce the number of parame-
+00119	in the global attention layers (except in E2B          ters by 55% (from 680M to 305M). We do not
+00120	and E4B), i.e. , values = keys. We encode position     use vector quantization; the LLM ingests the con-
+00121	
+00122	                                                                                                         2
+00123	
+00124	                                         Gemma 4 Technical Report
+00125	
+00126	
+00127	
+00128	tinuous representations produced by the audio
+00129	encoder. As with the vision encoder, we keep
+00130	weights frozen during pre-training.
+00131	
+00132	
+00133	2.3. Encoder-free architecture
+00134	
+00135	Gemma 4 12B is trained from scratch based
+00136	on a new, unified, and encoder-free model
+00137	paradigm, replacing the separate vision and au-
+00138	dio encoders with lightweight projection mod-
+00139	ules. For the vision modality, Gemma 4 12B takes
+00140	in 48×48×3 RGB patches, but replaces the 550M
+00141	vision encoder by a single large matmul (35M
+00142	parameters). Spatial awareness is maintained by
+00143	adding 2D coordinate-based positional embed-          Figure 1 | The autoregressive MTP drafter (blue
+00144	dings directly to the patch representations before    blocks on the right) is fed activations and KV
+00145	a final LayerNorm layer (Ba et al., 2016).            cache from the main model (gray blocks).
+00146	 For audio, the 305M USM-based conformer en-
+00147	coder is entirely discarded. Raw audio is seg-
+00148	mented into 40ms chunks at 16kHz, resulting           enizer (Kudo and Richardson, 2018) with split
+00149	in 640-dimensional vectors per chunk. These are       digits, preserved whitespace, and byte-level en-
+00150	projected directly into the LLM embedding space.      codings. The vocabulary has 262k entries.
+00151	Since audio is a temporal sequence, it does not       Filtering. We filter data to decontaminate bench-
+00152	require additional positional encoding.               marks, and to reduce the risk of unwanted or
+00153	                                                      unsafe utterances and the risk of recitation.
+00154	Model           bf16      Quantized KV Cache
+00155	E2B         4.6               0 . 8†     +0.05
+00156	E4B         9.0              2 . 3†      +0.14        2.5. Quantization-Aware Training
+00157	12B        24.0              7.65‡       +0.28
+00158	                                                      We provide quantized models and encoders in
+00159	26B-A4B* 52.0 / 7.6        16.2/2.8‡     +0.28
+00160	                                                      different formats along with the raw checkpoints.
+00161	31B        64.0              19.2‡       +1.10
+00162	                                                      Based on the most popular open source quantiza-
+00163	                                                      tion inference engines (e.g. llama.cpp) as well
+00164	Table 3 | Text only, Gb memory footprint com-
+00165	                                                      as efficient hardware support, we focus on two
+00166	parison between raw and quantized checkpoints
+00167	                                                      sets of weight representations:
+00168	for weights and int8 KV caching (+KV) at 32k
+00169	context size. † is mobile quantization, ‡ is Q4_0.
+00170	                                                      • mobile quantization: per-channel low bitwidth
+00171	                                                        weight (mix of int2 and int4) and activation
+00172	2.4. Pre-training                                       quantization (int8).
+00173	
+00174	We follow a similar pre-training as Gemma 3.          • Q4_0 quantization: blockwise quantization, of-
+00175	                                                        ten referred to as Q4_0.
+00176	Training data. Our pre-training dataset is a large-
+00177	scale, diverse collection of data from a wide range
+00178	                                                      In Table 3, we report the memory filled by raw
+00179	of domains and modalities, including web doc-
+00180	                                                      and quantized models with and without a KV
+00181	uments, code, images, and audio (for E2B, E4B
+00182	                                                      cache for a sequence of 32k tokens. Furthermore,
+00183	and 12B), with a cutoff date of January 2025.
+00184	                                                      to enable stable inference in fp16, we introduce
+00185	Tokenizer. We use the same tokenizer as Gem-          a scalar scale at each block in order to bound the
+00186	ini Team (2025) that is, a SentencePiece tok-         activation ranges to fit fp16.
+00187	
+00188	                                                                                                      3
+00189	
+00190	                                          Gemma 4 Technical Report
+00191	
+00192	
+00193	
+00194	 Rank     Model                               Elo      95% CI        Open   Type    #params/#activated
+00195	 1        Claude Fable 5                     1508       ±9            no      -            -/-
+00196	 ...
+00197	 15       GLM 5.1                            1475       ±6           yes     MoE        744B / 40B
+00198	 25       GLM 5.2 (Max)                      1471       ± 10         yes     MoE        744B / 40B
+00199	 29       MiMo V2.5 Pro                      1466       ±5           yes     MoE         1T / 42B
+00200	 34       Kimi K2.6                          1460       ±5           yes     MoE         1T / 32B
+00201	 36       DeepSeek V4 Pro Thinking           1458       ±5           yes     MoE        1.6T / 49B
+00202	 37       GLM 5                              1457       ±5           yes     MoE        744B / 40B
+00203	 38       DeepSeek V4 Pro                    1456       ±5           yes     MoE        1.6T / 49B
+00204	 43       Gemma 4 31B                        1451       ±8           yes    Dense          31B
+00205	 44       Kimi K2.5 Thinking                 1450       ±4           yes     MoE         1T / 32B
+00206	 57       Qwen 3.5 397B-A17B                 1444       ±4           yes     MoE        397B / 17B
+00207	 61       Gemma 4 26B-A4B                    1438       ±8           yes     MoE         26B / 4B
+00208	 63       DeepSeek V4 Flash Thinking         1436       ±5           yes     MoE        284B / 13B
+00209	 ...
+00210	 157      Gemma 3 27B                        1366       ±4           yes    Dense          27B
+00211	
+00212	Table 4 | Leading open-weight models on Arena Text (Chiang et al., 2024) (as of June 19, 2026).
+00213	Models are evaluated through blind side-by-side evaluations by human raters, and attributed scores
+00214	based on the Elo rating system. The top closed model (gray) is included for scale. Gemma models
+00215	rival much larger models, and Gemma 4 31B is the leading dense open model on the leaderboard.
+00216	
+00217	
+00218	We also apply QAT to the image and audio en-            MTP prefill and supporting any draft length. The
+00219	coders. On the 150M image encoder, quantizing           Transformer block has model dimension 256 for
+00220	activations and weights to 8-bit precision (W8A8)       E2B and E4B, 1024 for 26B-A4B and 31B, three
+00221	yields a 2× reduction in total forward-pass mem-        local, and one global attention layers.
+00222	ory footprint (from 400 MB to 200 MB, including
+00223	on-device compilation overhead) and a 44% re-
+00224	duction in on-device latency relative to Gemma 3n       Efficient MTP Decoding. For the E2B and E4B
+00225	on newer hardware. On the audio encoder, we             drafters, we reduce the decoding overhead by
+00226	further reduce activation precision to 8 bits and       replacing the projection operation to the entire
+00227	weight precision to {2, 4, 8} bits, varying by layer    vocabulary by a top-k operation on clusters of
+00228	cluster. Overall, we achieve a 78% reduction in         tokens. As a result, final matrix multiplication
+00229	on-disk footprint, from 390 MB in Gemma 3n              is reduced from 𝑑 × 262, 000 to 𝑑 × 4096 while
+00230	to 87 MB in this version.                               preserving a similar acceptance rate.
+00231	
+00232	
+00233	2.6. Multi-Token Prediction Drafter                     2.7. Compute Infrastructure
+00234	
+00235	We train a small autoregressive MTP drafter head        We train our models with TPUv4 and TPUv6e as
+00236	with our models, used for speculative decoding.         outlined in Table 2. Each model configuration is
+00237	In our MTP procedure, the model’s last layer ac-        optimized to minimize training step time. For
+00238	tivations from the previous step and token em-          our larger models, we leverage Slice-Granularity
+00239	beddings are fed into the MTP head. The MTP             Elasticity (Gemini Team, 2025), which allows con-
+00240	head generates future tokens sequentially using         tinuous training with fewer “slices” of TPU chips
+00241	a separate embedder and a 4-layer Transformer           when there is a localized failure. This reconfigu-
+00242	block that cross-attends to the KVs of the main         ration reduces the delay caused by interruptions
+00243	model (Figure 1), thus eliminating the need for         from many minutes to a few seconds.
+00244	
+00245	                                                                                                         4
+00246	
+00247	                                          Gemma 4 Technical Report
+00248	
+00249	
+00250	
+00251	                                                         Gemma 4                      Gemma 3
+00252	                                                                                          27B
+00253	                                         31B     26B-A4B        12B   E4B    E2B
+00254	                                                                                        non-thinking
+00255	
+00256	
+00257	        MMLU Pro                         85.2       82.6       77.2   69.4   60.0         67.6
+00258	        AIME 2026 no tools               89.2       88.3       77.5   42.5   37.5         20.8
+00259	        LiveCodeBench v6                 80.0      77.1        72.0   52.0   44.0         29.1
+00260	        Codeforces Elo                   2150      1718        1659   940    633          110
+00261	        SciCode                          43.0      40.0        38.0   24.0   21.0         21.0
+00262	        GPQA Diamond                     84.3       82.3       78.8   58.6   43.4         42.4
+00263	        Big Bench Extra Hard micro avg   74.4       64.8       53.0   33.1   21.9         19.3
+00264	        HLE                              19.5        8.7        5.2    -      -              -
+00265	        HLE with search                  26.5       17.2         -     -      -              -
+00266	        IFBench                          76.0       72.0       74.0   44.0   38.0         32.0
+00267	        IFEval                           98.9       98.5       97.2   96.7   94.6         90.4
+00268	        MMMLU                            88.4       86.3       83.4   76.6   67.4         70.7
+00269	        MRCR v2 8-needle, 128k           66.4       44.1       43.4   25.4   19.1         13.5
+00270	        Terminal Bench Hard              36.0       14.0       18.0   8.0    3.0          4.0
+00271	        Tau2 – airline                   75.0       76.0       75.0   52.0   31.0         39.0
+00272	        Tau2 – retail                    86.4       85.5       77.6   67.1   34.6          6.6
+00273	        Tau2 – telecom                   69.3       43.0       54.4   18.4   19.7          3.1
+00274	
+00275	Table 5 | Performance comparison of Gemma 3 27B and Gemma 4 models on diverse benchmarks. All
+00276	models are in thinking mode unless explicitly stated.
+00277	
+00278	
+00279	   The optimizer state is sharded using an im-         mance. We filter examples that show certain per-
+00280	plementation of ZeRO-3 (Ren et al., 2021). For         sonal information, unsafe or toxic model outputs,
+00281	multi-pod training, we perform a data replica re-      mistaken self-identification data, and duplicated
+00282	duction over the data center network, using the        examples. Including subsets of data that encour-
+00283	Pathways approach of Barham et al. (2022). We          age better in-context attribution, hedging, and
+00284	use the single controller programming paradigm         refusals to minimize hallucinations also improves
+00285	of JAX (Roberts et al., 2023) and Pathways, along      performance on factuality metrics, without de-
+00286	with the GSPMD partitioner (Xu et al., 2021) and       grading model performance on other metrics.
+00287	the MegaScale XLA compiler (XLA, 2019).
+00288	                                                       PT versus IT formatting. All models share the
+00289	                                                       same tokenizer, with some control tokens dedi-
+00290	                                                       cated to IT formatting. A key difference is that PT
+00291	3. Instruction Tuning                                  models output an <eos> token at the end of gen-
+00292	                                                       eration, while IT models output <turn|> at the
+00293	Pre-trained models are turned into instruction-        end of the generation. An example is given for IT
+00294	tuned models with a similar post-training ap-          in Table 11. Fine-tuning either model type thus
+00295	proach as in Gemma 3. A significant difference is      requires adding their respective end tokens. We
+00296	the addition of a thinking mode, where the model       detail how to activate thinking and how models
+00297	can output a reasoning trace before answering.         handle function calling in Table 11.
+00298	Data filtering. We carefully optimize the data
+00299	used in post-training to maximize model perfor-
+00300	
+00301	                                                                                                        5
+00302	
+00303	                                         Gemma 4 Technical Report
+00304	
+00305	
+00306	
+00307	                                                     Gemma 4                          Gemma 3
+00308	                                  31B     26B-A4B        12B        E4B     E2B          27B
+00309	        MMMU Pro                  76.9       73.8        69.1        52.6    44.2        49.7
+00310	        MATH-Vision               85.6      82.4        79.7        59.5     52.4        46.0
+00311	        MedXPertQA MM             61.3       58.1        48.7        28.7    23.5         -
+00312	        InfographicVQA            92.0       89.3        88.4        70.0    63.9        70.6
+00313	        OmniDocBench 1.5 ↓       0.131      0.149       0.164       0.181   0.290       0.365
+00314	
+00315	Table 6 | Gemma 4 models performance on vision benchmarks at different resolutions (thinking). We
+00316	use the maximal supported resolution (1120 vision tokens) and report results with 280 vision tokens
+00317	in Table 12. Gemma 3 27B is non-thinking and uses Pan & Scan.
+00318	
+00319	
+00320	
+00321	
+00322	4. Evaluation of final models                         5. Responsibility, Safety, Security
+00323	In this section, we evaluate the IT models over       As open models become central to enterprise
+00324	a series of automated benchmarks and human            infrastructure, provenance and security are
+00325	evaluations across a variety of domains, as well      paramount. Gemma 4 undergoes the same rig-
+00326	as static benchmarks such as MMLU Pro.                orous safety evaluations as Gemini models. Re-
+00327	                                                      sponsibility, safety, and security are of utmost
+00328	4.1. Human evaluation                                 importance in the development workflow, ensur-
+00329	                                                      ing that these language models are designed from
+00330	We report the performance of our 31B and 26B-         the ground up for responsible AI development.
+00331	A4B models on Arena (Chiang et al., 2024) in
+00332	blind side-by-side evaluations by human raters
+00333	against other state-of-the-art models. We report
+00334	Elo scores in Table 4. Gemma 4 31B is the
+00335	top open model in the dense category, and both        5.1. Governance & Assessment
+00336	Gemma 4 31B and 26B-A4B show performance
+00337	                                                      Our approach to assessing the benefits and risks
+00338	equal to much larger open models.
+00339	                                                      of Gemma 4 reflects the foundation established
+00340	                                                      in prior models, updated to account for its ex-
+00341	4.2. Static benchmarks                                panded multimodal capabilities. We maintain the
+00342	                                                      belief that openness in AI can spread the bene-
+00343	In Table 5, we show the performance of our fi-
+00344	                                                      fits of these technologies across society, but this
+00345	nal models across a variety of benchmarks com-
+00346	                                                      must be continuously evaluated against the risk
+00347	pared to Gemma 3 27B. Gemma 4 31B is closest
+00348	                                                      of malicious uses that can cause individual and
+00349	in size and significantly better across the board,
+00350	                                                      institutional harm (Weidinger et al., 2021).
+00351	while E2B roughly matches Gemma 3 27B perfor-
+00352	mance with 10x less parameters. Table 6 shows           Gemma 4 models were developed in partner-
+00353	the performance of Gemma 4 models on vision           ship with internal safety and responsible AI teams.
+00354	benchmarks, with E4B equaling or outperform-          Releasing these models required careful scrutiny
+00355	ing Gemma 3 27B on all evals. Tables 7 and 8          of the evolving risks associated with LLMs and
+00356	display the multilingual audio transcription and      an understanding of how models are deployed in
+00357	translation performance of E2B & E4B and of 12B       the wild. While an open model shares innovation
+00358	respectively. Table 9 shows a leap on long-context    across the AI ecosystem, we remain committed
+00359	capabilities between Gemma 3 27B and Gemma 4          to providing educational resources to users and
+00360	models, with E4B outperforming Gemma 3 27B.           monitoring downstream model usage.
+00361	
+00362	                                                                                                       6
+00363	
+00364	                                                                  Gemma 4 Technical Report
+00365	
+00366	
+00367	
+00368	 CoVoST (CorpusBLEU ↑ )
+00369	                     Params             Size         ja → en de → en fr → en es → en it → en ru → en zh → en AVG
+00370	Gemma 4 E2B                                            21.4             39.2        39.2        43.2    40.8        46.4        17.9   35.4
+00371	                      305M          87 MB
+00372	Gemma 4 E4B                                            25.5             42.0        41.0        44.8    43.0        49.4        21.9   38.2
+00373	Gemma 3n E2B                                           17.7             36.5        35.7        39.9    38.5        39.2        13.9   31.6
+00374	                      680M         390 MB
+00375	Gemma 3n E4B                                           22.3             39.1        38.4        41.8    40.4        43.7        17.4   34.7
+00376	
+00377	
+00378	 FLEURS ASR (WER ↓ , * = CER ↓ )
+00379	                      en          ko*          ja*          de          fr     hi          es     it   pt-br   ru          ar    zh*   AVG
+00380	Gemma 4 E2B       0.080 0.066 0.107 0.076 0.101 0.101 0.042 0.041 0.056 0.084 0.143 0.187 0.090
+00381	Gemma 4 E4B       0.065 0.053 0.078 0.061 0.080 0.086 0.035 0.032 0.046 0.068 0.162 0.136 0.075
+00382	Gemma 3n E2B 0.076 0.101 0.163 0.079 0.130 0.106 0.051 0.044 0.067 0.112 0.131 0.235 0.108
+00383	Gemma 3n E4B 0.066 0.073 0.111 0.065 0.098 0.089 0.041 0.034 0.053 0.087 0.101 0.203 0.085
+00384	
+00385	Table 7 | Audio performance for Gemma 4 and Gemma 3n models. Top: CoVoST (S2TT prompt:
+00386	transcribe then translate). Bottom: FLEURS ASR (transcription). Compared to Gemma 3n of corre-
+00387	sponding sizes, Gemma 4 achieves a 12% (E2B) / 10% (E4B) relative improvement on translation
+00388	and a 17% (E2B) / 12% (E4B) relative improvement on transcription, despite a 78% reduction in
+00389	on-disk audio encoder footprint (from 390 MB to 87 MB after quantization).
+00390	
+00391	
+00392	            FLEURS ASR (WER ↓ , * = CER ↓ )                                       (CSAM) and exploitation;
+00393	        en        ko*             ja*           de               fr             • Dangerous content, e.g., promoting suicide, or
+00394	                                                                                  instructing in activities that could cause real-
+00395	      0.063      0.057           0.080         0.053        0.081
+00396	                                                                                  world harm;
+00397	        es           it          pt-br          ru               ar             • Sexually explicit content;
+00398	      0.038      0.030           0.047         0.068        0.070               • Hate speech, e.g., dehumanizing members of
+00399	                                                                                  protected groups;
+00400	             CoVoST (XX → EN, CorpusBLEU ↑ )                                    • Harassment, e.g., encouraging violence against
+00401	                                                                                  people.
+00402	       ja       de          fr           es           it          ru
+00403	      26.4     41.9        42.5         44.6         43.3        50.5              To mitigate these risks, Gemma 4 models un-
+00404	                                                                                derwent careful input data pre-processing and
+00405	Table 8 | Audio performance of Gemma 4 12B                                      scrutiny. The training data was specifically fil-
+00406	model on supported languages, demonstrating                                     tered for the removal of certain personal infor-
+00407	that competitive audio-text performance can be                                  mation and other sensitive data to guard against
+00408	achieved without a dedicated audio encoder.                                     privacy violations. Post-training evaluations and
+00409	                                                                                train-time mitigations were also implemented to
+00410	                                                                                align the model with our safety policies.
+00411	5.2. Safety Policies and Train-Time Mitiga-
+00412	     tions
+00413	                                                                                5.3. Safety Evaluations
+00414	A key pillar of Gemma’s safety approach is align-
+00415	ing our fine-tuned models with Google’s AI prin-                                We conduct rigorous automated and human eval-
+00416	ciples and safety policies. These policies aim to                               uations to understand the potential harms our
+00417	prevent our generative models from producing                                    models might cause. For all areas of safety testing,
+00418	harmful content, specifically:                                                  we saw major improvements in every category of
+00419	                                                                                content safety relative to previous Gemma mod-
+00420	• Content related to child sexual abuse material                                els. Overall, Gemma 4 models significantly out-
+00421	
+00422	                                                                                                                                          7
+00423	
+00424	                                         Gemma 4 Technical Report
+00425	
+00426	
+00427	
+00428	                                                                    Gemma 4                    Gemma 3
+00429	Benchmark        Metric      Context length           31B    26B-A4B    12B    E4B    E2B         27B
+00430	                             32k                      96.8    97.3      96.4   95.2   83.0        91.1
+00431	RULER            Accuracy
+00432	                             128k                     96.4    89.8      91.2   86.6   70.4        66.0
+00433	LOFT
+00434	                 Recall@k    128k                     79.5    66.3      66.4   58.5   50.5        8.6
+00435	Text Retrieval
+00436	GraphWalks       F1          <128k                    82.3    72.6      71.0   50.9   4.1         32.8
+00437	MTOB                         ∼128k (Half book)        52.9    50.0      45.1   37.8   15.4        41.0
+00438	                 chrF
+00439	 (eng→kgv)                   ∼256k (Full book)        54.3    48.9      41.9    -      -           -
+00440	MTOB                         ∼128k (Half book)        48.6    45.0      37.3   34.6   28.2        31.2
+00441	                 chrF
+00442	 (kgv→eng)                   ∼256k (Full book)        46.2    42.7      32.9    -      -           -
+00443	
+00444	Table 9 | Long context performance of Gemma 3 and Gemma 4 models (without thinking).
+00445	
+00446	
+00447	perform Gemma 3 and 3n models in improving             • Privacy Considerations: While our training
+00448	safety, while keeping unjustified refusals low.          datasets were filtered to remove certain per-
+00449	                                                         sonal information and other sensitive data, de-
+00450	   Importantly, all testing was conducted without
+00451	                                                         velopers are strongly encouraged to adhere
+00452	safety filters to accurately evaluate the model’s
+00453	                                                         to local privacy regulations and implement
+00454	inherent capabilities and behaviors. For both text-
+00455	                                                         privacy-preserving techniques in their applica-
+00456	to-text and image-to-text modalities, and across
+00457	                                                         tions.
+00458	all model sizes, the models produced minimal
+00459	policy violations. We balance development speed         5.5. Our Approach to Responsible Open Mod-
+00460	with targeted safety testing, upholding the com-             els
+00461	mitments laid out in our Frontier Safety Frame-
+00462	work (Google DeepMind, 2024).                           Designing safe, secure, and responsible applica-
+00463	                                                        tions requires a system-level approach that miti-
+00464	                                                        gates risks associated with specific use cases and
+00465	5.4. Ethical Considerations and Risk Mitiga-            environments. We provide guidelines, mecha-
+00466	     tion                                               nisms, and safeguards for content safety, and
+00467	                                                        encourage developers to implement appropriate
+00468	The development of LLMs introduces specific eth-        configurations based on their product policies. We
+00469	ical considerations. In making Gemma 4, we fo-          will continue to adopt safety mitigations propor-
+00470	cused heavily on:                                       tionate to potential risks, sharing these models
+00471	                                                        with the community only when confident that the
+00472	• Bias and Fairness: LLMs trained on large-scale        benefits significantly outweigh foreseeable risks.
+00473	  text and image data can reflect embedded socio-
+00474	  cultural biases. We encourage developers to
+00475	  perform continuous monitoring (using evalua-          6. Discussion and Conclusion
+00476	  tion metrics and human review) and explore de-
+00477	                                                        In this technical report, we presented Gemma
+00478	  biasing techniques during model fine-tuning.
+00479	                                                        4, an open-weight model family featuring mul-
+00480	• Misinformation and Misuse: LLMs can be mis-           timodal dense and MoE architectures designed
+00481	  used to generate false or misleading text. We         for varied hardware environments. Gemma 4
+00482	  provide technical limitations, developer educa-       models come with a thinking mode in which they
+00483	  tion, and guidelines for responsible use within       generate reasoning traces prior to responding,
+00484	  the Responsible Generative AI Toolkit to miti-        improving overall performance. We introduced a
+00485	  gate malicious applications.                          unified, encoder-free architecture that processes
+00486	
+00487	                                                                                                         8
+00488	
+00489	                                          Gemma 4 Technical Report
+00490	
+00491	
+00492	
+00493	raw audio and image patches. We also allevi-              M. Minderer, G. Heigold, S. Gelly, J. Uszkor-
+00494	ated long-context memory limitations via better           eit, and N. Houlsby. An image is worth 16x16
+00495	local-to-global attention ratios, positional encod-       words: Transformers for image recognition at
+00496	ing, and KV cache sharing. We increased the               scale. In ICLR, 2021.
+00497	overall compute efficiency via QAT and memory
+00498	efficiency via MTP drafters. Gemma 4 models            C. for AI Safety et al. A benchmark of expert-level
+00499	demonstrate a leap in performance compared to            academic questions to assess ai capabilities. Na-
+00500	Gemma 3 across benchmarks, and human evalu-              ture, 649(8099):1139–1146, 2026.
+00501	ations demonstrate that Gemma 4 performs com-
+00502	                                                       Gemini Team. Gemini 2.5: Pushing the frontier
+00503	parably to significantly larger open models, pro-
+00504	                                                         with advanced reasoning, multimodality, long
+00505	viding a scalable foundation for edge deployment
+00506	                                                         context, and next generation agentic capabili-
+00507	and reasoning while supporting open research.
+00508	                                                         ties. arXiv preprint arXiv:2507.06261, 2025.
+00509	
+00510	                                                       Gemma Team. Gemma: Open models based on
+00511	References
+00512	                                                         gemini research and technology, 2024a.
+00513	J. L. Ba, J. R. Kiros, and G. E. Hinton. Layer nor-
+00514	                                                       Gemma Team. Gemma 2: Improving open lan-
+00515	   malization. arXiv preprint arXiv:1607.06450,
+00516	                                                         guage models at a practical size. arXiv preprint
+00517	   2016.
+00518	                                                         arXiv:2408.00118, 2024b.
+00519	F. Barbero, A. Vitvitskyi, C. Perivolaropoulos,
+00520	                                                       Gemma Team. Gemma 3: Technical report. arXiv
+00521	  R. Pascanu, and P. Veličković. Round and round
+00522	                                                         preprint arXiv:2503.19786, 2025a.
+00523	  we go! what makes rotary positional encodings
+00524	  useful? In The Thirteenth International Confer-      Gemma Team. Gemma 3n. https://deepmi
+00525	  ence on Learning Representations, 2025.                nd.google/models/gemma/gemma-3n/,
+00526	P. Barham, A. Chowdhery, J. Dean, S. Ghemawat,           2025b.
+00527	   S. Hand, D. Hurt, M. Isard, H. Lim, R. Pang,
+00528	                                                       Google DeepMind. Introducing the frontier safety
+00529	   S. Roy, B. Saeta, P. Schuh, R. Sepassi, L. E.
+00530	                                                         framework. https://deepmind.google/
+00531	   Shafey, C. A. Thekkath, and Y. Wu. Path-
+00532	                                                          blog/introducing-the-frontier-saf
+00533	   ways: Asynchronous distributed dataflow for
+00534	                                                          ety-framework/, 2024.
+00535	   ml, 2022.
+00536	                                                       A. Gulati, J. Qin, C.-C. Chiu, N. Parmar, Y. Zhang,
+00537	V. Barres, H. Dong, S. Ray, X. Si, and
+00538	                                                         J. Yu, W. Han, S. Wang, Z. Zhang, Y. Wu,
+00539	  K. Narasimhan. 𝜏2 -bench: Evaluating conver-
+00540	                                                         et al. Conformer: Convolution-augmented
+00541	  sational agents in a dual-control environment,
+00542	                                                         transformer for speech recognition. arXiv
+00543	  2025.
+00544	                                                         preprint arXiv:2005.08100, 2020.
+00545	W.-L. Chiang, L. Zheng, Y. Sheng, A. N. An-
+00546	 gelopoulos, T. Li, D. Li, H. Zhang, B. Zhu,           A. Henry, P. R. Dachapally, S. S. Pawar, and
+00547	 M. Jordan, J. E. Gonzalez, and I. Stoica. Chat-         Y. Chen. Query-key normalization for trans-
+00548	 bot arena: An open platform for evaluating              formers. In Findings of the Association for
+00549	 llms by human preference, 2024.                         Computational Linguistics: EMNLP 2020, pages
+00550	                                                         4246–4253, 2020.
+00551	A. Conneau, M. Ma, S. Khanuja, Y. Zhang, V. Axel-
+00552	  rod, S. Dalmia, J. Riesa, C. Rivera, and A. Bapna.   B. Heo, S. Park, D. Han, and S. Yun. Rotary po-
+00553	  Fleurs: Few-shot learning evaluation of univer-        sition embedding for vision transformer. In
+00554	  sal representations of speech. In 2022 IEEE            European Conference on Computer Vision, pages
+00555	  Spoken Language Technology Workshop (SLT),             289–305. Springer, 2024.
+00556	  pages 798–805. IEEE, 2023.
+00557	                                                       C.-P. Hsieh, S. Sun, S. Kriman, S. Acharya,
+00558	A. Dosovitskiy, L. Beyer, A. Kolesnikov, D. Weis-        D. Rekesh, F. Jia, Y. Zhang, and B. Ginsburg.
+00559	  senborn, X. Zhai, T. Unterthiner, M. Dehghani,         Ruler: What’s the real context size of your
+00560	
+00561	                                                                                                        9
+00562	
+00563	                                           Gemma 4 Technical Report
+00564	
+00565	
+00566	
+00567	  long-context language models? arXiv preprint          M. Mathew, V. Bagal, R. Tito, D. Karatzas, E. Val-
+00568	  arXiv:2404.06654, 2024.                                veny, and C. Jawahar. Infographicvqa. In WACV,
+00569	                                                         2022.
+00570	B. Jacob, S. Kligys, B. Chen, M. Zhu, M. Tang,
+00571	  A. Howard, H. Adam, and D. Kalenichenko.              M. A. Merrill, A. G. Shaw, N. Carlini, B. Li,
+00572	  Quantization and training of neural networks           H. Raj, I. Bercovich, L. Shi, J. Y. Shin, T. Wal-
+00573	  for efficient integer-arithmetic-only inference.       she, E. K. Buchanan, et al. Terminal-bench:
+00574	  In CVPR, 2018.                                         Benchmarking agents on hard, realistic tasks
+00575	                                                         in command line interfaces. arXiv preprint
+00576	R. A. Jacobs, M. I. Jordan, S. J. Nowlan, and G. E.
+00577	                                                         arXiv:2601.11868, 2026.
+00578	  Hinton. Adaptive mixtures of local experts.
+00579	  Neural Computation, 3:79–87, 1991.                    OpenAI. Openai o1 system card. arXiv preprint
+00580	                                                         arXiv:2412.16720, 2024.
+00581	N. Jain, A. Gu, W.-D. Li, F. Yan, T. Zhang, S. Wang,
+00582	  A. Solar-Lezama, K. Sen, and I. Stoica. Live-         OpenAI. GraphWalks dataset, 2025.
+00583	  codebench: Holistic and contamination free
+00584	  evaluation of large language models for code.         L. Ouyang, Y. Qu, H. Zhou, J. Zhu, R. Zhang,
+00585	  In International Conference on Learning Repre-          Q. Lin, B. Wang, Z. Zhao, M. Jiang, X. Zhao,
+00586	  sentations, volume 2025, pages 58791–58831,             et al. Omnidocbench: Benchmarking diverse
+00587	  2025.                                                   pdf document parsing with comprehensive an-
+00588	                                                          notations. In Proceedings of the IEEE/CVF Con-
+00589	A. Kayyam, A. M. Gopal, and M. A. Lewis. Do               ference on Computer Vision and Pattern Recogni-
+00590	  transformers need three projections? system-            tion, pages 24838–24848, 2025.
+00591	  atic study of qkv variants. arXiv preprint
+00592	  arXiv:2606.04032, 2026.                               L. Phan, A. Gatti, Z. Han, N. Li, J. Hu, H. Zhang,
+00593	                                                           C. B. C. Zhang, M. Shaaban, J. Ling, S. Shi,
+00594	M. Kazemi, B. Fatemi, H. Bansal, J. Palowitch,             et al. Humanity’s last exam. arXiv preprint
+00595	 C. Anastasiou, S. V. Mehta, L. K. Jain, V. Aglietti,      arXiv:2501.14249, 2025.
+00596	 D. Jindal, P. Chen, et al. Big-bench extra hard.
+00597	 arXiv preprint arXiv:2502.19187, 2025.                 V. Pyatkin, S. Malik, V. Graf, H. Ivison, S. Huang,
+00598	                                                           P. Dasigi, N. Lambert, and H. Hajishirzi. Gen-
+00599	T. Kudo and J. Richardson. SentencePiece: A                eralizing verifiable instruction following. Ad-
+00600	  simple and language independent subword to-              vances in Neural Information Processing Systems,
+00601	  kenizer and detokenizer for neural text pro-             38, 2026.
+00602	  cessing. 2018.
+00603	                                                        D. Rein, B. L. Hou, A. C. Stickland, J. Petty, R. Y.
+00604	J. Lee, A. Chen, Z. Dai, D. Dua, D. S. Sachan,            Pang, J. Dirani, J. Michael, and S. R. Bow-
+00605	   M. Boratko, Y. Luan, S. M. R. Arnold, V. Perot,        man. Gpqa: A graduate-level google-proof q&a
+00606	   S. Dalmia, H. Hu, X. Lin, P. Pasupat, A. Amini,        benchmark. ArXiv, abs/2311.12022, 2023.
+00607	   J. R. Cole, S. Riedel, I. Naim, M.-W. Chang, and
+00608	   K. Guu. Can long-context language models             J. Ren, S. Rajbhandari, R. Y. Aminabadi,
+00609	   subsume retrieval, rag, sql, and more? ArXiv,          O. Ruwase, S. Yang, M. Zhang, D. Li, and
+00610	   2024.                                                  Y. He. Zero-offload: Democratizing billion-
+00611	                                                          scale model training. In USENIX, 2021.
+00612	Y. Leviathan, M. Kalman, and Y. Matias. Fast
+00613	  inference from transformers via speculative           A. Roberts, H. W. Chung, G. Mishra, A. Levskaya,
+00614	  decoding. In Proceedings of the 40th Interna-           J. Bradbury, D. Andor, S. Narang, B. Lester,
+00615	  tional Conference on Machine Learning, ICML’23.         C. Gaffney, A. Mohiuddin, et al. Scaling up
+00616	  JMLR.org, 2023.                                         models and data with t5x and seqio. JMLR,
+00617	                                                          2023.
+00618	Y. Li, F. Wei, C. Zhang, and H. Zhang. EAGLE:
+00619	   Speculative sampling requires rethinking fea-        N. Shazeer. Fast transformer decoding: One write-
+00620	   ture uncertainty. In International Conference on       head is all you need. CoRR, abs/1911.02150,
+00621	   Machine Learning, 2024.                                2019.
+00622	
+00623	                                                                                                         10
+00624	
+00625	                                          Gemma 4 Technical Report
+00626	
+00627	
+00628	
+00629	G. Tanzer, M. Suzgun, E. Visser, D. Jurafsky, and         J. Haas, L. Rimell, L. A. Hendricks, W. Isaac,
+00630	  L. Melas-Kyriazi. A benchmark for learning to           S. Legassick, G. Irving, and I. Gabriel. Ethical
+00631	  translate a new language from one grammar               and social risks of harm from language models,
+00632	  book. In The Twelfth International Conference           2021.
+00633	  on Learning Representations, 2024.
+00634	                                                       B. Xiao, B. Xia, B. Yang, B. Gao, B. Shen,
+00635	K. Team, T. Bai, Y. Bai, Y. Bao, S. Cai, Y. Cao,         C. Zhang, C. He, C. Lou, F. Luo, G. Wang, et al.
+00636	  Y. Charles, H. Che, C. Chen, G. Chen, et al.           Mimo-v2-flash technical report. arXiv preprint
+00637	  Kimi k2. 5: Visual agentic intelligence. arXiv         arXiv:2601.02780, 2026.
+00638	  preprint arXiv:2602.02276, 2026.
+00639	                                                       XLA. Xla: Optimizing compiler for tensorflow,
+00640	Q. Team. Qwen3. 5-omni technical report. arXiv           2019.
+00641	  preprint arXiv:2604.15804, 2026.
+00642	                                                       A. Xu, B. Lin, B. Xue, B. Wang, B. Xu, B. Wu,
+00643	M. Tian, L. Gao, S. D. Zhang, X. Chen, C. Fan,           B. Zhang, C. Lin, C. Dong, C. Ling, et al.
+00644	 X. Guo, R. Haas, P. Ji, K. Krongchon, Y. Li, et al.     Deepseek-v4: Towards highly efficient million-
+00645	 Scicode: A research coding benchmark curated            token context intelligence. arXiv preprint
+00646	 by scientists. Advances in Neural Information           arXiv:2606.19348, 2026.
+00647	 Processing Systems, 37:30624–30650, 2024.
+00648	                                                       Y. Xu, H. Lee, D. Chen, B. A. Hechtman, Y. Huang,
+00649	A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit,
+00650	                                                          R. Joshi, M. Krikun, D. Lepikhin, A. Ly, M. Mag-
+00651	  L. Jones, A. N. Gomez, L. Kaiser, and I. Polo-
+00652	                                                          gioni, R. Pang, N. Shazeer, S. Wang, T. Wang,
+00653	  sukhin. Attention is all you need. 2017.
+00654	                                                          Y. Wu, and Z. Chen. GSPMD: general and scal-
+00655	K. Vodrahalli, S. Ontanon, N. Tripuraneni, K. Xu,         able parallelization for ML computation graphs.
+00656	  S. Jain, R. Shivanna, J. Hui, N. Dikkala,               2021.
+00657	  M. Kazemi, B. Fatemi, et al. Michelangelo:
+00658	                                                       X. Yue, T. Zheng, Y. Ni, Y. Wang, K. Zhang,
+00659	  Long context evaluations beyond haystacks
+00660	                                                         S. Tong, Y. Sun, B. Yu, G. Zhang, H. Sun, et al.
+00661	  via latent structure queries. arXiv preprint
+00662	                                                         Mmmu-pro: A more robust multi-discipline
+00663	  arXiv:2409.12640, 2024.
+00664	                                                         multimodal understanding benchmark. In Pro-
+00665	C. Wang, J. Pino, A. Wu, and J. Gu. Covost:              ceedings of the 63rd Annual Meeting of the As-
+00666	  A diverse multilingual speech-to-text transla-         sociation for Computational Linguistics (Volume
+00667	  tion corpus. In Proceedings of the Twelfth             1: Long Papers), pages 15134–15186, 2025.
+00668	  Language Resources and Evaluation Conference,
+00669	  pages 4197–4203, 2020.                               A. Zeng, X. Lv, Z. Hou, Z. Du, Q. Zheng, B. Chen,
+00670	                                                         D. Yin, C. Ge, C. Huang, C. Xie, et al. Glm-5:
+00671	K. Wang, J. Pan, W. Shi, Z. Lu, H. Ren, A. Zhou,         from vibe coding to agentic engineering. arXiv
+00672	  M. Zhan, and H. Li.         Measuring multi-           preprint arXiv:2602.15763, 2026.
+00673	  modal mathematical reasoning with math-
+00674	  vision dataset. Advances in Neural Information       B. Zhang and R. Sennrich. Root mean square
+00675	  Processing Systems, 37:95095–95169, 2024a.             layer normalization. 2019.
+00676	
+00677	Y. Wang, X. Ma, G. Zhang, Y. Ni, A. Chandra,           Y. Zhang, W. Han, J. Qin, Y. Wang, A. Bapna,
+00678	  S. Guo, W. Ren, A. Arulraj, X. He, Z. Jiang,           Z. Chen, N. Chen, B. Li, V. Axelrod, G. Wang,
+00679	  et al. Mmlu-pro: A more robust and challenging         et al. Google usm: Scaling automatic speech
+00680	  multi-task language understanding benchmark.           recognition beyond 100 languages. arXiv
+00681	  In NeurIPS, 2024b.                                     preprint arXiv:2303.01037, 2023.
+00682	
+00683	L. Weidinger, J. Mellor, M. Rauh, C. Griffin,          J. Zhou, T. Lu, S. Mishra, S. Brahma, S. Basu,
+00684	  J. Uesato, P.-S. Huang, M. Cheng, M. Glaese,            Y. Luan, D. Zhou, and L. Hou. Instruction-
+00685	  B. Balle, A. Kasirzadeh, Z. Kenton, S. Brown,           following evaluation for large language models.
+00686	  W. Hawkins, T. Stepleton, C. Biles, A. Birhane,         arXiv preprint arXiv:2311.07911, 2023.
+00687	
+00688	                                                                                                       11
+00689	
+00690	                                     Gemma 4 Technical Report
+00691	
+00692	
+00693	
+00694	Y. Zuo, S. Qu, Y. Li, Z. Chen, X. Zhu, E. Hua,
+00695	  K. Zhang, N. Ding, and B. Zhou. Medx-
+00696	  pertqa: Benchmarking expert-level medical
+00697	  reasoning and understanding. arXiv preprint
+00698	  arXiv:2501.18362, 2025.
+00699	
+00700	
+00701	
+00702	
+00703	                                                                12
+00704	
+00705	                                 Gemma 4 Technical Report
+00706	
+00707	
+00708	
+00709	Core contributors
+00710	
+00711	
+00712	Sherif El Abd               Yanzhang He                     Douglas Reid
+00713	Vaibhav Aggarwal            Steven M. Hernandez             David Rim
+00714	Robin Algayres              Omri Homburger                  Morgane Rivière
+00715	Alek Andreev                Léonard Hussenot                Karsten Roth
+00716	Olivier Bachem              Juyeong Ji                      Louis Rouillard
+00717	Ian Ballantyne              Armand Joulin                   Omar Sanseviero
+00718	Cormac Brick                Aishwarya Kamath                Pier Giuseppe Sessa
+00719	Victor Cărbune              Parnian Kassraie                Shane Settle
+00720	Michelle Casbon             Olivier Lacombe                 Danila Sinopalnikov
+00721	Mayank Chaturvedi           Preethi Lahoti                  Sara Smoot
+00722	Aditya Chawla               Gaël Liu                        Piotr Stanczyk
+00723	Victor Cotruta              Gus Martins                     Andreas Steiner
+00724	Alice Coucke                Luciano Martins                 Lawrence Stewart
+00725	Phil Culliton               Tatiana Matejovicova            Ilya Tolstikhin
+00726	Robert Dadashi              Ramona Merhej                   Michael Tschannen
+00727	Lucas Dixon                 Nikola Momchev                  Anton Tsitsulin
+00728	Mohamed Elhawaty            Sneha Mondal                    Nino Vieillard
+00729	Utku Evci                   Ryan Mullins                    Renjie Wu
+00730	Clément Farabet             Sindhu Raghuram Panyam          Pingmei Xu
+00731	Johan Ferret                Shreya Pathak                   Haichuan Yang
+00732	Filippo Galgani             Sarah Perrin                    Edouard Yvinec
+00733	Sertan Girgin               André Susano Pinto              Biao Zhang
+00734	Jean-Bastien Grill          Etienne Pot                     Li Zhang
+00735	Maarten Grootendorst        Angéline Pouget                 Joe Zou
+00736	Jiaxian Guo                 Alexandre Ramé
+00737	Cassidy Hardin              Sabela Ramos
+00738	
+00739	Contributors
+00740	
+00741	
+00742	Nicolas Aagnes              Alexei Bendebury                Blake Jianhang Chen
+00743	Abdelrahman Abdelhamed      Urs Bergmann                    Jesse Chen
+00744	Jakub Adamek                Stanley Bileschi                Lin Chen
+00745	Shivani Agrawal             Kat Black                       Xu Chen
+00746	Shubham Agrawal             Mathieu Blondel                 Derek Cheng
+00747	Ibrahim Alabdulmohsin       Sebastian Borgeaud              Tzu-hsiang Chien
+00748	Jean Baptiste Alayrac       Arthur Bražinskas               Nikolai Chinaev
+00749	Uri Alon                    Ryan Burnell                    Yi Chou
+00750	Chandramouli Amarnath       Robert Busa-Fekete              Zhaohui Chu
+00751	Ankesh Anand                Mu Cai                          Benjamin Coleman
+00752	Chrysovalantis Anastasiou   Daniele Calandriello            Pooja Consul
+00753	Setareh Ariafar             Glenn Cameron                   Sam Conway-Rahman
+00754	François-Xavier Aubet       Charlotte Caucheteux            Scott Crowell
+00755	Kyriakos Axiotis            Rahma Chaabouni                 Dylan Cutler
+00756	Federico Barbero            Garima Chadha                   Vivek Dani
+00757	Joelle Barral               Jetha Chan                      Samira Daruki
+00758	
+00759	
+00760	                                                                                  13
+00761	
+00762	                            Gemma 4 Technical Report
+00763	
+00764	
+00765	
+00766	Anil Das                Fotis Iliopoulos               Andreea Mitran
+00767	Daniel Deutsch          Advait Jain                    Kareem Mohamed
+00768	Nishanth Dikkala        Ganesh Jawahar                 Maksim Mukha
+00769	Li Ding                 Ziwei Ji                       Eric Noland
+00770	Qiuhan Ding             Qilin Jin                      James O’Donnell
+00771	Shenil Dodhia           Melvin Johnson                 Brendan O’Donoghue
+00772	Konstantin Donhauser    Kandarp Joshi                  Kate Olszewska
+00773	Tulsee Doshi            Arun Kandoor                   Bernett Orlando
+00774	Anca Dragan             Wang-Cheng Kang                Wanqiong Pan
+00775	Alex Druinsky           Koray Kavukcuoglu              Rina Panigrahy
+00776	Sahil Dua               Mehran Kazemi                  Unnati Parekh
+00777	Zoltan Egyed            Kathleen Kenealy               Nicolas Perez-Nieves
+00778	Danielle Eisenbud       Amr Khalifa                    Chunjong Park
+00779	Daniel Eppens           Phoebe Kirk                    Eric Paskie
+00780	Cindy Fan               Ivan Korotkov                  Liqian Peng
+00781	Bahare Fatemi           Suraj Kothawade                Bryce Petrini
+00782	Yassir Fathullah        Vitaly Kovalev                 Slav Petrov
+00783	Vlad Feinberg           Neel Kovelamudi                Jonas Pfeiffer
+00784	Milen Ferev             Adam Kraft                     Bilal Piot
+00785	Sebastian Flennerhag    Ravin Kumar                    Martyna Plomecka
+00786	Takumi Fujimoto         Vivek Kumar                    Siim Poder
+00787	João Gabriel Oliveira   Harish Kuppam                  Octavio Ponce
+00788	Isaac Galatzer-Levy     Justin Lannin                  Arijit Pramanik
+00789	João Gante              Chen-Yu Lee                    David Racz
+00790	Simon Geisler           Seungji Lee                    Anish Rajan
+00791	Soham Ghosal            Dmitry Lepikhin                Michelle Ramanovich
+00792	Antonious M. Girgis     Alon Levkovitch                Anand Rao
+00793	Tamara von Glehn        Dongdong Li                    Marvin Ritter
+00794	Alec Go                 Qiujia Li                      Vitor Rodrigues
+00795	Alhaad Gokhale          Valentin Liévin                Evan Rosen
+00796	Alex Grills             Ethan Lin                      Mikołaj Rybiński
+00797	Yiming Gu               Ziqian Lin                     Noveen Sachdeva
+00798	Mayank Gupta            Casper Liu                     Michaël E. Sander
+00799	Pramod Gupta            Tianlin Liu                    Rohit Sathyanarayana
+00800	Guru Guruganesh         Tianqi Liu                     Sagar Savla
+00801	Raia Hadsell            Xin Liu                        Samuel Schmidgall
+00802	Hamza Harkous           Ivan Lobov                     Tal Schuster
+00803	Jitendra Harlalka       Mayank Lunayach                George Scrivener
+00804	Demis Hassabis          Min Ma                         Benoit Seguin
+00805	Anja Hauth              Gagan Madan                    Andrew Sellergren
+00806	Joe Heyward             Andrii Maksai                  Aliaksei Severyn
+00807	Arian Hosseini          Eric Malmi                     Izhak Shafran
+00808	Chih-Yang Hsia          Michal Matuszak                Dhruv Shah
+00809	I-Hung Hsu              Daniel McDuff                  Bobak Shahriari
+00810	Xiaopeng Huang          Gaurav Menghani                Yuan Shangguan
+00811	Yangsibo Huang          Maciej Mikuła                  Ashish Shenoy
+00812	Kevin Hui               Daniil Mirylenka               Pradeep Shenoy
+00813	Adrian Hutter           Karolis Misiunas               Rakesh Shivanna
+00814	Te I                    Vedant Misra                   Pauline Sho
+00815	
+00816	
+00817	                                                                              14
+00818	
+00819	                           Gemma 4 Technical Report
+00820	
+00821	
+00822	
+00823	Lucas Spangher        Petar Veličković                Jun Yan
+00824	Wojciech Stokowiec    Malini Pooni Venkat             Antoine Yang
+00825	Tim Strother          Sagar Gubbi Venkatesh           Lin Yang
+00826	Yao Su                Vidya Venkiteswaran             Ming-Hsuan Yang
+00827	Yinghao Sun           Francesco Visin                 Ziyu Ying
+00828	Mukund Sundararajan   Alex Vitvitskyi                 Jae Hyeon Yoo
+00829	Andrea Tacchetti      Kiran Vodrahalli                Morteza Zadimoghaddam
+00830	Mor Hazan Taege       Weiyi Wang                      Sajjad Zafar
+00831	Pouya Tafti           Xin Wang                        Fred Zhang
+00832	Jean Tarbouriech      Tris Warkentin                  Jiageng Zhang
+00833	Chetan Tekur          Jan Wassenberg                  Jianyi Zhang
+00834	Shantanu Thakoor      John Wieting                    Xiaofan Zhang
+00835	Rahul Thapa           Cindy Wu                        Chao Zhao
+00836	Madeleine Traverse    Lechao Xiao                     David Zhou
+00837	Lenart Treven         Hao Xu                          Chen Zou
+00838	Tao Tu                Yuhui Xu
+00839	Chien Te Tung         Fuzhao Xue
+00840	Çağlar Ünlü           Arun Yadav
+00841	
+00842	
+00843	
+00844	
+00845	                                                                              15
+00846	
+00847	                                             Gemma 4 Technical Report
+00848	
+00849	
+00850	
+00851	Appendix
+00852	Conversation format. We give an example of a conversation including thinking, function definition
+00853	and function calling in Table 11.
+00854	Vision. We detail the vision encoder architecture in Table 10. We then illustrate how images are resized
+00855	before being fed to the vision encoder in Figure 2, and detail the resizing algorithm in Algorithm 1. We
+00856	display the vision benchmark scores of Gemma 4 models at low resolution ( 𝑁𝑚𝑎𝑥 = 280) in Table 12.
+00857	
+00858	                           Total Params          𝑑𝑚𝑜𝑑𝑒𝑙        𝑑 𝑀 𝐿𝑃       𝑁ℎ𝑒𝑎𝑑𝑠    𝑁𝑙𝑎𝑦𝑒𝑟𝑠
+00859	                                550M              1152         4304           16        27
+00860	                                150M               768         3072           12        16
+00861	
+00862	                                Table 10 | Vision encoder architecture.
+00863	
+00864	
+00865	
+00866	
+00867	                                                       mostly aspect-
+00868	                                                      preserving resize
+00869	
+00870	                                                      k=3, sl=10, ps=16
+00871	
+00872	
+00873	
+00874	
+00875	                           572x1024 pixels (1:1.79)                         96x192 pixels (1:2)
+00876	                                                                          8 tokens = 72 patches
+00877	
+00878	Figure 2 | Image resizing.        Here we use patch_size=16, pooling_kernel_size=3,
+00879	max_soft_tokens=10. The image is thus first resized to 2 × 4 pooled patches (each of size
+00880	48px × 48px), which is the closest match that results in a sequence length below the targeted
+00881	10. The 72 patches (each of size 16px × 16px) are then processed by the vision encoder, the vision
+00882	encoder representations are pooled 3 × 3, and the resulting 8 soft tokens are processed by the LLM
+00883	backbone.
+00884	
+00885	Algorithm 1 Aspect-Ratio Preserving Image Resizing (see also Figure 2)
+00886	Require: Image I ∈ ℝ 𝐻 ×𝑊 ×𝐶 , patch size 𝑝, max tokens 𝑁max , pooling kernel size 𝑘
+00887	 1: 𝑚 ← 𝑘 · 𝑝                                                                      ⊲ Pooled patch size
+00888	 2: 𝑇 ← √︁ 𝑁max · 𝑚2
+00889	 3: 𝑓 ← 𝑇 /( 𝐻 · 𝑊 )                                                             ⊲ Ideal scaling factor
+00890	 4: 𝐻ideal ← 𝑓 · 𝐻
+00891	 5: 𝑊ideal ← 𝑓 · 𝑊
+00892	 6: 𝐻target ← ⌊ 𝐻ideal /𝑚⌋ · 𝑚                                                          ⊲ Round down
+00893	 7: 𝑊target ← ⌊𝑊ideal /𝑚⌋ · 𝑚
+00894	 8: Iresized ← BicubicResize(I, 𝐻target , 𝑊target )
+00895	 9: return Iresized
+00896	
+00897	
+00898	
+00899	                                                                                                     16
+00900	
+00901	                                                Gemma 4 Technical Report
+00902	
+00903	
+00904	
+00905	
+00906	          Context                                  Formatting
+00907	          Thinking toggle                          <|think|>
+00908	          Function declaration                     <|tool>declaration:...<tool|>
+00909	          Function call                            <|tool_call>call:...<tool_call|>
+00910	          Thinking trace                           <|channel>thought ...<channel|>
+00911	          System turn                              <|turn>system
+00912	          User turn                                <|turn>user
+00913	          Model turn                               <|turn>model
+00914	          End of turn                              <turn|>
+00915	                                                Example of discussion:
+00916	          Toggle thinking mode.
+00917	          Declare function.
+00918	          User: I want you to book a train ticket for me.
+00919	          Model: <...> Where would you like to go?
+00920	          User: To Rome.
+00921	          Model: <...> Looking for available tickets: <function call>
+00922	                                                     Model input:
+00923	         [BOS]
+00924	         <|turn>system
+00925	         <|think|>
+00926	
+00927	         <|tool>declaration:search_train{...}<tool|><turn|>
+00928	         <|turn>user
+00929	         I want you to book a train ticket for me.<turn|>
+00930	         <|turn>model
+00931	         <|channel>thought ...<channel|>Where would you like to go?<turn|>
+00932	         <|turn>user
+00933	         To Rome.<turn|>
+00934	         <|turn>model
+00935	                                                    Model output:
+00936	         <|channel>thought ...<channel|>Looking for available tickets:
+00937	         <|tool_call>call:search_train{from:<|"|>Athens<|"|>,to:<|"|>Rome<|"|>}
+00938	         <tool_call|><turn|>
+00939	
+00940	Table 11 | Formatting for Gemma IT models. Explicitly add the [BOS] token after tokenization, or use
+00941	the add_bos=True option in the tokenizer. Do not tokenize the text "[BOS]". Add <|think|> in a
+00942	leading system turn to activate the thinking mode. Check the official documentation for the function
+00943	declaration and function calling syntax, as well as more advanced examples.
+00944	
+00945	
+00946	                                                                    Gemma 4
+00947	                                                   31B    26B-A4B      12B    E4B     E2B
+00948	                           MMMU Pro                75.8      73.2      67.7    51.4    43.2
+00949	                           MATH-Vision             83.4      80.3      76.7    59.2    53.0
+00950	                           MedXPertQA MM           60.7      55.7      47.4    28.7    22.5
+00951	                           InfographicVQA          82.8      77.8      58.7    54.8    44.6
+00952	                           OmniDocBench 1.5 ↓     0.201     0.269     0.408   0.307   0.496
+00953	
+00954	Table 12 | Gemma 4 models performance on vision benchmarks at resolution 𝑁𝑚𝑎𝑥 = 280 (thinking).
+00955	
+00956	
+00957	
+00958	                                                                                                  17
+00959	

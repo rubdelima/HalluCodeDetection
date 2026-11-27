@@ -1,0 +1,35 @@
+{
+  "key": "deepseekai2026deepseekv41flash",
+  "captures": [
+    {
+      "requested_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+      "file": "card.html",
+      "retrieved_utc": "2026-11-27T13:35:00.875332+00:00",
+      "final_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 489546,
+      "sha256": "35ce2a511f6fcfb5189693bee982a5c137de4a43a0a269dd8517d78ad5448ef2"
+    },
+    {
+      "requested_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/raw/main/README.md",
+      "file": "card.md",
+      "retrieved_utc": "2026-11-27T13:35:01.533054+00:00",
+      "final_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/raw/main/README.md",
+      "http_status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 13110,
+      "sha256": "347c9db4e5506acb531cbc3b724407ab88e9af8781679152f0823d7bac16d251"
+    },
+    {
+      "requested_url": "https://huggingface.co/api/models/deepseek-ai/DeepSeek-V4.1-Flash",
+      "file": "metadata.json",
+      "retrieved_utc": "2026-11-27T13:35:01.877233+00:00",
+      "final_url": "https://huggingface.co/api/models/deepseek-ai/DeepSeek-V4.1-Flash",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 25166,
+      "sha256": "48e539a1af06c7c1a193f292bee51fecbeccdbc6c575878793b890b9658caf6c"
+    }
+  ]
+}

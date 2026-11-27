@@ -1,0 +1,181 @@
+\newpage
+\appendix
+\section{Appendix}
+
+\subsection{Runtime Variation at Different Runtime Scales}\label{appendix:rtvar}
+
+We profile each validated solution sample from \Cref{sec:evalperf} 5 times and draw the relation of its runtime variation and mean runtime in \Cref{fig:cv-dist}, on the i7-10700K desktop (\Cref{tab:testbed:var}) without any other mandatory processes running. 
+Specifically, the X-axis presents the mean runtime and the Y-axis presents the Coefficient of Variation (CV).
+Each blue dot in \Cref{fig:cv-dist} corresponds to a data point of one profiled solution and the purple bars draw the mean variation for each runtime magnitude at the scale of $10\times$.
+\Cref{fig:cv-dist} shows that in practice smaller executions are more sensitive to system noise despite using a clean test bed.
+This motivates the necessity of using large computations for robust and meaningful performance benchmarking.
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/cvdist.pdf}
+    \caption{Distribution of runtime variation over the runtime scale.}
+    \label{fig:cv-dist}
+\end{figure}
+
+
+\subsection{Discussion of Performance Measurement and Metrics}\label{appendix:rtlimit}
+
+In this section, we discuss the pros and cons of different performance measurement methods as well as the commonly used metric of relative speedup.
+
+\parabf{Measurements.}
+There are three primary measurements in the context of machine learning for code performance.
+
+
+\begin{enumerate}
+    \item \textbf{Physical runtime} is the most commonly used metric for performance comparison~\cite{mendis2019compiler,zheng2020ansor,zhou2020transferable,baghdadi2021deep,mirhoseini2017device}.
+    While physical runtime is easy to measure and can reflect physical differences, it can incur high variation in repetitive executions, especially in noisy environments (\eg shared cloud platforms that run various applications). 
+    As it is difficult to control the system noise when running performance benchmarking in the wild,
+    it oftentimes challenges reproducibility.
+    \item \textbf{Architecture simulator} is used by \citet{pie} to address the cross-platform reproducibility issue.
+    Architecture simulators such as Gem5~\cite{gem5} use software to simulate the CPU behaviors when executing a program and therefore its reproducibility is guaranteed by software.
+    However, also because it is a software-based approach, simulating the program execution is oftentimes much slower than native execution and does not necessarily reflect the physical performance.
+    Meanwhile, it is also not user-friendly to set up and run such simulators for interpreter-based programming languages such as the commonly used Python.
+    \item \textbf{Hardware performance counter}~\cite{perfcounter} is used by \EvalPerf{} (ours) to \textit{natively} record the number of executed instructions between two program points. 
+    There are several benefits of using hardware counters:
+    \emph{(i) Usability:} performance counters are easy to use that one can simply query system calls between two program points to obtain the profile; 
+    \emph{(ii) Efficiency:} performance counters only incur light-weight overheads~\cite{weaver2013linux};
+    \emph{(iii) Reproducibility:} the reported \#instructions are highly reproducible that the observed variance of repeated executions are at most a few hundred instructions (\eg caused by context switch), whereas most computations in our benchmark can use billions of instructions.
+    Note that \#instructions might vary across platforms due to different hardware and software settings.
+    However, because \EvalPerf{} follows \DPE{} to determine performance ranking by referencing representative solutions, such inconsistency becomes invisible when computing \DPS{} on different test beds, shown in \Cref{tab:testbed:var}.
+    Last but not least, it does not mean that hardware counter can always replace simulators given that one of its major use cases is to mimic the behaviors of certain CPUs without having them physically.
+\end{enumerate}
+
+
+Relative speedup is also a commonly used compound metric that is agnostic to the measurements mentioned above.
+Although straightforward for direct comparisons between two programs, its applicability becomes less clear across a broad range of tasks.
+This is because the degree of speedup varies significantly across different tasks, with the average speedup often skewed by tasks that allow for substantial improvements, such as optimizing an iterative solution over a recursive one for the n-th Fibonacci number calculation. 
+This variability can lead to confusion, making it challenging to discern whether observed efficiency gains reflect a holistic improvement or are merely the result of optimizations for a narrow set of highly improvable tasks.
+
+
+To overcome these limitations, \DiffPerfEval{} (\DPE{}) defines a new metric, termed \DiffPerfScore{} (\DPS{}).
+Specifically, \DPS{} for each task has a consistent range from 0 to 100\% which stands for its empirical global performance position.
+This metric allows for an immediate understanding of a solution's effectiveness and the distance to optimal performance by comparison with benchmark solutions, providing a more nuanced and scalable approach to evaluating program efficiency improvements.
+
+
+\subsection{Extended Results of Code Correctness and Efficiency}\label{appendix:eval:perfdetail}
+
+In this section, we complement \Cref{sec:eval:eff} to show more result details in the code efficiency evaluation of \llm{s}.
+Specifically, \Cref{tab:perf:overall} lists the detailed correctness on three sets of tasks and the performance scores of both \DPS{} and \DPSnorm{} on \EvalPerf{}.
+The sample-wise performance scores are consolidated by calculating the average, maximum, and minimum scores within the initial 10 samples of each task and then we aggregate the task-wise score by computing the average.
+Notably, different than the main evaluations in~\Cref{sec:eval:eff},
+efficiency scores in this section are computed over all passing tasks within each model for global comparison, \ie the correctness can impact the set of tasks that are used to compute the efficiency scores. 
+
+
+Moreover, \Cref{fig:model-perf-dpsnorm} offers a side-by-side comparison with \Cref{fig:model-perf-dps}, illustrating \DPSnorm{} against \DPS{}. 
+Compared to \DPS{}, \DPSnorm{} on \EvalPerf{} tasks tend to be lower, indicating that the distribution of correct \llm{} samples is skewed to slower implementation.
+This is expected, as crafting efficient code often presents a greater challenge.
+Interestingly, while GPT-4 Turbo achieves the best \DPS{} in \Cref{fig:model-perf-dps}, using \DPSnorm{} the best-performing model becomes \dscoder{-6.7B-instruct}.
+This indicates that GPT-4 Turbo can generate code that is faster than the majority while \dscoder{-6.7B-instruct} tends to generate code that is on top of various efficiency levels.
+
+Additionally, \Cref{fig:model-perf-dps-evalperf} and \Cref{fig:model-perf-dpsnorm-evalperf} show the correctness scores by computing \passat{1} for the \numTasks{} EvalPerf tasks.
+Interestingly, we see a trend of reversed scaling law on \codellama{} model family that smaller \codellama{} models even achieve better pass rate. 
+Despite this, other findings are overall consistent with that of  \Cref{fig:model-perf-dps} and \Cref{fig:model-perf-dpsnorm}.
+
+
+
+\begin{table}
+\small
+    \centering
+    \begin{tblr}{
+        row{3-6,11-14,19-22,27-30,32,34,36,38,40,42}={bg=azure9},
+        colspec={X[2,r]|rrr|rrr|rrr}}
+    \toprule[1pt]
+    & \SetCell[c=3]{c} \textbf{Correctness} (\passat{1}) & & & \SetCell[c=3]{c} \textbf{\DPS{}}  & & & \SetCell[c=3]{c} \textbf{\DPS{}$_{\rm norm}$}  \\
+    \cmidrule[lr]{2-4} \cmidrule[lr]{5-7} \cmidrule[lr]{8-10}
+                &   \fns{HE+} & \fns{MBPP+} & \fns{\EvalPerf{}} & \fns{Avg} & \fns{Max} & \fns{Min} & \fns{Avg} & \fns{Max} & \fns{Min} \\
+\midrule
+\codellama{-7B}\hfill   \typefmt{base}           & \hl{35.9} & \hl{46.4} &  72.8  &  79.3  &  \hl{85.8}  &  71.4  &  75.6  &  \hl{80.2}  &  69.5  \\
+                        \typefmt{instruct}       & \hl{36.8} & 44.5  &  86.9  &  \hl{80.6}  &  80.7  &  \hl{80.2}  &  \hl{77.3}  &  77.5  &  \hl{77.1}  \\
+                        \typefmt{perf-instruct}  & 33.0      & 44.1  &  \hl{90.5}  &  \hl{80.1}  &  80.2  &  \hl{79.8}  &  \hl{77.3}  &  77.3  &  \hl{77.0}  \\
+                        \typefmt{perf-CoT}       & 32.5      & 44.1  &  \hl{91.3}  &  77.8  &  78.3  &  77.4  &  74.5  &  74.9  &  74.3  \\
+
+\codellama{-13B}\hfill  \typefmt{base}         & 38.7     & \hl{50.4} &  76.7  &  75.6  &  80.6  &  67.7  &  74.5  &  \hl{77.2}  &  70.0  \\
+                        \typefmt{instruct}     & \hl{40.2}& \hl{50.6}  &  \hl{88.9}  &  \hl{80.3}  &  80.7  &  \hl{78.7}  &  \hl{75.8}  &  76.3  &  \hl{75.2}  \\
+                        \typefmt{perf-instruct}& 37.4     & 49.4  &  82.0  &  \hl{80.9}  &  \hl{82.2}  &  \hl{79.4}  &  \hl{76.5}  &  \hl{77.3}  &  \hl{75.7}  \\
+                        \typefmt{perf-CoT}     & 36.4     & 49.1  &  85.9  &  78.7  &  80.9  &  75.5  &  75.5  &  \hl{76.8}  &  73.5  \\
+
+\codellama{-34B}\hfill  \typefmt{base}           & 44.0     & \hl{53.4}  &  71.6  &  73.0  &  80.6  &  64.2  &  72.0  &  76.0  &  67.7  \\
+                        \typefmt{instruct}       & \hl{45.1}& \hl{53.0}  &  \hl{88.1}  &  \hl{81.9}  &  82.6  &  \hl{79.5}  &  78.6  &  79.0  &  77.7  \\
+                        \typefmt{perf-instruct}  & 43.3     & 50.7       &  87.1  &  79.8  &  82.0  &  78.3  &  78.5  &  79.2  &  \hl{77.8}  \\
+                        \typefmt{perf-CoT}       & 41.7     & 49.7       &  85.1  &  \hl{81.8}  &  \hl{83.8}  &  \hl{80.2}  &  \hl{79.6}  &  \hl{81.2}  &  \hl{78.7}  \\
+
+\codellama{-70B}\hfill  \typefmt{base}           & 50.2      & 52.9  &  75.5  &  75.9  &  \hl{84.8}  &  65.8  &  73.8  &  \hl{79.3}  &  68.6  \\
+                        \typefmt{instruct}       & \hl{62.5} & \hl{60.2}  &  \hl{81.7}  &  \hl{79.2}  &  \hl{85.4}  &  71.2  &  75.4  &  \hl{79.3}  &  70.1  \\
+                        \typefmt{perf-instruct}  & 59.3      & 59.0  &  77.1  &  \hl{79.5}  &  82.6  &  \hl{72.2}  &  \hl{76.4}  &  78.1  &  \hl{72.4}  \\
+                        \typefmt{perf-CoT}       & 60.2      & 58.6  &  78.8  &  76.9  &  82.2  &  \hl{71.3}  &  74.6  &  \hl{78.6}  &  70.8  \\
+\midrule
+\dscoder{-1.3B}\hfill   \typefmt{base}           &  25.6     & 45.9  &  74.3  &  74.7  &  79.4  &  69.6  &  74.6  &  78.0  &  71.1  \\
+                        \typefmt{instruct}       &  59.0     & \hl{50.7} &  \hl{84.5}  &  80.0  &  \hl{83.6}  &  76.2  &  75.5  &  \hl{77.9}  &  73.9  \\
+                        \typefmt{perf-instruct}  & \hl{59.4} & 49.5  &  \hl{84.2}  &  \hl{82.0}  &  \hl{84.5}  &  \hl{79.2}  &  \hl{76.7}  &  \hl{77.9}  &  \hl{75.6}  \\
+                        \typefmt{perf-CoT}       & \hl{60.3} & 47.0 &  75.4  &  77.1  &  82.6  &  69.5  &  74.1  &  \hl{77.7}  &  69.9  \\
+
+\dscoder{-6.7B}\hfill   \typefmt{base}           & 36.3      & 55.2  &  71.3  &  73.3  &  80.9  &  64.2  &  70.6  &  74.8  &  65.9  \\
+                        \typefmt{instruct}       & \hl{74.9} & \hl{63.2}  &  \hl{92.9}  &  \hl{89.9}  &  \hl{90.7}  &  \hl{88.5}  &  \hl{81.4}  &  \hl{81.6}  &  \hl{80.9}  \\
+                        \typefmt{perf-instruct}  & \hl{74.4} & 60.7  &  87.2  &  86.3  &  87.9  &  84.2  &  79.3  &  80.2  &  78.0  \\
+                        \typefmt{perf-CoT}       & 70.5      & 59.9  &  83.4  &  81.8  &  88.5  &  74.5  &  78.1  &  82.0  &  74.6  \\
+
+\dscoder{-33B}\hfill    \typefmt{base}           & 42.3      & 60.6  &  80.5  &  79.2  &  84.2  &  72.1  &  74.2  &  77.6  &  70.2  \\
+                        \typefmt{instruct}       & \hl{74.6} & \hl{67.5}  &  \hl{92.2}  &  \hl{85.4}  &  \hl{87.4}  &  82.3  &  \hl{78.6}  &  79.7  &  76.7  \\
+                        \typefmt{perf-instruct}  & 71.6      & 66.5  &  85.3  &  \hl{86.3}  &  \hl{87.9}  &  \hl{84.3}  &  \hl{79.1}  &  80.3  &  \hl{77.9}  \\
+                        \typefmt{perf-CoT}       & 73.2      & 64.4  &  84.2  &  82.4  &  86.0  &  76.2  &  \hl{78.6}  &  \hl{81.8}  &  75.0  \\
+\midrule 
+\starcoder{-3B}\hfill   \typefmt{base}    &  17.1  & 35.4   &  59.3  &  80.3  &  86.1  &  71.5  &  77.9  &  82.3  &  72.4  \\
+\starcoder{-7B}\hfill   \typefmt{base}    &  24.0  & 40.5   &  63.3  &  83.2  &  87.0  &  77.1  &  78.3  &  80.7  &  74.8  \\
+\starcoder{-15B}\hfill  \typefmt{base}    &  28.7  & 48.1   &  66.7  &  80.4  &  85.0  &  76.3  &  75.6  &  78.3  &  73.4  \\
+\midrule 
+\starcoder{2-3B}\hfill  \typefmt{base}    &  26.1  & 45.7   &  69.4  &  80.5  &  84.1  &  76.5  &  77.6  &  80.1  &  74.9  \\
+\starcoder{2-7B}\hfill  \typefmt{base}    &  29.4  & 45.4   &  68.3  &  73.8  &  81.6  &  65.3  &  73.6  &  77.9  &  69.5  \\
+\midrule 
+\starcoder{2-15B}\hfill \typefmt{base}    &  37.8  & 54.2   &  74.0  &  82.1  &  88.2  &  73.8  &  77.2  &  80.7  &  73.2  \\
+\midrule 
+GPT-4 Turbo \hfill \typefmt{instruct}      & 81.7      & \hl{73.0}  &  \hl{97.1}  &  88.5  &  89.8  &  86.3  &  76.3  &  78.2  &  74.6  \\
+ \typefmt{perf-instruct}  & 82.3      & 71.2       &  94.9  &  90.5  &  92.2  &  87.5  &  \hl{79.9}  &  81.3  &  \hl{77.4}  \\
+ \typefmt{perf-CoT}       & \hl{83.5} & 71.2       &  \hl{96.7}  &  \hl{91.5}  &  \hl{94.6}  &  \hl{90.3}  &  \hl{79.7}  &  \hl{82.6}  &  \hl{77.7}  \\
+    \bottomrule[1pt]
+    \end{tblr}
+   \caption{Overall correctness and efficiency using 10 samples with temperature=0.2. 
+   Scores within one point of the best score per model are highlighted.}\label{tab:perf:overall}
+\end{table}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{figures/model_performance_no_norm.png}
+    \caption{\DPS{} on \EvalPerf{} \emph{v.s.} \passat{1} on HumanEval+ and MBPP+.}
+    \label{fig:model-perf-dps}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{figures/model_performance.png}
+    \caption{\DPSnorm{} on \EvalPerf{} \emph{v.s.} \passat{1} on HumanEval+ and MBPP+.}
+    \label{fig:model-perf-dpsnorm}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{figures/model_performance_evalperf.png}
+    \caption{\DPS{} on \EvalPerf{} \emph{v.s.} \passat{1} on \numTasks{} \EvalPerf{} tasks.}
+    \label{fig:model-perf-dps-evalperf}
+\end{figure}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{figures/model_performance_no_norm_evalperf.png}
+    \caption{\DPSnorm{} on \EvalPerf{} \emph{v.s.} \passat{1} on \numTasks{} \EvalPerf{} tasks.}
+    \label{fig:model-perf-dpsnorm-evalperf}
+\end{figure}
+
+
+
+
+
+
+

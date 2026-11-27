@@ -1,0 +1,136 @@
+00001	[2607.02770] Gemma 4 Technical Report
+00002	Skip to main content
+00003	Search
+00004	Submit
+00005	Donate
+00006	Log in
+00007	Search arXiv
+00008	Press Enter to search · Advanced search
+00009	Computer Science > Computation and Language
+00010	arXiv:2607.02770 (cs)
+00011	[Submitted on 2 Jul 2026 (v1), last revised 24 Jul 2026 (this version, v2)]
+00012	Title:Gemma 4 Technical Report
+00013	Authors:Gemma Team: Sherif El Abd, Vaibhav Aggarwal, Robin Algayres, Alek Andreev, Olivier Bachem, Ian Ballantyne, Cormac Brick, Victor Cărbune, Michelle Casbon, Mayank Chaturvedi, Aditya Chawla, Victor Cotruta, Alice Coucke, Phil Culliton, Robert Dadashi, Lucas Dixon, Mohamed Elhawaty, Utku Evci, Clément Farabet, Johan Ferret, Filippo Galgani, Sertan Girgin, Jean-Bastien Grill, Maarten Grootendorst, Jiaxian Guo, Cassidy Hardin, Yanzhang He, Steven M. Hernandez, Omri Homburger, Léonard Hussenot, Juyeong Ji, Armand Joulin, Aishwarya Kamath, Parnian Kassraie, Olivier Lacombe, Preethi Lahoti, Gaël Liu, Gus Martins, Luciano Martins, Tatiana Matejovicova, Ramona Merhej, Nikola Momchev, Sneha Mondal, Ryan Mullins, Sindhu Raghuram Panyam, Shreya Pathak, Sarah Perrin, André Susano Pinto, Etienne Pot, Angéline Pouget, Alexandre Ramé, Sabela Ramos, Douglas Reid, David Rim, Morgane Rivière, Karsten Roth, Louis Rouillard, Omar Sanseviero, Pier Giuseppe Sessa, Shane Settle, Danila Sinopalnikov, Sara Smoot, Piotr Stanczyk, Andreas Steiner, Lawrence Stewart, Ilya Tolstikhin, Michael Tschannen, Anton Tsitsulin, Nino Vieillard, Renjie Wu, Pingmei Xu, Haichuan Yang, Edouard Yvinec, Biao Zhang, Li Zhang, Joe Zou, Nicolas Aagnes, Abdelrahman Abdelhamed, Jakub Adamek, Shivani Agrawal, Shubham Agrawal, Ibrahim Alabdulmohsin, Jean Baptiste Alayrac, Uri Alon, Chandramouli Amarnath, Ankesh Anand, Chrysovalantis Anastasiou, Setareh Ariafar, François-Xavier Aubet, Kyriakos Axiotis, Federico Barbero, Joelle Barral, Alexei Bendebury, Urs Bergmann, Stanley Bileschi, Kat Black, Mathieu Blondel, Sebastian Borgeaud, Arthur Bražinskas
+00014	, Ryan Burnell, Robert Busa-Fekete, Mu Cai, Daniele Calandriello, Glenn Cameron, Charlotte Caucheteux, Rahma Chaabouni, Garima Chadha, Jetha Chan, Blake Jianhang Chen, Jesse Chen, Lin Chen, Xu Chen, Derek Cheng, Tzu-hsiang Chien, Nikolai Chinaev, Yi Chou, Zhaohui Chu, Benjamin Coleman, Pooja Consul, Sam Conway-Rahman, Scott Crowell, Dylan Cutler, Vivek Dani, Samira Daruki, Anil Das, Daniel Deutsch, Nishanth Dikkala, Li Ding, Qiuhan Ding, Shenil Dodhia, Konstantin Donhauser, Tulsee Doshi, Anca Dragan, Alex Druinsky, Sahil Dua, Zoltan Egyed, Danielle Eisenbud, Daniel Eppens, Cindy Fan, Bahare Fatemi, Yassir Fathullah, Vlad Feinberg, Milen Ferev, Sebastian Flennerhag, Takumi Fujimoto, João Gabriel Oliveira, Isaac Galatzer-Levy, João Gante, Simon Geisler, Soham Ghosal, Antonious M. Girgis, Tamara von Glehn, Alec Go, Alhaad Gokhale, Alex Grills, Yiming Gu, Mayank Gupta, Pramod Gupta, Guru Guruganesh, Raia Hadsell, Hamza Harkous, Jitendra Harlalka, Demis Hassabis, Anja Hauth, Joe Heyward, Arian Hosseini, Chih-Yang Hsia, I-Hung Hsu, Xiaopeng Huang, Yangsibo Huang, Kevin Hui, Adrian Hutter, Te I, Fotis Iliopoulos, Advait Jain, Ganesh Jawahar, Ziwei Ji, Qilin Jin, Melvin Johnson, Kandarp Joshi, Arun Kandoor, Wang-Cheng Kang, Koray Kavukcuoglu, Mehran Kazemi, Kathleen Kenealy, Amr Khalifa, Phoebe Kirk, Ivan Korotkov, Suraj Kothawade, Vitaly Kovalev, Neel Kovelamudi, Adam Kraft, Ravin Kumar, Vivek Kumar, Harish Kuppam, Justin Lannin, Chen-Yu Lee, Seungji Lee, Dmitry Lepikhin, Alon Levkovitch, Dongdong Li, Qiujia Li, Valentin Liévin, Ethan Lin, Ziqian Lin, Casper Liu, Tianlin Liu, Tianqi Liu, Xin Liu, Ivan Lobov, Mayank Lunayach, Min Ma, Gagan Madan, Andrii Maksai, Eric Malmi, Michal Matuszak, Daniel McDuff, Gaurav Menghani, Maciej Mikuła, Daniil Mirylenka, Karolis Misiunas, Vedant Misra, Andreea Mitran, Kareem Mohamed, Maksim Mukha, Eric Noland, James O'Donnell, Brendan O'Donoghue, Kate Olszewska, Bernett Orlando, Wanqiong Pan, Rina Panigrahy, Unnati Parekh, Nicolas Perez-Nieves, Chunjong Park, Eric Paskie, Liqian Peng, Bryce Petrini, Slav Petrov, Jonas Pfeiffer, Bilal Piot, Martyna Plomecka, Siim Poder, Octavio Ponce, Arijit Pramanik, David Racz, Anish Rajan, Michelle Ramanovich, Anand Rao, Marvin Ritter, Vitor Rodrigues, Evan Rosen, Mikołaj Rybiński, Noveen Sachdeva, Michaël E. Sander, Rohit Sathyanarayana, Sagar Savla, Samuel Schmidgall, Tal Schuster, George Scrivener, Benoit Seguin, Andrew Sellergren, Aliaksei Severyn, Izhak Shafran, Dhruv Shah, Bobak Shahriari, Yuan Shangguan, Ashish Shenoy, Pradeep Shenoy, Rakesh Shivanna, Pauline Sho, Lucas Spangher, Wojciech Stokowiec, Tim Strother, Yao Su, Yinghao Sun, Mukund Sundararajan, Andrea Tacchetti, Mor Hazan Taege, Pouya Tafti, Jean Tarbouriech, Chetan Tekur, Shantanu Thakoor, Rahul Thapa, Madeleine Traverse, Lenart Treven, Tao Tu, Chien Te Tung, Çağlar Ünlü, Petar Veličković, Malini Pooni Venkat, Sagar Gubbi Venkatesh, Vidya Venkiteswaran, Francesco Visin, Alex Vitvitskyi, Kiran Vodrahalli, Weiyi Wang, Xin Wang, Tris Warkentin, Jan Wassenberg, John Wieting, Cindy Wu, Lechao Xiao, Hao Xu, Yuhui Xu, Fuzhao Xue, Arun Yadav, Jun Yan, Antoine Yang, Lin Yang, Ming-Hsuan Yang, Ziyu Ying, Jae Hyeon Yoo, Morteza Zadimoghaddam, Sajjad Zafar, Fred Zhang, Jiageng Zhang, Jianyi Zhang, Xiaofan Zhang, Chao Zhao, David Zhou, Chen Zou
+00015	et al. (223 additional authors not shown)
+00016	You must enable JavaScript to view entire author list.
+00017	View a PDF of the paper titled Gemma 4 Technical Report, by Gemma Team: Sherif El Abd and 321 other authors
+00018	View PDF
+00019	HTML (experimental)
+00020	Abstract:We introduce Gemma 4, a new generation of open-weight, natively multimodal language models in the Gemma model family. Designed to advance compute efficiency and reasoning, the Gemma 4 model suite features dense and Mixture-of-Experts architectures, ranging from 2.3B to 31B parameters. Alongside improved vision and audio encoders for all model sizes, we propose a unified, encoder-free architecture for our 12B model, which ingests raw audio and image patches. Furthermore, we integrate a thinking mode, enabling Gemma models to generate reasoning traces prior to responding. We improve inference speed, memory, and compute efficiency, as well as long-context abilities through critical design choices. Gemma 4 establishes a leap in performance across STEM, multimodal, and long-context benchmarks, and rivals larger, frontier open models in human-rated tasks.
+00021	Comments:
+00022	17 pages, 2 figures, technical report, updated
+00023	Subjects:
+00024	Computation and Language (cs.CL); Artificial Intelligence (cs.AI)
+00025	Cite as:
+00026	arXiv:2607.02770 [cs.CL]
+00027	(or
+00028	arXiv:2607.02770v2 [cs.CL] for this version)
+00029	https://doi.org/10.48550/arXiv.2607.02770
+00030	Focus to learn more
+00031	arXiv-issued DOI via DataCite
+00032	Submission history
+00033	From: Johan Ferret [view email]
+00034	[v1]
+00035	Thu, 2 Jul 2026 21:08:53 UTC (330 KB)
+00036	[v2]
+00037	Fri, 24 Jul 2026 13:10:45 UTC (330 KB)
+00038	Full-text links:
+00039	Access Paper:
+00040	View a PDF of the paper titled Gemma 4 Technical Report, by Gemma Team: Sherif El Abd and 321 other authors
+00041	View PDF
+00042	HTML (experimental)
+00043	TeX Source
+00044	view license
+00045	Current browse context:
+00046	cs.CL
+00047	< prev
+00048	|
+00049	next >
+00050	new
+00051	|
+00052	recent
+00053	| 2026-07
+00054	Change to browse by:
+00055	cs
+00056	cs.AI
+00057	References & Citations
+00058	NASA ADS
+00059	Google Scholar
+00060	Semantic Scholar
+00061	export BibTeX citation
+00062	Loading...
+00063	BibTeX formatted citation
+00064	×
+00065	loading...
+00066	Data provided by:
+00067	Bookmark
+00068	Bibliographic Tools
+00069	Bibliographic and Citation Tools
+00070	Bibliographic Explorer Toggle
+00071	Bibliographic Explorer (What is the Explorer?)
+00072	Connected Papers Toggle
+00073	Connected Papers (What is Connected Papers?)
+00074	Litmaps Toggle
+00075	Litmaps (What is Litmaps?)
+00076	scite.ai Toggle
+00077	scite Smart Citations (What are Smart Citations?)
+00078	Code, Data, Media
+00079	Code, Data and Media Associated with this Article
+00080	alphaXiv Toggle
+00081	alphaXiv (What is alphaXiv?)
+00082	Links to Code Toggle
+00083	CatalyzeX Code Finder for Papers (What is CatalyzeX?)
+00084	DagsHub Toggle
+00085	DagsHub (What is DagsHub?)
+00086	GotitPub Toggle
+00087	Gotit.pub (What is GotitPub?)
+00088	Huggingface Toggle
+00089	Hugging Face (What is Huggingface?)
+00090	ScienceCast Toggle
+00091	ScienceCast (What is ScienceCast?)
+00092	Demos
+00093	Demos
+00094	Replicate Toggle
+00095	Replicate (What is Replicate?)
+00096	Spaces Toggle
+00097	Hugging Face Spaces (What is Spaces?)
+00098	Spaces Toggle
+00099	TXYZ.AI (What is TXYZ.AI?)
+00100	Related Papers
+00101	Recommenders and Search Tools
+00102	Link to Influence Flower
+00103	Influence Flower (What are Influence Flowers?)
+00104	Core recommender toggle
+00105	CORE Recommender (What is CORE?)
+00106	Author
+00107	Venue
+00108	Institution
+00109	Topic
+00110	About arXivLabs
+00111	arXivLabs: experimental projects with community collaborators
+00112	arXivLabs is a framework that allows collaborators to develop and share new arXiv features directly on our website.
+00113	Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.
+00114	Have an idea for a project that will add value for arXiv's community? Learn more about arXivLabs.
+00115	Which authors of this paper are endorsers? |
+00116	Disable MathJax (What is MathJax?)
+00117	We gratefully acknowledge support from
+00118	our major funders,
+00119	member institutions, ,
+00120	and all contributors.
+00121	About
+00122	·
+00123	Help
+00124	·
+00125	Contact
+00126	·
+00127	Subscribe
+00128	·
+00129	Copyright
+00130	·
+00131	Privacy
+00132	·
+00133	Accessibility
+00134	·
+00135	Operational Status (opens in new tab)
+00136	Major funding support from

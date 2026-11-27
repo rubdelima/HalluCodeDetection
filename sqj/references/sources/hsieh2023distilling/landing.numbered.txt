@@ -1,0 +1,267 @@
+000001	Distilling Step-by-Step! Outperforming Larger Language Models with Less Training Data and Smaller Model Sizes - ACL Anthology
+000002	ACL Anthology
+000003	About Announcements
+000004	Communication channels
+000005	Related work
+000006	Copyright
+000007	Credits
+000008	Volunteer
+000009	Development
+000010	Feedback
+000011	Using Author directory
+000012	Citing papers
+000013	Links in the Anthology
+000014	Data access
+000015	All FAQs
+000016	Details
+000017	Anthology identifiers
+000018	Names
+000019	ORCID iDs
+000020	DOIs
+000021	Verified authors
+000022	Contributions Submissions
+000023	Corrections
+000024	Maintain author pages
+000025	Attachments
+000026	GitHub
+000027	Distilling Step-by-Step! Outperforming Larger Language Models with Less Training Data and Smaller Model Sizes
+000028	Cheng-Yu Hsieh ,
+000029	Chun-Liang Li ,
+000030	Chih-kuan Yeh ,
+000031	Hootan Nakhost ,
+000032	Yasuhisa Fujii ,
+000033	Alex Ratner ,
+000034	Ranjay Krishna ,
+000035	Chen-Yu Lee ,
+000036	Tomas Pfister
+000037	Correct Metadata for
+000038	Use this form to create a GitHub issue with structured data describing the correction. You will need a GitHub account.
+000039	Once you create that issue, the correction will be reviewed by a staff member.
+000040	⚠️ Mobile Users: Submitting this form to create a new issue will only work with github.com, not the GitHub Mobile app.
+000041	Important : The Anthology treat PDFs as authoritative. Please use this form only to correct data
+000042	that is out of line with the PDF. See our corrections
+000043	guidelines if you need to change the PDF.
+000044	Title
+000045	Adjust the title. Retain tags such as
+000046	<fixed-case>.
+000047	Authors
+000048	Adjust author names and order to match the
+000049	PDF.
+000050	Add Author Abstract
+000051	Correct abstract if needed. Retain XML formatting tags such as <tex-math>. You may use <b>...</b> for bold , <i>...</i> for italic , <u>...</u> for underline , <sc>...</sc> for small-caps , <tt>...<tt> for typewriter text , <url>...</url> for URLs, <a href=...> for hyperlinks, and <par/> for paragraph breaks.
+000052	Verification against PDF
+000053	Ensure that the new title/authors match the snapshot below. (If there
+000054	is no snapshot or it is too small, consult the PDF .)
+000055	Authors concatenated from the text boxes above:
+000056	ALL author names match the snapshot above—including
+000057	middle initials, hyphens, and accents.
+000058	Create GitHub issue for staff review
+000059	Abstract
+000060	Deploying large language models (LLMs) is challenging because they are memory inefficient and compute-intensive for practical applications. In reaction, researchers train smaller task-specific models by either finetuning with human labels or distilling using LLM-generated labels. However, finetuning and distillation require large amounts of training data to achieve comparable performance to LLMs. We introduce Distilling step-by-step, a new mechanism that (a) trains smaller models that outperform LLMs, and (b) achieves so by leveraging less training data needed by finetuning or distillation. Our method extracts LLM rationales as additional supervision for training small models within a multi-task framework. We present three findings across 4 NLP benchmarks: First, compared to both finetuning and distillation, our mechanism achieves better performance with much fewer labeled/unlabeled training examples. Second, compared to few-shot prompted LLMs, we achieve better performance using substantially smaller model sizes. Third, we reduce both the model size and the amount of data required to outperform LLMs; our finetuned 770M T5 model outperforms the few-shot prompted 540B PaLM model using only 80% of available data on a benchmark, whereas standard finetuning the same T5 model struggles to match even by using 100% of the dataset.
+000061	Anthology ID: 2023.findings-acl.507 Volume: Findings of the Association for Computational Linguistics: ACL 2023 Month: July Year: 2023 Address: Toronto, Canada Editors: Anna Rogers ,
+000062	Jordan Boyd-Graber ,
+000063	Naoaki Okazaki Venue: Findings SIG: Publisher: Association for Computational Linguistics Note: Pages: 8003–8017 Language: URL: https://aclanthology.org/2023.findings-acl.507/ DOI: 10.18653/v1/2023.findings-acl.507 Bibkey: hsieh-etal-2023-distilling Cite (ACL): Cheng-Yu Hsieh, Chun-Liang Li, Chih-kuan Yeh, Hootan Nakhost, Yasuhisa Fujii, Alex Ratner, Ranjay Krishna, Chen-Yu Lee, and Tomas Pfister. 2023. Distilling Step-by-Step! Outperforming Larger Language Models with Less Training Data and Smaller Model Sizes . In Findings of the Association for Computational Linguistics: ACL 2023 , pages 8003–8017, Toronto, Canada. Association for Computational Linguistics. Cite (Informal): Distilling Step-by-Step! Outperforming Larger Language Models with Less Training Data and Smaller Model Sizes (Hsieh et al., Findings 2023) Copy Citation: BibTeX
+000064	Markdown
+000065	MODS XML
+000066	Endnote
+000067	More
+000068	options… PDF: https://aclanthology.org/2023.findings-acl.507.pdf Video: https://aclanthology.org/2023.findings-acl.507.mp4
+000069	PDF
+000070	Cite
+000071	Search
+000072	Video
+000073	Fix data
+000074	Export citation
+000075	BibTeX
+000076	MODS XML
+000077	Endnote
+000078	Preformatted
+000079	@inproceedings{hsieh-etal-2023-distilling,
+000080	title = "Distilling Step-by-Step! Outperforming Larger Language Models with Less Training Data and Smaller Model Sizes",
+000081	author = "Hsieh, Cheng-Yu and
+000082	Li, Chun-Liang and
+000083	Yeh, Chih-kuan and
+000084	Nakhost, Hootan and
+000085	Fujii, Yasuhisa and
+000086	Ratner, Alex and
+000087	Krishna, Ranjay and
+000088	Lee, Chen-Yu and
+000089	Pfister, Tomas",
+000090	editor = "Rogers, Anna and
+000091	Boyd-Graber, Jordan and
+000092	Okazaki, Naoaki",
+000093	booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {ACL} 2023",
+000094	month = jul,
+000095	year = "2023",
+000096	address = "Toronto, Canada",
+000097	publisher = "Association for Computational Linguistics",
+000098	url = "https://aclanthology.org/2023.findings-acl.507/",
+000099	doi = "10.18653/v1/2023.findings-acl.507",
+000100	pages = "8003--8017",
+000101	abstract = "Deploying large language models (LLMs) is challenging because they are memory inefficient and compute-intensive for practical applications. In reaction, researchers train smaller task-specific models by either finetuning with human labels or distilling using LLM-generated labels. However, finetuning and distillation require large amounts of training data to achieve comparable performance to LLMs. We introduce Distilling step-by-step, a new mechanism that (a) trains smaller models that outperform LLMs, and (b) achieves so by leveraging less training data needed by finetuning or distillation. Our method extracts LLM rationales as additional supervision for training small models within a multi-task framework. We present three findings across 4 NLP benchmarks: First, compared to both finetuning and distillation, our mechanism achieves better performance with much fewer labeled/unlabeled training examples. Second, compared to few-shot prompted LLMs, we achieve better performance using substantially smaller model sizes. Third, we reduce both the model size and the amount of data required to outperform LLMs; our finetuned 770M T5 model outperforms the few-shot prompted 540B PaLM model using only 80{\%} of available data on a benchmark, whereas standard finetuning the same T5 model struggles to match even by using 100{\%} of the dataset."
+000102	} Download as
+000103	File
+000104	Copy to Clipboard
+000105	<?xml version="1.0" encoding="UTF-8"?>
+000106	<modsCollection xmlns="http://www.loc.gov/mods/v3">
+000107	<mods ID="hsieh-etal-2023-distilling">
+000108	<titleInfo>
+000109	<title>Distilling Step-by-Step! Outperforming Larger Language Models with Less Training Data and Smaller Model Sizes</title>
+000110	</titleInfo>
+000111	<name type="personal">
+000112	<namePart type="given">Cheng-Yu</namePart>
+000113	<namePart type="family">Hsieh</namePart>
+000114	<role>
+000115	<roleTerm authority="marcrelator" type="text">author</roleTerm>
+000116	</role>
+000117	</name>
+000118	<name type="personal">
+000119	<namePart type="given">Chun-Liang</namePart>
+000120	<namePart type="family">Li</namePart>
+000121	<role>
+000122	<roleTerm authority="marcrelator" type="text">author</roleTerm>
+000123	</role>
+000124	</name>
+000125	<name type="personal">
+000126	<namePart type="given">Chih-kuan</namePart>
+000127	<namePart type="family">Yeh</namePart>
+000128	<role>
+000129	<roleTerm authority="marcrelator" type="text">author</roleTerm>
+000130	</role>
+000131	</name>
+000132	<name type="personal">
+000133	<namePart type="given">Hootan</namePart>
+000134	<namePart type="family">Nakhost</namePart>
+000135	<role>
+000136	<roleTerm authority="marcrelator" type="text">author</roleTerm>
+000137	</role>
+000138	</name>
+000139	<name type="personal">
+000140	<namePart type="given">Yasuhisa</namePart>
+000141	<namePart type="family">Fujii</namePart>
+000142	<role>
+000143	<roleTerm authority="marcrelator" type="text">author</roleTerm>
+000144	</role>
+000145	</name>
+000146	<name type="personal">
+000147	<namePart type="given">Alex</namePart>
+000148	<namePart type="family">Ratner</namePart>
+000149	<role>
+000150	<roleTerm authority="marcrelator" type="text">author</roleTerm>
+000151	</role>
+000152	</name>
+000153	<name type="personal">
+000154	<namePart type="given">Ranjay</namePart>
+000155	<namePart type="family">Krishna</namePart>
+000156	<role>
+000157	<roleTerm authority="marcrelator" type="text">author</roleTerm>
+000158	</role>
+000159	</name>
+000160	<name type="personal">
+000161	<namePart type="given">Chen-Yu</namePart>
+000162	<namePart type="family">Lee</namePart>
+000163	<role>
+000164	<roleTerm authority="marcrelator" type="text">author</roleTerm>
+000165	</role>
+000166	</name>
+000167	<name type="personal">
+000168	<namePart type="given">Tomas</namePart>
+000169	<namePart type="family">Pfister</namePart>
+000170	<role>
+000171	<roleTerm authority="marcrelator" type="text">author</roleTerm>
+000172	</role>
+000173	</name>
+000174	<originInfo>
+000175	<dateIssued>2023-07</dateIssued>
+000176	</originInfo>
+000177	<typeOfResource>text</typeOfResource>
+000178	<relatedItem type="host">
+000179	<titleInfo>
+000180	<title>Findings of the Association for Computational Linguistics: ACL 2023</title>
+000181	</titleInfo>
+000182	<name type="personal">
+000183	<namePart type="given">Anna</namePart>
+000184	<namePart type="family">Rogers</namePart>
+000185	<role>
+000186	<roleTerm authority="marcrelator" type="text">editor</roleTerm>
+000187	</role>
+000188	</name>
+000189	<name type="personal">
+000190	<namePart type="given">Jordan</namePart>
+000191	<namePart type="family">Boyd-Graber</namePart>
+000192	<role>
+000193	<roleTerm authority="marcrelator" type="text">editor</roleTerm>
+000194	</role>
+000195	</name>
+000196	<name type="personal">
+000197	<namePart type="given">Naoaki</namePart>
+000198	<namePart type="family">Okazaki</namePart>
+000199	<role>
+000200	<roleTerm authority="marcrelator" type="text">editor</roleTerm>
+000201	</role>
+000202	</name>
+000203	<originInfo>
+000204	<publisher>Association for Computational Linguistics</publisher>
+000205	<place>
+000206	<placeTerm type="text">Toronto, Canada</placeTerm>
+000207	</place>
+000208	</originInfo>
+000209	<genre authority="marcgt">conference publication</genre>
+000210	</relatedItem>
+000211	<abstract>Deploying large language models (LLMs) is challenging because they are memory inefficient and compute-intensive for practical applications. In reaction, researchers train smaller task-specific models by either finetuning with human labels or distilling using LLM-generated labels. However, finetuning and distillation require large amounts of training data to achieve comparable performance to LLMs. We introduce Distilling step-by-step, a new mechanism that (a) trains smaller models that outperform LLMs, and (b) achieves so by leveraging less training data needed by finetuning or distillation. Our method extracts LLM rationales as additional supervision for training small models within a multi-task framework. We present three findings across 4 NLP benchmarks: First, compared to both finetuning and distillation, our mechanism achieves better performance with much fewer labeled/unlabeled training examples. Second, compared to few-shot prompted LLMs, we achieve better performance using substantially smaller model sizes. Third, we reduce both the model size and the amount of data required to outperform LLMs; our finetuned 770M T5 model outperforms the few-shot prompted 540B PaLM model using only 80% of available data on a benchmark, whereas standard finetuning the same T5 model struggles to match even by using 100% of the dataset.</abstract>
+000212	<identifier type="citekey">hsieh-etal-2023-distilling</identifier>
+000213	<identifier type="doi">10.18653/v1/2023.findings-acl.507</identifier>
+000214	<location>
+000215	<url>https://aclanthology.org/2023.findings-acl.507/</url>
+000216	</location>
+000217	<part>
+000218	<date>2023-07</date>
+000219	<extent unit="page">
+000220	<start>8003</start>
+000221	<end>8017</end>
+000222	</extent>
+000223	</part>
+000224	</mods>
+000225	</modsCollection>
+000226	Download as
+000227	File
+000228	Copy to Clipboard
+000229	%0 Conference Proceedings
+000230	%T Distilling Step-by-Step! Outperforming Larger Language Models with Less Training Data and Smaller Model Sizes
+000231	%A Hsieh, Cheng-Yu
+000232	%A Li, Chun-Liang
+000233	%A Yeh, Chih-kuan
+000234	%A Nakhost, Hootan
+000235	%A Fujii, Yasuhisa
+000236	%A Ratner, Alex
+000237	%A Krishna, Ranjay
+000238	%A Lee, Chen-Yu
+000239	%A Pfister, Tomas
+000240	%Y Rogers, Anna
+000241	%Y Boyd-Graber, Jordan
+000242	%Y Okazaki, Naoaki
+000243	%S Findings of the Association for Computational Linguistics: ACL 2023
+000244	%D 2023
+000245	%8 July
+000246	%I Association for Computational Linguistics
+000247	%C Toronto, Canada
+000248	%F hsieh-etal-2023-distilling
+000249	%X Deploying large language models (LLMs) is challenging because they are memory inefficient and compute-intensive for practical applications. In reaction, researchers train smaller task-specific models by either finetuning with human labels or distilling using LLM-generated labels. However, finetuning and distillation require large amounts of training data to achieve comparable performance to LLMs. We introduce Distilling step-by-step, a new mechanism that (a) trains smaller models that outperform LLMs, and (b) achieves so by leveraging less training data needed by finetuning or distillation. Our method extracts LLM rationales as additional supervision for training small models within a multi-task framework. We present three findings across 4 NLP benchmarks: First, compared to both finetuning and distillation, our mechanism achieves better performance with much fewer labeled/unlabeled training examples. Second, compared to few-shot prompted LLMs, we achieve better performance using substantially smaller model sizes. Third, we reduce both the model size and the amount of data required to outperform LLMs; our finetuned 770M T5 model outperforms the few-shot prompted 540B PaLM model using only 80% of available data on a benchmark, whereas standard finetuning the same T5 model struggles to match even by using 100% of the dataset.
+000250	%R 10.18653/v1/2023.findings-acl.507
+000251	%U https://aclanthology.org/2023.findings-acl.507/
+000252	%U https://doi.org/10.18653/v1/2023.findings-acl.507
+000253	%P 8003-8017 Download as
+000254	File
+000255	Copy to Clipboard
+000256	Markdown (Informal)
+000257	[Distilling Step-by-Step! Outperforming Larger Language Models with Less Training Data and Smaller Model Sizes](https://aclanthology.org/2023.findings-acl.507/) (Hsieh et al., Findings 2023)
+000258	Distilling Step-by-Step! Outperforming Larger Language Models with Less Training Data and Smaller Model Sizes (Hsieh et al., Findings 2023)
+000259	ACL
+000260	Cheng-Yu Hsieh, Chun-Liang Li, Chih-kuan Yeh, Hootan Nakhost, Yasuhisa Fujii, Alex Ratner, Ranjay Krishna, Chen-Yu Lee, and Tomas Pfister. 2023. Distilling Step-by-Step! Outperforming Larger Language Models with Less Training Data and Smaller Model Sizes . In Findings of the Association for Computational Linguistics: ACL 2023 , pages 8003–8017, Toronto, Canada. Association for Computational Linguistics.
+000261	Copy Markdown to
+000262	Clipboard
+000263	Copy ACL to
+000264	Clipboard
+000265	ACL materials are Copyright © 1963–2026 ACL; other materials are copyrighted by their respective copyright holders. Materials prior to 2016 here are licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 International License . Permission is granted to make copies for the purposes of teaching and research. Materials published in or after 2016 are licensed on a Creative Commons Attribution 4.0 International License .
+000266	The ACL Anthology is managed and built by the ACL Anthology team of volunteers.
+000267	Site last built on 26 November 2026 at 18:11 UTC with commit 3730544 .

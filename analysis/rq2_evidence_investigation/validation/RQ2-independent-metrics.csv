@@ -1,0 +1,327 @@
+section,condition,metric,class,value,numerator,denominator,note
+summary,google/gemma-4-E4B-it,n_candidates,,1243,,1243,"candidate unit, majority labels"
+summary,google/gemma-4-E4B-it,exact_matches,,575,575,1243,predicted set == expected set
+summary,google/gemma-4-E4B-it,exact_rate,,0.462591,575,1243,candidate unit
+summary,google/gemma-4-E4B-it,macro_f1_4label,,0.378998,,4,mean of 4 per-label F1; F1=0 when 2TP+FP+FN=0
+summary,google/gemma-4-E4B-it,macro_f1_4label_defined_aware,,0.378998,,4,mean over classes with 2TP+FP+FN>0
+summary,google/gemma-4-E4B-it,per_label_tie_count,,0,,4972,candidate-label cells with exactly half the replica votes; impossible with 3 replicas
+summary,google/gemma-4-E4B-it,cells_all_replicas_distinct,,0,,1243,3-way set disagreement; signalled as a tie diagnostic
+summary,google/gemma-4-E4B-it,candidate_labels_nonunanimous,,0,,4972,votes strictly between 0 and 3
+summary,google/gemma-4-E4B-it,majority_empty_predictions,,0,,1243,no label reached majority over the 4-label vocabulary
+per_class,google/gemma-4-E4B-it,tp,syntax,9,9,1243,
+per_class,google/gemma-4-E4B-it,fp,syntax,45,45,1243,
+per_class,google/gemma-4-E4B-it,fn,syntax,8,8,1243,
+per_class,google/gemma-4-E4B-it,tn,syntax,1181,1181,1243,
+per_class,google/gemma-4-E4B-it,support,syntax,17,17,1243,TP+FN
+per_class,google/gemma-4-E4B-it,precision,syntax,0.166667,9,54,undefined when TP+FP=0
+per_class,google/gemma-4-E4B-it,recall,syntax,0.529412,9,17,undefined when support=0
+per_class,google/gemma-4-E4B-it,f1,syntax,0.253521,,71,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,google/gemma-4-E4B-it,f1_zero_rule,syntax,0.253521,,71,0 when denominator is 0
+per_class,google/gemma-4-E4B-it,fpr,syntax,0.036705,45,1226,undefined when FP+TN=0
+per_class,google/gemma-4-E4B-it,prediction_rate,syntax,0.043443,54,1243,(TP+FP)/N
+per_class,google/gemma-4-E4B-it,tp,runtime,26,26,1243,
+per_class,google/gemma-4-E4B-it,fp,runtime,101,101,1243,
+per_class,google/gemma-4-E4B-it,fn,runtime,53,53,1243,
+per_class,google/gemma-4-E4B-it,tn,runtime,1063,1063,1243,
+per_class,google/gemma-4-E4B-it,support,runtime,79,79,1243,TP+FN
+per_class,google/gemma-4-E4B-it,precision,runtime,0.204724,26,127,undefined when TP+FP=0
+per_class,google/gemma-4-E4B-it,recall,runtime,0.329114,26,79,undefined when support=0
+per_class,google/gemma-4-E4B-it,f1,runtime,0.252427,,206,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,google/gemma-4-E4B-it,f1_zero_rule,runtime,0.252427,,206,0 when denominator is 0
+per_class,google/gemma-4-E4B-it,fpr,runtime,0.086770,101,1164,undefined when FP+TN=0
+per_class,google/gemma-4-E4B-it,prediction_rate,runtime,0.102172,127,1243,(TP+FP)/N
+per_class,google/gemma-4-E4B-it,tp,functional,237,237,1243,
+per_class,google/gemma-4-E4B-it,fp,functional,505,505,1243,
+per_class,google/gemma-4-E4B-it,fn,functional,35,35,1243,
+per_class,google/gemma-4-E4B-it,tn,functional,466,466,1243,
+per_class,google/gemma-4-E4B-it,support,functional,272,272,1243,TP+FN
+per_class,google/gemma-4-E4B-it,precision,functional,0.319407,237,742,undefined when TP+FP=0
+per_class,google/gemma-4-E4B-it,recall,functional,0.871324,237,272,undefined when support=0
+per_class,google/gemma-4-E4B-it,f1,functional,0.467456,,1014,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,google/gemma-4-E4B-it,f1_zero_rule,functional,0.467456,,1014,0 when denominator is 0
+per_class,google/gemma-4-E4B-it,fpr,functional,0.520082,505,971,undefined when FP+TN=0
+per_class,google/gemma-4-E4B-it,prediction_rate,functional,0.596943,742,1243,(TP+FP)/N
+per_class,google/gemma-4-E4B-it,tp,correct,344,344,1243,
+per_class,google/gemma-4-E4B-it,fp,correct,24,24,1243,
+per_class,google/gemma-4-E4B-it,fn,correct,556,556,1243,
+per_class,google/gemma-4-E4B-it,tn,correct,319,319,1243,
+per_class,google/gemma-4-E4B-it,support,correct,900,900,1243,TP+FN
+per_class,google/gemma-4-E4B-it,precision,correct,0.934783,344,368,undefined when TP+FP=0
+per_class,google/gemma-4-E4B-it,recall,correct,0.382222,344,900,undefined when support=0
+per_class,google/gemma-4-E4B-it,f1,correct,0.542587,,1268,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,google/gemma-4-E4B-it,f1_zero_rule,correct,0.542587,,1268,0 when denominator is 0
+per_class,google/gemma-4-E4B-it,fpr,correct,0.069971,24,343,undefined when FP+TN=0
+per_class,google/gemma-4-E4B-it,prediction_rate,correct,0.296058,368,1243,(TP+FP)/N
+alert_2x2,google/gemma-4-E4B-it,alert_tp,,319,319,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,google/gemma-4-E4B-it,alert_fp,,556,556,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,google/gemma-4-E4B-it,alert_fn,,24,24,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,google/gemma-4-E4B-it,alert_tn,,344,344,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,google/gemma-4-E4B-it,alert_precision,,0.364571,319,875,TP/(TP+FP)
+alert_2x2,google/gemma-4-E4B-it,alert_recall,,0.930029,319,343,TP/(TP+FN)
+alert_2x2,google/gemma-4-E4B-it,alert_fpr,,0.617778,556,900,FP/(FP+TN)
+alert_2x2,google/gemma-4-E4B-it,alert_specificity,,0.382222,344,900,TN/(FP+TN)
+alert_2x2,google/gemma-4-E4B-it,alert_accuracy,,0.533387,663,1243,(TP+TN)/N
+alert_2x2,google/gemma-4-E4B-it,false_alarms_on_reference_correct,,556,556,900,expected set == {correct} and predicted alert
+alert_2x2,google/gemma-4-E4B-it,missed_failures,,24,24,343,expected failing and predicted no alert
+summary,trained/gemma-4-e4b-best,n_candidates,,1243,,1243,"candidate unit, majority labels"
+summary,trained/gemma-4-e4b-best,exact_matches,,971,971,1243,predicted set == expected set
+summary,trained/gemma-4-e4b-best,exact_rate,,0.781175,971,1243,candidate unit
+summary,trained/gemma-4-e4b-best,macro_f1_4label,,0.525538,,4,mean of 4 per-label F1; F1=0 when 2TP+FP+FN=0
+summary,trained/gemma-4-e4b-best,macro_f1_4label_defined_aware,,0.525538,,4,mean over classes with 2TP+FP+FN>0
+summary,trained/gemma-4-e4b-best,per_label_tie_count,,0,,4972,candidate-label cells with exactly half the replica votes; impossible with 3 replicas
+summary,trained/gemma-4-e4b-best,cells_all_replicas_distinct,,0,,1243,3-way set disagreement; signalled as a tie diagnostic
+summary,trained/gemma-4-e4b-best,candidate_labels_nonunanimous,,0,,4972,votes strictly between 0 and 3
+summary,trained/gemma-4-e4b-best,majority_empty_predictions,,0,,1243,no label reached majority over the 4-label vocabulary
+per_class,trained/gemma-4-e4b-best,tp,syntax,3,3,1243,
+per_class,trained/gemma-4-e4b-best,fp,syntax,9,9,1243,
+per_class,trained/gemma-4-e4b-best,fn,syntax,14,14,1243,
+per_class,trained/gemma-4-e4b-best,tn,syntax,1217,1217,1243,
+per_class,trained/gemma-4-e4b-best,support,syntax,17,17,1243,TP+FN
+per_class,trained/gemma-4-e4b-best,precision,syntax,0.250000,3,12,undefined when TP+FP=0
+per_class,trained/gemma-4-e4b-best,recall,syntax,0.176471,3,17,undefined when support=0
+per_class,trained/gemma-4-e4b-best,f1,syntax,0.206897,,29,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,trained/gemma-4-e4b-best,f1_zero_rule,syntax,0.206897,,29,0 when denominator is 0
+per_class,trained/gemma-4-e4b-best,fpr,syntax,0.007341,9,1226,undefined when FP+TN=0
+per_class,trained/gemma-4-e4b-best,prediction_rate,syntax,0.009654,12,1243,(TP+FP)/N
+per_class,trained/gemma-4-e4b-best,tp,runtime,22,22,1243,
+per_class,trained/gemma-4-e4b-best,fp,runtime,9,9,1243,
+per_class,trained/gemma-4-e4b-best,fn,runtime,57,57,1243,
+per_class,trained/gemma-4-e4b-best,tn,runtime,1155,1155,1243,
+per_class,trained/gemma-4-e4b-best,support,runtime,79,79,1243,TP+FN
+per_class,trained/gemma-4-e4b-best,precision,runtime,0.709677,22,31,undefined when TP+FP=0
+per_class,trained/gemma-4-e4b-best,recall,runtime,0.278481,22,79,undefined when support=0
+per_class,trained/gemma-4-e4b-best,f1,runtime,0.400000,,110,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,trained/gemma-4-e4b-best,f1_zero_rule,runtime,0.400000,,110,0 when denominator is 0
+per_class,trained/gemma-4-e4b-best,fpr,runtime,0.007732,9,1164,undefined when FP+TN=0
+per_class,trained/gemma-4-e4b-best,prediction_rate,runtime,0.024940,31,1243,(TP+FP)/N
+per_class,trained/gemma-4-e4b-best,tp,functional,189,189,1243,
+per_class,trained/gemma-4-e4b-best,fp,functional,146,146,1243,
+per_class,trained/gemma-4-e4b-best,fn,functional,83,83,1243,
+per_class,trained/gemma-4-e4b-best,tn,functional,825,825,1243,
+per_class,trained/gemma-4-e4b-best,support,functional,272,272,1243,TP+FN
+per_class,trained/gemma-4-e4b-best,precision,functional,0.564179,189,335,undefined when TP+FP=0
+per_class,trained/gemma-4-e4b-best,recall,functional,0.694853,189,272,undefined when support=0
+per_class,trained/gemma-4-e4b-best,f1,functional,0.622735,,607,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,trained/gemma-4-e4b-best,f1_zero_rule,functional,0.622735,,607,0 when denominator is 0
+per_class,trained/gemma-4-e4b-best,fpr,functional,0.150360,146,971,undefined when FP+TN=0
+per_class,trained/gemma-4-e4b-best,prediction_rate,functional,0.269509,335,1243,(TP+FP)/N
+per_class,trained/gemma-4-e4b-best,tp,correct,770,770,1243,
+per_class,trained/gemma-4-e4b-best,fp,correct,95,95,1243,
+per_class,trained/gemma-4-e4b-best,fn,correct,130,130,1243,
+per_class,trained/gemma-4-e4b-best,tn,correct,248,248,1243,
+per_class,trained/gemma-4-e4b-best,support,correct,900,900,1243,TP+FN
+per_class,trained/gemma-4-e4b-best,precision,correct,0.890173,770,865,undefined when TP+FP=0
+per_class,trained/gemma-4-e4b-best,recall,correct,0.855556,770,900,undefined when support=0
+per_class,trained/gemma-4-e4b-best,f1,correct,0.872521,,1765,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,trained/gemma-4-e4b-best,f1_zero_rule,correct,0.872521,,1765,0 when denominator is 0
+per_class,trained/gemma-4-e4b-best,fpr,correct,0.276968,95,343,undefined when FP+TN=0
+per_class,trained/gemma-4-e4b-best,prediction_rate,correct,0.695897,865,1243,(TP+FP)/N
+alert_2x2,trained/gemma-4-e4b-best,alert_tp,,248,248,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,trained/gemma-4-e4b-best,alert_fp,,130,130,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,trained/gemma-4-e4b-best,alert_fn,,95,95,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,trained/gemma-4-e4b-best,alert_tn,,770,770,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,trained/gemma-4-e4b-best,alert_precision,,0.656085,248,378,TP/(TP+FP)
+alert_2x2,trained/gemma-4-e4b-best,alert_recall,,0.723032,248,343,TP/(TP+FN)
+alert_2x2,trained/gemma-4-e4b-best,alert_fpr,,0.144444,130,900,FP/(FP+TN)
+alert_2x2,trained/gemma-4-e4b-best,alert_specificity,,0.855556,770,900,TN/(FP+TN)
+alert_2x2,trained/gemma-4-e4b-best,alert_accuracy,,0.818986,1018,1243,(TP+TN)/N
+alert_2x2,trained/gemma-4-e4b-best,false_alarms_on_reference_correct,,130,130,900,expected set == {correct} and predicted alert
+alert_2x2,trained/gemma-4-e4b-best,missed_failures,,95,95,343,expected failing and predicted no alert
+summary,trained/gemma-4-e4b-weighted-macro-f1-best,n_candidates,,1243,,1243,"candidate unit, majority labels"
+summary,trained/gemma-4-e4b-weighted-macro-f1-best,exact_matches,,915,915,1243,predicted set == expected set
+summary,trained/gemma-4-e4b-weighted-macro-f1-best,exact_rate,,0.736122,915,1243,candidate unit
+summary,trained/gemma-4-e4b-weighted-macro-f1-best,macro_f1_4label,,0.546627,,4,mean of 4 per-label F1; F1=0 when 2TP+FP+FN=0
+summary,trained/gemma-4-e4b-weighted-macro-f1-best,macro_f1_4label_defined_aware,,0.546627,,4,mean over classes with 2TP+FP+FN>0
+summary,trained/gemma-4-e4b-weighted-macro-f1-best,per_label_tie_count,,0,,4972,candidate-label cells with exactly half the replica votes; impossible with 3 replicas
+summary,trained/gemma-4-e4b-weighted-macro-f1-best,cells_all_replicas_distinct,,0,,1243,3-way set disagreement; signalled as a tie diagnostic
+summary,trained/gemma-4-e4b-weighted-macro-f1-best,candidate_labels_nonunanimous,,0,,4972,votes strictly between 0 and 3
+summary,trained/gemma-4-e4b-weighted-macro-f1-best,majority_empty_predictions,,0,,1243,no label reached majority over the 4-label vocabulary
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,tp,syntax,12,12,1243,
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,fp,syntax,50,50,1243,
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,fn,syntax,5,5,1243,
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,tn,syntax,1176,1176,1243,
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,support,syntax,17,17,1243,TP+FN
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,precision,syntax,0.193548,12,62,undefined when TP+FP=0
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,recall,syntax,0.705882,12,17,undefined when support=0
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,f1,syntax,0.303797,,79,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,f1_zero_rule,syntax,0.303797,,79,0 when denominator is 0
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,fpr,syntax,0.040783,50,1226,undefined when FP+TN=0
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,prediction_rate,syntax,0.049879,62,1243,(TP+FP)/N
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,tp,runtime,26,26,1243,
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,fp,runtime,22,22,1243,
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,fn,runtime,53,53,1243,
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,tn,runtime,1142,1142,1243,
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,support,runtime,79,79,1243,TP+FN
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,precision,runtime,0.541667,26,48,undefined when TP+FP=0
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,recall,runtime,0.329114,26,79,undefined when support=0
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,f1,runtime,0.409449,,127,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,f1_zero_rule,runtime,0.409449,,127,0 when denominator is 0
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,fpr,runtime,0.018900,22,1164,undefined when FP+TN=0
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,prediction_rate,runtime,0.038616,48,1243,(TP+FP)/N
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,tp,functional,212,212,1243,
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,fp,functional,174,174,1243,
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,fn,functional,60,60,1243,
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,tn,functional,797,797,1243,
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,support,functional,272,272,1243,TP+FN
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,precision,functional,0.549223,212,386,undefined when TP+FP=0
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,recall,functional,0.779412,212,272,undefined when support=0
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,f1,functional,0.644377,,658,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,f1_zero_rule,functional,0.644377,,658,0 when denominator is 0
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,fpr,functional,0.179197,174,971,undefined when FP+TN=0
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,prediction_rate,functional,0.310539,386,1243,(TP+FP)/N
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,tp,correct,683,683,1243,
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,fp,correct,65,65,1243,
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,fn,correct,217,217,1243,
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,tn,correct,278,278,1243,
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,support,correct,900,900,1243,TP+FN
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,precision,correct,0.913102,683,748,undefined when TP+FP=0
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,recall,correct,0.758889,683,900,undefined when support=0
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,f1,correct,0.828883,,1648,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,f1_zero_rule,correct,0.828883,,1648,0 when denominator is 0
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,fpr,correct,0.189504,65,343,undefined when FP+TN=0
+per_class,trained/gemma-4-e4b-weighted-macro-f1-best,prediction_rate,correct,0.601770,748,1243,(TP+FP)/N
+alert_2x2,trained/gemma-4-e4b-weighted-macro-f1-best,alert_tp,,278,278,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,trained/gemma-4-e4b-weighted-macro-f1-best,alert_fp,,217,217,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,trained/gemma-4-e4b-weighted-macro-f1-best,alert_fn,,65,65,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,trained/gemma-4-e4b-weighted-macro-f1-best,alert_tn,,683,683,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,trained/gemma-4-e4b-weighted-macro-f1-best,alert_precision,,0.561616,278,495,TP/(TP+FP)
+alert_2x2,trained/gemma-4-e4b-weighted-macro-f1-best,alert_recall,,0.810496,278,343,TP/(TP+FN)
+alert_2x2,trained/gemma-4-e4b-weighted-macro-f1-best,alert_fpr,,0.241111,217,900,FP/(FP+TN)
+alert_2x2,trained/gemma-4-e4b-weighted-macro-f1-best,alert_specificity,,0.758889,683,900,TN/(FP+TN)
+alert_2x2,trained/gemma-4-e4b-weighted-macro-f1-best,alert_accuracy,,0.773130,961,1243,(TP+TN)/N
+alert_2x2,trained/gemma-4-e4b-weighted-macro-f1-best,false_alarms_on_reference_correct,,217,217,900,expected set == {correct} and predicted alert
+alert_2x2,trained/gemma-4-e4b-weighted-macro-f1-best,missed_failures,,65,65,343,expected failing and predicted no alert
+summary,trained/gemma-4-e4b-balanced-macro-f1-best,n_candidates,,1243,,1243,"candidate unit, majority labels"
+summary,trained/gemma-4-e4b-balanced-macro-f1-best,exact_matches,,797,797,1243,predicted set == expected set
+summary,trained/gemma-4-e4b-balanced-macro-f1-best,exact_rate,,0.641191,797,1243,candidate unit
+summary,trained/gemma-4-e4b-balanced-macro-f1-best,macro_f1_4label,,0.358042,,4,mean of 4 per-label F1; F1=0 when 2TP+FP+FN=0
+summary,trained/gemma-4-e4b-balanced-macro-f1-best,macro_f1_4label_defined_aware,,0.358042,,4,mean over classes with 2TP+FP+FN>0
+summary,trained/gemma-4-e4b-balanced-macro-f1-best,per_label_tie_count,,0,,4972,candidate-label cells with exactly half the replica votes; impossible with 3 replicas
+summary,trained/gemma-4-e4b-balanced-macro-f1-best,cells_all_replicas_distinct,,0,,1243,3-way set disagreement; signalled as a tie diagnostic
+summary,trained/gemma-4-e4b-balanced-macro-f1-best,candidate_labels_nonunanimous,,0,,4972,votes strictly between 0 and 3
+summary,trained/gemma-4-e4b-balanced-macro-f1-best,majority_empty_predictions,,0,,1243,no label reached majority over the 4-label vocabulary
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,tp,syntax,0,0,1243,
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,fp,syntax,0,0,1243,
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,fn,syntax,17,17,1243,
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,tn,syntax,1226,1226,1243,
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,support,syntax,17,17,1243,TP+FN
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,precision,syntax,undefined,0,0,undefined when TP+FP=0
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,recall,syntax,0.000000,0,17,undefined when support=0
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,f1,syntax,0.000000,,17,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,f1_zero_rule,syntax,0.000000,,17,0 when denominator is 0
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,fpr,syntax,0.000000,0,1226,undefined when FP+TN=0
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,prediction_rate,syntax,0.000000,0,1243,(TP+FP)/N
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,tp,runtime,11,11,1243,
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,fp,runtime,26,26,1243,
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,fn,runtime,68,68,1243,
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,tn,runtime,1138,1138,1243,
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,support,runtime,79,79,1243,TP+FN
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,precision,runtime,0.297297,11,37,undefined when TP+FP=0
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,recall,runtime,0.139241,11,79,undefined when support=0
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,f1,runtime,0.189655,,116,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,f1_zero_rule,runtime,0.189655,,116,0 when denominator is 0
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,fpr,runtime,0.022337,26,1164,undefined when FP+TN=0
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,prediction_rate,runtime,0.029767,37,1243,(TP+FP)/N
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,tp,functional,181,181,1243,
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,fp,functional,304,304,1243,
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,fn,functional,91,91,1243,
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,tn,functional,667,667,1243,
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,support,functional,272,272,1243,TP+FN
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,precision,functional,0.373196,181,485,undefined when TP+FP=0
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,recall,functional,0.665441,181,272,undefined when support=0
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,f1,functional,0.478203,,757,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,f1_zero_rule,functional,0.478203,,757,0 when denominator is 0
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,fpr,functional,0.313079,304,971,undefined when FP+TN=0
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,prediction_rate,functional,0.390185,485,1243,(TP+FP)/N
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,tp,correct,621,621,1243,
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,fp,correct,104,104,1243,
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,fn,correct,279,279,1243,
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,tn,correct,239,239,1243,
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,support,correct,900,900,1243,TP+FN
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,precision,correct,0.856552,621,725,undefined when TP+FP=0
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,recall,correct,0.690000,621,900,undefined when support=0
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,f1,correct,0.764308,,1625,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,f1_zero_rule,correct,0.764308,,1625,0 when denominator is 0
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,fpr,correct,0.303207,104,343,undefined when FP+TN=0
+per_class,trained/gemma-4-e4b-balanced-macro-f1-best,prediction_rate,correct,0.583266,725,1243,(TP+FP)/N
+alert_2x2,trained/gemma-4-e4b-balanced-macro-f1-best,alert_tp,,239,239,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,trained/gemma-4-e4b-balanced-macro-f1-best,alert_fp,,279,279,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,trained/gemma-4-e4b-balanced-macro-f1-best,alert_fn,,104,104,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,trained/gemma-4-e4b-balanced-macro-f1-best,alert_tn,,621,621,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,trained/gemma-4-e4b-balanced-macro-f1-best,alert_precision,,0.461390,239,518,TP/(TP+FP)
+alert_2x2,trained/gemma-4-e4b-balanced-macro-f1-best,alert_recall,,0.696793,239,343,TP/(TP+FN)
+alert_2x2,trained/gemma-4-e4b-balanced-macro-f1-best,alert_fpr,,0.310000,279,900,FP/(FP+TN)
+alert_2x2,trained/gemma-4-e4b-balanced-macro-f1-best,alert_specificity,,0.690000,621,900,TN/(FP+TN)
+alert_2x2,trained/gemma-4-e4b-balanced-macro-f1-best,alert_accuracy,,0.691874,860,1243,(TP+TN)/N
+alert_2x2,trained/gemma-4-e4b-balanced-macro-f1-best,false_alarms_on_reference_correct,,279,279,900,expected set == {correct} and predicted alert
+alert_2x2,trained/gemma-4-e4b-balanced-macro-f1-best,missed_failures,,104,104,343,expected failing and predicted no alert
+summary,trained/gemma-4-e4b-balanced-accuracy-retrained,n_candidates,,1243,,1243,"candidate unit, majority labels"
+summary,trained/gemma-4-e4b-balanced-accuracy-retrained,exact_matches,,846,846,1243,predicted set == expected set
+summary,trained/gemma-4-e4b-balanced-accuracy-retrained,exact_rate,,0.680611,846,1243,candidate unit
+summary,trained/gemma-4-e4b-balanced-accuracy-retrained,macro_f1_4label,,0.379695,,4,mean of 4 per-label F1; F1=0 when 2TP+FP+FN=0
+summary,trained/gemma-4-e4b-balanced-accuracy-retrained,macro_f1_4label_defined_aware,,0.379695,,4,mean over classes with 2TP+FP+FN>0
+summary,trained/gemma-4-e4b-balanced-accuracy-retrained,per_label_tie_count,,0,,4972,candidate-label cells with exactly half the replica votes; impossible with 3 replicas
+summary,trained/gemma-4-e4b-balanced-accuracy-retrained,cells_all_replicas_distinct,,0,,1243,3-way set disagreement; signalled as a tie diagnostic
+summary,trained/gemma-4-e4b-balanced-accuracy-retrained,candidate_labels_nonunanimous,,0,,4972,votes strictly between 0 and 3
+summary,trained/gemma-4-e4b-balanced-accuracy-retrained,majority_empty_predictions,,1,,1243,no label reached majority over the 4-label vocabulary
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,tp,syntax,0,0,1243,
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,fp,syntax,0,0,1243,
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,fn,syntax,17,17,1243,
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,tn,syntax,1226,1226,1243,
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,support,syntax,17,17,1243,TP+FN
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,precision,syntax,undefined,0,0,undefined when TP+FP=0
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,recall,syntax,0.000000,0,17,undefined when support=0
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,f1,syntax,0.000000,,17,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,f1_zero_rule,syntax,0.000000,,17,0 when denominator is 0
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,fpr,syntax,0.000000,0,1226,undefined when FP+TN=0
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,prediction_rate,syntax,0.000000,0,1243,(TP+FP)/N
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,tp,runtime,12,12,1243,
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,fp,runtime,29,29,1243,
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,fn,runtime,67,67,1243,
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,tn,runtime,1135,1135,1243,
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,support,runtime,79,79,1243,TP+FN
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,precision,runtime,0.292683,12,41,undefined when TP+FP=0
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,recall,runtime,0.151899,12,79,undefined when support=0
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,f1,runtime,0.200000,,120,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,f1_zero_rule,runtime,0.200000,,120,0 when denominator is 0
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,fpr,runtime,0.024914,29,1164,undefined when FP+TN=0
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,prediction_rate,runtime,0.032985,41,1243,(TP+FP)/N
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,tp,functional,182,182,1243,
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,fp,functional,247,247,1243,
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,fn,functional,90,90,1243,
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,tn,functional,724,724,1243,
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,support,functional,272,272,1243,TP+FN
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,precision,functional,0.424242,182,429,undefined when TP+FP=0
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,recall,functional,0.669118,182,272,undefined when support=0
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,f1,functional,0.519258,,701,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,f1_zero_rule,functional,0.519258,,701,0 when denominator is 0
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,fpr,functional,0.254377,247,971,undefined when FP+TN=0
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,prediction_rate,functional,0.345133,429,1243,(TP+FP)/N
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,tp,correct,670,670,1243,
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,fp,correct,106,106,1243,
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,fn,correct,230,230,1243,
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,tn,correct,237,237,1243,
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,support,correct,900,900,1243,TP+FN
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,precision,correct,0.863402,670,776,undefined when TP+FP=0
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,recall,correct,0.744444,670,900,undefined when support=0
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,f1,correct,0.799523,,1676,undefined when 2TP+FP+FN=0; zero-rule value in f1_zero_rule
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,f1_zero_rule,correct,0.799523,,1676,0 when denominator is 0
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,fpr,correct,0.309038,106,343,undefined when FP+TN=0
+per_class,trained/gemma-4-e4b-balanced-accuracy-retrained,prediction_rate,correct,0.624296,776,1243,(TP+FP)/N
+alert_2x2,trained/gemma-4-e4b-balanced-accuracy-retrained,alert_tp,,237,237,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,trained/gemma-4-e4b-balanced-accuracy-retrained,alert_fp,,229,229,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,trained/gemma-4-e4b-balanced-accuracy-retrained,alert_fn,,106,106,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,trained/gemma-4-e4b-balanced-accuracy-retrained,alert_tn,,671,671,1243,"positive if set intersects {syntax,runtime,functional}"
+alert_2x2,trained/gemma-4-e4b-balanced-accuracy-retrained,alert_precision,,0.508584,237,466,TP/(TP+FP)
+alert_2x2,trained/gemma-4-e4b-balanced-accuracy-retrained,alert_recall,,0.690962,237,343,TP/(TP+FN)
+alert_2x2,trained/gemma-4-e4b-balanced-accuracy-retrained,alert_fpr,,0.254444,229,900,FP/(FP+TN)
+alert_2x2,trained/gemma-4-e4b-balanced-accuracy-retrained,alert_specificity,,0.745556,671,900,TN/(FP+TN)
+alert_2x2,trained/gemma-4-e4b-balanced-accuracy-retrained,alert_accuracy,,0.730491,908,1243,(TP+TN)/N
+alert_2x2,trained/gemma-4-e4b-balanced-accuracy-retrained,false_alarms_on_reference_correct,,229,229,900,expected set == {correct} and predicted alert
+alert_2x2,trained/gemma-4-e4b-balanced-accuracy-retrained,missed_failures,,106,106,343,expected failing and predicted no alert
+sensitivity,google/gemma-4-E4B-it,row_unit_exact_rate,,0.462591,1725,3729,row-level exact-set rate (3 replicas treated as units); not the RQ2 unit
+sensitivity,trained/gemma-4-e4b-best,row_unit_exact_rate,,0.781175,2913,3729,row-level exact-set rate (3 replicas treated as units); not the RQ2 unit
+sensitivity,trained/gemma-4-e4b-weighted-macro-f1-best,row_unit_exact_rate,,0.736122,2745,3729,row-level exact-set rate (3 replicas treated as units); not the RQ2 unit
+sensitivity,trained/gemma-4-e4b-balanced-macro-f1-best,row_unit_exact_rate,,0.641191,2391,3729,row-level exact-set rate (3 replicas treated as units); not the RQ2 unit
+sensitivity,trained/gemma-4-e4b-balanced-accuracy-retrained,row_unit_exact_rate,,0.680611,2538,3729,row-level exact-set rate (3 replicas treated as units); not the RQ2 unit
+sensitivity,trained/gemma-4-e4b-balanced-accuracy-retrained,exact_rate_excluding_majority_empty_cell,,0.681159,846,1242,excludes the single off-vocabulary cell from the denominator

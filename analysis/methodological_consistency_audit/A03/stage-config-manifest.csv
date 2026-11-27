@@ -1,0 +1,11 @@
+stage,config_file,model_ids,backend,temperature,dataset,evidence
+Phase1 local,config.yaml,11 local Ollama,local Ollama,1.0 (historical corpus),dataset_base.json 6193,config.yaml:134-139; dataset mtime 2026-09-08
+Phase1 hosted baselines,config_phase1_opencode_baselines.yaml,deepseek-v4.1-flash; mimo-v2.5,OpenCode Go API,1.0,1126 rows,config:17
+Phase2 judge,config.yaml,judge models,Ollama/HF,0.0,18579 rationales,dataset_building.judge_temperature
+Phase3 training,config_phase3/*.yaml,Gemma E2B/E4B QLoRA,local GPU,temp not applicable,21 trials,trained_models.jsonl; optuna_trials.db
+Phase4 detection,config_phase3_balanced.yaml,20 detectors,local+HF+API,0.0,1243 candidates x 3 calls,constants/evaluation.py:9; config.yaml:255
+Phase5 static,pipeline defaults,compile/Pyright/etc,local processes,not applicable,6193x6,phase5/static_analysis_results.jsonl
+Phase6 direct,config_phase6_phase7_local.yaml,11 local,local Ollama,gen 0.0 review 0.0,6193,config:24-25
+Phase6 agentic,config_phase6_agentic_local.yaml,11 local,local Ollama,gen 0.0 review 0.0,6193,interaction_mode agentic
+Phase6 hosted,config.yaml,deepseek-v4.1-flash; mimo-v2.5,OpenCode Go API,gen 0.0 review 0.0,1126,config.yaml:281-293
+Phase7 feedback,config_phase7_complete.yaml,20 detectors,local+API,0.0,24860,phase7.model_temperature

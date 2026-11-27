@@ -1,0 +1,37 @@
+import hyperopt
+import ...
+
+space = {
+    'n_units_l1': hp.randint('n_units_l1', 128),
+    'l2': hp.choice('l2', [{
+        'has_l2': True,
+        'n_units_l2': hp.randint('n_units_l2', 128),
+        'l3': hp.choice('l3', [{
+            'has_l3': True,
+            'n_units_l3': hp.randint('n_units_l3', 128),
+            'l4': hp.choice('l4', [{
+                'has_l4': True,
+                'n_units_l4': hp.randint('n_units_l4', 128),
+            }, {'has_l4': False}]),
+        }, {'has_l3': False}]),
+    }, {'has_l2': False}]),
+}
+
+def objective(space):
+    layers = [space['n_units_l1'] + 1]
+    for i in range(2, 5):
+        space = space['l{}'.format(i)]
+        if not space['has_l{}'.format(i)]:
+            break
+        layers.append(space['n_units_l{}'.format(i)] + 1)
+
+    clf = MLPClassifier(tuple(layers))
+
+    mnist = fetch_mldata('MNIST original')
+    x_train, x_test, y_train, y_test = train_test_split(mnist.data, mnist.target)
+
+    clf.fit(x_train, y_train)
+
+    return 1.0 - clf.score(x_test, y_test)
+
+hyperopt.fmin(fn=objective, space=space, max_evals=100, algo=hyperopt.tpe.suggest)

@@ -1,0 +1,7 @@
+state,candidates,correct,rate
+mixed_alert,1076,0,0.0
+all_alert,98,84,0.857143
+all_silent,69,65,0.942029
+unanimous_only_correct,69,65,0.942029
+unanimous_full_set,100,91,0.91
+candidates_scored,1243,113,

@@ -1,0 +1,39 @@
+\section{Applications}
+\label{sec:setup}
+
+In our evaluation, we showcase applications of \ours{} to different code generation domains: text-to-SQL generation, code translation, and text-to-Python generation. First, text-to-SQL generation represents the scenario where no unit tests are available, where \ours{} enables the model to identify errors and justify code correctness by explaining the predicted code. In code translation, we demonstrate how to utilize the execution of unit tests to provide feedback messages. Finally, the text-to-Python domain requires the model to infer prediction correctness when only a subset of unit tests are presented in the problem description.
+
+\input{figs/codefigs/spider_example}
+
+\begin{figure*}[h!]
+    \centering
+    \includegraphics[width=1\linewidth]{figs/prompts_spider.pdf}
+    \caption{An example of \ours{} prompting for text-to-SQL generation. The SQL query, explanation and feedback are all predicted by the model. When the returned table has more than 2 rows, only the first 2 rows are included in the prompt. Database information is omitted in the figure for clarity, and we present the full prompts in Appendix~\ref{app:spider}.}
+    \label{fig:prompt-spider}
+\end{figure*}
+
+\subsection{Text-to-SQL Generation}
+
+The goal of text-to-SQL tasks is to generate the corresponding SQL query given a question and the database information, and Figure~\ref{fig:spider-sample} presents an exemplar in our prompt for generating the SQL query. Following prior work evaluating large language models for text-to-SQL generation~\citep{rajkumar2022evaluating,shi-etal-2022-natural,ni2023lever}, we evaluate \ours{} on the development set of the Spider benchmark~\citep{yu-etal-2018-spider}. Since the unit tests are not available, it becomes more challenging for the model to infer the correctness of the predicted SQL queries. As will be shown in Section~\ref{sec:exp}, it is insufficient for accurately predicting SQL correctness when the few-shot prompt only contains simple feedback.
+
+Figure~\ref{fig:prompt-spider} demonstrates an exemplar in our \ours{} prompt for text-to-SQL generation, and we present the full few-shot prompts for each step in Appendix~\ref{app:spider}. At a high level, the debugging process contains 3 steps. First, we prompt the model to summarize the question and infer the return type required by the question; i.e., the number of table columns of the corresponding SQL query. In the second step, we execute the SQL query and add the returned table to the model input for code explanation. The generated SQL explanation includes a detailed description of each clause, the number of columns included in the returned table, and the high-level meaning of the full SQL query. When the returned table has more than 2 rows, only the first 2 rows are included in the prompt. Finally, the model compares the inferred SQL explanation and question description, and then predicts the correctness of the current SQL query. The \ours{} process terminates when the SQL query is considered correct in step 3, or when it reaches the maximum number of debugging turns.
+
+\subsection{Code Translation}
+
+\input{figs/codefigs/transcoder_example}
+
+\begin{figure*}[h!]
+    \centering
+    \includegraphics[width=1\linewidth]{figs/prompts_transcoder.pdf}
+    \caption{Examples of \ours{} prompts for code translation. Left-aligned blocks are model predictions, and right-aligned blocks contain the input C++ code and feedback messages based on code execution. The full prompts are in Appendix~\ref{app:transcoder}.}
+    \label{fig:prompt-transcoder}
+    \vspace{-1em}
+\end{figure*}
+
+Next, we apply \ours{} to code translation, where the goal is to translate code in one programming language into another language. We use the TransCoder dataset~\citep{roziere2020unsupervised} for experiments, which includes a test set of parallel functions in different programming languages along with unit tests. Following~\citep{chowdhery2022palm}, we evaluate \ours{} on C++-to-Python translation, and we utilize the same test set with 560 problems and 10 unit tests per problem. The problem description includes both the C++ code and all unit tests, as shown in Figure~\ref{fig:transcoder_example}.
+
+Given the availability of unit tests, we apply \ours{} only when the predicted Python code does not pass all the unit tests, and thus the model does not need to predict the feedback messages. Figure~\ref{fig:prompt-transcoder} provides sample \ours{} prompts with unit test feedback and code explanation. We iteratively apply \ours{} until the predicted Python code passes all unit tests, or the model reaches a maximum number of debugging turns.
+
+\subsection{Text-to-Python Generation}
+
+In addition, we evaluate \ours{} in the setting where only a subset of unit tests are presented in the problem description, which is a common setup in coding assignments and competitions~\citep{austin2021program,li2022competition}. Specifically, we evaluate on the MBPP test set~\citep{austin2021program}, which contains 500 Python problems with text descriptions, where each problem has 3 unit tests. We follow prior work~\citep{shi-etal-2022-natural,ni2023lever} in including the first unit test in the prompt as part of the problem description, and keeping the remaining 2 unit tests hidden for full evaluation. Similar to code translation, we can also incorporate unit test execution results in the feedback message, but the main difference is that the model still needs to infer the code correctness even if the predicted code passes the given unit test. We present the full prompts in Appendix~\ref{app:mbpp}.

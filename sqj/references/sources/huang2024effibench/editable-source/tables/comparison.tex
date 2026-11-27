@@ -1,0 +1,22 @@
+\begin{table*}[t]
+    \centering
+    \caption{Comparison of \xxx to other code generation benchmarks. In addition to test cases, \xxx provides efficiency metrics and analysis for code generation models.}
+    \resizebox{0.98\textwidth}{!}{
+    \begin{tabular}{l|cccccc}
+    \toprule
+    Dataset&Number of Problems&Evaluation Support&Avg. Test Cases&Avg. Lines of Canonical Solution&Data Source&Assessment\\
+    \midrule
+         HumanEval&164&Test Cases&7.7&6.3&Hand-Written &Correctness \\
+         MBPP&974&Test Cases&3.0&6.7&Crowd-sourced &Correctness \\
+         APPS&10000&Test Cases&13.2&18.0&Competitions&Correctness \\
+         DSP&1119&Test Cases&2.1&4.5&Notebooks&Correctness \\
+         DS-1000&1000&Test Cases&1.6&3.6&StackOverflow&Correctness \\
+         \midrule
+
+         \multirow{2}{*}{\textbf{\xxx}~(Ours)}&\multirow{2}{*}{1000}&Test Cases + Efficiency&Self-defined&\multirow{2}{*}{14.6}&\multirow{2}{*}{LeetCode}&Efficiency and \\
+         &&metrics and analysis&100 by default&&&Correctness\\
+    \bottomrule
+    \end{tabular}}
+    \label{tab:dataset_comparison}
+    % \vspace{-0.5cm}
+\end{table*}

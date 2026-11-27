@@ -1,0 +1,147 @@
+% ============================================================================
+% 01_background_related_work.tex -- Background and Related Work
+%
+% Written from sqj/guia/03-related-work-guide.md and the verified references in
+% sqj/guia/03-related-work-references.bib. Claims about prior work follow the
+% guide's evidence matrix; no result of this study is reported here.
+%
+% Concision pass (sqj/guia/18-parallel-manuscript-concision-review-guide.md,
+% directive C): each comparator states its target and its result once, the
+% deficit of prior work is stated once at the end, and the definition of the
+% label subtypes, the extraction contract and the timeout rule stay in
+% Section 3, which owns them. Citations and labels are unchanged.
+%
+% Style contract: sqj/guia/03-writing-contract.md. No em dash, no monospaced
+% markup, no repository paths.
+% ============================================================================
+
+\section{Background and Related Work}\label{sec:background}
+
+\subsection{Failure Characterization and Execution-Based Validation of Generated Code}\label{sec:bg-taxonomies}
+
+Generated code can be fluent and plausible while failing when executed.
+CodeHalu \citep{tian2025codehalu} organizes this phenomenon as code hallucination
+and verifies generated programs through execution, which separates outputs that
+look reasonable from those that satisfy the task.
+\citet{lee2025hallucination} survey the terminology and the evaluation and
+mitigation strategies that surround the same phenomenon. Both works frame
+hallucination at the level of the generated artifact, whereas the object here is
+the judgment of a separate model about a candidate that already exists.
+
+\citet{dou2026wrongcode} derive a bug taxonomy from failed solutions across
+several benchmarks and examine self-critique with compiler feedback, so their
+account of failure goes beyond syntax and treats the outcome as
+multi-category. That taxonomy characterizes what generators produce. It does not
+show that another model can assign the correct category to a given candidate
+before the reference tests are run, and a generator-level error distribution
+does not establish the reliability of a detector.
+
+EvalPlus \citep{liu2023evalplus} supplies the execution-based reference used
+here. Strengthened tests for HumanEval and MBPP expose incorrect programs that
+pass weaker suites, which makes execution an independent outcome reference,
+though a finite one: passing the available tests is evidence on the covered
+inputs, not a proof for all inputs. Two measurement choices follow from prior
+work. EvalPerf \citep{liu2024evalperf} and EffiBench \citep{huang2024effibench}
+score efficiency apart from functional correctness, which supports treating an
+observed timeout as its own subtype rather than as a general complexity
+judgment. CodeTransBenchmark \citep{kowalczuk2027codetrans} extracts code from
+inconsistent model responses, which shows that extraction rules belong to the
+measurement, and a response that no extraction rule can recover is not a
+program whose failure can be labeled. Which failures count therefore depends on
+test coverage, on that rule and on the treatment of timeouts. How much of this structure a model recovers without executing the tests is
+measured on held-out candidates.
+
+\subsection{Reliability of Language-Model-Based Code Evaluation and Error Detection}\label{sec:bg-judgment}
+
+CodeJudge \citep{tong2024codejudge} evaluates the semantic correctness of
+generated programs without giving the judge the reference tests, relying instead
+on structured, error-guided reasoning about the code and the task. A model can
+act as an evaluator, so the evidence it holds and the errors it makes become the
+object of study.
+
+\citet{jin2026reviewers} examine requirement-conformance judgments made without
+oracle tests and report systematic overcorrection, in which models reject
+conforming programs; they also test whether explanation and repair prompts
+change the judgment and apply executable verification as a filter. A judge that
+rejects usable code imposes a cost even when its recall is high, because an
+incorrect rejection can trigger unnecessary edits, and a longer explanation is
+not evidence that the underlying decision is correct.
+\citet{zhan2026judge} reach a related conclusion for patch-correctness
+assessment, where the presentation of evidence, the false-positive rate and the
+reliability of explanations affect how far a judgment can be trusted. Patch
+assessment differs from classifying a Python candidate, but the measurement
+lesson transfers: one accuracy value does not describe the risk of using the
+judge. The same candidate can receive a different verdict depending on the
+evidence supplied with it, so agreement measured under one presentation need not
+transfer to another.
+
+For an automated validation workflow, the relevant quantity is then the
+class-specific error profile, with rejected correct code and missed failures
+counted separately. That profile also depends on the target: line-level
+localization from internal representations \citep{andriushchenko2026efficient}
+and candidate-level outcome prediction from task and code are different
+measurements, not competing scores on one task.
+
+\subsection{Specialized Detectors and Rationale-Based Supervision}\label{sec:bg-specialization}
+
+\citet{andriushchenko2026efficient} train a line-level detector for a narrow
+target and report that it outperforms generic uncertainty-based baselines, which
+indicates that task-specific adaptation can sharpen a signal that a
+general-purpose model carries only implicitly. The result supports the direction
+of specialization rather than a specific recipe, since the supervision signal
+and the representation differ from those available for a candidate-level
+judgment.
+
+Rationale-augmented supervision provides the second motivation.
+\citet{hsieh2023distilling} train compact models with teacher-generated
+rationales and report gains over label-only supervision on natural-language
+tasks, which is a methodological precedent for explanations as an auxiliary
+training signal. It is not an effect size for code-failure detection. The
+detector studied here is trained on execution-derived labels paired with
+teacher-generated explanations and compared with a matched base model on the
+same held-out candidates. No label-only variant was run, so that comparison
+describes the combined adaptation procedure rather than the contribution of the
+rationales. Neither line evaluates category-level reliability on this task, or
+its recall on the least frequent classes.
+
+\subsection{Combining Language Models with Static Analysis and Feedback}\label{sec:bg-feedback}
+
+\citet{dolcetti2026feedback} study a workflow that generates C code, asks a
+model to assess correctness and safety, and repairs the program with feedback
+from tests and from a static analyzer. They report model self-assessment and
+cross-assessment, investigate analyzer warnings including false positives, and
+examine repair over several iterations. Because that scope already combines
+generation, assessment, static analysis and repair, it precludes any claim that
+integrating these steps is new. The difference lies in the target and in the
+evidence: their verdict is binary and supported by test feedback during
+repair, while the judgment here assigns observable failure categories to Python
+candidates before execution and is compared with compiler and type-checker
+signals on the same candidates.
+
+\citet{chen2024selfdebug} show that iterative self-debugging with execution
+feedback improves generated programs, a protocol that also appears in repair
+pipelines. A loop that improves its final output does not identify feedback as
+the cause, because the number of attempts must be held constant.
+\citet{patcas2026codequality} examine repairs driven by static quality reports
+and check whether the proposed changes introduce new problems, which validates
+the consequences of acting on a diagnostic rather than whether the diagnostic
+predicts a failure.
+
+These pipelines establish that tests and static warnings are useful in
+generation and repair, and that acting on a warning has costs when the warning
+is wrong or irrelevant
+\citep{dolcetti2026feedback,chen2024selfdebug,patcas2026codequality}. What
+remains open is the matched comparison of independent signals on identical
+candidates: compiler and type-checker diagnostics, the model judgment without
+diagnostics, and the same judgment after receiving them. Complementarity can
+only be read from common records, since signals measured on different candidates
+cannot establish which failures one detector catches and the other misses.
+Because the available data do not separate feedback from additional attempts,
+revision results describe a compound protocol, and that limit applies wherever
+they are reported.
+
+Across these four lines, judging, specialization and feedback are each
+established, but not the candidate-level trade among failure interception, exact
+diagnosis, false alarms, specialization and static feedback on matched records.
+RQ1 takes the first part of that question: whether a model names the right
+failure category, and how often it accuses code that passes the tests.

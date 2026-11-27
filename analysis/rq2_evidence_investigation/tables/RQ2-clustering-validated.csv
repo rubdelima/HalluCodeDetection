@@ -1,0 +1,9 @@
+metric,value
+tasks,113.0
+candidates,1243.0
+candidates_per_task_min,11.0
+candidates_per_task_max,11.0
+candidates_per_task_mean,11.0
+icc_base_exact_correctness,0.399534
+design_effect,4.995342
+effective_n_at_equal_clusters,248.83

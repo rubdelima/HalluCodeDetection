@@ -1,0 +1,119 @@
+\section{Experiments}
+\label{sec:exp}
+
+We evaluate \ours{} on  \texttt{code-davinci-002} (~\cite{chen2021evaluating}, referred to as Codex), \texttt{gpt-3.5-turbo}, \texttt{gpt-4}~\citep{openai2023gpt4}, and StarCoder~\citep{li2023starcoder} with 15.5B parameters.
+For initial code generation, when starting from one program, we perform greedy decoding with temperature $\tau=0$. When sampling multiple programs for a problem, we set temperature $\tau=0.7$, then we perform execution-based selection described in Section~\ref{sec:background}. All experiments for \ours{} use greedy decoding to generate code explanations, feedback messages and new programs. We set the maximum number of debugging turns to be 10, though empirically the successful debugging processes mostly end within 3 turns. We present the full prompts for experiments in the appendix.
+
+We evaluate \ours{} against two types of code reranking baselines as follows.
+
+\textbf{Models trained for the given task.} The Spider benchmark contains a training set of over 10K samples, and the state-of-the-art models are mostly finetuned on this training set. We compare \ours{} to T5-3B + N-best Reranking~\citep{zeng2022n}, where the T5-3B model is specially trained for text-to-SQL generation. Although LEVER~\citep{ni2023lever} also utilizes \texttt{code-davinci-002} to generate candidate SQL queries, they train a verifier to select the final prediction based on execution, and thus this approach also requires extra training. For both TransCoder and MBPP benchmarks, the state-of-the-art results are all accomplished by large language models for code, thus we defer the comparison to Appendix~\ref{app:transcoder-baseline-comparison}.
+
+\textbf{Prompting-based approaches.} We compare \ours{} against recent approaches that also only perform prompting without any additional training. Specifically, Both MBR-Exec~\citep{shi-etal-2022-natural} and Coder-Reviewer~\citep{zhang2022coder} first generate multiple candidate programs by prompting the pretrained model. Afterward, MBR-Exec~\citep{shi-etal-2022-natural} selects the program with the most common execution output, while Coder-Reviewer~\citep{zhang2022coder} selects the program by utilizing both the likelihood of the predicted code given the problem description (Coder score) and the likelihood of the problem description given the predicted code (Reviewer score).
+
+\subsection{Main Results}
+\label{sec:main-eval}
+
+\input{figs/tables/baseline-table}
+
+First, we compare \ours{} to prior code reranking approaches in Table~\ref{tab:baseline-comparison}, where both \ours{} and prior prompting-based approaches use Codex. We demonstrate that \ours{} consistently improves the performance.
+
+\input{figs/tables/self-debug-table}
+
+Next, we compare different feedback formats for \ours{} with different LLMs in Table~\ref{tab:main}. On the Spider benchmark where unit tests are not available, simple feedback alone does not notably improve the performance, because the model typically struggles to distinguish between correct and wrong SQL queries without explanation, and does not produce meaningful changes to the initial predicted SQL queries. Note that on TransCoder and MBPP benchmarks where at least one unit test is available for \ours{}, simple feedback also utilizes the execution result to infer the code correctness even if the execution information is not presented in the feedback message, thus simple feedback still improves the model prediction for both applications. In Section~\ref{sec:no-exec}, we further present an ablation study showing that leveraging code execution is crucial for enabling a performance leap with \ours{}. For all tasks, models generally benefit from richer feedback for \ours{}, especially when the execution information is present in the feedback.
+
+By comparing different LLMs, we observe that:
+\begin{itemize}[leftmargin=2em,topsep=0pt,partopsep=1ex,parsep=0ex]
+\item Although GPT-4 is shown to be much stronger than previous GPT models on many tasks~\citep{openai2023gpt4}, on Spider, both its initial SQL generation and \ours{} performance are much worse than Codex. One possible reason is that GPT-4 is tuned for zero-shot prompting, and thus it does not follow few-shot exemplars as well as Codex. Meanwhile, both GPT-3.5 and GPT-4 might not be optimized for SQL generation, and thus their zero-shot results are more than 10\% worse than their few-shot counterparts.
+\item GPT-4 is significantly better than Codex and GPT-3.5 for initial Python code generation on MBPP. Meanwhile, its self-debugging performance gain is on par with Codex: over 12\% improvement on Transcoder, and 8\% improvement on MBPP.
+\item Despite that the baseline performance of StarCoder is considerably worse than GPT models, \ours{} with unit test execution also offers a significant performance gain, i.e., 6\% on MBPP with the execution trace feedback.
+\end{itemize}
+
+\subsection{Ablation studies}
+
+In this section, we present ablation studies to understand the effectiveness of \ours{} from different perspectives.
+
+\subsubsection{\ours{} Improves the Sample Efficiency}
+
+\begin{figure}[h]
+\centering
+\begin{subfigure}[b]{.45\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figs/samples_plot_spider.pdf}
+  \caption{}
+  \label{fig:sample-efficiency-spider}
+\end{subfigure}
+\begin{subfigure}[b]{.5\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figs/breakdown_spider.pdf}
+  \caption{}
+  \label{fig:breakdown-spider}
+\end{subfigure}
+\caption{Ablation studies on the Spider development set with Codex. (a) Accuracies with different numbers of initial samples. (b) Breakdown accuracies on problems with different hardness levels.}
+\label{fig:ablations-spider}
+\end{figure}
+
+Figure~\ref{fig:sample-efficiency-spider} demonstrates the effectiveness of \ours{} when applied to different numbers of initial samples, where \ours{} notably improves the sample efficiency. In particular, on Spider, applying \ours{} to predictions generated with greedy decoding matches the baseline accuracy using 16 samples, and \ours{} from 8 samples outperforms the baseline accuracy using 32 samples. Note that typically one debugging turn is sufficient, and the accuracy improvement after one turn is within $0.1\%$. We observe similar sample efficiency improvement on other benchmarks, and we defer the discussion to Appendix~\ref{app:more-res-discussion}.
+
+\subsubsection{Importance of Code Execution}
+\label{sec:no-exec}
+
+\input{figs/tables/self-debug-no-exec-table}
+
+By default, we leverage unit test execution for \ours{} when applicable. In Table~\ref{tab:no-exec}, we examine the scenario where the \ours{} process does not involve code execution on Transcoder and MBPP, thus models need to fully rely on themselves to infer the code correctness as in Spider experiments. Our main findings are as follows:
+
+\begin{itemize}[leftmargin=2em,topsep=0pt,partopsep=1ex,parsep=0ex]
+\item With Codex, \ours{} still improves the performance by up to 5\%, and the execution trace feedback consistently improves over the simple feedback performance.
+\item GPT-4 without unit test execution improves the MBPP accuracy by 3.6\%, and the improvement on other benchmarks is up to around 1\%.
+\item Compared to Codex, few-shot prompting does not notably improve the \ours{} performance of GPT-3.5 and GPT-4, and thus their \ours{} procedures fully rely on their internal code knowledge. Without unit test execution, both models tend to be overconfident in their own initial predictions, while GPT-4 is better than GPT-3.5 on Python generation.
+\end{itemize}
+
+In summary, code execution plays an important role in \ours{}; however, sometimes LLMs can still improve their performance purely with self-generated feedback. In particular, execution trace feedback offers consistent improvement.
+
+\subsubsection{Error Types Fixed by \ours{}}
+
+\input{figs/codefigs/spider-hard-ex}
+
+To further understand how \ours{} improves performance, we first measure the breakdown accuracies on Spider problems with different difficulty levels, where the difficulty of each problem is annotated in the Spider benchmark based on the complexity of the ground truth SQL queries. Figure~\ref{fig:breakdown-spider} demonstrates that the improvement achieved by \ours{} is more significant on hard problems. In particular, on extra hard problems, \ours{} increases the accuracy by $9\%$. Table~\ref{tab:error-type-breakdown-spider} presents a categorization on error types that are successfully fixed by \ours{}. In general, we observe that the initial SQL queries generated by LLMs are usually not completely wrong, but they tend to make small mistakes when the questions require more complex SQL queries, e.g., missing a few WHERE conditions or SELECT columns. In this case, \ours{} with code explanation facilitates the LLM to identify the discrepancy between the question and the predicted SQL query, resulting in an accuracy boost for more complex tasks. Figure~\ref{fig:spider-hard-ex} presents an example where \ours{} fixes the prediction for an extra hard problem. 
+
+On the other hand, on Transcoder and MBPP, 60\%-70\% successful cases fix the output mismatch error when the initial wrong code is very close to a correct one, as shown in Table~\ref{tab:error-type-breakdown-python}. Specifically, on Transcoder, over 30\% of successful fixes address implementation differences between different programming languages, where the issue is made more obvious with code execution. On MBPP, while $2/3$ of the initial programs have problem-specific semantic errors, over 10\% of the initial programs can be fixed by switching the order of function arguments and matching the argument types. We defer more discussion to Appendix~\ref{app:more-res-discussion}.
+
+
+\begin{table}[h]
+\centering
+\caption{Breakdown on percentages of error types fixed by \ours{}.}
+\label{tab:error-type-breakdown}
+\begin{subtable}{0.49\linewidth}
+\caption{Breakdown on Spider with \texttt{code-davinci-002}.}
+\label{tab:error-type-breakdown-spider}
+\centering
+\scalebox{0.9}{
+\begin{tabular}{l c}
+ \toprule
+ Error type & \% \\
+ \hline
+Wrong WHERE conditions & 25.7 \\
+Missing the DISTINCT keyword & 17.1 \\
+Wrong JOIN clauses & 14.3 \\
+Wrong number of SELECT columns & 11.4 \\
+Wrong INTERSECT/UNION clauses & 8.6 \\
+Wrong aggregate functions and keywords & 5.8 \\
+Wrong COUNT columns & 5.7 \\
+Wrong column selection & 5.7 \\
+Missing nested conditions & 5.7 \\
+\bottomrule
+\end{tabular}}
+\end{subtable}
+\begin{subtable}{0.49\linewidth}
+\caption{Breakdown on Transcoder with \texttt{gpt-3.5-turbo}, and MBPP with \texttt{gpt-4}.}
+\label{tab:error-type-breakdown-python}
+\centering
+\begin{tabular}{lcc}
+ \toprule
+Error type & Transcoder & MBPP \\
+ \hline
+Output mismatch & 61.9 & 69.2 \\
+Runtime errors & 38.1 & 30.8 \\
+\bottomrule
+\end{tabular}
+\end{subtable}
+\end{table}

@@ -1,0 +1,467 @@
+00001	Ornith-1.5: From Self-Scaffolding to Self-Improvement | Ornith Blog
+00002	Ornith-1.5: From Self-Scaffolding to Self-Improvement
+00003	Aug. 2026
+00004	Twitter
+00005	Hugging Face
+00006	Today, we are introducing Ornith-1.5, a major step toward building foundation models through end-to-end self-improvement. Ornith-1.5 extends the self-scaffolding framework
+00007	introduced in Ornith-1.0 into a more complete self-improvement loop: the model
+00008	proposes new tasks, generates task-specific scaffolds, and produces solution rollouts for reinforcement learning, continuously creating new learning
+00009	experiences from which it can improve.
+00010	Ornith-1.5 spans three model scales: 397B MoE, 35B MoE, and 9B Dense. It extends Ornith-1.0, which was developed on top of Qwen3.5 and Gemma 4 with additional continued
+00011	pretraining (CPT), mid-training, and post-training. Ornith-1.5 achieves state-of-the-art performance among open-source models of comparable size across a broad range of
+00012	reasoning, coding, and agentic benchmarks. Ornith-1.5-397B scores 86.1 on Terminal-Bench 2.1 and 56.0 on DeepSWE, performing on par with Claude Opus 4.8 (85.0 and 59.0) while
+00013	outperforming leading open-source models of similar scale, including GLM-5.2 (82.7 and 46.2) and DeepSeek-V4-Flash-0731 (82.7 and 54.4). At the other end of the spectrum,
+00014	Ornith-1.5-9B, with its quantized Ornith-1.5-9B-Mobile version, can be readily deployed on iPhone and Android devices while substantially outperforming larger models such as
+00015	Gemma 4-31B and Qwen 3.6-35B.
+00016	At the flagship scale, Ornith-1.5-397B achieves 86.1 on Terminal-Bench 2.1 and 56 on DeepSWE, matching Claude Opus 4.8 on both benchmarks and outperforming leading
+00017	open-source models of similar size, including GLM-5.2 and DeepSeek-V4-Flash-0731.
+00018	Ornith-1.5-35B significantly outperforms its similar-sized peer Qwen 3.6-35B across all coding and agentic benchmarks, and despite activating only 3B parameters per token,
+00019	it also outperforms dense models—Gemma 4-31B and Meta’s Muse Glimmer-30B—by wide margins on agentic coding (68.5 vs. 43.4 and 51.7 on Terminal-Bench 2.1; 79.0 vs. 52.0 and
+00020	76.0 on SWE-Bench Verified).
+00021	The edge-deployable Ornith-1.5-9B also delivers remarkably strong results, achieving 47.0 on Terminal-Bench 2.1 and 70.6 on SWE-Bench Verified. Despite being a compact
+00022	9B-parameter model, it matches or exceeds the performance of much larger models such as Gemma 4-31B and Qwen 3.6-35B.
+00023	Self-Improvement through Self-Generated Tasks, Harnesses, and Solutions
+00024	Ornith-1.5 extends Ornith-1.0 by expanding the self-improvement loop from scaffold and rollout optimization to jointly optimizing task generation, scaffold construction, and
+00025	solution rollouts. Rather than relying on a fixed set of human-curated tasks and manually designed harnesses, Ornith-1.5 continuously generates new training tasks, discovers
+00026	effective strategies for solving them, and improves the policy through reinforcement learning.
+00027	Each training cycle proceeds in three stages. Given an environment or codebase, high-level instructions about the task type, and access to the model’s previous task-solving
+00028	history, the system proposes progressively harder tasks that go beyond what the model has already solved, exposing capability gaps and continuously pushing the training
+00029	frontier.
+00030	For each task, the model then generates or refines a task-specific scaffold—the instructions, tools, decomposition strategy, and orchestration used to approach the problem.
+00031	Conditioned on the task and scaffold, the policy produces a solution rollout. Reward from the rollout is propagated across all three stages, so the system learns not only to
+00032	produce better solutions, but also to generate more useful training tasks and construct more effective scaffolds.
+00033	Repeated over training, this creates a closed self-improvement loop in which stronger policies enable the generation of harder and more informative tasks, evolving scaffolds
+00034	discover better ways to elicit the model’s capabilities, and higher-quality rollouts provide increasingly effective learning signals. Instead of relying on a static training
+00035	distribution or hand-engineered agent design, Ornith-1.5 continually expands its own curriculum and adapts its problem-solving strategies, driving sustained capability gains
+00036	across reasoning, coding, and agentic tasks.
+00037	Task Reward
+00038	For the question → scaffold → rollout setup, we define the task reward using three signals: validity, frontier difficulty, and novelty. Let
+00039	\(q\) denote a generated question, \(s\) its scaffold, and \(\{\tau_i\}_{i=1}^{N}\) a set of solution rollouts. We define
+00040	\[ R_{\text{task}} = \underbrace{V(q,s)}_{\text{Is it valid and verifiable?}} \times \underbrace{D\!\left(q,s,\{\tau_i\}_{i=1}^{N}\right)}_{\text{Is it at the right
+00041	difficulty?}} \times \underbrace{N(q)}_{\text{Is it sufficiently novel?}}. \]
+00042	Here, \(V\) measures whether the generated task and scaffold form a valid and verifiable learning environment, \(D\) measures whether the task lies near the model’s current
+00043	capability frontier based on rollout performance, and \(N\) measures novelty relative to previously generated or trained-on tasks. The multiplicative formulation encourages the
+00044	proposer to generate tasks that satisfy all three properties simultaneously: valid, appropriately challenging, and non-redundant.
+00045	Validity and Verifiability
+00046	A useful task must form a well-defined learning environment. The question should be coherent and solvable, while the scaffold should execute correctly and reliably evaluate
+00047	candidate solutions. We define
+00048	\[ V(q,s) \in [0,1], \]
+00049	based on checks such as whether the scaffold runs successfully, high-confidence solutions pass, clearly incorrect solutions fail, and the evaluation matches the task
+00050	specification. Validity can also be treated as a hard gate:
+00051	\[ V(q,s)=0 \quad\Rightarrow\quad R_{\text{task}}=0. \]
+00052	This prevents malformed tasks or unreliable scaffolds from receiving reward simply because they appear difficult.
+00053	Frontier Difficulty
+00054	Among valid tasks, the most useful ones are neither trivial nor impossible. We estimate difficulty directly from the model’s rollouts.
+00055	For each task, we sample \(N\) rollouts and compute the empirical success rate
+00056	\[ p = \frac{1}{N} \sum_{i=1}^{N} \mathbf{1}\!\left[s(q,\tau_i)=\text{success}\right]. \]
+00057	We then reward tasks whose success rate is close to a target frontier \(p^*\):
+00058	\[ D(q,s,\{\tau_i\}) = \exp\!\left(-\frac{(p-p^*)^2}{2\sigma^2}\right). \]
+00059	\(p^*\) is set to 0.2, which favors tasks that are challenging but still yield enough successful trajectories for reinforcement learning. As the model improves and solves a
+00060	task more reliably, its reward naturally decreases, pushing the generator toward harder problems.
+00061	Novelty and Diversity
+00062	Frontier difficulty alone may lead the model to repeatedly generate small variations of the same tasks. We therefore add a novelty term:
+00063	\[ N(q) = 1 - \max_{q_j \in \mathcal{B}} \operatorname{sim}(q,q_j), \]
+00064	where \(\mathcal{B}\) is a buffer of previously generated or trained-on tasks. Novelty should remain secondary to validity and difficulty: its role is to reduce redundancy, not
+00065	to reward arbitrarily unusual tasks.
+00066	Together, these signals encourage the proposer to generate tasks that are valid, verifiable, challenging but learnable, and sufficiently diverse. Because
+00067	frontier difficulty is measured using the current model’s own rollouts, the resulting curriculum automatically evolves with model capability.
+00068	Harness and Rollout Rewards
+00069	For a generated question \(q\), the harness \(h\) is rewarded for providing an evaluation environment that is
+00070	aligned with the task, faithful to solution quality, and resistant to reward hacking:
+00071	\[ R_{\text{harness}} = \underbrace{C(q,h)}_{\text{Task alignment}} \times \underbrace{F\!\left(h,\{\tau_i\}\right)}_{\text{Reward fidelity}} \times
+00072	\underbrace{H(h)}_{\text{Hack resistance}}. \]
+00073	Here, \(C\) measures whether the harness faithfully reflects the task specification, \(F\) measures whether its rewards track the true quality of candidate solutions, and \(H\)
+00074	measures its resistance to evaluator failures, shortcuts, and reward-hacking behaviors.
+00075	Each rollout \(\tau_i\) is scored directly by the generated harness:
+00076	\[ R_{\text{rollout}}(\tau_i) = \underbrace{h(q,\tau_i)}_{\text{Task success}}. \]
+00077	For verifiable tasks, this can be a binary pass/fail reward; for richer environments, it can combine correctness, task completion, efficiency, and constraint satisfaction.
+00078	Question generation, harness generation, and solution rollouts are all optimized with GRPO using their respective rewards, enabling the three stages to improve
+00079	jointly within the same self-improvement loop.
+00080	Full Table
+00081	Ornith-1.5-397B
+00082	Benchmark
+00083	Ornith-1.5
+00084	(397B)
+00085	DeepSeek-V4-Flash-0731
+00086	(284B)
+00087	GLM-5.2
+00088	(753B)
+00089	Claude Opus 4.8
+00090	Kimi K3
+00091	(2.8T)
+00092	Ornith-1.0
+00093	(397B)
+00094	Coding
+00095	Terminal Bench 2.1 (Terminus-2)
+00096	86.1
+00097	82.7
+00098	81
+00099	85
+00100	88.3
+00101	77.5
+00102	Terminal Bench 2.1 (Claude Code)
+00103	85.2
+00104	81.8
+00105	82.7
+00106	78.9
+00107	–
+00108	78.2
+00109	SWE-bench Verified
+00110	86
+00111	81.6
+00112	83
+00113	85.8
+00114	86.2
+00115	82.4
+00116	SWE-bench Pro
+00117	65.1
+00118	64.4
+00119	62.1
+00120	68
+00121	–
+00122	62.2
+00123	SWE-bench Multilingual
+00124	79.6
+00125	77.9
+00126	78.4
+00127	75.7
+00128	–
+00129	78.9
+00130	DeepSWE
+00131	56
+00132	54.4
+00133	46.2
+00134	59
+00135	67.5
+00136	8
+00137	Frontier-Bench v0.1
+00138	13.5
+00139	6.1
+00140	5.1
+00141	21.1
+00142	23
+00143	2.7
+00144	NL2Repo
+00145	59.5
+00146	54.2
+00147	48.9
+00148	69.7
+00149	–
+00150	48.2
+00151	SWE Atlas – QnA
+00152	55.6
+00153	51.6
+00154	50
+00155	59.7
+00156	59.7
+00157	41.2
+00158	Reasoning
+00159	HLE (no tools)
+00160	44.6
+00161	35
+00162	40.5
+00163	49.8
+00164	43.5
+00165	30.2
+00166	HLE (with tools)
+00167	56.1
+00168	50.8
+00169	54.7
+00170	57.9
+00171	56
+00172	47.5
+00173	GPQA Diamond
+00174	92.8
+00175	91.4
+00176	91.2
+00177	93.6
+00178	93.5
+00179	88.1
+00180	Agentic
+00181	MCP-Atlas
+00182	80
+00183	74.6
+00184	77.8
+00185	82.2
+00186	82.3
+00187	76.4
+00188	Toolathlon-Verified
+00189	71.2
+00190	70.3
+00191	48.2
+00192	76.2
+00193	73.2
+00194	43.2
+00195	WideSearch
+00196	80.8
+00197	77.3
+00198	79
+00199	72.9
+00200	–
+00201	75.2
+00202	BrowseComp
+00203	86.6
+00204	84.8
+00205	85.6
+00206	84.3
+00207	91.2
+00208	79.7
+00209	ClawEval
+00210	81.4
+00211	77.6
+00212	78.8
+00213	80.2
+00214	–
+00215	77.1
+00216	Ornith-1.5-35B
+00217	Benchmark
+00218	Ornith-1.5-35B-A3B
+00219	Ornith-1.0-35B-A3B
+00220	Qwen3.6-35B-A3B
+00221	Gemma-4-31B
+00222	(dense)
+00223	Muse-Glimmer-30B
+00224	(dense)
+00225	Qwen3.5-397B
+00226	(397B)
+00227	Coding
+00228	Terminal Bench 2.1 (Terminus-2)
+00229	67.8
+00230	64.2
+00231	52.5
+00232	42.1
+00233	51.7
+00234	53.5
+00235	Terminal Bench 2.1 (Claude Code)
+00236	68.5
+00237	62.8
+00238	49.2
+00239	–
+00240	–
+00241	48.6
+00242	SWE-bench Verified
+00243	79
+00244	75.6
+00245	73.4
+00246	52
+00247	76
+00248	76.4
+00249	SWE-bench Pro
+00250	59.6
+00251	50.4
+00252	49.5
+00253	35.7
+00254	51.2
+00255	51.6
+00256	SWE-bench Multilingual
+00257	71.4
+00258	69.3
+00259	67.2
+00260	51.7
+00261	–
+00262	69.3
+00263	DeepSWE
+00264	22
+00265	0
+00266	0
+00267	–
+00268	–
+00269	1
+00270	Frontier-Bench v0.1
+00271	5.1
+00272	1.4
+00273	1.4
+00274	–
+00275	–
+00276	1.4
+00277	NL2Repo
+00278	46.2
+00279	34.6
+00280	29.4
+00281	15.5
+00282	–
+00283	36.8
+00284	SWE Atlas – QnA
+00285	39.8
+00286	37.1
+00287	15.5
+00288	–
+00289	–
+00290	20.4
+00291	Reasoning
+00292	HLE (no tools)
+00293	25.6
+00294	20.8
+00295	21.4
+00296	19.5
+00297	22
+00298	28.7
+00299	HLE (with tools)
+00300	33.4
+00301	30.1
+00302	28.9
+00303	26.5
+00304	–
+00305	48.3
+00306	GPQA Diamond
+00307	89.2
+00308	86.2
+00309	86
+00310	84.3
+00311	83.5
+00312	88.4
+00313	Agentic
+00314	MCP-Atlas
+00315	70.2
+00316	64.4
+00317	62.8
+00318	55
+00319	75.5
+00320	72.3
+00321	Toolathlon-Verified
+00322	48.7
+00323	42.4
+00324	41.7
+00325	40.8
+00326	–
+00327	38.3
+00328	WideSearch
+00329	67.8
+00330	63.4
+00331	60.1
+00332	54.2
+00333	–
+00334	74
+00335	BrowseComp
+00336	67.6
+00337	63.5
+00338	62
+00339	–
+00340	–
+00341	78.6
+00342	ClawEval
+00343	72.5
+00344	69.8
+00345	68.7
+00346	48.5
+00347	–
+00348	70.7
+00349	Ornith-1.5-9B
+00350	Benchmark
+00351	Ornith-1.5-9B
+00352	Ornith-1.0-9B
+00353	Qwen3.5-9B
+00354	Qwen3.6-35B-A3B
+00355	Gemma-4-31B
+00356	(dense)
+00357	Coding
+00358	Terminal Bench 2.1 (Terminus-2)
+00359	46.2
+00360	43.1
+00361	21.3
+00362	52.5
+00363	42.1
+00364	Terminal Bench 2.1 (Claude Code)
+00365	47
+00366	40.6
+00367	18.9
+00368	49.2
+00369	–
+00370	SWE-bench Verified
+00371	70.6
+00372	69.4
+00373	53.2
+00374	73.4
+00375	52
+00376	SWE-bench Pro
+00377	47.5
+00378	42.9
+00379	31.3
+00380	49.5
+00381	35.7
+00382	SWE-bench Multilingual
+00383	54.4
+00384	52
+00385	39.7
+00386	67.2
+00387	51.7
+00388	NL2Repo
+00389	32.4
+00390	27.2
+00391	16.2
+00392	29.4
+00393	15.5
+00394	SWE Atlas – QnA
+00395	20.6
+00396	17.9
+00397	9.2
+00398	15.5
+00399	–
+00400	Reasoning
+00401	HLE (no tools)
+00402	20.2
+00403	16.8
+00404	14.7
+00405	21.4
+00406	19.5
+00407	HLE (with tools)
+00408	30.5
+00409	26.4
+00410	24.5
+00411	28.9
+00412	26.5
+00413	GPQA Diamond
+00414	86.4
+00415	82.5
+00416	81.7
+00417	86
+00418	84.3
+00419	Agentic
+00420	MCP-Atlas
+00421	54.2
+00422	49.4
+00423	46.8
+00424	62.8
+00425	55
+00426	Toolathlon-Verified
+00427	41.2
+00428	33.4
+00429	29.6
+00430	41.7
+00431	52.8
+00432	WideSearch
+00433	59.5
+00434	55.8
+00435	53.6
+00436	60.1
+00437	54.2
+00438	BrowseComp
+00439	56.4
+00440	44.8
+00441	41.5
+00442	62
+00443	–
+00444	ClawEval
+00445	66.5
+00446	63.1
+00447	53.2
+00448	68.7
+00449	48.5
+00450	Footnote
+00451	All results reported for Ornith-1.5 are averaged over five independent runs.
+00452	Terminal-Bench 2.1 (Terminus-2): We evaluate Terminal-Bench 2.1 using the Harbor/Terminus-2 framework with parser=json, temperature=1.0, top_p=1.0, and a 128K context
+00453	window. Each run uses a 4-hour timeout with 32 CPU cores and 48GB RAM, and results are averaged over 5 runs. We adjust the Qwen chat template to ensure consistency between
+00454	training and inference, and modify Harbor to align with vLLM’s reasoning_content key.
+00455	Terminal-Bench 2.1 (Claude Code): We evaluate Terminal-Bench 2.1 using Claude Code 2.1.126 with parser=json, temperature=1.0, top_p=1.0, max_new_tokens=131072. Results are
+00456	averaged over 5 runs. Again, Qwen chat template needs to be modified.
+00457	SWE-Bench Verified, Pro and Multilingual: using OpenHands harness with temp=1.0, top_p=0.95, 256k context window. Anti-hacking safeguards are applied throughout evaluation:
+00458	Git history is removed from the local repository image to prevent access to prior solutions or commits; network access is disabled, preventing the model from retrieving
+00459	external information or resources.
+00460	DeepSWE: Evaluated using the Claude Code harness with temperature=1.0, top_p=0.95, and a 256K context window.
+00461	SWE Atlas QnA, RF, TW: using mini SWE agent harness with temp=1.0, top_p=0.95, 128K context window. Results are averaged over 5 runs.
+00462	NL2Repo: with temperature=1.0, top_p=1.0, 400K context, 48K output. Access to specified GitHub repositories and pip packages is blocked to prevent reward hacking.
+00463	HLE: Evaluated using Claude 4.6 Opus as the judge model.
+00464	MCP-Atlas: All models were evaluated in thinking mode on the 500-task public subset, with a 10-minute timeout per task. We use Claude 4.8 Opus as the judge model.
+00465	Tool-Decathlon: We use the official evaluation service with the maximum token limit set to 128K.
+00466	ClawEval: An agentic code benchmark over real-user task distributions; temp=0.6 and 256K context.
+00467	© 2026 Ornith Team. All rights reserved.

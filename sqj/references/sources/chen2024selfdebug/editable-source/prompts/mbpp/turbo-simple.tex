@@ -1,0 +1,25 @@
+\begin{tcolorbox}[breakable, toprule at break=0pt, bottomrule at break=0pt,colback=white]
+\begin{lstlisting}[style=text]
+(*@\textbf{System}@*): You are an expert programming assistant.
+(*@\textbf{User}@*): Complete the following task in Python:
+(*@\inserthl{<insert problem here (includes one unit test)>}@*)
+(*@\textbf{Assistant}@*): (*@\comphl{<chatGPT Completion>}@*)
+\end{lstlisting}
+\end{tcolorbox}
+Feedback for failure: If the model's prediction fails the given unit test, the next part of the prompt is:
+\begin{tcolorbox}[breakable, toprule at break=0pt, bottomrule at break=0pt,colback=white]
+\begin{lstlisting}[style=text]
+(*@\textbf{User}@*): The code above is wrong. Please fix it.
+(*@\textbf{Assistant}@*): (*@\comphl{<chatGPT Completion>}@*)
+(*@\textbf{User}@*): The code above is wrong. Please fix it.
+[...]
+\end{lstlisting}
+\end{tcolorbox}
+Feedback for success: When the model produces a prediction that passes the given unit test (which could take place after several turns of failing the unit test), the prompt continues with a single round of feedback that allows it to make further changes to its code:
+\begin{tcolorbox}[breakable, toprule at break=0pt, bottomrule at break=0pt,colback=white]
+\begin{lstlisting}[style=text]
+(*@\textbf{User}@*): Is the code above correct? If not, please fix it.
+(*@\textbf{Assistant}@*): (*@\comphl{<chatGPT Completion>}@*)
+\end{lstlisting}
+\end{tcolorbox}
+The new code prediction is used only if it also passes the unit test, otherwise the original prediction which passes will be used for evaluation. (Note that after this kind of feedback, we finish \ours{} and do not continue with "Feedback for failure" messages even if the new prediction is incorrect.)

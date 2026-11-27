@@ -1,0 +1,37 @@
+\begin{table}[h]
+\centering
+\caption{Results of \ours{} without unit test execution.}
+\label{tab:no-exec}
+\begin{subtable}{0.45\linewidth}
+\caption{Results on Transcoder.}
+\label{tab:no-exec-transcoder}
+\centering
+\scalebox{0.95}{
+\begin{tabular}{cccc}
+ \toprule
+TransCoder & Codex & GPT-3.5 & GPT-4 \\
+ \hline\noalign{\vskip 0.5ex}
+Baseline & 80.4 & \textbf{89.1} & 77.3\\
+Simple & 83.4 & \textbf{89.1} & 78.2 \\
++ Expl. & \textbf{83.9} & \textbf{89.1} & 78.0 \\
++ Trace. & \textbf{83.9} & \textbf{89.1} & \textbf{78.4} \\
+\bottomrule 
+\end{tabular}}
+\end{subtable}
+\begin{subtable}{0.45\linewidth}
+\caption{Results on MBPP}
+\label{tab:no-exec-mbpp}
+\centering
+\scalebox{0.95}{
+\begin{tabular}{cccc}
+ \toprule
+MBPP & Codex & GPT-3.5 & GPT-4  \\
+ \hline\noalign{\vskip 0.5ex}
+Baseline & 61.4 & 67.6 & 72.8\\
+Simple & 57.6 & 68.2 & 76.0\\
++ Expl. & 64.4 & 68.2 & 76.0\\
++ Trace. & \textbf{66.2} & \textbf{69.2} & \textbf{76.4}\\
+\bottomrule 
+\end{tabular}}
+\end{subtable}
+\end{table}

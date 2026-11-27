@@ -1,0 +1,213 @@
+{
+  "row_level": {
+    "google/gemma-4-E4B-it": {
+      "rows": 3729,
+      "exact": 1725,
+      "alert": 2625
+    },
+    "trained/gemma-4-e4b-best": {
+      "rows": 3729,
+      "exact": 2913,
+      "alert": 1134
+    },
+    "trained/gemma-4-e4b-weighted-macro-f1-best": {
+      "rows": 3729,
+      "exact": 2745,
+      "alert": 1485
+    },
+    "trained/gemma-4-e4b-balanced-macro-f1-best": {
+      "rows": 3729,
+      "exact": 2391,
+      "alert": 1554
+    },
+    "trained/gemma-4-e4b-balanced-accuracy-retrained": {
+      "rows": 3729,
+      "exact": 2538,
+      "alert": 1398
+    },
+    "google/gemma-3-4b-it": {
+      "rows": 3729,
+      "exact": 1434,
+      "alert": 2778
+    },
+    "google/gemma-4-E2B-it": {
+      "rows": 3729,
+      "exact": 1944,
+      "alert": 2112
+    }
+  },
+  "determinism": {
+    "google/gemma-4-E4B-it": {
+      "candidates": 1243,
+      "candidates_with_differing_replicas": 0,
+      "candidates_with_empty_prediction": 0,
+      "row_exact_equals_3x_candidate_level": true,
+      "exact_div3": 575,
+      "alert_div3": 875
+    },
+    "trained/gemma-4-e4b-best": {
+      "candidates": 1243,
+      "candidates_with_differing_replicas": 0,
+      "candidates_with_empty_prediction": 0,
+      "row_exact_equals_3x_candidate_level": true,
+      "exact_div3": 971,
+      "alert_div3": 378
+    },
+    "trained/gemma-4-e4b-weighted-macro-f1-best": {
+      "candidates": 1243,
+      "candidates_with_differing_replicas": 0,
+      "candidates_with_empty_prediction": 0,
+      "row_exact_equals_3x_candidate_level": true,
+      "exact_div3": 915,
+      "alert_div3": 495
+    },
+    "trained/gemma-4-e4b-balanced-macro-f1-best": {
+      "candidates": 1243,
+      "candidates_with_differing_replicas": 0,
+      "candidates_with_empty_prediction": 0,
+      "row_exact_equals_3x_candidate_level": true,
+      "exact_div3": 797,
+      "alert_div3": 518
+    },
+    "trained/gemma-4-e4b-balanced-accuracy-retrained": {
+      "candidates": 1243,
+      "candidates_with_differing_replicas": 0,
+      "candidates_with_empty_prediction": 0,
+      "row_exact_equals_3x_candidate_level": true,
+      "exact_div3": 846,
+      "alert_div3": 466
+    },
+    "google/gemma-3-4b-it": {
+      "candidates": 1243,
+      "candidates_with_differing_replicas": 0,
+      "candidates_with_empty_prediction": 0,
+      "row_exact_equals_3x_candidate_level": true,
+      "exact_div3": 478,
+      "alert_div3": 926
+    },
+    "google/gemma-4-E2B-it": {
+      "candidates": 1243,
+      "candidates_with_differing_replicas": 0,
+      "candidates_with_empty_prediction": 0,
+      "row_exact_equals_3x_candidate_level": true,
+      "exact_div3": 648,
+      "alert_div3": 704
+    }
+  },
+  "roster": {
+    "general_slms_from_raw_fields": [
+      "devstral-small-2:24b",
+      "gemma3:4b",
+      "gemma4:31b",
+      "glm-4.7-flash:latest",
+      "google/gemma-3-4b-it",
+      "google/gemma-4-E2B-it",
+      "google/gemma-4-E4B-it",
+      "gpt-oss:20b",
+      "muse-glimmer:30b",
+      "ornith-1.5:35b",
+      "qwen2.5-coder:32b",
+      "qwen2.5-coder:7b",
+      "qwen3-coder:30b",
+      "qwen3.8:27b"
+    ],
+    "n_general": 14,
+    "kinds": {
+      "deepseek-v4.1-flash": [
+        "opencode_go"
+      ],
+      "devstral-small-2:24b": [
+        "ollama"
+      ],
+      "gemma3:4b": [
+        "ollama"
+      ],
+      "gemma4:31b": [
+        "ollama"
+      ],
+      "glm-4.7-flash:latest": [
+        "ollama"
+      ],
+      "google/gemma-3-4b-it": [
+        "gemma"
+      ],
+      "google/gemma-4-E2B-it": [
+        "gemma"
+      ],
+      "google/gemma-4-E4B-it": [
+        "gemma"
+      ],
+      "gpt-oss:20b": [
+        "ollama"
+      ],
+      "mimo-v2.6-flash": [
+        "opencode_go"
+      ],
+      "muse-glimmer:30b": [
+        "ollama"
+      ],
+      "ornith-1.5:35b": [
+        "ollama"
+      ],
+      "qwen2.5-coder:32b": [
+        "ollama"
+      ],
+      "qwen2.5-coder:7b": [
+        "ollama"
+      ],
+      "qwen3-coder:30b": [
+        "ollama"
+      ],
+      "qwen3.8:27b": [
+        "ollama"
+      ],
+      "trained/gemma-4-e4b-balanced-accuracy-retrained": [
+        "gemma"
+      ],
+      "trained/gemma-4-e4b-balanced-macro-f1-best": [
+        "gemma"
+      ],
+      "trained/gemma-4-e4b-best": [
+        "gemma"
+      ],
+      "trained/gemma-4-e4b-weighted-macro-f1-best": [
+        "gemma"
+      ]
+    },
+    "specialized": [
+      "trained/gemma-4-e4b-balanced-accuracy-retrained",
+      "trained/gemma-4-e4b-balanced-macro-f1-best",
+      "trained/gemma-4-e4b-best",
+      "trained/gemma-4-e4b-weighted-macro-f1-best"
+    ],
+    "hosted": [
+      "deepseek-v4.1-flash",
+      "mimo-v2.6-flash"
+    ]
+  },
+  "reference_row_labels": {
+    "functional": 741,
+    "correct": 2700,
+    "runtime": 162,
+    "functional|runtime": 75,
+    "syntax": 51
+  },
+  "reference_candidate_labels": {
+    "functional": 247,
+    "correct": 900,
+    "runtime": 54,
+    "functional|runtime": 25,
+    "syntax": 17
+  },
+  "candidates": 1243,
+  "reference_has_runtime": 79,
+  "phase7": {
+    "rows_by_file": {
+      "phase7_local_tools": 22374,
+      "phase7": 2486
+    },
+    "total_rows": 24860,
+    "distinct_detector_sample_cells": 24860,
+    "detectors": 20
+  }
+}

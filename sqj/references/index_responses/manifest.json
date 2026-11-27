@@ -1,0 +1,454 @@
+{
+  "archived_utc": "2026-11-27T14:31:09.217250+00:00",
+  "note": "Actual response cache produced by check_bibtex.py. Failed requests not cached by the checker remain in bibliography_online.log. Metadata/response bodies are preserved unchanged; some request URLs include the author-supplied contact email.",
+  "records": [
+    {
+      "file": "034eee8b2f92d1d5926c8a35585bb258.json",
+      "url": "https://api.crossref.org/works?rows=10&select=DOI,title,type,update-to&filter=updates%3A10.1007/s11432-025-4632-8&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795788974.700125,
+      "sha256": "1f5dd30deeff4b0cfcefa249603ebd6cd09b1d5701c6995135dc2fafdb4acb7a"
+    },
+    {
+      "file": "0b47fe9a3b0ccb752d1b321a0bab11e2.json",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/search?limit=8&fields=title,year,venue,externalIds,citationCount,publicationTypes&query=evaluating%20language%20models%20for%20efficient%20code%20generation",
+      "status": 200,
+      "fetched_at": 1795788982.747107,
+      "sha256": "7d3e7a965bbb17e93d567377cab33be79ee9375b734d913a6bfef6ac108af6b5"
+    },
+    {
+      "file": "0b66f2929b63058ab637c14f6356d876.json",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/search?limit=8&fields=title,year,venue,externalIds,citationCount,publicationTypes&query=gpt%20oss%20120b%20gpt%20oss%2020b%20model%20card",
+      "status": 200,
+      "fetched_at": 1795787636.0660148,
+      "sha256": "465d3173d89a68be7264939d790ae5741b0535fa90f346cd312a0947a8fda54a"
+    },
+    {
+      "file": "0de3ab45da2fd70090842fe2ee480c3d.json",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/search?limit=8&fields=title,year,venue,externalIds,citationCount,publicationTypes&query=program%20synthesis%20with%20large%20language%20models",
+      "status": 200,
+      "fetched_at": 1795789703.6009786,
+      "sha256": "f3f42f0b61d50e3e8cbfc9bb024818e3260fed2fade243ca9418c373ae434e9c"
+    },
+    {
+      "file": "0fe1e5cdf0ac31684286e8fa16461d83.json",
+      "url": "https://export.arxiv.org/api/query?id_list=2505.09388&max_results=1",
+      "status": 200,
+      "fetched_at": 1795787653.438653,
+      "sha256": "cf922ff12353ff508361c10c225cc30c9e55059760f4a45c616dd501fbab6f5e"
+    },
+    {
+      "file": "187de4a5cac6fed8ea067629e2468140.json",
+      "url": "https://dblp.org/search/publ/api?format=json&h=10&q=lora%20low%20rank%20adaptation%20of%20large%20language%20models",
+      "status": 200,
+      "fetched_at": 1795789262.2593944,
+      "sha256": "cfe1f8fd98328e37d1092dee2f339020951aa0b6fbf0d6f420ff2c2dc91f18db"
+    },
+    {
+      "file": "1c00236aa671588b048af1408cf0fafe.json",
+      "url": "https://export.arxiv.org/api/query?id_list=2108.07732&max_results=1",
+      "status": 200,
+      "fetched_at": 1795789345.6757154,
+      "sha256": "4577922e7455f21efafb267d9b0356a6bf2d8dd74bc690ae43270e404d226117"
+    },
+    {
+      "file": "2496dc1bb6d695530658fb2b14acbdee.json",
+      "url": "https://api.crossref.org/works?rows=10&select=DOI,title,type,update-to&filter=updates%3A10.1007/s10515-026-00638-5&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789041.0174487,
+      "sha256": "cc0946947380c045a2a66c6400db622ec8286fa734eeb38aaf57a3415091171e"
+    },
+    {
+      "file": "24afdc06e2737e0dba92f00b411fc614.json",
+      "url": "https://api.crossref.org/works/10.1007%2Fs10515-026-00638-5?mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789023.2062666,
+      "sha256": "42240e8abe0f993674e0859e51701e91e9399a1ff86bf2caa861456bce6e465a"
+    },
+    {
+      "file": "2bb7556cbe2af436dfe8519bb7b0c37e.json",
+      "url": "https://api.crossref.org/works?rows=10&select=DOI,title,type,update-to&filter=updates%3A10.1609/aaai.v39i24.34717&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795788956.791323,
+      "sha256": "20476c4636f148f8fa2261c86b0868f1820a44f0bc9d269e9b1a949e5f64563f"
+    },
+    {
+      "file": "2c5d0bf487143afdb752cb15f2b61ca6.json",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/search/match?fields=title,year,authors,externalIds,venue&query=evaluating%20language%20models%20for%20efficient%20code%20generation",
+      "status": 200,
+      "fetched_at": 1795788981.420073,
+      "sha256": "b6687641c00f10954f1d21a0ffa7fdf683639693f76071134a53862165ae6acf"
+    },
+    {
+      "file": "2d7e83597721cb681ae46132f32b1798.json",
+      "url": "https://export.arxiv.org/api/query?id_list=2409.12186&max_results=1",
+      "status": 200,
+      "fetched_at": 1795789244.6391044,
+      "sha256": "c83669ea053cc1b608056ce5eaa91ab6436b7402cf98056b80e0e2eadb2a08af"
+    },
+    {
+      "file": "38fb7e0e76226b40a3dfaac4963f370f.json",
+      "url": "https://api.datacite.org/dois/10.4230%2FLIPIcs.ESEM.2026.21",
+      "status": 200,
+      "fetched_at": 1795789043.4798462,
+      "sha256": "89bd396e67e88ba81acac09da63627ddb04baf94602481a73d7303dc8ae6ba76"
+    },
+    {
+      "file": "42e32d6d7356a4c19b9343199dabcd5a.json",
+      "url": "https://api.crossref.org/works?rows=5&select=DOI,title,author,issued,container-title&query.bibliographic=teaching%20large%20language%20models%20to%20self%20debug&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789116.7340982,
+      "sha256": "a8f5d948bb1aa2658bf14ee4f0ed192cfacea3feb2d070b626792863db6e47b9"
+    },
+    {
+      "file": "44e82db748111d8dd47f4b95ec10f3d3.json",
+      "url": "https://dblp.org/search/publ/api?format=json&h=10&q=teaching%20large%20language%20models%20to%20self%20debug",
+      "status": 200,
+      "fetched_at": 1795789116.1799474,
+      "sha256": "5e89dcd99f41a56e8105cff165f3db92a80613edec843b6d789789100b0c2e51"
+    },
+    {
+      "file": "46e234facfca14a3c7fc8c8d2f2c41c2.json",
+      "url": "https://api.crossref.org/works/10.4230%2FLIPIcs.ESEM.2026.21?mailto=rnl2%40cin.ufpe.br",
+      "status": 404,
+      "fetched_at": 1795789041.867656,
+      "sha256": "0a86fa7b03c3dd6a888d87a522e75eda8706568dff99fda9542f871a7ad955da"
+    },
+    {
+      "file": "4a35401c5257b60172dc45a41cc196ba.json",
+      "url": "https://api.crossref.org/works/10.1007%2Fs10664-026-10858-8?mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789138.4320188,
+      "sha256": "f572a6cfeb7adfb2a8a114280da59a684e74ee6cd4513f45a3eba91fecb92f6b"
+    },
+    {
+      "file": "4ef92ba9fe92d6b78cc20137879d0f68.json",
+      "url": "https://api.crossref.org/works/10.1609%2Faaai.v39i24.34717?mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795788938.6405008,
+      "sha256": "5759740b48dfa3efdc2320d8e306b8ee9873aa8413105e8fa0232a7bf40b3a3d"
+    },
+    {
+      "file": "53ed7544ca90b03706af052fd42e9318.json",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/search?limit=8&fields=title,year,venue,externalIds,citationCount,publicationTypes&query=gemma%203%20technical%20report",
+      "status": 200,
+      "fetched_at": 1795789616.6586044,
+      "sha256": "364cb2aca70f81e041771d87564f5c0c0e1490170286f1a1775847759a6b1b30"
+    },
+    {
+      "file": "54c86d962580d10cf3926c7c3dd61a29.json",
+      "url": "https://dblp.org/search/publ/api?format=json&h=10&q=evaluating%20language%20models%20for%20efficient%20code%20generation",
+      "status": 200,
+      "fetched_at": 1795788979.8885546,
+      "sha256": "c4a0cfcd3ac27abe2fb044138ea1197f903edbb52e11fa89133e7bdfafd4d5dd"
+    },
+    {
+      "file": "56c06550e59469340ceee369401fe9ae.json",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/search?limit=8&fields=title,year,venue,externalIds,citationCount,publicationTypes&query=codetransbenchmark%20evaluating%20llm%20based%20code%20translation%20and%20repair%20across%20programming%20languages",
+      "status": 200,
+      "fetched_at": 1795789001.6814582,
+      "sha256": "9674772b3f039c1590aca78592f9d2306a11a5a825cfc276806cd6b0fe5ad0f4"
+    },
+    {
+      "file": "580848ab7e6804789d26c9ecbcfc5f86.json",
+      "url": "https://api.crossref.org/works?rows=10&select=DOI,title,type,update-to&filter=updates%3A10.1007/s10664-026-10858-8&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789155.7102482,
+      "sha256": "f06f03e276a90ba30b0d7d9cc41dde4a975e6535c9e6a101ac0edc990b055e55"
+    },
+    {
+      "file": "5828cf05be04d271bc0e6c70bbac0450.json",
+      "url": "https://api.crossref.org/works?rows=10&select=DOI,title,type,update-to&filter=updates%3A10.18653/v1/2024.emnlp-main.1118&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789022.3855736,
+      "sha256": "582fddb81dbf3f5e6a202ac26256c4a8d7c41cc7d068a8a1705f1466e425339e"
+    },
+    {
+      "file": "5cabf0a47023ff6dfe3fca165eec6c0d.json",
+      "url": "https://api.crossref.org/works?rows=10&select=DOI,title,type,update-to&filter=updates%3A10.1007/s10664-026-10968-3&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789002.759379,
+      "sha256": "5b15d9f361704abf14a6120d0a51a86618409f35263555eb4320c96737e7b5e0"
+    },
+    {
+      "file": "5e431737685034ea464e6491bc25a3e5.json",
+      "url": "https://export.arxiv.org/api/query?id_list=2503.19786&max_results=1",
+      "status": 200,
+      "fetched_at": 1795789191.8977246,
+      "sha256": "161c6f3e277476cf65ab460354f7080ff0f0dc7cb3f0496f43024d65d3d93c13"
+    },
+    {
+      "file": "62ddd8529c14af4fd9ea907ddd993fb3.json",
+      "url": "https://api.crossref.org/works?rows=10&select=DOI,title,type,update-to&filter=updates%3A10.48550/arXiv.2408.06450&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795788983.4733407,
+      "sha256": "fd911bb20293444117e83e8f4e1979f9f02252b99171133b16e34ecefcb83d1f"
+    },
+    {
+      "file": "64ca1be6db88ec6ceedcb083a9719da3.json",
+      "url": "https://api.crossref.org/works/10.1145%2F3292500.3330701?mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789309.9689882,
+      "sha256": "e673aaad32ea3570a78287a92e8d8ced870afbf226530a7e2b2e48866d6d71aa"
+    },
+    {
+      "file": "6bb4af21f51805c06ace25c5eb0471fd.json",
+      "url": "https://api.crossref.org/works?rows=5&select=DOI,title,author,issued,container-title&query.bibliographic=lora%20low%20rank%20adaptation%20of%20large%20language%20models&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789263.614379,
+      "sha256": "ff12451a3a23efb552c4625ce62aebdf031cf8280a220a813f39a1dcafb75230"
+    },
+    {
+      "file": "7494065f1faa3c88422e9ac3016aeca2.json",
+      "url": "https://export.arxiv.org/api/query?id_list=2607.02770&max_results=1",
+      "status": 200,
+      "fetched_at": 1795789209.331593,
+      "sha256": "64365cce10d05dedb928b9855df715344424bba7dea5bbbaa5ec4871fa95e971"
+    },
+    {
+      "file": "78b2dab167a310cd743671bdf11f43f0.json",
+      "url": "https://api.crossref.org/works?rows=10&select=DOI,title,type,update-to&filter=updates%3A10.52202/079017-0367&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789174.4531004,
+      "sha256": "633c058da9bec276dcd47414fff5227a52d8283d4ce7c242939d7bc277d935af"
+    },
+    {
+      "file": "7aa4faa7efb86eb43f53ec3e1105cb5d.json",
+      "url": "https://api.crossref.org/works?rows=10&select=DOI,title,type,update-to&filter=updates%3A10.48550/arXiv.2106.09685&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789290.903937,
+      "sha256": "affa68de373c4f30921c3aa1983995e92907f78f64b8be3a5127b097b5e6ab55"
+    },
+    {
+      "file": "7e749c8f883004f1846d009e0a05e449.json",
+      "url": "https://api.crossref.org/works?rows=10&select=DOI,title,type,update-to&filter=updates%3A10.1145/3794763.3794810&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789380.8341331,
+      "sha256": "07a5ce008d74582931caf3555ddc4731ea53f97a45bfbaad36821e59ce806273"
+    },
+    {
+      "file": "7ee735e161077fe00f966129b5c588d6.json",
+      "url": "https://api.crossref.org/works/10.1007%2Fs44163-026-01009-5?mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789098.0000305,
+      "sha256": "3e0d692c7241934ba7a4a4e9f5fd3f8f20e40dadbadee27d54254aca770aebdb"
+    },
+    {
+      "file": "81400efab736ee14ecace076db7d2617.json",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/search?limit=8&fields=title,year,venue,externalIds,citationCount,publicationTypes&query=are%20llms%20reliable%20code%20reviewers%20systematic%20overcorrection%20in%20requirement%20conformance%20judgement",
+      "status": 200,
+      "fetched_at": 1795787433.013095,
+      "sha256": "8379b94c8642486c6c6ebcbe2652649010d4d7b9ebcbebecf4b93ce4bdc0a8ed"
+    },
+    {
+      "file": "83b010ed4b31c3fb2c1e43e58617af68.json",
+      "url": "https://api.crossref.org/works?rows=10&select=DOI,title,type,update-to&filter=updates%3A10.18653/v1/2023.findings-acl.507&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789097.007712,
+      "sha256": "00f7b68dad20493f6af308ea3e51979100e58ca7086a217f014e8107d208a2b1"
+    },
+    {
+      "file": "84aca678f990f82af5663dfabdb8a687.json",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/search/match?fields=title,year,authors,externalIds,venue&query=teaching%20large%20language%20models%20to%20self%20debug",
+      "status": 200,
+      "fetched_at": 1795789120.5423684,
+      "sha256": "a19f17718d0d63c0fe54ebf6490080e6171e5c18c358d6fdf640719f6c74a0f8"
+    },
+    {
+      "file": "8610f7e2ace4872b89d95a2c19f8b14b.json",
+      "url": "https://api.crossref.org/works?rows=10&select=DOI,title,type,update-to&filter=updates%3A10.1007/s44163-026-01009-5&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789115.1872034,
+      "sha256": "1a01e16caca893cc28b357031a54399930a3ebb4df9deff35882586a1868c31f"
+    },
+    {
+      "file": "86c15befc38a9b45c65701f13ee0d932.json",
+      "url": "https://api.crossref.org/works/10.52202%2F075280-0943?mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795788920.5907323,
+      "sha256": "5a913297687ea801bc952bacd2f118cdac7a2b5e972203797316b829d8b8eb16"
+    },
+    {
+      "file": "88ee9901d4dcde79add1d4463bd0c9bc.json",
+      "url": "https://api.crossref.org/works?rows=10&select=DOI,title,type,update-to&filter=updates%3A10.18653/v1/2026.findings-acl.2143&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789078.346219,
+      "sha256": "ee3b93cbb1697c48d3037e75b6a453f91225bb3837b19d661a7ebf5b2bf97847"
+    },
+    {
+      "file": "89c3474ce922060799cc27f1aac4ba3f.json",
+      "url": "https://api.crossref.org/works/10.1145%2F3794763.3794810?mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789363.3539257,
+      "sha256": "7443073f0e90943019a6cf3b6bf816bc6c9941feba71339a0b4e112a5cc891d8"
+    },
+    {
+      "file": "89e62338e4a7428f60c46b22ab836c6e.json",
+      "url": "https://export.arxiv.org/api/query?id_list=2107.03374&max_results=1",
+      "status": 200,
+      "fetched_at": 1795789327.9830449,
+      "sha256": "ec3d80652ccf866c0ed13091c8923ae96660b46ab0ef07a3e370f1e36d688ded"
+    },
+    {
+      "file": "8acb9d4585f7276de8198649ed51ddee.json",
+      "url": "https://api.crossref.org/works/10.18653%2Fv1%2F2023.findings-acl.507?mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789079.2779067,
+      "sha256": "f0501fcff0a59b484e2622b697f0d5aa3d0dba1ad8205ca6a53e318893515364"
+    },
+    {
+      "file": "954d75b747b9d8a8ba1a8c5272e80c53.json",
+      "url": "https://dblp.org/search/publ/api?format=json&h=10&q=qlora%20efficient%20finetuning%20of%20quantized%20llms",
+      "status": 200,
+      "fetched_at": 1795787692.1913908,
+      "sha256": "158e7dd142b64411ece2386eaa348645e02a6225bbc7b50d7bc8f43f71a9d06b"
+    },
+    {
+      "file": "9836a82fa553e3ee7a89d45f7f6371ab.json",
+      "url": "https://api.crossref.org/works/10.1007%2Fs11432-025-4632-8?mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795788957.4320087,
+      "sha256": "1f172e51b33f430ed8ff99acb1fec68a13decb7192939a0496460735deeba692"
+    },
+    {
+      "file": "9b7224c06179a46d34f9ea58b898eecc.json",
+      "url": "https://api.crossref.org/works?rows=10&select=DOI,title,type,update-to&filter=updates%3A10.1145/3292500.3330701&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789327.7561507,
+      "sha256": "ac27d81c2cc2e270424af50f2b70380d0a0ddf9c2000cfaf1bb4a5a261f924c4"
+    },
+    {
+      "file": "a5557c26aeb63b9a47dd9cb5a50df51a.json",
+      "url": "https://api.crossref.org/works/10.18653%2Fv1%2F2024.emnlp-main.1118?mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789003.3393261,
+      "sha256": "43a37ef530b313fe663846e459c398dffdbffc4adedbbe60f802d5bab4bd8356"
+    },
+    {
+      "file": "a6208ff294563fd405416673198088af.json",
+      "url": "https://export.arxiv.org/api/query?id_list=2504.20799&max_results=1",
+      "status": 200,
+      "fetched_at": 1795788975.1705174,
+      "sha256": "4ce34c59f517f1c40d4bb663b63c236b3c5b3fea28a9ba4f7e031b3e5fb593a2"
+    },
+    {
+      "file": "b0490165257895314682fe753f8f90f4.json",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/search?limit=8&fields=title,year,venue,externalIds,citationCount,publicationTypes&query=effibench%20benchmarking%20the%20efficiency%20of%20automatically%20generated%20code",
+      "status": 200,
+      "fetched_at": 1795787573.712285,
+      "sha256": "7e941c427aba20e5f8514644dfc1adbda4a168abaa7b3c60ed54b901ea6b3592"
+    },
+    {
+      "file": "b14cec18c3f16d418a588536872f3422.json",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/search?limit=8&fields=title,year,venue,externalIds,citationCount,publicationTypes&query=evaluating%20large%20language%20models%20trained%20on%20code",
+      "status": 200,
+      "fetched_at": 1795789345.4638262,
+      "sha256": "77c63a5818df022608becc62c1c53613ee6efa337ee4f403e36a21da7903fa77"
+    },
+    {
+      "file": "bc2817204928e837274152f5c19df173.json",
+      "url": "https://export.arxiv.org/api/query?id_list=2509.25193&max_results=1",
+      "status": 200,
+      "fetched_at": 1795789174.9352717,
+      "sha256": "5bc0efd4de6e21416fd2345b32e01d3ea93f0c114a62b948cf257b926b58423b"
+    },
+    {
+      "file": "bd64ec1a15f3e365066e67a8458883b1.json",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/search?limit=8&fields=title,year,venue,externalIds,citationCount,publicationTypes&query=hallucination%20by%20code%20generation%20llms%20taxonomy%20benchmarks%20mitigation%20and%20challenges",
+      "status": 200,
+      "fetched_at": 1795788978.6945195,
+      "sha256": "d2d4fd22bbe2843353c5ac5c40deadb5d16f0079c361b73a7e25e4f9a9f5c54c"
+    },
+    {
+      "file": "c16578c90c959c7d085a14f33c561b70.json",
+      "url": "https://api.crossref.org/works/10.52202%2F075280-0441?mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789291.8311129,
+      "sha256": "18faafe78d8c1a1ea0b78d78ff783ee24664a165e40f4233260227ecec1f36a8"
+    },
+    {
+      "file": "c20ed206795448962cb7083a88255530.json",
+      "url": "https://export.arxiv.org/api/query?id_list=2508.10925&max_results=1",
+      "status": 200,
+      "fetched_at": 1795789226.7818668,
+      "sha256": "7a0f2ed597fd29857e2412d02e0b1e18726d7d6b671e634478068e49946afb4d"
+    },
+    {
+      "file": "c2b39f59a48a2bf5d603ec8b991612fc.json",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/search?limit=8&fields=title,year,venue,externalIds,citationCount,publicationTypes&query=distilling%20step%20by%20step%20outperforming%20larger%20language%20models%20with%20less%20training%20data%20and%20smaller%20model%20sizes",
+      "status": 200,
+      "fetched_at": 1795789529.5786116,
+      "sha256": "d7aac36068439f0732dd2504a105d59de400e1da7c8245361f3005fc12882d70"
+    },
+    {
+      "file": "c37a37871ebde22f92e7e0f03430d796.json",
+      "url": "https://api.crossref.org/works?rows=10&select=DOI,title,type,update-to&filter=updates%3A10.52202/075280-0441&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789309.0543227,
+      "sha256": "58c3213fa311e11000fdab9677efd91ed13df74a88cc61fae2e978c4218e7077"
+    },
+    {
+      "file": "c8460a36e94d653178e1854d5ef188c8.json",
+      "url": "https://api.crossref.org/works?rows=5&select=DOI,title,author,issued,container-title&query.bibliographic=evaluating%20language%20models%20for%20efficient%20code%20generation&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795788980.512859,
+      "sha256": "f1c64cd161e8ec5f2154fab4376c79cbedca9252250af255a12b110a9df3d249"
+    },
+    {
+      "file": "c96d86bf5b7d5d5d8404303dc27c79f3.json",
+      "url": "https://api.crossref.org/works/10.52202%2F079017-0367?mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789156.826979,
+      "sha256": "ca6394e65789d9c7e183c08dcf8fcc3ec7b011b7d70fca22ae835ae4c1b66df4"
+    },
+    {
+      "file": "ccba49157cefafb1ea48f592d77b6468.json",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/search?limit=8&fields=title,year,venue,externalIds,citationCount,publicationTypes&query=codejudge%20evaluating%20code%20generation%20with%20large%20language%20models",
+      "status": 200,
+      "fetched_at": 1795787427.484266,
+      "sha256": "0539818a0b84d4e4b03fd9f1e966412c9670f8b2802a358980b12c91b52e5736"
+    },
+    {
+      "file": "d57634385a1007fc6867e9d36ac7c190.json",
+      "url": "https://api.crossref.org/works/10.1007%2Fs10664-026-10968-3?mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795788984.4409118,
+      "sha256": "6807aafd05ab2643c0c26760917c3298b658a0a8c23ca2b1b5b24ca1a726460d"
+    },
+    {
+      "file": "e275b83bfb89de1dc2461f2a6445c9ec.json",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/search/match?fields=title,year,authors,externalIds,venue&query=lora%20low%20rank%20adaptation%20of%20large%20language%20models",
+      "status": 200,
+      "fetched_at": 1795789272.712968,
+      "sha256": "1ddb5c2732cec834969f324620453d3ff44500dfce742f619a451b21db744432"
+    },
+    {
+      "file": "e552f3852e19f73b60cfa22f8a72646a.json",
+      "url": "https://api.crossref.org/works?rows=10&select=DOI,title,type,update-to&filter=updates%3A10.48550/arXiv.2304.05128&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789137.5619035,
+      "sha256": "d11bafe2a02836d769c3efa95a572f1545c7e7fcdd7decb7a35469bffa8db398"
+    },
+    {
+      "file": "e85e9cd4aa233fb0308353ff77d04c40.json",
+      "url": "https://api.crossref.org/works?rows=5&select=DOI,title,author,issued,container-title&query.bibliographic=qlora%20efficient%20finetuning%20of%20quantized%20llms&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795787692.7196338,
+      "sha256": "cf9f70f4b1a582f76efb38d5ee43c3e186c023a94ce5eb28666243caf9117034"
+    },
+    {
+      "file": "f1096bb0e891e4133bf295735b8fadad.json",
+      "url": "https://api.crossref.org/works/10.18653%2Fv1%2F2026.findings-acl.2143?mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795789061.0946262,
+      "sha256": "01e30e5f1c4195878f686a38cdbb365ccbc90c79b70b058a684d2e02d58f3a67"
+    },
+    {
+      "file": "fa1c4ac58fe4c1846a424895de234c83.json",
+      "url": "https://api.crossref.org/works?rows=10&select=DOI,title,type,update-to&filter=updates%3A10.52202/075280-0943&mailto=rnl2%40cin.ufpe.br",
+      "status": 200,
+      "fetched_at": 1795788937.7262964,
+      "sha256": "60d366b7f734ade319ee31692f62974361d0a3ad07ed4a4c5608eba8dbd982fc"
+    }
+  ]
+}

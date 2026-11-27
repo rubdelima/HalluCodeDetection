@@ -1,0 +1,55 @@
+population,unit,pattern,n,denominator,share,note
+CORPUS_ALL,row,syntax,90,6193,1.45%,label presence (a row may carry several labels)
+CORPUS_ALL,row,runtime,408,6193,6.59%,label presence (a row may carry several labels)
+CORPUS_ALL,row,functional,1321,6193,21.33%,label presence (a row may carry several labels)
+CORPUS_ALL,row,correct,4486,6193,72.44%,label presence (a row may carry several labels)
+CORPUS_ALL,row,EXACT_SET:correct,4486,6193,72.44%,exact label set
+CORPUS_ALL,row,EXACT_SET:functional,1209,6193,19.52%,exact label set
+CORPUS_ALL,row,EXACT_SET:runtime,296,6193,4.78%,exact label set
+CORPUS_ALL,row,EXACT_SET:functional+runtime,112,6193,1.81%,exact label set
+CORPUS_ALL,row,EXACT_SET:syntax,90,6193,1.45%,exact label set
+CORPUS_ALL,row,runtime&functional,112,6193,1.81%,pairwise co-occurrence
+CORPUS_ALL,row,syntax&runtime,0,6193,0.00%,pairwise co-occurrence
+CORPUS_ALL,row,syntax&functional,0,6193,0.00%,pairwise co-occurrence
+CORPUS_ALL,row,correct&runtime,0,6193,0.00%,pairwise co-occurrence
+CORPUS_ALL,row,correct&functional,0,6193,0.00%,pairwise co-occurrence
+CORPUS_ALL,row,correct&syntax,0,6193,0.00%,pairwise co-occurrence
+CORPUS_ALL,row,EXCLUSIVITY correct_with_any_error,0,6193,0.00%,must be 0 for the reference to keep `correct` exclusive
+CORPUS_ALL,row,EXCLUSIVITY syntax_with_any_other_label,0,6193,0.00%,syntax is a single-label outcome in the recorded reference
+CORPUS_ALL,row,MULTILABEL rows_with_more_than_one_label,112,6193,1.81%,only runtime+functional combinations are observed
+DETECTION_TEST,rationale_row,syntax,51,3729,1.37%,label presence (a row may carry several labels)
+DETECTION_TEST,rationale_row,runtime,237,3729,6.36%,label presence (a row may carry several labels)
+DETECTION_TEST,rationale_row,functional,816,3729,21.88%,label presence (a row may carry several labels)
+DETECTION_TEST,rationale_row,correct,2700,3729,72.41%,label presence (a row may carry several labels)
+DETECTION_TEST,rationale_row,EXACT_SET:correct,2700,3729,72.41%,exact label set
+DETECTION_TEST,rationale_row,EXACT_SET:functional,741,3729,19.87%,exact label set
+DETECTION_TEST,rationale_row,EXACT_SET:runtime,162,3729,4.34%,exact label set
+DETECTION_TEST,rationale_row,EXACT_SET:functional+runtime,75,3729,2.01%,exact label set
+DETECTION_TEST,rationale_row,EXACT_SET:syntax,51,3729,1.37%,exact label set
+DETECTION_TEST,rationale_row,runtime&functional,75,3729,2.01%,pairwise co-occurrence
+DETECTION_TEST,rationale_row,syntax&runtime,0,3729,0.00%,pairwise co-occurrence
+DETECTION_TEST,rationale_row,syntax&functional,0,3729,0.00%,pairwise co-occurrence
+DETECTION_TEST,rationale_row,correct&runtime,0,3729,0.00%,pairwise co-occurrence
+DETECTION_TEST,rationale_row,correct&functional,0,3729,0.00%,pairwise co-occurrence
+DETECTION_TEST,rationale_row,correct&syntax,0,3729,0.00%,pairwise co-occurrence
+DETECTION_TEST,rationale_row,EXCLUSIVITY correct_with_any_error,0,3729,0.00%,must be 0 for the reference to keep `correct` exclusive
+DETECTION_TEST,rationale_row,EXCLUSIVITY syntax_with_any_other_label,0,3729,0.00%,syntax is a single-label outcome in the recorded reference
+DETECTION_TEST,rationale_row,MULTILABEL rows_with_more_than_one_label,75,3729,2.01%,only runtime+functional combinations are observed
+DETECTION_TEST,candidate,syntax,17,1243,1.37%,label presence (a row may carry several labels)
+DETECTION_TEST,candidate,runtime,79,1243,6.36%,label presence (a row may carry several labels)
+DETECTION_TEST,candidate,functional,272,1243,21.88%,label presence (a row may carry several labels)
+DETECTION_TEST,candidate,correct,900,1243,72.41%,label presence (a row may carry several labels)
+DETECTION_TEST,candidate,EXACT_SET:correct,900,1243,72.41%,exact label set
+DETECTION_TEST,candidate,EXACT_SET:functional,247,1243,19.87%,exact label set
+DETECTION_TEST,candidate,EXACT_SET:runtime,54,1243,4.34%,exact label set
+DETECTION_TEST,candidate,EXACT_SET:functional+runtime,25,1243,2.01%,exact label set
+DETECTION_TEST,candidate,EXACT_SET:syntax,17,1243,1.37%,exact label set
+DETECTION_TEST,candidate,runtime&functional,25,1243,2.01%,pairwise co-occurrence
+DETECTION_TEST,candidate,syntax&runtime,0,1243,0.00%,pairwise co-occurrence
+DETECTION_TEST,candidate,syntax&functional,0,1243,0.00%,pairwise co-occurrence
+DETECTION_TEST,candidate,correct&runtime,0,1243,0.00%,pairwise co-occurrence
+DETECTION_TEST,candidate,correct&functional,0,1243,0.00%,pairwise co-occurrence
+DETECTION_TEST,candidate,correct&syntax,0,1243,0.00%,pairwise co-occurrence
+DETECTION_TEST,candidate,EXCLUSIVITY correct_with_any_error,0,1243,0.00%,must be 0 for the reference to keep `correct` exclusive
+DETECTION_TEST,candidate,EXCLUSIVITY syntax_with_any_other_label,0,1243,0.00%,syntax is a single-label outcome in the recorded reference
+DETECTION_TEST,candidate,MULTILABEL rows_with_more_than_one_label,25,1243,2.01%,only runtime+functional combinations are observed

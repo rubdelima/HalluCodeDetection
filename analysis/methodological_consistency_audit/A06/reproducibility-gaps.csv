@@ -1,0 +1,9 @@
+gap,affected,evidence,impact
+external SSD absent,/mnt/ssd checkpoints and optuna storage,ls /mnt/ssd fails,cannot verify 2 balanced checkpoints
+benchmark cache drift,21 tasks/231-236-42 paired runs,current cache 542 tasks; phase7 rows for Mbpp/249,cannot reproduce those initial labels now
+statistics inputs stale,Phase4/Phase7 inferential CSVs,metadata hashes vs current files,stored p-values not citable for current data
+no per-request temperature,all inference,result rows lack field,config/default inference only
+no raw HTTP alias log,MiMo identity,no request log,alias-level proof absent
+derived initial revision labels,13003 rows,E07 script,reanalysis depends on harness availability
+6 empty agentic finals,6 muse-glimmer runs,rounds codes empty after revision,excluded; bug asymmetry
+no prompt/version metadata per row,all phases,rows lack prompt hash/version,historical implementation cannot be pinned per run

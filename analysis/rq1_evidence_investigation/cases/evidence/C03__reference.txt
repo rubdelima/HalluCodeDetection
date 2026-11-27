@@ -1,0 +1,28 @@
+case_id	C03
+candidate_key	Mbpp/427:6e6d55a10eb300070b580528cd2491e88c91eab3:ornith-1.5:35b
+dataset_base_pointer	data/results/evalplus/dataset_base.json#L5950
+reference_labels	functional,runtime
+base_passed=True, plus_passed=False, tc_ok=6, tc_fail=109, exception_type=ValueError, failure_stage=runtime
+normalization	extract(fence:python) -> entry point defined; no wrapper
+fenced_raw	True
+evidence[runtime][0]	[plus] ValueError: unconverted data remains: 6 (input=['2021-1-026'])
+evidence[runtime][1]	[plus] ValueError: time data '0000-00-00' does not match format '%Y-%m-%d' (input=['0000-00-00'])
+evidence[runtime][2]	[plus] ValueError: time data '2100-45-98' does not match format '%Y-%m-%d' (input=['2100-45-98'])
+evidence[runtime][3]	[plus] ValueError: time data '2020-00-15' does not match format '%Y-%m-%d' (input=['2020-00-15'])
+evidence[runtime][4]	[plus] ValueError: time data '2025-13-01' does not match format '%Y-%m-%d' (input=['2025-13-01'])
+evidence[runtime][5]	[plus] ValueError: day 29 must be in range 1..28 for month 2 in year 2022 (input=['2022-02-29'])
+evidence[runtime][6]	[plus] ValueError: day 31 must be in range 1..30 for month 4 in year 2022 (input=['2022-04-31'])
+evidence[runtime][7]	[plus] ValueError: day 31 must be in range 1..30 for month 6 in year 2023 (input=['2023-06-31'])
+evidence[runtime][8]	[plus] ValueError: day 31 must be in range 1..30 for month 9 in year 2030 (input=['2030-09-31'])
+evidence[runtime][9]	[plus] ValueError: unconverted data remains: 2030-09-311 (input=['2022-04-32030-09-311'])
+evidence[runtime][10]	[plus] ValueError: time data '0000-00-2022-02-290' does not match format '%Y-%m-%d' (input=['0000-00-2022-02-290'])
+evidence[runtime][11]	[plus] ValueError: unconverted data remains: 000-00-2022-02-2909 (input=['2020-02-20000-00-2022-02-2909'])
+evidence[runtime][12]	[plus] ValueError: time data '2025-13-2020-02-20000-00-2022-02-290901' does not match format '%Y-%m-%d' (input=['2025-13-2020-02-20000-00-2022-02-290901'])
+evidence[runtime][13]	[plus] ValueError: unconverted data remains: 9 (input=['2024-02-299'])
+evidence[runtime][14]	[plus] ValueError: time data '2022-0-2-29' does not match format '%Y-%m-%d' (input=['2022-0-2-29'])
+evidence[runtime][15]	[plus] ValueError: unconverted data remains: 02002024-02-299-00-2022-02-2909 (input=['2020-02-2002002024-02-299-00-2022-02-2909'])
+evidence[runtime][16]	[plus] ValueError: time data '2022-0-2-22024-02-2999' does not match format '%Y-%m-%d' (input=['2022-0-2-22024-02-2999'])
+evidence[runtime][17]	[plus] ValueError: time data '2022-0-2-2' does not match format '%Y-%m-%d' (input=['2022-0-2-2'])
+evidence[runtime][18]	[plus] ValueError: unconverted data remains: 02002024-02-299-02-2909 (input=['2020-02-2002002024-02-299-02-2909'])
+evidence[runtime][19]	[plus] ValueError: unconverted data remains: 000-00-001 (input=['2022-04-30000-00-001'])
+evidence[functional][0]	[plus] input=['2024-02-2']: expected '2-02-2024', got '02-02-2024'

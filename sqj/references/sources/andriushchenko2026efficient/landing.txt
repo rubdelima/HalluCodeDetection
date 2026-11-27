@@ -1,0 +1,243 @@
+Efficient Hallucination Detection in Automatic Code Generation - ACL Anthology
+ACL Anthology
+About Announcements
+Communication channels
+Related work
+Copyright
+Credits
+Volunteer
+Development
+Feedback
+Using Author directory
+Citing papers
+Links in the Anthology
+Data access
+All FAQs
+Details
+Anthology identifiers
+Names
+ORCID iDs
+DOIs
+Verified authors
+Contributions Submissions
+Corrections
+Maintain author pages
+Attachments
+GitHub
+Efficient Hallucination Detection in Automatic Code Generation
+Georgii Andriushchenko ,
+Roman Garaev ,
+Lyudmila Rvanova ,
+Artem Shelmanov ,
+Vladimir V. Ivanov
+Correct Metadata for
+Use this form to create a GitHub issue with structured data describing the correction. You will need a GitHub account.
+Once you create that issue, the correction will be reviewed by a staff member.
+⚠️ Mobile Users: Submitting this form to create a new issue will only work with github.com, not the GitHub Mobile app.
+Important : The Anthology treat PDFs as authoritative. Please use this form only to correct data
+that is out of line with the PDF. See our corrections
+guidelines if you need to change the PDF.
+Title
+Adjust the title. Retain tags such as
+<fixed-case>.
+Authors
+Adjust author names and order to match the
+PDF.
+Add Author Abstract
+Correct abstract if needed. Retain XML formatting tags such as <tex-math>. You may use <b>...</b> for bold , <i>...</i> for italic , <u>...</u> for underline , <sc>...</sc> for small-caps , <tt>...<tt> for typewriter text , <url>...</url> for URLs, <a href=...> for hyperlinks, and <par/> for paragraph breaks.
+Verification against PDF
+Ensure that the new title/authors match the snapshot below. (If there
+is no snapshot or it is too small, consult the PDF .)
+Authors concatenated from the text boxes above:
+ALL author names match the snapshot above—including
+middle initials, hyphens, and accents.
+Create GitHub issue for staff review
+Abstract
+Large language models (LLMs) frequently produce source code that seems correct and well-formed, yet includes hallucinated elements that cause downstream test failures. In this study, we benchmark state-of-the-art uncertainty quantification methods and existing baselines for the task of hallucination detection in source code and introduce a diff-based pipeline to construct a code dataset annotated with line-level hallucinations. Building on this, we train a lightweight Transformer-based detector that uses LLM internal representations to identify hallucinations, substantially outperforming existing methods across several code generation domains. The detector also shows particular promise for enabling self-correction in LLM-based coding agents. We release the first publicly available dataset of line-level code hallucinations, along with the corresponding source code and trained hallucination detectors https://github.com/datapaf/CodeHallucinationDetection
+Anthology ID: 2026.findings-acl.2143 Volume: Findings of the Association for Computational Linguistics: ACL 2026 Month: July Year: 2026 Address: San Diego, California, United States Editors: Maria Liakata ,
+Viviane P. Moreira ,
+Jiajun Zhang ,
+David Jurgens Venue: Findings SIG: Publisher: Association for Computational Linguistics Note: Pages: 43197–43220 Language: URL: https://aclanthology.org/2026.findings-acl.2143/ DOI: 10.18653/v1/2026.findings-acl.2143 Bibkey: andriushchenko-etal-2026-efficient Cite (ACL): Georgii Andriushchenko, Roman Garaev, Lyudmila Rvanova, Artem Shelmanov, and Vladimir V. Ivanov. 2026. Efficient Hallucination Detection in Automatic Code Generation . In Findings of the Association for Computational Linguistics: ACL 2026 , pages 43197–43220, San Diego, California, United States. Association for Computational Linguistics. Cite (Informal): Efficient Hallucination Detection in Automatic Code Generation (Andriushchenko et al., Findings 2026) Copy Citation: BibTeX
+Markdown
+MODS XML
+Endnote
+More
+options… PDF: https://aclanthology.org/2026.findings-acl.2143.pdf Checklist:
+2026.findings-acl.2143.checklist.pdf
+PDF
+Cite
+Search
+Checklist
+Fix data
+Export citation
+BibTeX
+MODS XML
+Endnote
+Preformatted
+@inproceedings{andriushchenko-etal-2026-efficient,
+title = "Efficient Hallucination Detection in Automatic Code Generation",
+author = "Andriushchenko, Georgii and
+Garaev, Roman and
+Rvanova, Lyudmila and
+Shelmanov, Artem and
+Ivanov, Vladimir V.",
+editor = "Liakata, Maria and
+Moreira, Viviane P. and
+Zhang, Jiajun and
+Jurgens, David",
+booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {ACL} 2026",
+month = jul,
+year = "2026",
+address = "San Diego, California, United States",
+publisher = "Association for Computational Linguistics",
+url = "https://aclanthology.org/2026.findings-acl.2143/",
+doi = "10.18653/v1/2026.findings-acl.2143",
+pages = "43197--43220",
+ISBN = "979-8-89176-395-1",
+abstract = "Large language models (LLMs) frequently produce source code that seems correct and well-formed, yet includes hallucinated elements that cause downstream test failures. In this study, we benchmark state-of-the-art uncertainty quantification methods and existing baselines for the task of hallucination detection in source code and introduce a diff-based pipeline to construct a code dataset annotated with line-level hallucinations. Building on this, we train a lightweight Transformer-based detector that uses LLM internal representations to identify hallucinations, substantially outperforming existing methods across several code generation domains. The detector also shows particular promise for enabling self-correction in LLM-based coding agents. We release the first publicly available dataset of line-level code hallucinations, along with the corresponding source code and trained hallucination detectors \url{https://github.com/datapaf/CodeHallucinationDetection}"
+} Download as
+File
+Copy to Clipboard
+<?xml version="1.0" encoding="UTF-8"?>
+<modsCollection xmlns="http://www.loc.gov/mods/v3">
+<mods ID="andriushchenko-etal-2026-efficient">
+<titleInfo>
+<title>Efficient Hallucination Detection in Automatic Code Generation</title>
+</titleInfo>
+<name type="personal">
+<namePart type="given">Georgii</namePart>
+<namePart type="family">Andriushchenko</namePart>
+<role>
+<roleTerm authority="marcrelator" type="text">author</roleTerm>
+</role>
+</name>
+<name type="personal">
+<namePart type="given">Roman</namePart>
+<namePart type="family">Garaev</namePart>
+<role>
+<roleTerm authority="marcrelator" type="text">author</roleTerm>
+</role>
+</name>
+<name type="personal">
+<namePart type="given">Lyudmila</namePart>
+<namePart type="family">Rvanova</namePart>
+<role>
+<roleTerm authority="marcrelator" type="text">author</roleTerm>
+</role>
+</name>
+<name type="personal">
+<namePart type="given">Artem</namePart>
+<namePart type="family">Shelmanov</namePart>
+<role>
+<roleTerm authority="marcrelator" type="text">author</roleTerm>
+</role>
+</name>
+<name type="personal">
+<namePart type="given">Vladimir</namePart>
+<namePart type="given">V</namePart>
+<namePart type="family">Ivanov</namePart>
+<role>
+<roleTerm authority="marcrelator" type="text">author</roleTerm>
+</role>
+</name>
+<originInfo>
+<dateIssued>2026-07</dateIssued>
+</originInfo>
+<typeOfResource>text</typeOfResource>
+<relatedItem type="host">
+<titleInfo>
+<title>Findings of the Association for Computational Linguistics: ACL 2026</title>
+</titleInfo>
+<name type="personal">
+<namePart type="given">Maria</namePart>
+<namePart type="family">Liakata</namePart>
+<role>
+<roleTerm authority="marcrelator" type="text">editor</roleTerm>
+</role>
+</name>
+<name type="personal">
+<namePart type="given">Viviane</namePart>
+<namePart type="given">P</namePart>
+<namePart type="family">Moreira</namePart>
+<role>
+<roleTerm authority="marcrelator" type="text">editor</roleTerm>
+</role>
+</name>
+<name type="personal">
+<namePart type="given">Jiajun</namePart>
+<namePart type="family">Zhang</namePart>
+<role>
+<roleTerm authority="marcrelator" type="text">editor</roleTerm>
+</role>
+</name>
+<name type="personal">
+<namePart type="given">David</namePart>
+<namePart type="family">Jurgens</namePart>
+<role>
+<roleTerm authority="marcrelator" type="text">editor</roleTerm>
+</role>
+</name>
+<originInfo>
+<publisher>Association for Computational Linguistics</publisher>
+<place>
+<placeTerm type="text">San Diego, California, United States</placeTerm>
+</place>
+</originInfo>
+<genre authority="marcgt">conference publication</genre>
+<identifier type="isbn">979-8-89176-395-1</identifier>
+</relatedItem>
+<abstract>Large language models (LLMs) frequently produce source code that seems correct and well-formed, yet includes hallucinated elements that cause downstream test failures. In this study, we benchmark state-of-the-art uncertainty quantification methods and existing baselines for the task of hallucination detection in source code and introduce a diff-based pipeline to construct a code dataset annotated with line-level hallucinations. Building on this, we train a lightweight Transformer-based detector that uses LLM internal representations to identify hallucinations, substantially outperforming existing methods across several code generation domains. The detector also shows particular promise for enabling self-correction in LLM-based coding agents. We release the first publicly available dataset of line-level code hallucinations, along with the corresponding source code and trained hallucination detectors https://github.com/datapaf/CodeHallucinationDetection</abstract>
+<identifier type="citekey">andriushchenko-etal-2026-efficient</identifier>
+<identifier type="doi">10.18653/v1/2026.findings-acl.2143</identifier>
+<location>
+<url>https://aclanthology.org/2026.findings-acl.2143/</url>
+</location>
+<part>
+<date>2026-07</date>
+<extent unit="page">
+<start>43197</start>
+<end>43220</end>
+</extent>
+</part>
+</mods>
+</modsCollection>
+Download as
+File
+Copy to Clipboard
+%0 Conference Proceedings
+%T Efficient Hallucination Detection in Automatic Code Generation
+%A Andriushchenko, Georgii
+%A Garaev, Roman
+%A Rvanova, Lyudmila
+%A Shelmanov, Artem
+%A Ivanov, Vladimir V.
+%Y Liakata, Maria
+%Y Moreira, Viviane P.
+%Y Zhang, Jiajun
+%Y Jurgens, David
+%S Findings of the Association for Computational Linguistics: ACL 2026
+%D 2026
+%8 July
+%I Association for Computational Linguistics
+%C San Diego, California, United States
+%@ 979-8-89176-395-1
+%F andriushchenko-etal-2026-efficient
+%X Large language models (LLMs) frequently produce source code that seems correct and well-formed, yet includes hallucinated elements that cause downstream test failures. In this study, we benchmark state-of-the-art uncertainty quantification methods and existing baselines for the task of hallucination detection in source code and introduce a diff-based pipeline to construct a code dataset annotated with line-level hallucinations. Building on this, we train a lightweight Transformer-based detector that uses LLM internal representations to identify hallucinations, substantially outperforming existing methods across several code generation domains. The detector also shows particular promise for enabling self-correction in LLM-based coding agents. We release the first publicly available dataset of line-level code hallucinations, along with the corresponding source code and trained hallucination detectors https://github.com/datapaf/CodeHallucinationDetection
+%R 10.18653/v1/2026.findings-acl.2143
+%U https://aclanthology.org/2026.findings-acl.2143/
+%U https://doi.org/10.18653/v1/2026.findings-acl.2143
+%P 43197-43220 Download as
+File
+Copy to Clipboard
+Markdown (Informal)
+[Efficient Hallucination Detection in Automatic Code Generation](https://aclanthology.org/2026.findings-acl.2143/) (Andriushchenko et al., Findings 2026)
+Efficient Hallucination Detection in Automatic Code Generation (Andriushchenko et al., Findings 2026)
+ACL
+Georgii Andriushchenko, Roman Garaev, Lyudmila Rvanova, Artem Shelmanov, and Vladimir V. Ivanov. 2026. Efficient Hallucination Detection in Automatic Code Generation . In Findings of the Association for Computational Linguistics: ACL 2026 , pages 43197–43220, San Diego, California, United States. Association for Computational Linguistics.
+Copy Markdown to
+Clipboard
+Copy ACL to
+Clipboard
+ACL materials are Copyright © 1963–2026 ACL; other materials are copyrighted by their respective copyright holders. Materials prior to 2016 here are licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 International License . Permission is granted to make copies for the purposes of teaching and research. Materials published in or after 2016 are licensed on a Creative Commons Attribution 4.0 International License .
+The ACL Anthology is managed and built by the ACL Anthology team of volunteers.
+Site last built on 26 November 2026 at 18:11 UTC with commit 3730544 .

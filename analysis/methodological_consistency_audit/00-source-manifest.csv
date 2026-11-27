@@ -1,0 +1,25 @@
+source_id,relative_path,role,size_bytes,sha256_16,run_or_commit_linkage,record_count,timestamp,evidence_quality,limitations
+S1,sqj/main.tex,manuscript front matter,5644,5d8f548d94069ae9,untracked worktree,79,2026-11-25,primary source,
+S2,sqj/main.pdf,compiled manuscript 18pp,367426,242c299544d71df7,build 2026-11-24 23:47,18,2026-11-24,publication view,PDF rebuilt after prior audit
+S3,sqj/sections/06_results_rq3.tex,RQ3 claims,8827,e57a87ff802c5e4b,active include,168,2026-11-25,primary source,
+S4,src/phase6/run.py,Phase6 implementation,24657,607782b929c8674c,HEAD 3f24828,604,2026-11-25,current code; may postdate runs,
+S5,src/constants/phase6.py,mode/round defaults,2250,a993029a47e0f966,HEAD 3f24828,50,2026-11-25,current code,
+S6,data/results/evalplus/phase6_local_tools_legacy_direct/generation_with_tools.jsonl,Phase6 direct records,38738608,403bd75818100321,run 2026-09,6193,2026-11-24,raw run records,
+S7,data/results/evalplus/phase6_local_agentic/generation_with_tools.jsonl,Phase6 agentic records,32842047,94ff41c923103d97,run 2026-09,6193,2026-11-24,raw run records,
+S8,data/results/evalplus/phase6/generation_with_tools.jsonl,Phase6 hosted records,3979040,6c42f42c5e550138,run 2026-09,1126,2026-11-24,raw run records,
+S9,data/results/evalplus/dataset_base.json,corpus+labels,10944733,0a85fdc4a0bc2730,frozen 2026-09-08,6193,2026-09-08,raw labels,historical extractor
+S10,data/results/evalplus/phase1_temp0/ollama/dataset_base.json,T=0.0 corpus,11035559,2760a3fd58979e16,commit 3f24828,6193,2026-11-24,derived corpus,not used by phase4/7
+S11,sqj/revisao/a4_split_dump.json,test split,3152911,3ee04312267589ca,commit 3f24828,3729,2026-11-24,derived,
+S12,data/results/evalplus/evaluation_results.jsonl,Phase4 judgments,90287834,0983f945910550a5,regenerated 2026-11-24,74580,2026-11-24,raw judgments,18 error rows
+S13,data/results/evalplus/phase7_local_tools/classification_with_tools.jsonl,Phase7 local,35946264,98503069f94b5c54,2026-11-24,22374,2026-11-24,raw judgments,
+S14,data/results/evalplus/phase7/classification_with_tools.jsonl,Phase7 hosted,3125328,d3700f4e6d1a6d75,2026-11-24,2486,2026-11-24,raw judgments,
+S15,data/results/evalplus/phase5/static_analysis_results.jsonl,Phase5 tools,13493253,3372bfa646178f6d,2026-09-20,37158,2026-09-20,raw tool output,pre-fix normalizer
+S16,data/results/evalplus/phase5_raw_original/static_analysis_results.jsonl,Phase5 raw baseline,17959765,c52663d7100cb2e9,2026-09-14,37158,2026-09-14,raw tool output,
+S17,analysis/rq3_evidence_investigation/revision/RQ3-revision-effects.csv,derived initial/final,1012212,38e9d8c52969f350,E07 script,13003,2026-11-24,derived,initial labels re-executed
+S18,analysis/rq3_evidence_investigation/validation/RQ3-revision-bootstrap.csv,revision CIs,183,e3c024740d13b138,E10b script,3,2026-11-24,derived,
+S19,artifacts/statistics/rq4_phase6_generation_comparisons.csv,McNemar Phase6 vs Phase1,785,d0ac0634e52d3404,stats run 2026-09-20,2,2026-09-20,derived,stale input
+S20,artifacts/statistics/analysis_metadata.json,stats provenance,1782,10111b50c204ad42,commit 6fdcacd,1,2026-09-20,metadata,evaluation hash mismatch
+S21,sqj/guia/12-RQ3-final-evidence-verification-prompt.md,prior guide V05,23507,4cf0f2cc807c7f8d,supplied,210,2026-11-25,secondary,"lead, not proof"
+S22,sqj/guia/13-RQ3-parallel-writing-guide.md,prior guide writing,48770,90f60ebc090c3591,supplied,0,2026-11-25,secondary,"lead, not proof"
+S23,sqj/revisao/A6_reexecucao_temp0_qa.md,T=0.0 QA,5062,c50f896573033a98,2026-11-23,0,2026-11-23,secondary,
+S24,/mnt/ssd/HalluCode,checkpoints/optuna artifacts,ABSENT,MISSING,external SSD,ABSENT,,missing,cannot verify 2 balanced checkpoints

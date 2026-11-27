@@ -1,0 +1,16 @@
+\begin{table}[tb]
+\centering
+\footnotesize
+% \caption{Comparison of the average success rate of the prompt strategies on AVATAR and CodeNet (\%).}
+\caption{\changed{Average computational accuracy (\%) of the four prompt
+strategies on AVATAR and CodeNet, for the RQ1.1 model subset. The evaluation was incremental: RP was run on Dolphin-Mistral and Mistral to establish a baseline; RM and MD were run on all four subset models; VT, after clearly underperforming on the two Mistral models, was not extended further (see Section~2.6).}}
+\label{tab:prompt_templates_success}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Prompt & D-Mistral      & D-Phi-2       & Mistral       & Mixtral        \\ \midrule
+RP     & 17.15          & -             & 7.03          & -              \\
+RM     & 21.67          & \textbf{6.09} & 7.56          & 22.15          \\
+MD     & \textbf{22.66} & 3.79          & \textbf{8.53} & \textbf{23.04} \\
+VT     & 12.66          & -             & 4.81          & -              \\ \bottomrule
+\end{tabular}
+\end{table}

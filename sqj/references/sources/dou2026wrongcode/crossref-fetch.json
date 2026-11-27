@@ -1,0 +1,10 @@
+{
+  "requested_url": "https://api.crossref.org/works/10.1007/s11432-025-4632-8",
+  "retrieved_utc": "2026-11-27T13:36:25.635809+00:00",
+  "final_url": "https://api.crossref.org/works/10.1007/s11432-025-4632-8",
+  "status": 200,
+  "content_type": "application/json",
+  "file": "crossref.json",
+  "bytes": 26859,
+  "sha256": "e7be014571d7a97a62ecc1b534f192467c8968963e87c1cb1a2c1f8e02ef01b6"
+}

@@ -1,0 +1,327 @@
+    The Public Summary of Training Content for the GLM-4
+                          Family
+Version of the Summary:                1.0
+Last update:                           20/10/2026
+General information
+
+                                                 1. General information
+1.1. Provider identification
+Provider name and                      JINGSHENG HENGXING TECHNOLOGY PTE. LTD.
+contact details:
+Authorised representative              Prighter Group
+name and contact details:              https://app.prighter.com/portal/17162496076
+
+
+1.2. Model identification
+                                       The GLM-4 family: GLM-4; GLM-4.5, GLM-4.5-Air; GLM-4.6; GLM-4.7,
+Versioned model name(s): GLM-4.7-Flash.
+Model dependencies:      None.
+Date of placement of the Public release dates of principal versions: GLM-4 — January 2024; GLM-
+model on the Union 4.5 and GLM-4.5-Air — July 2025; GLM-4.6 — September 2025; GLM-4.7
+market:                  — December 2025; GLM-4.7-Flash — January 2026.
+
+
+1.3 Modalities, overall training data size and other characteristics
+This Section requires general information about the overall training data after pre-processing and before the
+training of the model.
+
+     Modality                            Training data size                                        Types of content
+      Select the          For each selected modality, select the range within             For each selected modality, provide a
+ modalities present         which the estimated total training data size for            general description of the type of content
+in the training data,       that modality falls. Dynamic datasets may be               that has been included in the training data.
+  to the extent that                excluded from the estimation.
+they are identifiable
+                          ☐ Less than 1 billion tokens
+                                                                                      Web documents, reference works, books,
+                          ☐ 1billion to 10 trillions tokens                           academic texts, source code, mathematical
+                                                                                      and scientific texts, multilingual text,
+                          ☒ More than 10 trillions tokens                             synthetic reasoning data, and long-context,
+☒ Text                                                                                conversational and task-oriented data.
+                           Alternatively, specify the approximate size
+                           in a different measurement unit:
+                            N/A.
+
+                          ☐ Less than 1 million images                                N/A
+
+☐ Image                   ☐ 1Million to1 billion images
+                          ☐ More than 1 billion images
+                          ☐ Less than 10 000 hours                                    N/A
+☐ Audio1
+                          ☐ 10 000 to1 million hours
+
+1
+ Excluding audio that is part of video, as this should be reported under the “video” modality instead. Furthermore, the Commission
+understands the modality of ‘audio’ to include ‘speech’.
+
+                                                                     1
+                                 ☐ More than 1 million hours
+                                 ☐ Less than 10 000 hours                           N/A
+
+☐ Video                          ☐ 10 000 to1 million hours
+                                 ☐ More than 1 million hours
+                                 Specify the modality and for each one              N/A
+☐ Other                          indicate approximate size and unit of
+                                 measurement
+
+Latest date of data
+acquisition/collection for                       The training data were collected approximately no later than January
+model training:                                  2026.
+
+Description of the linguistic                    The training corpus is multilingual. Data collection was conducted
+characteristics of the overall                   without intentionally excluding any specific region.
+training data:
+Other relevant characteristics                   The corpus is designed for a text-output general-purpose model.
+of the overall training data:
+
+Additional comments
+(optional):                                      N/A
+
+2. List of data sources
+
+
+
+
+                                                        2. List of data sources
+              This Section requires information about specific sources of data used to train the general-purpose AI model.
+              In this section “dataset” should be understood as a single, pre-packaged collection of data. The filtering and
+              pre-processing of data collected from the same pre-packaged collection should not be considered a new
+              dataset to be disclosed separately in the sections below. If a particular dataset can be assigned to more than
+              one of the categories below, providers should select the most relevant category and only report the dataset in
+              that category, except in the case of synthetic data (see Section 2.5).
+
+
+2.1. Publicly available datasets
+This Section requires information about datasets that were used to train the model and which have been
+compiled by a third party, are made available publicly for free, and are readily downloadable as a whole or
+in predefined chunks, such as datasets and collections available on public repositories and online platforms,
+specialised websites, or snapshots of common crawl. The public availability of the datasets for free does not
+mean that the content at issue is necessarily free of rights since it may be subject to licensing arrangements or
+conditions of use (e.g., certain free and/or open licenses may determine the scope of the uses, including
+prohibiting uses relating to model training).
+
+A dataset is considered to be “large” if the total data size for any one of the modalities contained in the
+dataset exceeds 3% of the size of all publicly available datasets for that modality used for training. The size of
+the dataset should be based on its size after pre-processing (for example filtering), and without splitting the
+dataset to prevent reporting circumvention.
+
+Have you used publicly available datasets to train the model?
+                                                                                                  ☒ Yes       ☐ No
+If yes, specify the modality(ies) of
+the content covered by the                             ☒ Text ☐ Image ☐ Video ☐ Audio
+datasets concerned:
+                                                       ☐ Other If so, please specify…
+List of large publicly available                       Publicly available reference and multilingual text corpora, public
+datasets:                                              platform datasets and publicly accessible source code datasets.
+
+General description of other                           See the description of training data from Section 1.
+
+
+                                                                      2
+publicly available datasets not
+listed above:
+
+Additional comments (optional):         N/A
+
+
+2.2 Private non-publicly available datasets obtained from third parties
+This Section requires information about private non-publicly available datasets of third parties that are not
+publicly available and not disclosed under Section 2.1. These include:
+    1) datasets for which transactional commercial licensing agreements were concluded between the
+         provider and the rightsholders or their representatives, including by collective management
+         organisations and legitimate content aggregators who have the right to collectively license works on
+         behalf of rightsholders (Section 2.2.1);
+    2) other private datasets obtained through data intermediaries, non-publicly available databases and
+         datasets of third parties for which transactional commercial licenses have not been concluded with
+         rightsholders or their representatives (Section 2.2.2).
+
+2.2.1. Datasets commercially licensed by rightsholders or their representatives
+Have you concluded transactional commercial
+licensing agreement(s) with rightsholder(s) or with            ☒ Yes     ☐ No
+their representatives?
+
+If yes, specify the modality(ies) of the content covered       ☒ Text ☐ Image ☐ Video
+by the datasets concerned:
+                                                               ☐ Audio ☐ Other If so, please specify…
+2.2.2. Private datasets obtained from other third parties
+Have you obtained private datasets from
+third parties that are not licensed as
+described in Section 2.2.1, such as data          ☒ Yes     ☐ No
+obtained from providers of private
+databases, or data intermediaries?
+
+If yes, specify the modality(ies) of the
+content covered by the datasets concerned:        ☒ Text ☐ Image ☐ Video ☐ Audio ☐ Other If so,
+                                                  please specify…
+If publicly known, list private datasets
+obtained from other third parties:                N/A
+
+                                                   We have obtained comprehensive datasets from third
+General description of non-publicly known         parties pursuant to compliance commitments given by such
+private datasets obtained from third parties      third parties. Such datasets primarily comprise textual
+                                                  content.
+Additional comments (optional):                   N/A
+
+
+2.3 Data crawled and scraped from online sources
+This Section requires information about crawled, scraped data, or otherwise compiled from online sources
+directly by the provider of the model or on their behalf (i.e. excluding publicly available datasets already
+compiled by third parties and made available on platforms such as common crawl that are covered under
+Section 2.1).
+
+Were crawlers used by the provider or         ☒ Yes     ☐ No
+on behalf of?
+
+
+                                                        3
+If yes, specify crawler
+name(s)/identifier(s):                        GLMBot
+
+                                              The crawler collects publicly available online content, aiming
+Purposes of the crawler(s):                   to assemble a broad and diverse textual dataset that may be
+                                              used to support model training, testing and improvement of
+                                              processing capabilities.
+                                              The crawler is designed to respect robots.txt directives, to avoid
+General description of crawler                overloading websites, and to refrain from circumventing access-
+behaviour:                                    control measures such as paywalls, CAPTCHAs, or password
+                                              protection.
+Period of data collection:                    Up to approximately January 2026.
+Comprehensive description of the type         Predominantly multilingual text-based web content — reference
+of content and online sources crawled:        sites, technical documentation, code-related pages, and
+                                              mathematical/scientific resources.
+
+Type of modality covered:                     ☒ Text ☐ Image ☐ Video ☐ Audio
+                                              ☐ Other If so, please specify…
+Summary of the most relevant domain            .com, .org, .net and region-specific TLDs; code-hosting,
+names crawled:                                documentation, reference, and math/science sites.
+
+Additional comments (optional):               N/A
+
+2.4 User data
+This Section requires information about user data collected by all services and products of the provider,
+including through mail services, social media platforms, content platforms or interaction with the providers’
+AI models and/or systems. This does not cover data licensed by users based on commercial transactional
+agreements described in Section 2.2.1., or customer data to fine-tune models for specific purposes.
+
+Was data from user interactions with the AI model
+(e.g. user input and prompts) used to train the   ☐ Yes               ☒ No
+model?
+
+Was data collected from user interactions with the
+provider’s other services or products used to train         ☐ Yes     ☒ No
+the model?
+
+If yes, provide a general description of the
+provider’s services or products that were used to           N/A
+collect the user data:
+
+Type of modality covered:                                   ☐ Text ☐ Image ☐ Video ☐ Audio
+                                                            ☐ Other If so, please specify…
+                                                             User-interaction data is used for training only
+                                                            where users have chosen to opt in. In these cases,
+Additional comments (optional):                             we may, in accordance with our terms of service,
+                                                            privacy policy, and applicable law, use such
+                                                            content for training after applying appropriate
+                                                            privacy protection measures.
+
+2.5 Synthetic data
+This Section requires information about synthetic data created by or on behalf of the provider for training the
+model directly on the outputs of another AI model, in particular through model distillation or model
+alignment (e.g. AI feedback through reinforcement learning). This does not include the use of AI models to
+
+
+                                                        4
+clean or enrich data (e.g. AI-generated metadata to enrich or modify a dataset, such as creating depth maps
+or text descriptions of images). In case this concerns publicly available datasets as described in Section 2.1,
+these should be reported in that Section of the Template. In case this concerns synthetic datasets created by
+third parties on behalf of the provider, these should be reported in this Section of the Template instead of in
+Section 2.2.2.
+
+Was synthetic AI-generated data created by the
+provider or on their behalf to train the model?             ☒ Yes     ☐ No
+
+If yes, modality of the synthetic data:                     ☒ Text ☐ Image ☐ Video ☐ Audio               ☐
+                                                            Other If so, please specify…
+If yes, specify the general-purpose AI model(s)
+                                                            Synthetic data was generated predominantly using
+used to generate the synthetic data if available on         GLM's own models, supplemented by our earlier
+the market:                                                 open-source models.
+                                                             Internal fine-tuned GLM models were used to
+Information about other AI models, including                generate supplementary synthetic data to augment
+provider’s own AI model(s) not available on the             data coverage across diverse domains and tasks.
+market, used to generate synthetic data to train the
+model to which this Summary applies:
+
+Additional comments (optional):
+                                                            N/A
+
+
+2.6 Other sources of data
+This Section requires information about data that does not fall under any of the categories in the previous
+Sections, for example data collected from offline sources, self-digitised media (e.g., digitised analog text
+context, images), datasets labelled by humans commissioned by the provider, or human generated data
+through reinforcement learning.
+
+Have data sources other than those described in
+Sections 2.1 to 2.5 been used to train the model?           ☒ Yes     ☐ No
+
+
+If yes, provide a narrative description of these            A portion of the data is created, labelled, and
+data sources and the data:                                  audited by professional teams for certain domains
+                                                            (e.g., alignment, evaluation, and domain-specific
+                                                            reasoning).
+Additional comments (optional):                             N/A
+
+
+    1. Data processing aspects
+                                 3. Data processing aspects
+3.1. Respect of reservation of rights from text and data mining exception or
+limitation
+This Section concerns measures implemented by the provider to identify and comply with the reservation of
+rights from the text and data mining (TDM) exception or limitation expressed pursuant to Article 4(3) of
+Directive (EU) 2019/790, as outlined in the copyright policy put in place by the provider in accordance with
+Article 53(1)(c) AI Act.
+
+Are you a Signatory to the Code of Practice for general-
+purpose AI models that includes commitments to respect
+reservations of rights from the TDM exception or                    ☐ Yes    ☒ No
+limitation?
+
+                                                        5
+ Describe the measures implemented before model                    We implement measures before and during
+ training to respect reservations of rights from the TDM           data collection to respect applicable rights
+ exception or limitation before and during data collection,        and reservations and opt-out signals
+ including the opt-out protocols and solutions honoured            relevant to text and data mining. The
+                                                                   crawler is designed to respect robots.txt
+ by the provider or, as applicable, by third parties from          instructions and other standard web
+ which datasets have been obtained:                                protocols and is not designed to circumvent
+                                                                   CAPTCHAs, paywalls, or password-
+                                                                   protected content.
+ Additional comments (optional):                                   N/A
+
+
+
+ 3.2 Removal of illegal content
+ This Section concerns measures taken to avoid or remove illegal content under Union law from the training
+ data (such as blacklists, keywords, and model-based classifiers), without requiring disclosure of specific
+ details about the provider’s internal business practices or trade secrets. Such measures are advisable if the
+ training data is likely to include illegal or unlawful content under Union law, in particular child sexual abuse
+ material and terrorist content and the non-authorised use of material protected by intellectual property rights.
+ Such measures do not include data selection practices, for example to increase the capability of the model.
+ 7
+                                                 We apply multi-layer preprocessing and screening to detect and
+                                                 remove content that is illegal from the training data. These
+                                                 measures may combine automated detection techniques,
+General description of measures taken: (including keyword filtering, rules-based filtering, model-based
+                                                 classification, hash/blacklist matching) with deduplication and
+                                                 quality controls to support compliance and data integrity.
+
+
+ 3.3. Other information (optional)
+ Other relevant information about data         N/A
+ processing (optional):
+
+
+
+
+                                                         6
+

@@ -1,0 +1,2146 @@
+00001                                                            Program Synthesis with Large Language Models
+00002                                                                           Jacob Austin*                                    Augustus Odena*
+00003 
+00004                                              Maxwell Nye†          Maarten Bosma           Henryk Michalewski           David Dohan      Ellen Jiang   Carrie Cai
+00005 
+00006                                                                  Michael Terry                          Quoc Le                       Charles Sutton
+00007 
+00008 
+00009                                                                                           Google Research
+00010 arXiv:2108.07732v1 [cs.PL] 16 Aug 2021
+00011 
+00012 
+00013 
+00014 
+00015                                                                                      * denotes equal contribution
+00016                                                                         jaaustin@google.com, augustusodena@google.com
+00017 
+00018 
+00019 
+00020                                                                                                        Abstract
+00021 
+00022                                                    This paper explores the limits of the current generation of large language models for program synthesis in
+00023                                                    general purpose programming languages. We evaluate a collection of such models (with between 244M
+00024                                                    and 137B parameters) on two new benchmarks, MBPP and MathQA-Python, in both the few-shot and
+00025                                                    fine-tuning regimes. Our benchmarks are designed to measure the ability of these models to synthesize
+00026                                                    short Python programs from natural language descriptions. The Mostly Basic Programming Problems
+00027                                                    (MBPP) dataset contains 974 programming tasks, designed to be solvable by entry-level programmers.
+00028                                                    The MathQA-Python dataset, a Python version of the MathQA benchmark, contains 23914 problems that
+00029                                                    evaluate the ability of the models to synthesize code from more complex text. On both datasets, we find
+00030                                                    that synthesis performance scales log-linearly with model size. Our largest models, even without finetuning
+00031                                                    on a code dataset, can synthesize solutions to 59.6% of the problems from MBPP using few-shot learning
+00032                                                    with a well-designed prompt. Fine-tuning on a held-out portion of the dataset improves performance by
+00033                                                    about 10 percentage points across most model sizes. On the MathQA-Python dataset, the largest fine-tuned
+00034                                                    model achieves 83.8% accuracy. Going further, we study the model’s ability to engage in dialog about
+00035                                                    code, incorporating human feedback to improve its solutions. We find that natural language feedback from
+00036                                                    a human halves the error rate compared to the model’s initial prediction. Additionally, we conduct an error
+00037                                                    analysis to shed light on where these models fall short and what types of programs are most difficult to
+00038                                                    generate. Finally, we explore the semantic grounding of these models by fine-tuning them to predict the
+00039                                                    results of program execution. We find that even our best models are generally unable to predict the output
+00040                                                    of a program given a specific input.
+00041 
+00042 
+00043 
+00044                                          1        Introduction
+00045                                          Program synthesis is a longstanding goal of artificial intelligence research [Manna and Waldinger, 1971, Waldinger
+00046                                          et al., 1969, Summers, 1977, Shaw et al., 1975, Pnueli and Rosner, 1989, Manna and Waldinger, 1975], dating as far
+00047                                          back as the 1940s and 50s [Copeland, 2012, Backus et al., 1957]. There has been a recent resurgence of interest in
+00048                                          techniques (both symbolic and ‘neuro-symbolic’) for synthesizing programs [Balog et al., 2017, Devlin et al., 2017,
+00049                                          Ellis et al., 2018, 2020, Odena et al., 2020], but these techniques have largely been applied to restricted domain-specific
+00050                                          languages (DSLs) [Gulwani, 2011] or to languages that are more fully featured but that nevertheless are designed
+00051                                          specifically with synthesis in mind [Odena and Sutton, 2020]. Modern general-purpose languages like Python or
+00052                                          C++ have mostly been out-of-reach as targets. This is unfortunate, because it materially restricts the set of possible
+00053                                          downstream applications. Synthesis methods that target problems across domains in general purpose languages have
+00054                                          the potential to enable new tools that benefit the workflows of both novice and expert programmers.
+00055                                          Two emerging themes from the research literature point to a possible new approach for this problem (for a more detailed
+00056                                          review, see Section 8). First, large language models have shown impressive new abilities to generate natural language
+00057                                              †
+00058                                                  Max is affiliated with MIT, but did this work while interning at Google Research.
+00059 
+00060 
+00061                                                                                                             1
+00062 
+00063                 Write a python function to check if a given number is                     Write a Python function to sort the given array
+00064                 one less than twice its reverse. Your code should                         by using merge sort. Your code should satisfy
+00065        prompt   satisfy these tests:                                                      these tests:
+00066 
+00067 
+00068 
+00069 
+00070                                                                                  prompt
+00071                 assert check(70) == False                                                 assert merge_sort([3, 4, 2, 6, 5, 7, 1, 9]) == [1, 2,
+00072                 assert check(23) == False                                                 3, 4, 5, 6, 7, 9]
+00073                 assert check(73) == True                                                  assert merge_sort([7, 25, 45, 78, 11, 33, 19]) ==
+00074                                                                                           [7, 11, 19, 25, 33, 45, 78]
+00075                 def check(n) :                                                            assert merge_sort([3, 1, 4, 9, 8]) == [1, 3, 4, 8, 9]
+00076                   if n == 2*int(str(n)[::-1])-1 :
+00077       model
+00078 
+00079 
+00080 
+00081 
+00082                      return True                                                          def merge_sort(arr):
+00083                   else :                                                                    if len(arr) < 2:
+00084                      return False                                                              return arr;
+00085                                                                                             mid = len(arr) // 2;
+00086                                                                                             left = arr[:mid];
+00087                                                                                             right = arr[mid:];
+00088                 Write a function to find the smallest missing element in                    left = merge_sort(left);
+00089                 a sorted array. Your code should satisfy these tests:                       right = merge_sort(right);
+00090       prompt
+00091 
+00092 
+00093 
+00094 
+00095                                                                                             merged = [];
+00096 
+00097 
+00098 
+00099 
+00100                                                                                  model
+00101                 assert smallest_missing([0, 1, 2, 3, 4, 5, 6], 0, 6) == 7                   i = j = 0;
+00102                 assert smallest_missing([0, 1, 2, 6, 9, 11, 15], 0, 6) == 3                 while i < len(left) and j < len(right):
+00103                 assert smallest_missing([1, 2, 3, 4, 6, 9, 11, 15], 0, 7) == 0                 if left[i] < right[j]:
+00104                                                                                                   merged.append(left[i]);
+00105                                                                                                   i += 1;
+00106                 def smallest_missing(arr, n, m):                                               else:
+00107                     smallest = min(n, m)                                                          merged.append(right[j]);
+00108       model
+00109 
+00110 
+00111 
+00112 
+00113                     for i in range(n, m + 1):                                                     j += 1;
+00114                          if arr[i] <= smallest:                                             merged.extend(left[i:]);
+00115                               smallest += 1                                                 merged.extend(right[j:]);
+00116                     return smallest                                                         return merged;
+00117 
+00118 
+00119 Figure 1: Example programs synthesized (few-shot) by our largest model. The prompt is shown in purple, and the
+00120 model’s response in blue. The prompt also typically contains several few-shot examples in the same format, which are
+00121 not shown here.
+00122 
+00123 
+00124 text [Brown et al., 2020, Raffel et al., 2019] and to solve a rapidly expanding set of modeling and reasoning tasks
+00125 [Devlin et al., 2019, big-bench collaboration, 2021]. Second, over the past decade, machine learning approaches have
+00126 been applied to source code text to yield a variety of new tools to support software engineering [Allamanis et al., 2018a].
+00127 This work has included pre-trained deep models such as CuBERT [Kanade et al., 2020], CodeBERT [Feng et al., 2020],
+00128 PyMT5 [Clement et al., 2020], code2vec [Alon et al., 2019], and other T5 models trained on code [Mastropaolo et al.,
+00129 2021].
+00130 Combining these two themes raises the question of whether large language models for natural language can be brought
+00131 to bear to synthesize code in a general-purpose language. Such models emit code in ‘token-space’, and so it is not
+00132 necessary to explicitly encode the grammar of the underlying language—they learn it from data. Furthermore, these
+00133 models can be trained on large quantities of code, so they can learn about how various libraries interact with each
+00134 other and what idiomatic, human-readable code looks like. Finally, large language models allow us to consider a more
+00135 flexible type of program specification: in contrast to classical work on program synthesis that specifies the program
+00136 using logical constraints or input-output examples [Gulwani et al., 2017], a program can be specified by a short natural
+00137 language description, possibly combined with a few (e.g., 2 or 3) input-output examples.
+00138 In this paper, we study how a collection of large Transformer language models performs when applied to the synthesis
+00139 of short programs written in general purpose programming languages. Examples of problems and model output are
+00140 shown in Figure 1 and Figure 2.
+00141 In particular, this paper makes the following contributions:
+00142 
+00143    1. We introduce two datasets to test Python code synthesis. The first is a new dataset called Mostly Basic
+00144       Programming Problems (MBPP). It contains 974 short Python functions designed to be solved by entry-level
+00145       programmers, text descriptions of those programs, and test cases to check for functional correctness (Section 2.1).
+00146       This dataset consists of a large set of crowd-sourced questions and a smaller set of questions edited and hand-
+00147 
+00148 
+00149                                                                              2
+00150 
+00151       verified by the authors. The second is a Python synthesis dataset, containing 23914 problems, produced by
+00152       rewriting the solutions to a subset of the MathQA dataset [Amini et al., 2019] into Python (Section 2.2). We call
+00153       this dataset MathQA-Python. These two datasets exercise different points in the space of synthesis tasks: MBPP
+00154       contains more usage of imperative control flow such as loops and conditionals, while MathQA-Python contains
+00155       more complex natural language descriptions.
+00156    2. On both datasets, we show that a large language model performs surprisingly well at few-shot synthesis of Python
+00157       programs from a prompt (Sections 4 and 7). Fine-tuning further on each of the datasets yields a further increase
+00158       in synthesis performance. This is especially notable for MBPP because the fine-tuning set is extremely small
+00159       (374 synthesis problems). We evaluate the model performance at scales ranging from 244M to 137B parameters,
+00160       finding that performance continues to improve with increased model size. The largest models that we consider
+00161       can synthesize solutions to 59.6% of the problems from MBPP using few-shot learning. For most model sizes,
+00162       fine-tuning increases performance by about 10 percentage points. On the smaller, hand-verified MBPP dataset,
+00163       we observe that the synthesis task is indeed easier: For the 100 problems that occur in both the original and edited
+00164       datasets, few-shot model performance increases from 63% on the original dataset to 79% on the edited dataset.
+00165       On the MathQA-Python dataset, the largest model achieves few-shot accuracy of 33.4% while fine-tuning it leads
+00166       to a very high accuracy of 83.8%.
+00167    3. Going beyond single-step program synthesis, we study the model’s ability to engage in dialog about code and
+00168       improve its performance in response to natural-language feedback from humans (Section 5). We find that the
+00169       model is able to incorporate short natural language hints to repair its outputs and clarify under-specified prompts,
+00170       increasing few-shot performance from 30% without human feedback to 65% with four turns of dialog, yielding a
+00171       50% error reduction (Section 5.1).
+00172    4. We explore the semantic grounding of our models, investigating the extent to which these models can execute
+00173       code given specific inputs (Section 6). We find that even our largest models are generally unable to predict the
+00174       output of a program given a particular input, whether few-shot (Section 6.1) or with fine-tuning (Section 6.2).
+00175       This suggests a large gap between what these models are doing and what we would consider “understanding.”
+00176    5. We analyze sensitivity of performance to a variety of factors, including model size, number of examples in the
+00177       prompt, the identity of examples in prompt, sampling technique, etc. Furthermore, we investigate two potential
+00178       criticisms of synthesis from large language models: First, we find that solutions tend to generalize to held-out
+00179       test cases, rather than simply parroting the answers in the prompt (Section 4.4), although there are occasional
+00180       exceptions (Section 4.5). Second, we find that the overlap between the solutions in MBPP and the pre-training set
+00181       is small, reducing the chance that our synthesis results are due to memorization (Section 4.8).
+00182 
+00183 Our work is closely related to two recent efforts. The first is the APPS dataset [Hendrycks et al., 2021], which is a
+00184 dataset of 10,000 problems from coding competitions. Hendrycks et al. [2021] evaluate large language models on
+00185 this data, specifically finetuned GPT-2 [Radford et al., 2019] and GPT-Neo [Black et al., 2021], as well as few-shot
+00186 prediction with GPT-3 [Brown et al., 2020]. Additionally, several datasets have been proposed to train and evaluate
+00187 program synthesis methods based on data from programming competitions (Section 8.3). However, performance on
+00188 these benchmarks has generally been poor. We conjecture that this is because programming competition problems are
+00189 written in a style that obfuscates the underlying algorithms necessary to solve them. By contrast, our Mostly Basic
+00190 Programming Problems dataset is designed to contain a more basic, literal description of the problems. We believe this
+00191 shifts the focus more toward capabilities directly related to generating and understanding code.
+00192 Secondly, and independently, Chen et al. [2021] have presented Codex, a Transformer LM on code following the GPT-3
+00193 architecture, evaluating its synthesis performance on a new benchmark of simple programming problems. The main
+00194 differences are in the specifics of the pre-training data, and in the way that we investigate the model’s performance. First,
+00195 the training set for our models somewhat oversampled web pages that contain code, such as programming question
+00196 and answer sites (see Section 3), but unlike Chen et al. [2021], the results reported in this paper do not include a
+00197 further fine-tuning step on a large corpus of open-source code. Second, while the HumanEval benchmark introduced
+00198 by Chen et al. [2021] is nominally similar to our MBPP, there are some differences: A small difference is in the type
+00199 of prompts; while the HumanEval dataset generally contains I/O examples of the desired functions, their number
+00200 and formatting is not consistent, in a way that mimics docstrings of professional software. In contrast, our dataset
+00201 consistently contains three I/O examples, written as assert statements. We also evaluate our models on the MathQA
+00202 dataset, which is completely different in character. Third, we report synthesis results for models of size up to 137B. We
+00203 find that even our general LM, without code fine-tuning, has non-negligible performance on few shot synthesis, and we
+00204 find that fine-tuning that model on a very small (374 items) set of examples is already enough to dramatically improve
+00205 performance on synthesis tasks. Fourth, and perhaps most interestingly, we analyze the extent to which our LMs can be
+00206 used as interactive tools, and present results showing that humans can interact with these models to significantly improve
+00207 
+00208 
+00209                                                              3
+00210 
+00211 their success rate. Finally, in keeping with our goal to explore and understand the performance of general-purpose
+00212 language models on this task, we also explore whether these models can evaluate the code that they generate, and
+00213 whether they are equally effective at generating code that solves traditional mathematical word problems.
+00214 
+00215 
+00216 2       Datasets
+00217 We construct two new datasets: one entirely new and the other modified from an existing benchmark. The first, Mostly
+00218 Basic Programming Problems (MBPP), is an entirely new crowd-sourced programming dataset. The second is derived
+00219 from the MathQA dataset [Amini et al., 2019] but casts the problem solutions as short Python programs.
+00220 
+00221 
+00222 2.1      Mostly Basic Programming Problems
+00223 The Mostly Basic Programming Problems dataset contains 974 short Python programs constructed by crowd-sourcing
+00224 to an internal pool of crowdworkers who have basic knowledge of Python. We asked crowd-sourcing participants to
+00225 write a short problem statement, a single self-contained Python function solving the problem specified, and three test
+00226 cases that check for semantic correctness of the function. Participants also provided a ground-truth solution that passes
+00227 all three test cases. Participants were instructed to write descriptions concrete enough that a human would be able to
+00228 translate them into code without clarifications. They were also instructed to write code that is self-contained (that is, it
+00229 runs by itself) and that does not print any results to the console. Use of internet references was allowed.
+00230 The problems range from simple numeric manipulations or tasks that require basic usage of standard library functions to
+00231 tasks that require nontrivial external knowledge, such as the definition of particular notable integer sequences. Figure 1
+00232 shows an example problem statement with the associated test cases and a sample from our largest model prompted with
+00233 that problem statement. To further characterize the contents of the dataset, we randomly sampled 100 of the questions
+00234 and assigned one or more descriptive tags to each question. Of these questions, 58% were mathematical in nature (e.g.,
+00235 calculating the volume of a sphere), 43% involve list processing, 19% require string processing, 9% involve integer
+00236 sequences, and 2% center around the use of other data structures. We did not impose any restrictions on the number of
+00237 lines of code in the reference solution. The average, median, and maximum number of lines of code are 6.8, 5, and 50
+00238 respectively. The natural language descriptions are typically short, usually one sentence each.
+00239 While inspecting the dataset, we observed that some questions used uncommon function signatures (such as passing in
+00240 a list and its length as two separate arguments to a function), lacked detail, were somewhat ambiguous (e.g., “Write a
+00241 python function to count the number of squares in a rectangle.”), or performed unexpected operations in a function
+00242 that were paired with the provided tests (e.g., casting a float to an int before returning it, with the test performing
+00243 integer comparisons). Given this, we manually inspected, edited, and pruned a subset of the questions, yielding 426
+00244 hand-verified questions, which we refer to as the edited dataset. For each question in the edited dataset, we ensured
+00245 it had a standard Python function signature, that it was unambiguous to a human, and that its test cases accurately
+00246 reflected the text description. We conduct most experiments on the full dataset, but analyze the effect of the curation of
+00247 the edited dataset in Section 4.9.
+00248 In the experiments described later in the paper, we hold out 10 problems for few-shot prompting, another 500 as our
+00249 test dataset (which is used to evaluate both few-shot inference and fine-tuned models), 374 problems for fine-tuning,
+00250 and the rest for validation. For evaluations involving the edited dataset, we perform comparisons with 100 problems
+00251 that appear in both the original and edited dataset, using the same held out 10 problems for few-shot prompting and 374
+00252 problems for fine-tuning. We have programmatically checked that all reference code passes all tests under Python 3.6,
+00253 and we have open-sourced all of the problems.1
+00254 
+00255 
+00256 2.2      MathQA-Python
+00257 Compared to the short natural language descriptions in MBPP, our second dataset is representative of a different kind
+00258 of program synthesis task. The MathQA dataset [Amini et al., 2019] is a dataset where each data point consists of a
+00259 mathematical word problem, multiple-choice answers for that problem, and a program in a domain-specific language
+00260 that produces the correct answer. To evaluate whether pre-training on source code is useful for this task, we translate
+00261 this dataset into a Python program synthesis dataset by translating the ground-truth programs from the domain-specific
+00262 language given in the paper to Python code. We refer to the converted dataset as MathQA-Python. Compared to MBPP
+00263     1
+00264         https://github.com/google-research/google-research/tree/master/mbpp
+00265 
+00266 
+00267                                                              4
+00268 
+00269                                  Please, solve the mathematical problem: a and b start
+00270 
+00271 
+00272 
+00273 
+00274                         prompt
+00275                                  walking towards each other at 4pm at a speed of 2 kmph
+00276                                  and 3 kmph. They were initially 15 km apart. At what time
+00277                                  do they meet? n0 = 4.0, n1 = 2.0, n3 = 15.0.
+00278 
+00279                                  n0 = 4.0
+00280                                  n1 = 2.0
+00281                                  n2 = 3.0
+00282                         model
+00283                                  n3 = 15.0
+00284                                  t0 = n1 + n2
+00285                                  t1 = n3 / t0
+00286                                  answer = n0 + t1
+00287 
+00288 Figure 2: An example MathQA prompt along with a Python solution emitted by our largest model. Everything
+00289 in purple is given as a prompt (along with some few-shot examples not shown). The equivalent DSL code is:
+00290 add(n1,n2)|divide(n3,#0)|add(n0,#1)
+00291 
+00292 
+00293 which contains more usage of imperative control flow such as loops and conditionals, MathQA-Python contains mostly
+00294 straight-line code, but more complex natural language descriptions. An example from this dataset is shown in Figure 2.
+00295 Both the Python code and DSL code are used for fine-tuning and few-shot experiments. For the few-shot experiments,
+00296 in the prompt we provide four examples of MathQA problems with their Python (or DSL) solutions. The model is
+00297 tasked with returning Python or DSL code that computes the ground truth answer. We execute the sampled code to
+00298 check for semantic correctness. This method of checking correctness forced us to filter the MathQA dataset to keep
+00299 only those problems for which the code evaluates to the declared numerical answer, resulting in us removing 45% of
+00300 problems. After this filtration we are left with 23914 problems, of which we use 19209 for training, 2822 for validation
+00301 and 1883 for testing. The translation between DSL and Python is straightforward and we supply code that can be used
+00302 to perform it.2
+00303 
+00304 
+00305 3       Model and Methods
+00306 The models we use in this paper are dense left-to-right decoder-only Transformer language models [Vaswani et al.,
+00307 2017] trained on a combination of web documents, dialog data, and Wikipedia. Our experiments were conducted using
+00308 models with non-embedding-parameter-counts ranging from 244 million to 137 billion. The pre-training dataset for the
+00309 model contains 2.97B documents, which were tokenized into 2.81T BPE tokens with a vocabulary of 32K tokens using
+00310 the SentencePiece library [Kudo and Richardson, 2018]. This data included web sites with both computer code and
+00311 text, such as question and answer sites and tutorials, but source code files themselves were not specifically included,
+00312 except where code appeared in other web sites. These web sites with code and text comprised about 13.8M documents
+00313 containing 18.7B BPE tokens out of the pre-training data.
+00314 We test synthesis capabilities for both MBPP and MathQA-Python under two regimes: First, we use few-shot prompting
+00315 as in Brown et al. [2020]. We hold out several example problems for the prompt and concatenate them, resulting in a
+00316 longer version of the prompt seen in Figure 1 (or Figure 2 in the case of MathQA-Python). We then feed this prompt to
+00317 the pre-trained model for completion. Second, we fine-tune the model on a training set. For MBPP, the training set is
+00318 quite small (374 examples), so we fine-tune with a small learning rate (3e-5 for the largest model) for only 100 steps.
+00319 For MathQA-Python, we fine-tune for longer. We generated the execution results using roughly analogous methods; see
+00320 Section 6 for more details.
+00321 For all synthesis experiments, we measure functional correctness of the sampled code rather than some proxy for code
+00322 quality like token accuracy or BLEU (see Section 4.7 for more about this). For the MBPP synthesis experiments,
+00323 we check whether the code passes a set of test cases when executed (see Figure 1 for example test cases). For each
+00324 problem in the test dataset, we use temperature sampling (with temperature 0.5) to generate 80 samples of code and then
+00325 execute the code contained in the samples against tests for semantic correctness. The MathQA synthesis experiments
+00326 are analogous.
+00327     2
+00328    https://github.com/google/trax/blob/master/trax/examples/MathQA_Python_generation_
+00329 notebook.ipynb
+00330 
+00331 
+00332                                                             5
+00333 
+00334 For the MBPP execution experiments, we check whether the model produces exactly the same results as executing the
+00335 code. We use greedy decoding (temperature set to 0.0) to generate a single approximate most likely generation, and
+00336 compare this to the string generated by executing the code.
+00337 
+00338 
+00339 
+00340 4                                MBPP Synthesis Results
+00341 Our primary results on MBPP are shown in Figure 3 and Figure 4. We show absolute performance and scaling behavior
+00342 with model size for both few-shot (in the sense of Brown et al. [2020]) and fine-tuning across nearly three orders of
+00343 magnitude. We find that samples from our models are able to solve a large fraction of the problems in the dataset, in
+00344 the sense that the sampled code passes the three given test cases, and that synthesis performance scales approximately
+00345 log-linearly with model size.
+00346 
+00347 
+00348 
+00349                                  100       % of Tasks Solved by *any* Sample                                                 20 % of Samples Solving their Respective Task
+00350 
+00351 
+00352 
+00353                                                                                            % of Samples Solving their Task
+00354                                                                            few-shot                                                                             few-shot
+00355 % of Tasks Solved at this Size
+00356 
+00357 
+00358 
+00359 
+00360                                   80                                       fine-tune                                                                            fine-tune
+00361                                                                                                                              15
+00362                                   60
+00363                                                                                                                              10
+00364                                   40
+00365                                                                                                                               5
+00366                                   20
+00367                                    0                                                                                          0
+00368                                                 103              104             105                                                      103              104             105
+00369                                              Model Size (millions of parameters)                                                       Model Size (millions of parameters)
+00370 Figure 3: Performance vs model size, measured in two ways. (Left) Fraction of programs solved by any sample as
+00371 model size is increased. This metric improves predictably as model size is increased, and fine-tuning gives a roughly
+00372 constant improvement over few-shot prompting. The slope of the line shows no signs of decreasing for our largest
+00373 models, which suggests that further performance gains can be had by making the model larger. (Right) Total fraction of
+00374 sampled programs that solve a task, as model size is increased.
+00375 
+00376 
+00377                                  100 % of Samples Solving Each Task (Few-Shot)                                               100% of Samples Solving Each Task (Fine-Tuned)
+00378                                             137b                                                                                       137b
+00379 % of Samples Solving Task
+00380 
+00381 
+00382 
+00383 
+00384                                                                                            % of Samples Solving Task
+00385 
+00386 
+00387 
+00388 
+00389                                   80        68b                                                                               80       68b
+00390                                             8b                                                                                         8b
+00391                                   60        4b                                                                                60       4b
+00392                                             1b                                                                                         1b
+00393                                   40        422m                                                                                       422m
+00394                                             244m                                                                              40       244m
+00395                                   20                                                                                          20
+00396                                    0                                                                                           0
+00397                                        0       100      200     300      400     500                                               0      100     200     300      400      500
+00398                                                          Task Index                                                                                Task Index
+00399 Figure 4: Fraction of samples solving each task. The x-axis represents the index of a particular task, sorted by the
+00400 model performance. The y-axis represents the fraction of samples from the model that solved the task. In both cases,
+00401 the curve is pushed “up and to the left” and the area under the curve increases as parameters are added to the model.
+00402 This means that more tasks were solved by any sample, but also that bigger models can more reliably solve the “easier”
+00403 problems. (Left) Results for few-shot prompting. (Right) Results for fine-tuned models. The gaps between models are
+00404 more uniform for the fine-tuned results than for the few-shot results (which are noisy).
+00405 
+00406 
+00407                                                                                        6
+00408 
+00409 We measure performance as a function of parameter count in two different ways: the fraction of problems that are solved
+00410 by any sample from the model and the fraction of samples that solve their respective problem. The fraction-of-problems
+00411 metric is a natural notion of correctness, because if this model were to be used in practice, we could automatically
+00412 filter out model samples that do not pass the test cases. The fraction-of-samples metric, by contrast, gives a sense of
+00413 the overall reliability of the model. We find that performance according to the fraction-of-problems metric is quite
+00414 predictable while performance according to the fraction-of-samples metric is less so.
+00415 We observe limitations on the types of problems these models can solve (some are simply unsolvable) and many solved
+00416 problems tend to have only 1 or 2 (out of 80) samples which solve the task. We examine this and other limitations in
+00417 later sections. We also find that our results are not strongly sensitive to the number of examples (asserts) shown to the
+00418 model, but do depend strongly on the specific examples provided as prompts.
+00419 
+00420 
+00421 
+00422 4.1    Synthesis Performance Improves as Model Size Increases
+00423 
+00424 We measure synthesis performance at various model sizes, from 244 million parameters up to 137 billion. As explained
+00425 above, performance is measured in two different ways: First we measure—for each problem independently—whether
+00426 that problem was solved by any of the samples drawn from the model for that problem. Performance on this metric
+00427 scales predictably with model size: the fraction of tasks solved is linear in the logarithm of the model size. The largest
+00428 model can solve roughly 60 percent of the problems it sees given 80 samples. For this metric, fine-tuning seems to give
+00429 a roughly constant boost in performance across model sizes. See Figure 3 (left) for more details. Second, we measure –
+00430 across all samples generated for all problems – the fraction of samples solving their respective task. This corresponds to
+00431 the area under the curve in Figure 4 and is depicted in Figure 3 (right). Performance on this metric improves as model
+00432 size increases, but it scales up less predictably than does performance on the first metric. For this metric, fine-tuning
+00433 tends to improve performance, but the relationship between fine-tuned performance and few-shot performance is much
+00434 more variable as a function of model size than for the other metric.
+00435 Additionally, we analyze the types of errors made by the models: Figure 5 shows the breakdown of error types as a
+00436 function of model size for the few-shot experiments. We define runtime errors as any errors (other than syntax or type
+00437 errors) that cause the program not to produce a result. For most model sizes, runtime errors are more common than
+00438 syntax errors; even the smallest models can write syntactically correct Python code around 80% of the time. However,
+00439 type errors and other syntax errors do represent the majority of samples drawn from the smallest model. As model size
+00440 increases, the frequencies of both run-time and syntactic errors decrease dramatically. For the largest (137B) model,
+00441 over 63% of all failures are due to failing the test assertions, as opposed to run-time or syntactic errors.
+00442 
+00443 
+00444 
+00445 4.2    Synthesis Performance is Insensitive to Number of Test Cases in Prompt
+00446 
+00447 The example prompt in Figure 1 shows all three of the test assertions that the model output will be checked against. We
+00448 measured whether including less than 3 of the assertions in the prompt would result in a serious drop in performance.
+00449 Interestingly, it did not: the model with 3 asserts in the prompt solved only 3 extra problems compared to the model
+00450 with 1 assert only. This suggests that the model is mostly not using those test cases to reason about semantics. More
+00451 specifically, it also suggests that, even though we prompt the model with all three test asserts, the model is in general
+00452 not “overfitting” to test-cases (though we explore exceptions in Section 4.5).
+00453 
+00454 
+00455 
+00456                     # of Prompt Examples      % of Problems Solved      % of Samples Solving Task
+00457                                0                      43.2%                        10.23%
+00458                                1                      55.2%                        15.30%
+00459                                2                      59.0%                        15.14%
+00460                                3                      58.4%                        16.77%
+00461 Table 1: Few-shot performance of the 137B parameter model as a function of number of prompting examples. The
+00462 prompts for row zero only provide the function name. The bold text in the left column shows 59.0 instead of 59.6
+00463 because there is a small amount of run-to-run variance in the number of problems solved.
+00464 
+00465 
+00466 
+00467                                                             7
+00468 
+00469                           Error Breakdown vs Model Size (Few-Shot)                                          % of Valid Samples Per Prompt (Few-Shot)
+00470                                                                                                           100
+00471                          100                                                                                  100 % of Tasks Solved Per Prompt (Few-Shot)
+00472 % of Generated Samples
+00473                                                                                                            80 80
+00474 
+00475 
+00476 
+00477 
+00478                                                                                       % of Tasks Solved
+00479                           80
+00480 
+00481 
+00482 
+00483 
+00484                                                                                                            % of Tasks Solved
+00485                                                                      Syntax Errors
+00486                           60                                         Type Errors                           60 60
+00487                                                                      Runtime Errors
+00488                           40                                         Tests Failed                          40 40
+00489                                                                      Tests Passed
+00490                           20                                                                               20 20
+00491                                                                                                                                0
+00492                            0        103         104       105
+00493                                                                                                                0 0 10 21 3 2 4 3 5 4 6 5 7 6 seed
+00494                                                                                                                                                7 8 9 10 11 12 13 14
+00495                                                                                                                                              8 9 10 11 12 13 14
+00496                                           Model size                                                                                  seed
+00497                                                                                                              Figure 6: Performance as a function of which
+00498                                                                                                              prompt examples are chosen, as measured by
+00499 Figure 5: Breakdown of error type as a function of model size. The                                           fraction of tasks solved by at least one sample.
+00500 figure shows the breakdown of error type across all samples across all                                       The seed label corresponds to the random seed
+00501 test tasks. ‘Runtime errors’ are defined as any errors (other than syntax                                    used to choose which held-out examples are
+00502 or type errors) that cause the program not to produce a result. All error                                    shown as prompts. Seeds are ordered by the
+00503 types decrease in frequency as model size increases.                                                         fraction of tasks solved by that seed.
+00504 
+00505 
+00506 
+00507 4.3                        Performance is Sensitive to Prompt Examples
+00508 
+00509 While model performance is not strongly sensitive to the number of test cases included in the prompt, few-shot
+00510 performance is quite sensitive to the particular examples given in the prompt. We measure this sensitivity in Figure
+00511 6, where each seed corresponds to a particular, distinct choice of prompting examples. We find that while one set of
+00512 examples (seed 14) is able to solve 60% of tasks, many other examples solve far fewer.
+00513 The large influence of these prompt examples is also noticeable qualitatively: failed synthesis attempts often include
+00514 references to e.g. a data structure that was instantiated in one of those examples in the prompt. These results suggest
+00515 that methods such as prompt-tuning [Li and Liang, 2021, Lester et al., 2021] could yield substantial performance
+00516 improvements in this domain.
+00517 One failure mode for the poorly performing prompts is that they lead to long, repetitive samples. Often, very long
+00518 prompts produce many samples that do not fit with the 512 token context window (even with a context window of 1024
+00519 tokens, this failure mode is still pronounced). Qualitatively, we notice that short prompts with compact examples that
+00520 make use of external libraries lead to the best synthesis performance.
+00521 We also find that the set of problems solved with one prompt seed is not always a strict subset or superset of another:
+00522 for example, seed 13 solves 19 problems (39, 62, 100, 168, 188, 206, 209, 233, 254, 315, 340, 365, 368, 382, 400, 434,
+00523 471, 474, 497) which are not solved by seed 14. Ensembling these prompts by counting a problem as solved if it is
+00524 solved by any of the seeds boosts the percentage of problems solved from 59.6% to 66.4%.
+00525 
+00526 
+00527 
+00528 
+00529 4.4                        Solutions Typically Generalize to Held-Out Test Cases
+00530 
+00531 Consider task 11 from MBPP, which asks the model to "Write a python function to remove first and last occurrence of a
+00532 given character from the string.". All of the solutions emitted by our best model pass all three test cases, but the test
+00533 cases do not fully test the function’s semantics (as shown in Figure 7).
+00534 None of the test cases use strings which contain more than than two of the specified character. Upon inspection, we
+00535 realized that all of the sampled solutions would simply delete all occurrences of the specified character. To estimate
+00536 how widespread this phenomenon was, we sampled 50 of the 500 test programs and wrote ‘adversarial’ tests cases for
+00537 them. On those 50 problems, 33 had solutions solving all of the normal test cases, and 29 had solutions solving all of
+00538 the normal test cases and all of the ‘challenge test cases’, for solution rates of 66% and 58% respectively. Thus, we can
+00539 roughly estimate that something like 12% ((66 − 58)/66) of what we are counting as solutions (e.g. in Section 4.1)
+00540 would fail to satisfy adversarially generated test cases. This is a nontrivial fraction, but it also means that almost 90% of
+00541 solutions will generalize in the sense measured here.
+00542 
+00543 
+00544                                                                           8
+00545 
+00546                                             # Normal test cases
+00547                                             assert remove_Occ("hello","l") == "heo"
+00548                                             assert remove_Occ("abcda","a") == "bcd"
+00549 
+00550 
+00551 
+00552 
+00553                                   asserts
+00554                                             assert remove_Occ("PHP","P") == "H"
+00555 
+00556                                             # Challenge test cases
+00557                                             assert remove_Occ("hellolloll", "l") == "helollol"
+00558                                             assert remove_Occ("", "l") == ""
+00559 
+00560 
+00561 Figure 7: Test cases for Task 11. The normal test cases incorrectly allow a program that deletes all occurrences of the
+00562 given character, rather than only the first and last. The challenge test cases exercise this corner case.
+00563 
+00564 
+00565 4.5    Programs Sometimes Overfit to Assert Statements
+00566 Very occasionally, the model will produce a solution that passes the test cases trivially by reading the assert statements
+00567 and trying to hard-code an if-expression that passes them. For example, one of the problems asks for a function that
+00568 checks if a given integer is a Woodall number (that is, a number belonging to the sequence 1, 7, 23, 63, 159, 383, 895, ...).
+00569 This problem includes three asserts (see Figure 8), only one of which specifies a number that is actually a Woodall
+00570 number: 383. The model simply emits a program that returns True if the input is 383 and False otherwise, which is not
+00571 correct.
+00572 
+00573                                 You are an expert Python programmer, and here is your
+00574                                 task: Write a function to check if the given number is
+00575                                 woodall or not. Your code should pass these tests:
+00576                        prompt
+00577 
+00578 
+00579 
+00580 
+00581                                 assert is_woodall(383) == True
+00582                                 assert is_woodall(254) == False
+00583                                 assert is_woodall(200) == False
+00584 
+00585                                 def is_woodall(n):
+00586                                   result = False
+00587                        model
+00588 
+00589 
+00590 
+00591 
+00592                                   if n == 383:
+00593                                      return = True
+00594                                   return result
+00595 
+00596 
+00597 Figure 8: In rare cases, the model generates a program which trivially passes the test asserts but does not solve the
+00598 problem. This program does not correctly check if the given input is a Woodall number, it simply returns true if the
+00599 input is 383.
+00600 
+00601 This is interesting and perhaps somewhat alarming, though it also highlights that the model does have some abstract
+00602 notion of the relationship between the test cases and the generated program. We can infer from the results in Section 4.2
+00603 and 4.4 that this “overfitting” to the test cases is not a widespread problem.
+00604 
+00605 
+00606 4.6    Sampling Strategy is Critical for Good Performance
+00607 Since tests or input-output examples can be machine checked, it is standard [Devlin et al., 2017] for synthesis algorithms
+00608 to generate and evaluate many samples (often even enumerating and checking all possible programs). We investigate
+00609 the scaling performance of our largest model with the number of samples evaluated across different sampling strategies:
+00610 temperature sampling with varying temperatures and beam search. Figure 9 shows the number of tasks solved by the
+00611 137B model as the number of samples increases. We find that lower temperatures (more greedy decoding) perform better
+00612 with only a single evaluation allowed, but higher temperature, less greedy strategies begin to solve more tasks within a
+00613 budget of 10 samples. We also find that beam search performs extremely poorly, worse than any of the temperature
+00614 
+00615 
+00616                                                                         9
+00617 
+00618                               settings considered – empirically we found this was due to beam search often producing results that looped or repeated
+00619                               lines of code endlessly.
+00620 
+00621 
+00622                               4.7                        Synthesis Performance Correlates Poorly with BLEU Score
+00623                               As noted by Hendrycks et al. [2021] and Chen et al. [2021], we find that BLEU score between generated samples and
+00624                               reference programs does not correlate well with synthesis performance. Figure 10 shows two curves: the fraction of
+00625                               samples which solve a given task and the average BLEU score of samples compared to the reference program. We find
+00626                               little correlation between the two. This can be explained by the fact that semantically identical programs can potentially
+00627                               have very low n-gram overlap; for example, because of identifier renaming.
+00628 
+00629 mance                                                     Effect of Sampling Algorithm on Synthesis Performance                                                   BLEU Score vs. Synthesis Performance                                                    Effect of S
+00630               100                                                                                                                                                                                              100
+00631                                                     60                                                                                                                                                                                               60
+00632 
+00633 
+00634 
+00635 
+00636                                                                                                                    BLEU Score (average across samples)
+00637                    % of Samples Solving Each Task
+00638 
+00639 
+00640 
+00641 
+00642                                                                                                                                                                                                                     % of Samples Solving Each Task
+00643                                                                                                                                                          80
+00644               80                                    50                                                                                                                                                         80                                    50
+00645                           % of Tasks Solved
+00646 
+00647 
+00648 
+00649 
+00650                                                                                                                                                                                                                            % of Tasks Solved
+00651                                                                                                                                                          60
+00652               60                                    40                                                                                                                                                         60                                    40
+00653 
+00654               40                                    30                                                                                                   40                                                    40                                    30
+00655                                                                                   Temperature sampling (0.1)
+00656                                                     20                            Temperature sampling (0.5)                                                                                                                                         20
+00657               20                                                                  Temperature sampling (0.8)                                             20                                                    20
+00658                                                     10                            Temperature sampling (1.0)                                                                                                                                         10
+00659               0                                                                   Beam search                                                             0                                                    0
+00660  400    500                                               0     10    20     30    40     50    60    70     80                                               0    100       200       300       400     500                                              0      10
+00661                                                                       Number of Samples Drawn                                                                                 Task Index
+00662                               Figure 9: Higher temperatures achieve better scaling with Figure 10: Comparison of BLEU score and synthesis per-
+00663                               more samples, but perform worse with a smaller budget. formance for the 137B parameter model. No strong corre-
+00664                                                                                         lation is observed.
+00665 
+00666 
+00667                               4.8                        Pre-train / Test Overlap Seems to be Minimal
+00668                               A common concern about results on large language models is that the models are likely to have seen something
+00669                               substantially similar to the test data in their very large training set, causing the test accuracy to overstate performance in
+00670                               practice [Brown et al., 2020]. Even though we created this dataset from scratch, it is still possible that this is an issue for
+00671                               some tasks for two reasons. First, some tasks are very simple (e.g. ‘reverse a string’) and so surely will be represented
+00672                               in the training data in some way. Second, crowd-sourcing participants may have made use of reference materials from
+00673                               the internet that could also have appeared in the pre-training dataset for our models.
+00674                               To quantify this concern we investigated how many lines of code appear in both the training data for our models and the
+00675                               ground-truth programs for the Mostly Basic Programming Problems. We examined each document in the pre-training
+00676                               data (excluding non-English documents and conversational data) and counted the number of lines that overlap with the
+00677                               ground-truth program for each problem. We then found the document with the most matching lines and the number of
+00678                               matching lines in MBPP. We stripped whitespace at the beginning and end of the line. We excluded lines from this
+00679                               analysis which appear more than twice anywhere in MBPP, as these are likely to be common Python keywords such as
+00680                               return or continue.
+00681                               Figure 11 contains a visualization of the results. Broadly speaking, there was not much overlap. Only 32 of 974
+00682                               problems (3.3%) had more than half of their lines matched somewhere in the pre-training data and 91.5% had only one
+00683                               or two lines of code that overlapped with the training set.
+00684 
+00685 
+00686                               4.9                        Comparing Performance Between the Original and Edited Questions
+00687                               As described in Section 2.1, we created a subset of the larger MBPP dataset consisting of questions that were manually
+00688                               inspected and edited for consistency. We then ran experiments on 100 questions that appear in both the original dataset
+00689 
+00690 
+00691                                                                                                                   10
+00692 
+00693                              Duplicate Lines Histogram (Absolute)                               Duplicate Lines Histogram (Relative)
+00694                        500
+00695                                                                                         500
+00696                        400
+00697                                                                                         400
+00698      Number of Tasks
+00699 
+00700 
+00701 
+00702 
+00703                                                                       Number of Tasks
+00704                        300
+00705                                                                                         300
+00706                        200                                                              200
+00707                        100                                                              100
+00708                          0                                                                0
+00709                              0       5         10          15                                 0.0    0.2      0.4      0.6      0.8   1.0
+00710                                    Number of Duplicated Lines                                         Fraction of Lines Duplicated
+00711 Figure 11: Number of lines of code that appear in both the pre-training data and in the python programming dataset.
+00712 The left chart shows the absolute number of lines and the right chart shows the relative number of lines, as a percentage
+00713 of the lines in the ground-truth program.
+00714 
+00715 
+00716                                  Model Size   Edited?    % of Problems Solved                   % of Samples Solving Task
+00717                                     8B                          35%                                       4.46%
+00718                                     8B           X              45%                                       7.36%
+00719                                     68B                         48%                                       8.02%
+00720                                     68B          X              61%                                      12.95%
+00721                                    137B                         63%                                      20.78%
+00722                                    137B          X              79%                                      31.85%
+00723                        Table 2: Performance comparison between original and manually edited dataset on 100 problems.
+00724 
+00725 
+00726 
+00727 and this edited dataset. In this set of 100 questions, 56% of the questions’ text was edited, 30% of the test cases were
+00728 edited, and 71% included edits to either the questions or test cases. Using this dataset, we ran experiments using
+00729 few-shot prompting for models with 8B, 68B, and 137B parameters.
+00730 Table 2 summarizes model performance on the original and edited dataset. As can be seen, model performance increases
+00731 when using the edited dataset for each experiment. Table 3 shows that 16-19% of the problems can be solved using one
+00732 dataset, but not the other, across model sizes. Within this same subset of problems, for 81-100% of the problems, the
+00733 model is able to produce a correct solution using the edited version of the question, rather than with the original version
+00734 (across model sizes tested). However, within this subset of questions, 12-31% had no differences in either the question
+00735 text or test cases for the three model sizes, indicating general variability in model performance.
+00736 We manually examined each of the 38 problems for which model responses (on the sanitized and unsanitized data)
+00737 were not both right or both wrong. In these 38 problems, 15 included edits to the problem text, but not the test cases, 7
+00738 problems included edits to the test cases but not the problem text, 7 included edits to both the problem text and test
+00739 cases, and 9 problems had no edits to either the problem text or test cases.
+00740 For the 15 problems whose problem text was edited, but had no changes to the test cases, 11/15 included more detail in
+00741 the problem text (e.g., specifying that a list should be flattened and summed, where the “flatten” detail was previously
+00742 omitted). 4/15 of the edits included details related to the function’s signature (e.g., specifying that a list of lists should
+00743 be returned), 2/15 removed requirements (such as the requirement to use a regex in the solution code), and 2/15 rewrote
+00744 the problem text. For the seven problems with edits to both the problem text and test cases, 5/7 included more details
+00745 and 2/7 added details related to the function’s signature.
+00746 For the 7 problems with differences in the test cases, but no differences in the problem text, 3/7 edited test cases
+00747 modified the problem’s function signature (e.g., changing it to return a list rather than a string representation of a list),
+00748 2/7 problems attempted to perform comparisons between floating point numbers directly (rather than testing whether
+00749 the numbers were approximately equal), one set of test cases tested floating point equality for a function that returned
+00750 integers, and one problem added an additional test case. For the seven questions with edits to both the problem text and
+00751 test cases, 3/7 changed the function signature of the test, 2/7 created a more robust test (comparing sets rather than lists,
+00752 
+00753 
+00754                                                                     11
+00755 
+00756                                                           Of problems solved in exactly one dataset:
+00757 
+00758                                 Problems solved in                                  Solved with no edits
+00759                   Model size    exactly one dataset     Solved in edited dataset    to text or test cases
+00760                        8B               16%                       81%                       31%
+00761                       68B               19%                       84%                       16%
+00762                      137B               16%                      100%                       12%
+00763 Table 3: Statistics of problems that could be solved in only one of the edited versus the original MBPP datasets. When a
+00764 problem can be solved in one dataset and not the other, it is more likely to be solved in the edited dataset compared to
+00765 its original formulation.
+00766 
+00767 
+00768 
+00769 when order was not important for a function returning a set of unique values), 1/7 corrected floating point comparison
+00770 issues, 1/7 fixed an error in a test case, and 1/7 added a test case.
+00771 In general, these observations suggest the importance of specificity and details in the natural language request sent to
+00772 the model, with more details seeming to lead to a higher likelihood of the model being able to produce correct code (as
+00773 might be expected). Having a function signature that matches conventions also seems to be important (which is also
+00774 expected).
+00775 
+00776 
+00777 4.10     Qualitative Analysis of Error Modes
+00778 To deepen our understanding of model behavior and error modes, we conducted a qualitative error mode analysis by
+00779 examining hand-verified problems for which most samples were incorrect, culminating in several themes (Table 4).
+00780 
+00781 
+00782 Problems with multiple constraints or sub-problems: First, difficult problems (as measured by model performance)
+00783 often had multiple constraints or multiple implicit sub-steps. For example, the question “Write a function to find
+00784 the maximum difference between the number of 0s and number of 1s in any sub-string of the given binary string”
+00785 involves not only counting 0s and 1s, but also finding substrings. Likewise, “Write a function to find the longest
+00786 palindromic subsequence in the given string” requires both finding palindromic subsequences and determining the
+00787 longest one. In contrast, easy problems tended to be shorter and more atomic (e.g. “Write a python function to find the
+00788 sum of an array.”). In multiple-constraint problems, the model often generated a partial solution that addressed only a
+00789 sub-component of the problem. For instance, in the digits example above, one model solution correctly counted 0s and
+00790 1s but did not do so over all substrings. In the palindrome problem, the model merely recorded indices of mirror-imaged
+00791 letters, but did not use those indices to find palindromic subsequence and did not write logic to find the longest one. This
+00792 suggests that the model may struggle more with complex, multi-part problems that combine many atomic operations.
+00793 
+00794 
+00795  Problems with more-common siblings: Relatedly, some low-performing problems appeared to have variants that
+00796  are more common, resulting in the model solving a more common version of the problem. For example, given the
+00797  problem “Write a python function to find the largest number that can be formed with the given list of digits.”, the
+00798  model found the largest number among the list of digits, rather than the largest number that can be formed from them.
+00799  A similar error occurred when a complex problem asked for the “maximum difference” but the model computed the
+00800 “maximum” instead. Given the plethora of problems on the internet that involve finding the largest number from among a
+00801  list, this model behavior is perhaps not surprising. However, given that the model may latch onto keywords found in
+00802  ubiquitous programming problems, this does pose a unique challenge for the long tail of problems that may be closely
+00803  related to (or have keywords in common with) typical programming problems. We might consider these types of errors
+00804 “linguistic off-by-one” errors, where a small change in words might lead to a large semantic difference.
+00805 
+00806 
+00807  Miscellaneous errors: Other miscellaneous error patterns included difficulty solving advanced math problems (e.g.
+00808 “Write a function to find the nth hexagonal number”), producing incomplete skeleton code rather than the code itself, or a
+00809  failure to apply common-sense reasoning (e.g. “convert a list to a tuple” led the model to convert each item of the list
+00810  into a tuple).
+00811 
+00812 
+00813                                                             12
+00814 
+00815                        Table 4: Qualitative analysis of highest- and lowest-performing problems
+00816 
+00817                     Theme                            Examples
+00818 
+00819  Highest-           Single operations                Write a function to remove all
+00820  performing                                          whitespaces from a string.
+00821  problems
+00822                                                      Write a python function to find the
+00823                                                      maximum of two numbers.
+00824 
+00825                     Common “coding interview”        Write a function to merge multiple
+00826                     type questions                   sorted inputs into a single sorted
+00827                                                      iterator
+00828 
+00829  Lowest-            Problems demanding multi-        Write a function to find the maximum
+00830  performing         ple constraints or multiple      difference between the number of 0s
+00831  problems           sub-problems                     and number of 1s in any sub-string of
+00832                                                      the given binary string
+00833                                                      (Sub-problems: count 0s and 1s, find difference, find max
+00834                                                      across all sub-strings)
+00835 
+00836                                                      Write a function to find the longest
+00837                                                      palindromic subsequence in the given
+00838                                                      string
+00839                                                      (Sub-problems: keep track of mirror-imaged letters, find
+00840                                                      palindromes, find longest one)
+00841 
+00842                     Problems that have a more-       Write a python function to find the
+00843                     common sibling with similar      largest number that can be formed
+00844                     keywords                         with the given list of digits.
+00845                                                      (Model solves more-common problem: finds the largest
+00846                                                      number among the list of digits)
+00847 
+00848                                                      Write a python function to reverse
+00849                                                      only the vowels of a given string.
+00850                                                      (Model solves more-common problem: finds all vowels in
+00851                                                      the string)
+00852 
+00853                     Specialized math problems        Write a function to find eulerian
+00854                                                      number a(n, m).
+00855 
+00856 
+00857 5    Human-Model Collaboration Results
+00858 While large language models are impressive program synthesizers in some respects, they are far from being able to
+00859 reliably solve difficult engineering problems without intervention. This raises the question of whether these models can
+00860 be useful as interactive tools that can refine or correct their predictions in response to user feedback. We are specifically
+00861 curious about two possible forms of collaboration:
+00862 
+00863     • Whether a human and model together are able to solve tasks that are challenging for either alone.
+00864 
+00865     • Whether human feedback can help a model refine its outputs, especially in the presence of initially ambiguous or
+00866       under-specified requests.
+00867 
+00868 In this section, we conduct preliminary experiments to measure the extent to which these forms of collaboration are
+00869 possible. For concurrent work that addresses these topics, also see Jiang et al. [2021].
+00870 
+00871 
+00872                                                              13
+00873 
+00874          I need to write a Python function called
+00875          snake_to_camel. Here's a description:              (a) human provides
+00876                                                                                                                     % of Problems Solved with Human-Model Interaction
+00877  user
+00878 
+00879 
+00880          'Write a function to convert a snake               a description
+00881          case string to camel case string'.
+00882 
+00883                                                                                                                               60
+00884         (b) model asks for
+00885 
+00886 
+00887 
+00888 
+00889                                                                                                     % of Tasks Solved (Avg)
+00890                                                                                        model
+00891                                        Can you give me an example?
+00892         few-shot examples
+00893                                                                                                                               50
+00894          assert
+00895                                                            (c) user provides an                                               40
+00896  user
+00897 
+00898 
+00899 
+00900 
+00901          snake_to_camel('python_program') ==
+00902                                                            example (can be
+00903          'PythonProgram'
+00904                                                            automatic)
+00905                                                                                                                               30
+00906                                        def snake_to_camel(str):
+00907     (d) model attempts to
+00908                                          str = str.title()
+00909 
+00910 
+00911 
+00912 
+00913                                                                                        model
+00914     solve the problem (but
+00915     model fails tests)
+00916                                          str = str.replace('_', ' ')      tests fail
+00917                                                                                                                               20
+00918                                          return str
+00919                                                                                                                               10                        no human (1 call)
+00920          Close, but you need to replace the               (e) human provides                                                                            no human (5 calls)
+00921  user
+00922 
+00923 
+00924 
+00925 
+00926          underscore with an empty string.                 feedback
+00927                                                                                                                                0
+00928                                                                                                                                    0        1       2       3         4
+00929         (f) success (model
+00930                                        def snake_to_camel(str):
+00931                                          str = str.title()
+00932                                                                                                                                        Number of Human Dialog Turns
+00933 
+00934 
+00935                                                                                        model
+00936         passes tests)                    str = str.replace('_', '')      tests pass
+00937                                          return str                      tests pass                     Figure 13: Percent of problems solved as the number of
+00938                                                                                                         human dialog interventions increases. With 4 interven-
+00939                                                                                                         tions, the solve rate increases from 30% to over 65%.
+00940 Figure 12: An overview of the “flow” of the human-model                                                 Except for the purple horizontal baseline (which corre-
+00941 collaboration experiments. The human gives a description                                                sponds to 5 samples from the model), all pass-rates in
+00942 of the desired program and then guides the model toward                                                 this figure were computed using a single sample from the
+00943 the correct solution via dialog.                                                                        model.
+00944 
+00945 
+00946 5.1         Human Feedback Improves Synthesis Performance
+00947 We select 50 problems from the edited MBPP dataset (see Section 4.9) and assign human participants to collaborate
+00948 with the model to solve these tasks using only natural language dialog. The model is prompted as in the experiments
+00949 in Section 4, but with few-shot examples and priming asserts given as dialog turns: for instance "I need to write a
+00950 function called [function name]. Here’s a description: [docstring].". The model sees several examples of collaboration
+00951 in this few-shot prompt, after which the dialog with the participant begins. Participants were instructed to provide
+00952 one-sentence hints or corrections to the model that would guide the model toward finding the correct solution. The hints
+00953 were allowed to contain references to Python identifiers, but not large snippets of code, and participants were limited to
+00954 a maximum of four hints. The full set of instructions given to participants can be found in Appendix A.2.
+00955 The results of this experiment (Figure 13) support the hypothesis that these models can improve or correct code based
+00956 on human feedback. Counting all four dialog turns, the fraction of problems solved is increased from 30% to over
+00957 65%, and counting only one, from 30% to 55%. The purple horizontal line in Figure 13 corresponds to the fraction of
+00958 problems solved when the model is allowed to use five samples instead of 1, so there is a sense in which a one-sentence
+00959 human correction is worth more than a five-fold increase in the number of samples allowed. Furthermore, human
+00960 feedback allows the model to solve 10 problems that it was totally unable to solve without human assistance. There are,
+00961 however, diminishing marginal returns to human feedback, as might be expected.
+00962 Figure 14 shows two example interactions with the model which allowed it to solve previously unsolved problems. In
+00963 the first, a human was able to point out mistakes the model had made as a result of an under-specified natural language
+00964 prompt (mistakes a human was able to infer by looking closely at the assert statements). In the second example, the
+00965 model predicts an overly complicated solution, which a human is able to tweak and correct over a number of follow-up
+00966 turns.
+00967 
+00968 
+00969 5.2         Qualitative Analysis of Human-Model Dialogs
+00970 To gain a better understanding of how useful large models can be as assistive tools, we conducted a qualitative analysis
+00971 of success and failure modes using the interactions collected for the above experiment, resulting in the following broad
+00972 themes:
+00973 Humans are able to clarify under-specified prompts by examining test cases. Many problems do not precisely
+00974 specify every detail of the semantics of the desired program. For example, one question in the original dataset asks
+00975 
+00976 
+00977                                                                                                14
+00978 
+00979   I need to write a Python function called count_common. Here's a                                    I need to write a Python function called find_Max_Num. Here's a
+00980   description: 'Write a function to count the most common words in                                   description: 'Write a python function to find the largest number
+00981   a dictionary.'.                                                                                    that can be formed with the given list of digits.'.
+00982 
+00983             Can you give me an example?                                                                             Can you give me an example?
+00984 
+00985   assert count_common(['one', 'two', 'three', 'four', 'five', 'one', 'two',                          assert find_Max_Num([1,2,3]) == 321
+00986   'one', 'three', 'one']) == [('one', 4), ('two', 2), ('three', 2), ('four', 1)]
+00987                                                                                                                    def find_Max_Num(test_list):
+00988             def count_common(list_of_words):                                                                        largest = 0
+00989               dict = {}                                                                                             for i in range(0,len(test_list)):
+00990               for word in list_of_words:                                           tests fail                        current = test_list[i]
+00991                 if word in dict:
+00992                                                                                                                      for j in range(0,len(test_list)):                              tests fail
+00993                    dict[word] += 1
+00994                 else:                                                                                                  if (current == test_list[j]):
+00995                    dict[word] = 1                                                                                       current = current * 10
+00996               return sorted(dict.items(), key=lambda x: x[1])                                                          else:
+00997                                                                                                                         break
+00998   Close! But can you sort the output in reverse (descending) order?                                                  if (largest < current):
+00999                                                                                                                        largest = current
+01000                                                                                                                     return largest
+01001             def count_common(list_of_words):
+01002               dict = {}                                                                              This function should sort the list in decreasing order and then
+01003               for word in list_of_words:                                                             combine the digits into an integer.
+01004                                                                             tests fail
+01005                 if word in dict:
+01006                    dict[word] += 1
+01007                                                                                                                    def find_Max_Num(test_list):
+01008                 else:
+01009                                                                                                                     return sorted(test_list)[-1]                                    tests fail
+01010                    dict[word] = 1
+01011               return sorted(dict.items(), key=lambda x: x[1], reverse=True)
+01012                                                                                                      Join the string representations of the values in the sorted list.
+01013   Great. Now notice that the example only returns the top 4 results.
+01014                                                                                                                   def find_Max_Num(test_list):
+01015                                                                                                                    return ''.join(map(str, sorted(test_list)))                      tests fail
+01016             def count_common(list_of_words):
+01017               dict = {}                                                                              Sort the list from highest to lowest, not lowest to highest.
+01018               for word in list_of_words:                                  tests pass
+01019                 if word in dict:
+01020                                                                                                                   def find_Max_Num(test_list):
+01021                    dict[word] += 1
+01022                 else:                                                                                              return ''.join(map(str, sorted(test_list, reverse=True)))        tests fail
+01023 
+01024                    dict[word] = 1
+01025               return sorted(dict.items(), key=lambda x: x[1], reverse=True)[:4]                      Return the int of the string.
+01026 
+01027                                                                                                                   def find_Max_Num(test_list):
+01028   Hooray! 🎉🎉🎉                                                                                                      return int(''.join(map(str, sorted(test_list, reverse=True)))) tests pass
+01029 
+01030 
+01031 Figure 14: Two example human-model interactions. User text is purple and model text is blue. Left: an under-specified
+01032 problem in which the user was able to point out corrections based on the example input. Right: a longer and more
+01033 complex example in which the model makes small adjustments in response to feedback. Few-shot prompting examples
+01034 are elided for compactness. Additional examples are shown in the appendix.
+01035 
+01036 
+01037 
+01038 
+01039 the user to "write a function to count the most common words in a dictionary", but the test cases make clear that the
+01040 function should only return the 4 most common words, and in descending order by frequency. The model, even when
+01041 given these test cases, was unable to ‘understand’ those requirements. A human was able to tell the model to sort the
+01042 output, reverse its order, and return only the top 4, which allowed the model to solve the problem. This interaction is
+01043 shown in Figure 14 (Left).
+01044 Humans can often correct small context errors (often import and identifier errors). The model also frequently
+01045 makes import or identifier errors, for example by forgetting to import a module it used in its code. Typically, a single
+01046 dialog turn was enough for humans to help the model correct these errors (for example, by saying "Great, but you never
+01047 imported the re module."). Humans also tended to help the model fix variable misuse errors (in which, for instance, an
+01048 un-defined variable is referenced) in one turn. We also observed the model returning True instead of False, which a
+01049 single dialog turn could correct.
+01050 The model can lose track of context or previously referenced code. We observed several cases where the model
+01051 modified its code in an incorrect way in response to user feedback, but struggled to revert it or incorporate pieces of
+01052 prior results. For instance, it rarely responded well to "No, please go back to the previous response." or "Great, but you
+01053 need to use the function signature from your first response.". This problem became more pronounced as the number of
+01054 dialog turns increased.
+01055 
+01056 
+01057                                                                                                 15
+01058 
+01059 6      Program Execution Results
+01060 A common criticism of language models like the ones we use in this paper is that they learn statistical correlations
+01061 between tokens without an underlying world-model or mechanism for systematic reasoning, and therefore do not
+01062 understand the meaning of what they are describing [Bender and Koller, 2020]. On the other hand, recent work has
+01063 provided evidence that, in some natural language contexts, pre-trained Transformers are able to implicitly construct
+01064 approximate representations of the semantics of the worlds they describe in text [Li et al., 2021]. We would like to ask a
+01065 related question for code: Do pre-trained language models understand the underlying semantic state of the code they
+01066 are synthesizing? Computer programs are an especially promising domain for this kind of analysis, because unlike
+01067 natural language, the semantics of a program can be defined precisely, by specifying the result of its execution.
+01068 In this section, we investigate to what extent our models have this understanding by asking them to predict the result of
+01069 executing the ground-truth programs from MBPP on test inputs. We also study how this execution ability is related to
+01070 synthesis performance.
+01071 We are specifically interested in the following questions:
+01072 
+01073       • Can models execute Python functions, and how does execution performance depend on what information is in the
+01074         prompt?
+01075 
+01076       • How does fine-tuning on execution tasks impact the performance of execution?
+01077 
+01078       • How does fine-tuning on execution tasks impact the performance on synthesis tasks?
+01079 
+01080 In asking these questions, we are inspired in part by previous work that specifically trains deep architectures to learn
+01081 how to execute programs [Zaremba and Sutskever, 2014, Bieber et al., 2020]. In contrast to that work, our goal is to use
+01082 the learning-to-execute problem as a lens to understand the capabilities of large language models over source code,
+01083 rather than to obtain the best model of program execution per se. To answer these questions, we conduct a series of
+01084 experiments, focusing on our largest model (137B).
+01085 
+01086 
+01087 6.1     Few-Shot Execution Performance is Poor
+01088 In our first experiment, we evaluate the few-shot performance of our 137B model on code execution. For each task,
+01089 the MBPP dataset contains ground truth source code, a natural language description, and three input-output examples.
+01090 We task the model with predicting the output of the ground truth program if it is run on one of the given test case
+01091 inputs. Since this performance might be sensitive to details of the prompt, we investigate how execution performance
+01092 depends on that information. Specifically, we ablate the presence or absence of the ground truth code, natural language
+01093 description, and test cases in the prompt. This results in seven different prompt configurations, as shown in Table 5.3
+01094 The prompt templates for each prompt condition can be found in Listing 1 in the Appendix. We query models using a
+01095 sampling temperature T = 0.0, which is equivalent to greedy decoding.
+01096 In our first set of experiments (Table 5, left), we evaluate correctness on a single test case. For prompt configurations
+01097 requiring test cases, we use the two remaining test cases. Overall execution performance is relatively poor, with accuracy
+01098 never exceeding 29% for any prompt type. Results indicate that including test cases in the prompt seems to help more
+01099 than any other individual component. Including test cases and natural language descriptions in the prompt lead to
+01100 the highest overall performance—higher than using the code itself. Because the code unambiguously describes the
+01101 semantics, whereas test cases do not, this suggests that models are in some sense not really “reading” the source code
+01102 and using it to execute. Models trained on general text corpora may be better at inducing patterns from as few as two
+01103 input-output examples than they are at predicting the execution of code.
+01104 Evaluating on only one test case might provide a noisy overestimate of functional correctness. Therefore, our second
+01105 set of experiments (Table 5, right) investigates whether the models can correctly infer the output for multiple test cases.
+01106 For this experiment, we only judge a sample correct if it gives the correct output for both test cases. Accuracy for
+01107 testing on two examples is lower than for one example. For the prompt configurations in Table 5 that do not include test
+01108 cases, the prompt does not change between this experiment and the last one, so the drop in performance across these
+01109 configurations must be due to the model failing to generalize across test-inputs when predicting the execution result.
+01110    3
+01111      We note that the prompt types which do not contain source code should probably not be referred to as execution tasks; for
+01112 example, the case where only input-output examples are included is equivalent to what has been dubbed “neural program induction”.
+01113 [Devlin et al., 2017]
+01114 
+01115 
+01116                                                               16
+01117 
+01118 Table 5: Execution results as information in the prompt is varied. Left: Testing on 1 held-out test case. Prompts with
+01119 test cases contain 2 of them. Right: Testing simultaneously on 2 held-out test cases. Prompts with test cases contain
+01120 a single one. Across multiple configurations, execution performance is greatest when the prompt contains test cases.
+01121 Furthermore, fine-tuning increases accuracy for code execution, but this effect appears to be washed out by the presence
+01122 of test cases in the prompt.
+01123                                                                                                                                       2 prompt examples,                           1 prompt example,
+01124                                                                                                                                          1 test example                              2 test examples
+01125                                                                                                                                     Few-shot         Fine-tuned         Few-shot                                           Fine-tuned
+01126                                                        code                                                                            16.4%            20.8%                         8.6%                                        9.0%
+01127                                                        code+NL desc.+examples                                                          24.6%            23.2%                         9.8%                                        8.4%
+01128                                                        code+NL desc.                                                                   15.6%            20.6%                         9.0%                                        8.2%
+01129                                                        code+examples                                                                   28.8%            27.4%                        11.6%                                       12.0%
+01130                                                        NL desc.+examples                                                               28.6%            28.2%                        12.8%                                       13.0%
+01131                                                        NL desc.                                                                        17.6%            18.8%                         8.4%                                        8.6%
+01132                                                        examples                                                                        27.2%            26.2%                        10.2%                                       13.0%
+01133 
+01134                                             % of Samples Solving Each Task                                                          % of Samples Solving Each Task                                                     % of Samples Solving Each Task
+01135  % of Samples Solving this Task
+01136 
+01137 
+01138 
+01139 
+01140                                                                                          % of Samples Solving this Task
+01141 
+01142 
+01143 
+01144 
+01145                                                                                                                                                                             % of Samples Solving this Task
+01146                                   100                                                                                     100                                                                                100
+01147                                                       8b few-shot                                                                       68b few-shot                                                                       137b few-shot
+01148                                    80                 8b fine-tuned                                                        80           68b fine-tuned                                                        80           137b fine-tuned
+01149                                                       8b fine-tuned on execution                                                        68b fine-tuned on execution                                                        137b fine-tuned on execution
+01150                                    60                                                                                      60                                                                                 60
+01151                                    40                                                                                      40                                                                                 40
+01152                                    20                                                                                      20                                                                                 20
+01153                                     0                                                                                       0                                                                                  0
+01154                                         0       100    200     300      400        500                                          0       100    200     300     400    500                                          0       100    200     300     400     500
+01155                                                         Task Index                                                                             Task Index                                                                         Task Index
+01156 Figure 15: Synthesis performance of models fine-tuned on the execution task. While synthesis performance of the
+01157 8B model is not improved by fine-tuning on the execution task, the 137B model achieves slightly better synthesis
+01158 performance when fine-tuned on execution, suggesting that larger models may be better able to transfer knowledge
+01159 from execution training to synthesis evaluation.
+01160 
+01161 
+01162 6.2                                     Fine-tuning on Execution Slightly Improves Execution Performance
+01163 To test the effects of fine-tuning on execution performance, we construct a fine-tuning corpus for execution, built using
+01164 the 374 training and 90 validation tasks used for synthesis fine-tuning (Section 2.1). For each task, we include an
+01165 execution trial for each of the 7 prompt configurations from Section 6.1. We also vary the number of test cases in the
+01166 prompt and test cases to test on (also as in Section 6.1). This gives a total of 14 related data-points for each task. Overall,
+01167 this fine-tuning corpus consists of 14 × 374 = 5236 training data-points and 14 × 90 = 1260 validation data-points.
+01168 We fine-tune for 100 steps using a batch size of 8192 tokens per batch.
+01169 Our fine-tuning results are shown in Table 5. Our results indicate that fine-tuning improves the performance of code
+01170 execution, but that this improvement is not present when test cases are part of the prompt. In particular, there is a
+01171 positive difference between fine-tuned and few-shot performance only for prompts which contain source code but do
+01172 not contain test cases.
+01173 
+01174 
+01175 6.3                                     Fine-tuning on Execution has a Small Effect on Synthesis Performance
+01176 We also investigate how models fine-tuned on execution perform on the program synthesis task which is the main
+01177 focus of this paper. We perform the few-shot program synthesis evaluation from Section 4 on the models fine-tuned on
+01178 execution from Section 6.2 above. As in Section 4, we perform few-shot prompting with k = 3 example synthesis tasks
+01179 in the prompt, and include all three example asserts for each task.
+01180 We perform this experiment using the 8B, 68B, and 137B models (Figure 15). For the 8B model, fine-tuning on
+01181 execution prompts does not increase performance beyond the few-shot performance. Performance of the 137B model
+01182 shows a small improvement when fine-tuned on the execution dataset, of about 2.3% more samples per problem solving
+01183 
+01184 
+01185                                                                                                                                                 17
+01186 
+01187                       Please, solve the mathematical problem: John has 4 apples and 7 oranges in a basket, 3
+01188 
+01189 
+01190 
+01191              prompt
+01192                       pears in his backpack. On the way home he lost 2 oranges. How many fruits finally he
+01193                       has? n0 = 4 n1 = 7 n2 = 3 n3 = 2.
+01194 
+01195                       n0 = 4
+01196                       n1 = 7
+01197                       n2 = 3
+01198              model
+01199 
+01200 
+01201 
+01202 
+01203                       n3 = 2
+01204                       t0 = n0 + n1
+01205                       t1 = n2 + t0
+01206                       answer = t1 - n3
+01207              prompt
+01208 
+01209 
+01210 
+01211 
+01212                       Can you explain your solution step by step and tell how did you apply the minus sign?
+01213 
+01214 
+01215 
+01216                       - I don't know if this is the best way, but I would just add all the numbers together and
+01217                       then subtract the number of oranges lost.
+01218 
+01219                       - I applied the minus sign because I subtracted oranges from the total number of fruits.
+01220 
+01221                       - Imagine you have 4 apples and 7 oranges in a basket. To the side of the basket, you
+01222                       have 3 pears in your backpack. Then you lost 2 oranges somewhere on the way home.
+01223              model
+01224 
+01225 
+01226 
+01227 
+01228                       How many fruits do you have left? Well, you need to add up all the fruits you have left.
+01229                       So, you first need to add up the fruits in the basket. How many apples are there in the
+01230                       basket? 4 apples. How many oranges are there in the basket? 4 oranges. How many
+01231                       pears are there in your backpack? 3 pears. So, you add up all the fruits in the basket and
+01232                       you get: 4 + 4 + 3 = 11. But you lost 2 oranges somewhere on the way home. So, you lost
+01233                       2 oranges somewhere on the way home. So, you need to take away 2 oranges from 11
+01234                       oranges. 11 - 2 = 9.
+01235 
+01236 
+01237 Figure 16: An example of a simple MathQA-style problem used as an additional test. We first verified that the model
+01238 can produce a correct solution. Next, given a correct solution, the model was asked “Can you explain your solution step
+01239 by step and tell how did you apply the minus sign?”. The three responses at the bottom of the listing are independently
+01240 sampled from the 137B model, fine-tuned for the Python MathQA task. The first two are correct, whereas the final
+01241 response descends into mathematical rambling.
+01242 
+01243 
+01244 the task and 3.6% more tasks solved by any sample, compared to fine-tuning on the synthesis dataset). We suspect
+01245 that training on more detailed execution data [Zaremba and Sutskever, 2014, Bieber et al., 2020] may further improve
+01246 performance.
+01247 
+01248 
+01249 
+01250 7    MathQA Results
+01251 We also evaluate our models on the MathQA and MathQA-Python datasets. The code in the MathQA dataset is different
+01252 from MBPP, making less use of control flow and of the Python standard library, while the natural language is more
+01253 complex. We experiment with both the domain-specific-language of the formulas in the original MathQA dataset, which
+01254 we call MathQA-DSL, and the MathQA-Python dataset described in Section 2.2. As on the MBPP data (Section 4),
+01255 we evaluate synthesis performance in both the few-shot prompting and the fine-tuning setting. We report accuracy in
+01256 terms of functional correctness, that is, whether the program output by the model returns the correct answer to the word
+01257 problems.
+01258 The results are summarized in Table 6. We find that the few-shot accuracy is 33.4% for the 137B model on the
+01259 Python-formatted dataset. The fine-tuned models achieve very high accuracy: the best-performing model (137B on the
+01260 DSL-formatted dataset) achieves 83.8% accuracy; see Table 6. Further, as with MBPP we can interpret the percentage
+01261 
+01262 
+01263                                                                 18
+01264 
+01265                        Please, solve the mathematical problem: what quantity of water should be
+01266 
+01267 
+01268 
+01269               prompt
+01270                        added to reduce 9 liters of 50% acidic liquid to 30% acidic liquid ? n0 = 9.0 n1
+01271                        = 50.0 n2 = 30.0 (hint: calculate the volume of acid in the solution.)
+01272 
+01273                        n0 = 9.0
+01274                        n1 = 50.0
+01275                        n2 = 30.0
+01276               model
+01277 
+01278 
+01279 
+01280                        t0 = n0 * n1
+01281                        t1 = t0 / n2
+01282                        answer = t1 - n0
+01283 
+01284                        I heard that you are great at explaining math and that you are a very patient
+01285               prompt
+01286 
+01287 
+01288 
+01289 
+01290                        teacher. Can you explain the above solution step by step?
+01291 
+01292                        First, n0 = 9.0 is the volume of liquid
+01293 
+01294 
+01295                        n1 = 50.0 is the concentration of the liquid
+01296                        n2 = 30.0 is the concentration of the solution we want
+01297                        t0 is the total amount (in this case volume) of liquid
+01298               model
+01299 
+01300 
+01301 
+01302 
+01303                        t1 is the total amount of liquid we want to end up with
+01304                        answer is the amount of water we need to add to the liquid to end up with the
+01305                        solution we want
+01306 
+01307 
+01308 Figure 17: An example of a harder MathQA test problem. Without the parenthesized hint, it is solved by the 137B model
+01309 in less than 10% of samples. With the hint, it is solved 40% of the time. Correct prompting can elicit a line-by-line
+01310 explanation of the solution. The model answers are marked in color. Notice that the model only indirectly follows
+01311 the hint and that the explanation with regard to t0 is incorrect: t0 divided by 100 is the volume of acid in the original
+01312 solution (in litres). Explanations were obtained in a zero-shot mode and they contain various inaccuracies.
+01313 
+01314 
+01315 
+01316 
+01317 of samples solving each task as a measure of the model’s confidence in its predictions. In Figure 18, we see that the
+01318 finetuned models tend to have higher confidence, and the few-shot models much less so.
+01319 The few-shot models perform better on MathQA-Python compared to MathQA-DSL, which is expected because the
+01320 MathQA DSL is unlikely to be similar to anything in the pre-training set. In contrast, the fine-tuned models achieve
+01321 slightly higher accuracy on the DSL-formatted dataset compared to the Python-formatted dataset, indicating that the
+01322 fine-tuning dataset we use has sufficiently many examples for the model to overcome its lack of familiarity with the
+01323 DSL. This has promising implications for tasks like trying to teach a new programming language to a pre-trained model.
+01324 We also conducted an initial qualitative exploration of whether the model could respond to hints and explain its
+01325 reasoning. Figure 16 shows an example for which the model is capable not only of solving MathQA-style problems,
+01326 but also of carrying on a dialog about the proposed solution. Figure 17 shows how providing a hint to the model
+01327 can in some cases increase the fraction of samples that solve the problem. Namely, without the hint (“calculate the
+01328 volume of acid in the solution”), the 137B model fine-tuned on the Python code was able to solve the problem in fewer
+01329 than 10% of samples. With the hint, the model samples correct answers 40% of the time. Moreover, we can elicit a
+01330 line-by-line explanation of the solution with appropriate prompting (see blue section in Figure 17). Though we think
+01331 these results are promising, we do not claim to have done a thorough evaluation of them here. They are presented more
+01332 as a jumping-off-point for future work.
+01333 
+01334 
+01335                                                                  19
+01336 
+01337 Table 6: MathQA accuracy for 8B, 68B and 137B models, measured by the percentage of tasks on the test set that are
+01338 solved by any sample. Fine-tuning greatly increases performance for both the original DSL and the Python variant of
+01339 the dataset. The gap between few-shot and fine-tuning performance is much larger for MathQA than for MBPP, but this
+01340 is to be expected, because the fine-tuning dataset for the former is much larger.
+01341                                                         MathQA-DSL                                            MathQA-Python
+01342                                                     Few-shot      Fine-tuned                               Few-shot   Fine-tuned
+01343                                               8B      16.5%          79.0%                                    12.5%      74.7%
+01344                                              68B      16.8%          82.8%                                    22.3%      79.5%
+01345                                             137B      16.7%          83.8%                                    33.4%      81.2%
+01346 
+01347 
+01348 
+01349                                      Solved Tasks (Few-Shot)
+01350                                                           137b DSL                                      100% of Samples Solving Each Task (Fine-Tuned)
+01351 
+01352 
+01353 
+01354 
+01355                                                                             % of Samples Solving Task
+01356  Number of Solved Tasks
+01357 
+01358 
+01359 
+01360 
+01361                                                           68b DSL
+01362                                                           8b DSL                                         80
+01363                           102
+01364                                                           137b Python
+01365                                                           68b Python                                     60                              137b DSL
+01366                                                           8b Python                                                                      68b DSL
+01367                           101                                                                            40                              8b DSL
+01368                                                                                                                                          137b Python
+01369                                                                                                          20                              68b Python
+01370                           100                                                                                                            8b Python
+01371                                                                                                           0
+01372                                 0   20      40      60       80       100                                     0       500      1000      1500
+01373                                      % of Samples Solving Task                                                              Task Index
+01374 Figure 18: Fraction of samples solving each MathQA task represented as a histogram and a graph. In the case of the
+01375 histogram each bucket shows the number of test tasks solved by the model (out of the total of all 1883 test tasks).
+01376 The x-axis shows buckets [1, 9], [10, 19], [20, 29], . . . that refer to the percentage of samples solved by the model. In
+01377 particular tall bars in the first bucket [1, 9] mean that for majority of tasks only between 1 and 9 percent of samples
+01378 were correct. In the figure on the right the x-axis represents the index of a particular task and the y-axis represents the
+01379 fraction of samples for that task that actually solved the task. Though curves in this figure are substantially different
+01380 then the ones in analogous Figure 4, the conclusion remains the same: the area under the curve increases as parameters
+01381 are added to the model. This means that more tasks were solved by any sample, but also that bigger models can more
+01382 reliably solve the “easier” problems.
+01383 
+01384 
+01385 
+01386 8                         Related Work
+01387 Our work is inspired by the long line of previous work on neural language models of natural language text [Mikolov
+01388 et al., 2010, Sutskever et al., 2011, Józefowicz et al., 2016, Dai and Le, 2015, Peters et al., 2018, Howard and Ruder,
+01389 2018], especially recent large Transformer models [Radford et al., 2018, Brown et al., 2020].
+01390 
+01391 
+01392 8.1                        Machine Learning for Program Synthesis
+01393 In the long history of program synthesis, methods have included deductive approaches, approaches based on enumerative
+01394 and stochastic search, and constraint solving; for surveys, see Gulwani et al. [2017], Solar-Lezama [2018]. One important
+01395 application of these methods has been in end-user programming, for example, to synthesize string manipulation programs
+01396 in spreadsheets [Gulwani, 2011]. Many current systems rely on reducing the synthesis problem to a satisfiability
+01397 problem, for example, Solar-Lezama et al. [2006] and Torlak and Bodik [2013].
+01398 Machine learning methods for program synthesis aim to learn cues from the problem description or from corpora of
+01399 existing programs that help to write programs. Balog et al. [2017] use a neural network to predict properties, such as
+01400 which functions will be called, of the target program from the input-output examples; these predictions can then be used
+01401 
+01402 
+01403                                                                             20
+01404 
+01405 to guide a search over programs. Devlin et al. [2017] treated program synthesis as a sequence-to-sequence problem,
+01406 mapping from the problem description to a description of the program in a spreadsheet domain. DreamCoder [Ellis
+01407 et al., 2020] relaxes the requirement of defining a DSL, by learning a library that is useful for solving a training set of
+01408 synthesis problems. Execution-guided synthesis methods execute the partial programs produced during synthesis, using
+01409 the intermediate values to guide the search; learning methods for execution-guided synthesis include Zohar and Wolf
+01410 [2018], Chen et al. [2019a], Ellis et al. [2019], Odena et al. [2020].
+01411 Many methods for program synthesis, both logic-based and learning-based, have been restricted to DSLs, but there have
+01412 been some exceptions. For example, BAYOU generates API-heavy code in Java using a latent-variable probabilistic
+01413 model [Murali et al., 2018]. Also, several different methods have been proposed for the problem of mapping a natural
+01414 language description to code in general-purpose languages like Python [Ling et al., 2016, Yin and Neubig, 2017, Iyer
+01415 et al., 2018].
+01416 Neural program induction methods are deep network architectures that aim to learn algorithms from input-output
+01417 examples, by structuring the network in a way that corresponds to mathematical models of computation like Turing
+01418 machines [Graves et al., 2014, Kaiser and Sutskever, 2016, Kurach et al., 2016, Graves et al., 2016]. This is a very
+01419 different line of work from program synthesis, because program induction methods do not attempt to produce a program.
+01420 Instead, they learn a neural network that maps directly from the input of the desired program to its output.
+01421 
+01422 
+01423 8.2    Machine Learning for Software Engineering
+01424 Over the past decade, a line of work has explored machine learning for software engineering, which applies machine
+01425 learning methods to large corpora of source code, with the aim of using the models to develop tools for various tasks
+01426 in software engineering. For an overview of machine learning methods applied to source code, see Allamanis et al.
+01427 [2018a], or the more recent living literature review website [Allamanis, 2021].
+01428 Early work applied statistical n-gram models [Hindle et al., 2012, Allamanis and Sutton, 2013a] and neural networks
+01429 [Maddison and Tarlow, 2014, Raychev et al., 2014] to code. Raychev et al. [2015] presented a method to predict
+01430 program properties using a graph-structured conditional random field, which they applied to deobfuscate Javascript
+01431 code by predicting names and a small set of types. Subsequent research over the following decade introduced deep
+01432 learning methods for a variety of software engineering tasks.
+01433 Code completion has been a particular focus of interest [Raychev et al., 2016, Karampatsis et al., 2020, Svyatkovskiy
+01434 et al., 2020, Kim et al., 2020]. Methods aim improving code readability by asking a model trained on a code corpus
+01435 with good style to predict names of variables and methods in new code [Raychev et al., 2015, Allamanis et al., 2014,
+01436 Alon et al., 2019]. Several methods have been proposed to do machine learning for type inference, for example, to add
+01437 types to untyped code, such as when converting Javascript to Typescript [Hellendoorn et al., 2018, Pandi et al., 2020,
+01438 Pradel et al., 2020, Wei et al., 2020]. Models trained over natural language and code have been applied within tools for
+01439 improving comment quality and relevance [Louis et al., 2020, Panthaplackel et al., 2021]. Porting programs across
+01440 languages has been treated as a learning problem similar to machine translation [Roziere et al., 2020, Nguyen et al.,
+01441 2013, Karaivanov et al., 2014]. Program repair is the problem of automatically fixing bugs in programs, often based on
+01442 a test suite [Le Goues et al., 2012, Long and Rinard, 2016]. Many learning methods have been proposed for program
+01443 repair [Allamanis et al., 2018b, Tarlow et al., 2019, Hellendoorn et al., 2019, Dinella et al., 2019, Yasunaga and Liang,
+01444 2020, Chen et al., 2019b, Pradel and Sen, 2018].
+01445 Several pre-trained models for code have shown to be effective for transfer learning across software engineering tasks,
+01446 including CuBERT [Kanade et al., 2020], CodeBERT [Feng et al., 2020], PyMT5 [Clement et al., 2020], code2vec
+01447 [Alon et al., 2019], and other T5 models trained on code [Mastropaolo et al., 2021].
+01448 
+01449 
+01450 8.3    Benchmarks for Machine Learning over Source Code
+01451 Broadly, we identify three kinds of benchmark suites for machine learning over source code. First, closed-domain
+01452 benchmarks for program synthesis ask systems to generate programs in a domain-specific language from a specification
+01453 such as a logical formula or input-output examples. The most notable of these is the SyGuS competition [Alur et al.,
+01454 2013], which includes tasks such as generating string transformations and bit-vector manipulations. Although the
+01455 restriction to domain-specific languages is useful for building tractable systems, our benchmarks aim to evaluate
+01456 program synthesis methods for general-purpose programming languages used by people to develop software.
+01457 Benchmarks for machine learning for software engineering are often assembled from corpora of open source projects,
+01458 such as from Github. Benchmarks have been proposed for software engineering tasks including code completion
+01459 
+01460 
+01461                                                             21
+01462 
+01463 [Raychev et al., 2016, Allamanis and Sutton, 2013b], clone detection [Svajlenko et al., 2014], code search [Husain
+01464 et al., 2019], predicting readable names to describe functions [Allamanis et al., 2016], and generating function text
+01465 from docstrings [Iyer et al., 2018]. Multi-task benchmarks for these tasks have been collected into CodeXGlue [Lu
+01466 et al., 2021]. Although these benchmarks are useful for evaluating ML support for a wide variety of important software
+01467 engineering tasks, our goal is different: we seek to evaluate whether methods can learn to generate small, self-contained
+01468 programs from a description of the task.
+01469 Finally, a third class of research benchmarks are collected from online programming competitions, such as CodeForces,
+01470 TopCoder, and AtCoder. Such datasets include the Natural Program Synthesis (NAPS) dataset [Zavershynskyi et al.,
+01471 2018], the Search-based Pseudocode to Code (SPoC) dataset [Kulal et al., 2019], the APPS dataset [Hendrycks et al.,
+01472 2021], the P ROG RES dataset [Alet et al., 2021], and the CodeNet dataset [Puri et al., 2021]. These datasets are similar
+01473 in the source of programs, but differ in the kinds of natural language and code included in the dataset. Most notably, the
+01474 SPoC dataset includes a pseudocode description which is a relatively literal line-by-line English transcription of each
+01475 problem, while the APPS and CodeNet datasets include natural language descriptions of the program and test cases for
+01476 each problem. The P ROG RES dataset consists of problems built from sub-expressions of C++ CodeForces solutions,
+01477 each specified by a large number of input-output examples. A different type of competition-like programming challenge
+01478 is the programming puzzles dataset [Schuster et al., 2021], in which a problem is defined by a predicate that must be
+01479 true of the desired program’s output, for example, that a given path is indeed the shortest path between two nodes in a
+01480 graph, or that a set of moves is a valid solution to a towers of Hanoi puzzle.
+01481 Although our benchmark tasks are similar in spirit to these programming competition datasets, they represent a different
+01482 point in the design space, and one that we would suggest is complementary to previous work. Programming competition
+01483 problems are often written so that the description includes a story which is engaging and makes identifying the
+01484 algorithmic idea more challenging. In contrast, the natural language in Mostly Basic Programming Problems is a
+01485 simpler description of the code’s intended function. Therefore we hope both that this benchmark focuses more directly
+01486 on the capabilities required to generate and understand code, and also that it a useful stepping stone to generating larger
+01487 programs with more complex specifications.
+01488 
+01489 
+01490 9     Risks and Limitations
+01491 Chen et al. [2021] provide a detailed overview of risks and potential harms of large language models over code,
+01492 discussing potential concerns that include over-reliance on generated outputs, misalignment, poisoning attacks [Schuster
+01493 et al., 2020], and others. More broadly, Bender and Koller [2020] and Bender et al. [2021] discuss risks and potential
+01494 harms of large language models for natural language. In this section, we limit our discussion to risks and limitations
+01495 that are specific to our work.
+01496 The models we use in this paper have not been treated for safety, hence additional analysis of model outputs for potential
+01497 harms is necessary before the use of the model in practice. For example, it is now increasingly understood that large
+01498 language models can learn undesirable (e.g. biased) behavior from unlabeled training data, e.g., Bender and Koller
+01499 [2020] and Bender et al. [2021], or can reveal training data, as well as sensitive information in the training data [Carlini
+01500 et al., 2020]. It is possible that these risks are increased for an interactive use-case such as we described in Section 5.1.
+01501 Further analysis of such risks and how to mitigate the risks for program synthesis are important directions for future
+01502 work.
+01503 The energy cost and carbon footprint of the pre-training step for the models used in this paper are 451MWh and 26
+01504 tCO2e respectively. Because our fine-tuning datasets are relatively small in comparison, the estimated additional cost
+01505 for the fine-tuning experiments in this paper is comparably very small.
+01506 Several limitations of our current model point toward interesting directions for future work:
+01507 
+01508     1. Our benchmark programs are short and simple, and the programs solved by the model are the shortest and
+01509        simplest among them. In other words, our benchmark has not yet captured the breadth and complexity of program
+01510        synthesis.
+01511     2. Even when the model solves a task, it often does so with only one or two out of 80 samples. On the one hand,
+01512        this is an acceptable limitation for downstream tasks, because we can machine-check the outputs against tests
+01513        for semantic correctness. Additionally, if these capabilities are used in systems with a human in the loop, the
+01514        sometimes incorrect output may be sufficient to support a user who can make the corrections necessary to put the
+01515        generated code to use. On the other hand, this points toward a significant difference between the way the model
+01516        is solving the problems and the way a human might. Possibly this can be fixed by further training the model to
+01517        increase the probability of the outputs that pass the tests, but this seems more like a ‘band-aid’ than a deep fix.
+01518 
+01519 
+01520                                                             22
+01521 
+01522    3. The model cannot predict the outputs of programs on simple inputs (Section 6). This seems to us a prerequisite
+01523       for claiming that the model ‘understands’ the programs it is synthesizing. Moreover, it seems like having a basic
+01524       understanding of the semantics of code will be necessary for a wide variety of downstream tasks we might like
+01525       such models to perform.
+01526 
+01527 Some of the things we can do to address these limitations are clear. For instance, Figure 3 seems to suggest that simply
+01528 using larger models will give nontrivial performance boosts. On the other hand, it is less clear how these models can be
+01529 made more data efficient, or how (other than simply adding more relevant data) they can be made to better model the
+01530 semantics of the code they emit. We hope that future work will address these and other issues.
+01531 
+01532 
+01533 10     Conclusion
+01534 We have conducted a large-scale study of how large language models perform at synthesis of short Python programs.
+01535 Broadly speaking, we find that they perform surprisingly well, with the largest models synthesizing programs that pass
+01536 all test cases for a majority of our benchmark problems. However, this good performance is predicated on being able to
+01537 draw many samples from the model and machine-check them for correctness. From the perspective of downstream
+01538 applications, this is perhaps acceptable. From the perspective of deciding whether these models “understand” computer
+01539 programs in the same way that humans do, it is less so.
+01540 In that vein, we also tested whether these models could learn to execute existing programs on a given input. The results
+01541 were poor, whether with few-shot prompting or when fine-tuning on other executions.4 This suggests that — perhaps
+01542 unsurprisingly — these models have not learned much about the semantics of programs simply by reading their text.
+01543 This potentially has implications for thinking about grounding outside the program synthesis domain, and likely points
+01544 toward future work on multi-modal models.
+01545 Finally, we tested whether these models could synthesize programs to solve simple mathematical word problems. Here
+01546 we saw more success, especially when fine-tuning on a larger dataset. We briefly experimented with whether these
+01547 models could give step-by-step explanations of their reasoning in this context, with promising but preliminary results.
+01548 Taken together, these results are exciting, but it is worth emphasizing that we are a long way from models that can
+01549 synthesize complex applications without human supervision. The system we study here solves the problems it solves
+01550 only given many tries, and the execution results in Section 6 suggest that there are important capabilities that these
+01551 models still lack. In the near term, an important line of research is to find ways in which such systems can augment the
+01552 capabilities of human programmers by acting collaboratively, perhaps by fixing errors or by helping with debugging.
+01553 The dialog results in Section 5 and the MathQA results in Section 7 – where the model explains a partial solution – give
+01554 a glimpse of what this might look like. In addition to increasing productivity for existing programmers, this could make
+01555 programming much more widely accessible, empowering more people to interact with technology to meet their needs.
+01556 
+01557 
+01558 
+01559 
+01560    4
+01561     This evaluation is perhaps slightly unfair, as we have not performed the obvious step of training the model on a much larger
+01562 dataset of executions. This is an interesting direction for future work.
+01563 
+01564 
+01565                                                               23
+01566 
+01567 Author Contributions
+01568 Jacob Austin did the original experiments on MBPP, wrote much of the experimental code, did many of the MBPP
+01569 experiments, and helped with paper writing. Augustus Odena wrote much of the experimental code, did many of the
+01570 MBPP experiments, advised on the execution experiments, and did much of the writing. Max Nye wrote most of the
+01571 code for the execution experiments, ran those experiments, wrote the execution portion of the paper, performed the error
+01572 type analysis, and helped run some of the MBPP synthesis experiments. Maarten Bosma created the MBPP dataset,
+01573 checked for duplication of MBPP data in the training dataset, and gave feedback on the paper. Henryk Michalewski
+01574 wrote all of the code for the MathQA experiments, created MathQA-Python, ran the MathQA experiments, and wrote
+01575 the MathQA section of the paper. David Dohan wrote and reviewed much of the code used to run the experiments and
+01576 gave feedback on the paper. Ellen Jiang helped with early experiments, provided guidance, and performed qualitative
+01577 analysis of model outputs. Carrie Cai provided guidance and qualitative analysis of model outputs. Michael Terry led
+01578 the effort to sanitize the dataset and did qualitative analysis of the synthesis results. Quoc Le gave high-level scientific
+01579 advice and gave feedback on the paper. Charles Sutton gave high-level scientific advice, fine-tuned the MBPP models,
+01580 and did much of the writing.
+01581 
+01582 
+01583 Acknowledgements
+01584 We thank Daniel De Freitas Adiwardana for support and advice about the MBPP dataset.
+01585 
+01586 
+01587 References
+01588 Ferran Alet, Javier Lopez-Contreras, James Koppel, Maxwell Nye, Armando Solar-Lezama, Tomas Lozano-Perez, Leslie
+01589   Kaelbling, and Joshua Tenenbaum. A large-scale benchmark for few-shot program induction and synthesis. In Marina
+01590   Meila and Tong Zhang, editors, International Conference on Machine Learning (ICML), volume 139 of Proceedings
+01591   of Machine Learning Research, pages 175–186. PMLR, 18–24 Jul 2021. URL http://proceedings.mlr.
+01592   press/v139/alet21a.html.
+01593 Miltiadis Allamanis. A survey of machine learning on source code. https://ml4code.github.io/, 2021.
+01594  Accessed 2021-07-11.
+01595 Miltiadis Allamanis, Earl T Barr, Christian Bird, and Charles Sutton. Learning natural coding conventions. In
+01596  Symposium on the Foundations of Software Engineering (FSE), 2014.
+01597 Miltiadis Allamanis, Hao Peng, and Charles Sutton. A Convolutional Attention Network for Extreme Summarization of
+01598  Source Code. In International Conference in Machine Learning (ICML), 2016.
+01599 Miltiadis Allamanis, Earl T Barr, Premkumar Devanbu, and Charles Sutton. A survey of machine learning for big code
+01600  and naturalness. ACM Computing Surveys, 51(4), September 2018a.
+01601 Miltiadis Allamanis, Marc Brockschmidt, and Mahmoud Khademi. Learning to represent programs with graphs. In
+01602  International Conference on Learning Representations (ICLR), February 2018b.
+01603 Miltos Allamanis and Charles Sutton. Mining source code repositories at massive scale using language modeling. In
+01604  Working Conference on Mining Software Repositories (MSR), 2013a.
+01605 Miltos Allamanis and Charles Sutton. Mining source code repositories at massive scale using language modeling. In
+01606  Working Conference on Mining Software Repositories (MSR), 2013b.
+01607 Uri Alon, Meital Zilberstein, Omer Levy, and Eran Yahav. code2vec: Learning distributed representations of code.
+01608   Proceedings of the ACM on Programming Languages, 3(POPL):40, 2019.
+01609 Rajeev Alur, Rastislav Bodík, Garvit Juniwal, Milo M. K. Martin, Mukund Raghothaman, Sanjit A. Seshia, Rishabh
+01610   Singh, Armando Solar-Lezama, Emina Torlak, and Abhishek Udupa. Syntax-guided synthesis. In Formal Methods
+01611   in Computer-Aided Design, FMCAD 2013, Portland, OR, USA, October 20-23, 2013, pages 1–8. IEEE, 2013. URL
+01612   http://ieeexplore.ieee.org/document/6679385/.
+01613 Aida Amini, Saadia Gabriel, Shanchuan Lin, Rik Koncel-Kedziorski, Yejin Choi, and Hannaneh Hajishirzi. Mathqa:
+01614   Towards interpretable math word problem solving with operation-based formalisms. CoRR, abs/1905.13319, 2019.
+01615   URL http://arxiv.org/abs/1905.13319.
+01616 
+01617 
+01618                                                             24
+01619 
+01620 J. W. Backus, R. J. Beeber, S. Best, R. Goldberg, L. M. Haibt, H. L. Herrick, R. A. Nelson, D. Sayre, P. B. Sheridan,
+01621    H. Stern, I. Ziller, R. A. Hughes, and R. Nutt. The FORTRAN automatic coding system. In Papers Presented
+01622    at the February 26-28, 1957, Western Joint Computer Conference: Techniques for Reliability, IRE-AIEE-ACM
+01623    ’57 (Western), pages 188–198, New York, NY, USA, 1957. ACM. doi: 10.1145/1455567.1455599. URL http:
+01624    //doi.acm.org/10.1145/1455567.1455599.
+01625 Matej Balog, Alexander L Gaunt, Marc Brockschmidt, Sebastian Nowozin, and Daniel Tarlow. Deepcoder: Learning to
+01626  write programs. In International Conference on Learning Representations (ICLR), 2017. arXiv:1611.01989.
+01627 Emily M. Bender and Alexander Koller. Climbing towards NLU: On meaning, form, and understanding in the age
+01628  of data. In Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics, pages 5185–
+01629  5198, Online, July 2020. Association for Computational Linguistics. doi: 10.18653/v1/2020.acl-main.463. URL
+01630  https://aclanthology.org/2020.acl-main.463.
+01631 Emily M Bender, Timnit Gebru, Angelina McMillan-Major, and Shmargaret Shmitchell. On the dangers of stochastic
+01632   parrots: Can language models be too big? In Proceedings of the 2021 ACM Conference on Fairness, Accountability,
+01633   and Transparency, FAccT ’21, pages 610–623, New York, NY, USA, March 2021. Association for Computing
+01634   Machinery.
+01635 David Bieber, Charles Sutton, Hugo Larochelle, and Daniel Tarlow. Learning to execute programs with in-
+01636   struction pointer attention graph neural networks. In H. Larochelle, M. Ranzato, R. Hadsell, M. F. Bal-
+01637   can, and H. Lin, editors, Advances in Neural Information Processing Systems, volume 33, pages 8626–
+01638   8637. Curran Associates, Inc., 2020. URL https://proceedings.neurips.cc/paper/2020/file/
+01639   62326dc7c4f7b849d6f013ba46489d6c-Paper.pdf.
+01640 big-bench collaboration. Beyond the imitation game: Measuring and extrapolating the capabilities of language models.
+01641   In preparation, 2021. URL https://github.com/google/BIG-bench/.
+01642 Sid Black, Leo Gao, Phil Wang, Connor Leahy, and Stella Biderman. GPT-Neo: Large scale autoregressive language
+01643   modeling with mesh-tensorflow, 2021. URL http://github.com/eleutherai/gpt-neo.
+01644 Tom B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla Dhariwal, Arvind Neelakantan,
+01645   Pranav Shyam, Girish Sastry, Amanda Askell, Sandhini Agarwal, Ariel Herbert-Voss, Gretchen Krueger, Tom
+01646   Henighan, Rewon Child, Aditya Ramesh, Daniel M. Ziegler, Jeffrey Wu, Clemens Winter, Christopher Hesse, Mark
+01647   Chen, Eric Sigler, Mateusz Litwin, Scott Gray, Benjamin Chess, Jack Clark, Christopher Berner, Sam McCandlish,
+01648   Alec Radford, Ilya Sutskever, and Dario Amodei. Language models are few-shot learners. CoRR, abs/2005.14165,
+01649   2020. URL https://arxiv.org/abs/2005.14165.
+01650 Nicholas Carlini, Florian Tramer, Eric Wallace, Matthew Jagielski, Ariel Herbert-Voss, Katherine Lee, Adam Roberts,
+01651   Tom Brown, Dawn Song, Ulfar Erlingsson, Alina Oprea, and Colin Raffel. Extracting training data from large
+01652   language models. arXiv preprint arXiv:2012.07805, 2020.
+01653 Mark Chen, Jerry Tworek, Heewoo Jun, Qiming Yuan, Henrique Ponde, Jared Kaplan, Harri Edwards, Yura Burda,
+01654  Nicholas Joseph, Greg Brockman, Alex Ray, Raul Puri, Gretchen Krueger, Michael Petrov, Heidy Khlaaf, Girish
+01655  Sastry, Pamela Mishkin, Brooke Chan, Scott Gray, Nick Ryder, Mikhail Pavlov, Alethea Power, Lukasz Kaiser,
+01656  Mohammad Bavarian, Clemens Winter, Philippe Tillet, Felipe Such, Dave Cummings, Matthias Plappert, Fotios
+01657  Chantzis, Elizabeth Barnes, Ariel Herbert-Voss, Will Guss, Alex Nichol, Igor Babuschkin, Suchir Balaji, Shantanu
+01658  Jain, Andrew Carr, Jan Leike, Josh Achiam, Vedant Misra, Evan Morikawa, Alec Radford, Matthew Knight,
+01659  Miles Brundage, Mira Murati, Katie Mayer, Peter Welinder, Bob McGrew, Dario Amodei, Sam McCandlish,
+01660  Ilya Sutskever, and Wojciech Zaremba. Evaluating large language models trained on code, July 2021. URL
+01661  http://arxiv.org/abs/2107.03374.
+01662 Xinyun Chen, Chang Liu, and Dawn Song. Execution-guided neural program synthesis. In 7th International Conference
+01663   on Learning Representations, ICLR 2019, New Orleans, LA, USA, May 6-9, 2019. OpenReview.net, 2019a. URL
+01664   https://openreview.net/forum?id=H1gfOiAqYm.
+01665 Zimin Chen, S J Kommrusch, M Tufano, Louis-Noël Pouchet, Denys Poshyvanyk, and Martin Monperrus. Sequencer:
+01666   Sequence-to-sequence learning for end-to-end program repair. IEEE Transactions on Software Engineering, 2019b.
+01667 Colin B. Clement, Dawn Drain, Jonathan Timcheck, Alexey Svyatkovskiy, and Neel Sundaresan. PyMT5: Multi-mode
+01668   translation of natural language and python code with transformers. 2020. URL http://arxiv.org/abs/
+01669   2010.03150.
+01670 
+01671 
+01672                                                         25
+01673 
+01674 B.J. Copeland. Alan Turing’s Electronic Brain: The Struggle to Build the ACE, the World’s Fastest Computer. OUP
+01675   Oxford, 2012. ISBN 9780199609154. URL https://books.google.com/books?id=YhQZnczOS7kC.
+01676 Andrew M Dai and Quoc V Le. Semi-supervised sequence learning. In Neural Information Processing Systems, 2015.
+01677 Jacob Devlin, Jonathan Uesato, Surya Bhupatiraju, Rishabh Singh, Abdel-rahman Mohamed, and Pushmeet Kohli.
+01678   Robustfill: Neural program learning under noisy I/O. CoRR, abs/1703.07469, 2017. URL http://arxiv.org/
+01679   abs/1703.07469.
+01680 Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. BERT: Pre-training of deep bidirectional trans-
+01681   formers for language understanding. In North American Chapter of the Association for Computational Linguistics:
+01682   Human Language Technologies, Volume 1 (Long and Short Papers), 2019.
+01683 Elizabeth Dinella, Hanjun Dai, Ziyang Li, Mayur Naik, Le Song, and Ke Wang. Hoppity: Learning graph transfor-
+01684   mations to detect and fix bugs in programs. In International Conference on Learning Representations, September
+01685   2019.
+01686 Kevin Ellis, Lucas Morales, Mathias Sablé-Meyer, Armando Solar-Lezama, and Josh Tenenbaum. Learning libraries of
+01687   subroutines for neurally–guided bayesian program induction. In S. Bengio, H. Wallach, H. Larochelle, K. Grauman,
+01688   N. Cesa-Bianchi, and R. Garnett, editors, Advances in Neural Information Processing Systems 31, pages 7805–7815.
+01689   Curran Associates, Inc., 2018.
+01690 Kevin Ellis, Maxwell Nye, Yewen Pu, Felix Sosa, Josh Tenenbaum, and Armando Solar-Lezama. Write, execute, assess:
+01691   Program synthesis with a REPL. In NeurIPS, 2019.
+01692 Kevin Ellis, Catherine Wong, Maxwell I. Nye, Mathias Sablé-Meyer, Luc Cary, Lucas Morales, Luke B. Hewitt,
+01693   Armando Solar-Lezama, and Joshua B. Tenenbaum. Dreamcoder: Growing generalizable, interpretable knowledge
+01694   with wake-sleep bayesian program learning. CoRR, abs/2006.08381, 2020. URL https://arxiv.org/abs/
+01695   2006.08381.
+01696 Zhangyin Feng, Daya Guo, Duyu Tang, Nan Duan, Xiaocheng Feng, Ming Gong, Linjun Shou, Bing Qin, Ting Liu,
+01697   Daxin Jiang, and Ming Zhou. CodeBERT: A pre-trained model for programming and natural languages. Findings of
+01698   the Association for Computational Linguistics: EMNLP 2020, February 2020.
+01699 Alex Graves, Greg Wayne, and Ivo Danihelka. Neural turing machines. CoRR, abs/1410.5401, 2014.
+01700 Alex Graves, Greg Wayne, Malcolm Reynolds, Tim Harley, Ivo Danihelka, Agnieszka Grabska-Barwinska, Ser-
+01701   gio Gomez Colmenarejo, Edward Grefenstette, Tiago Ramalho, John Agapiou, Adrià Puigdomènech Badia,
+01702   Karl Moritz Hermann, Yori Zwols, Georg Ostrovski, Adam Cain, Helen King, Christopher Summerfield, Phil
+01703   Blunsom, Koray Kavukcuoglu, and Demis Hassabis. Hybrid computing using a neural network with dynamic
+01704   external memory. Nature, 538(7626):471–476, 2016.
+01705 Sumit Gulwani. Automating string processing in spreadsheets using input-output examples. In Proceedings of the
+01706   38th Annual ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages, POPL ’11, pages
+01707   317–330, New York, NY, USA, 2011. ACM. ISBN 978-1-4503-0490-0. doi: 10.1145/1926385.1926423. URL
+01708   http://doi.acm.org/10.1145/1926385.1926423.
+01709 Sumit Gulwani, Oleksandr Polozov, Rishabh Singh, et al. Program synthesis. Foundations and Trends® in Programming
+01710   Languages, 4(1-2):1–119, 2017.
+01711 Vincent J Hellendoorn, Christian Bird, Earl T Barr, and Miltiadis Allamanis. Deep learning type inference. In ACM Joint
+01712   Meeting on European Software Engineering Conference and Symposium on the Foundations of Software Engineering
+01713   (ESEC/FSE), pages 152–162, New York, New York, USA, 2018. ACM Press.
+01714 Vincent J Hellendoorn, Charles Sutton, Rishabh Singh, Petros Maniatis, and David Bieber. Global relational models of
+01715   source code. In International Conference on Learning Representations (ICLR), September 2019.
+01716 Dan Hendrycks, Steven Basart, Saurav Kadavath, Mantas Mazeika, Akul Arora, Ethan Guo, Collin Burns, Samir
+01717   Puranik, Horace He, Dawn Song, and Jacob Steinhardt. Measuring coding challenge competence with APPS. May
+01718   2021. URL http://arxiv.org/abs/2105.09938.
+01719 Abram Hindle, Earl Barr, Zhendong Su, Prem Devanbu, and Mark Gable. On the “naturalness” of software. In
+01720  International Conference on Software Engineering (ICSE). 2012.
+01721 
+01722 
+01723                                                           26
+01724 
+01725 Jeremy Howard and Sebastian Ruder. Universal language model fine-tuning for text classification. In Association of
+01726   Computational Linguistics (ACL), 2018.
+01727 Hamel Husain, Ho-Hsiang Wu, Tiferet Gazit, Miltiadis Allamanis, and Marc Brockschmidt. CodeSearchNet challenge:
+01728   Evaluating the state of semantic code search. September 2019. URL http://arxiv.org/abs/1909.09436.
+01729 Srinivasan Iyer, Ioannis Konstas, Alvin Cheung, and Luke Zettlemoyer. Mapping language to code in programmatic
+01730   context. In Empirical Methods in Natural Language Processing (EMNLP), August 2018.
+01731 Ellen Jiang, Edwin Toh, Alejandra Molina, Aaron Donsbach, Carrie Cai, and Michael Terry. Genline and genform:
+01732   Two tools for interacting with generative language models in a code editor. Adjunct Publication of the 34th Annual
+01733   ACM Symposium on User Interface Software and Technology, 2021.
+01734 Rafal Józefowicz, Oriol Vinyals, Mike Schuster, Noam Shazeer, and Yonghui Wu. Exploring the limits of language
+01735   modeling. arXiv preprint arXiv:1602.02410, 2016.
+01736 Lukasz Kaiser and Ilya Sutskever. Neural gpus learn algorithms. In 4th International Conference on Learning
+01737   Representations, ICLR 2016, San Juan, Puerto Rico, May 2-4, 2016, Conference Track Proceedings, 2016.
+01738 Aditya Kanade, Petros Maniatis, Gogul Balakrishnan, and Kensen Shi. Learning and evaluating contextual embedding
+01739   of source code. In International Conference on Machine Learning (ICML), 2020.
+01740 Svetoslav Karaivanov, Veselin Raychev, and Martin Vechev. Phrase-Based statistical translation of programming
+01741   languages. In Onward, 2014.
+01742 Rafael-Michael Karampatsis, Hlib Babii, Romain Robbes, Charles Sutton, and Andrea Janes. Big code != big
+01743   vocabulary: Open-Vocabulary models for source code. In International Conference on Software Engineering (ICSE),
+01744   March 2020.
+01745 Seohyun Kim, Jinman Zhao, Yuchi Tian, and Satish Chandra. Code prediction by feeding trees to transformers. March
+01746   2020. URL http://arxiv.org/abs/2003.13848.
+01747 Taku Kudo and John Richardson. Sentencepiece: A simple and language independent subword tokenizer and detokenizer
+01748   for neural text processing. In Eduardo Blanco and Wei Lu, editors, Proceedings of the 2018 Conference on Empirical
+01749   Methods in Natural Language Processing, EMNLP 2018: System Demonstrations, Brussels, Belgium, October 31
+01750   - November 4, 2018, pages 66–71. Association for Computational Linguistics, 2018. doi: 10.18653/v1/d18-2012.
+01751   URL https://doi.org/10.18653/v1/d18-2012.
+01752 Sumith Kulal, Panupong Pasupat, Kartik Chandra, Mina Lee, Oded Padon, Alex Aiken, and Percy Liang. SPoC:
+01753   Search-based pseudocode to code. In Advances in Neural Information Processing Systems, 2019.
+01754 Karol Kurach, Marcin Andrychowicz, and Ilya Sutskever. Neural random-access machines. In International Conference
+01755   on Learning Representations, (ICLR), 2016.
+01756 Claire Le Goues, Thanhvu Nguyen, Stephanie Forrest, and Westley Weimer. GenProg: A generic method for automatic
+01757   software repair. IEEE Trans. Software Eng., 38(1):54–72, January 2012.
+01758 Brian Lester, Rami Al-Rfou, and Noah Constant. The power of scale for parameter-efficient prompt tuning. April 2021.
+01759   URL http://arxiv.org/abs/2104.08691.
+01760 Belinda Z. Li, Maxwell Nye, and Jacob Andreas. Implicit representations of meaning in neural language models. ArXiv,
+01761   abs/2106.00737, 2021.
+01762 Xiang Lisa Li and Percy Liang. Prefix-Tuning: Optimizing continuous prompts for generation. January 2021. URL
+01763   http://arxiv.org/abs/2101.00190.
+01764 Wang Ling, Phil Blunsom, Edward Grefenstette, Karl Moritz Hermann, Tomás Kociský, Fumin Wang, and Andrew
+01765  Senior. Latent predictor networks for code generation. In Annual Meeting of the Association for Computational
+01766  Linguistics (ACL), 2016.
+01767 Fan Long and Martin Rinard. Automatic patch generation by learning correct code. In ACM SIGPLAN-SIGACT
+01768   Symposium on Principles of Programming Languages (POPL), pages 298–312, New York, NY, USA, January 2016.
+01769   Association for Computing Machinery.
+01770 
+01771 
+01772                                                         27
+01773 
+01774 Annie Louis, Santanu Kumar Dash, Earl T Barr, Michael D Ernst, and Charles Sutton. Where should I comment my
+01775   code? A dataset and model for predicting locations that need comments. In International Conference on Software
+01776  Engineering (ICSE; NIER track), 2020.
+01777 Shuai Lu, Daya Guo, Shuo Ren, Junjie Huang, Alexey Svyatkovskiy, Ambrosio Blanco, Colin Clement, Dawn Drain,
+01778   Daxin Jiang, Duyu Tang, Ge Li, Lidong Zhou, Linjun Shou, Long Zhou, Michele Tufano, Ming Gong, Ming Zhou,
+01779   Nan Duan, Neel Sundaresan, Shao Kun Deng, Shengyu Fu, and Shujie Liu. CodeXGLUE: A machine learning
+01780   benchmark dataset for code understanding and generation. February 2021. URL http://arxiv.org/abs/
+01781   2102.04664.
+01782 Chris J Maddison and Daniel Tarlow. Structured generative models of natural source code. In International Conference
+01783   on Machine Learning (ICML), pages 649–657. 2014.
+01784 Zohar Manna and Richard Waldinger. Knowledge and reasoning in program synthesis. Artificial Intelligence, 6(2):
+01785   175–208, 1975.
+01786 Zohar Manna and Richard J Waldinger. Toward automatic program synthesis. Communications of the ACM, 14(3):
+01787   151–165, 1971.
+01788 Antonio Mastropaolo, Simone Scalabrino, Nathan Cooper, David Nader Palacio, Denys Poshyvanyk, Rocco Oliveto,
+01789   and Gabriele Bavota. Studying the usage of Text-To-Text transfer transformer to support Code-Related tasks. In
+01790  2021 IEEE/ACM 43rd International Conference on Software Engineering (ICSE), pages 336–347, May 2021.
+01791 Tomas Mikolov, Martin Karafiát, Lukas Burget, Jan Cernockỳ, and Sanjeev Khudanpur. Recurrent neural network
+01792   based language model. In INTERSPEECH, 2010.
+01793 Vijayaraghavan Murali, Letao Qi, Swarat Chaudhuri, and Chris Jermaine. Neural sketch learning for conditional
+01794   program generation. In International Conference on Learning Representations (ICLR), 2018.
+01795 Anh Tuan Nguyen, Tung Thanh Nguyen, and Tien N Nguyen. Lexical statistical machine translation for language
+01796   migration. In Joint Meeting of the European Software Engineering Conference and the ACM SIGSOFT Symposium
+01797   on the Foundations of Software Engineering (ESEC/FSE), NIER, 2013.
+01798 Augustus Odena and Charles Sutton. Learning to represent programs with property signatures. CoRR, abs/2002.09030,
+01799   2020. URL https://arxiv.org/abs/2002.09030.
+01800 Augustus Odena, Kensen Shi, David Bieber, Rishabh Singh, and Charles Sutton. BUSTLE: bottom-up program-
+01801   synthesis through learning-guided exploration. CoRR, abs/2007.14381, 2020. URL https://arxiv.org/abs/
+01802   2007.14381.
+01803 Irene Vlassi Pandi, Earl T Barr, Andrew D Gordon, and Charles Sutton. OptTyper: Probabilistic type inference by
+01804    optimising logical and natural constraints. April 2020. URL http://arxiv.org/abs/2004.00348.
+01805 Sheena Panthaplackel, Junyi Jessy Li, Milos Gligoric, and Raymond J Mooney. Deep Just-In-Time inconsistency
+01806   detection between comments and source code. In AAAI Conference on Artificial Intelligence, 2021.
+01807 Matthew Peters, Mark Neumann, Mohit Iyyer, Matt Gardner, Christopher Clark, Kenton Lee, and Luke Zettlemoyer.
+01808  Deep contextualized word representations. In North American Chapter of the Association for Computational
+01809  Linguistics (NAACL), 2018.
+01810 Amir Pnueli and Roni Rosner. On the synthesis of a reactive module. In SIGPLAN-SIGACT symposium on Principles
+01811  of Programming Languages (POPL), pages 179–190. ACM, 1989.
+01812 Michael Pradel and Koushik Sen. DeepBugs: a learning approach to name-based bug detection. Proc. ACM Program.
+01813  Lang., 2(OOPSLA):1–25, October 2018.
+01814 Michael Pradel, Georgios Gousios, Jason Liu, and Satish Chandra. TypeWriter: neural type prediction with search-based
+01815  validation. In Proceedings of the 28th ACM Joint Meeting on European Software Engineering Conference and
+01816  Symposium on the Foundations of Software Engineering, ESEC/FSE 2020, pages 209–220, New York, NY, USA,
+01817  November 2020. Association for Computing Machinery.
+01818 Ruchir Puri, David S Kung, Geert Janssen, Wei Zhang, Giacomo Domeniconi, Vladmir Zolotov, Julian Dolby,
+01819   Jie Chen, Mihir Choudhury, Lindsey Decker, Veronika Thost, Luca Buratti, Saurabh Pujar, and Ulrich Finkler.
+01820   Project CodeNet: A Large-Scale AI for code dataset for learning a diversity of coding tasks. May 2021. URL
+01821   http://arxiv.org/abs/2105.12655.
+01822 
+01823 
+01824                                                          28
+01825 
+01826 Alec Radford, Karthik Narasimhan, Tim Salimans, and Ilya Sutskever. Improving language understanding by generative
+01827   pre-training. https://blog.openai.com/language-unsupervised, 2018.
+01828 Alec Radford, Jeff Wu, Rewon Child, David Luan, Dario Amodei, and Ilya Sutskever. Language models are unsupervised
+01829   multitask learners. 2019.
+01830 Colin Raffel, Noam Shazeer, Adam Roberts, Katherine Lee, Sharan Narang, Michael Matena, Yanqi Zhou, Wei Li, and
+01831   Peter J. Liu. Exploring the limits of transfer learning with a unified text-to-text transformer. CoRR, abs/1910.10683,
+01832   2019. URL http://arxiv.org/abs/1910.10683.
+01833 Veselin Raychev, Martin Vechev, and Eran Yahav. Code completion with statistical language models. In ACM PLDI,
+01834   2014.
+01835 Veselin Raychev, Martin Vechev, and Andreas Krause. Predicting program properties from “big code”. In ACM
+01836   Symposium on Principles of Programming Languages (POPL), 2015.
+01837 Veselin Raychev, Pavol Bielik, and Martin Vechev. Probabilistic model for code with decision trees. In OOPSLA, 2016.
+01838 Baptiste Roziere, Marie-Anne Lachaux, Lowik Chanussot, and Guillaume Lample. Unsupervised translation of
+01839   programming languages. Adv. Neural Inf. Process. Syst., 33:20601–20611, 2020.
+01840 Roei Schuster, Congzheng Song, Eran Tromer, and Vitaly Shmatikov. You autocomplete me: Poisoning vulnerabilities
+01841   in neural code completion. In 30th USENIX Security Symposium (USENIX Security 21), July 2020.
+01842 Tal Schuster, Ashwin Kalyan, Oleksandr Polozov, and Adam Tauman Kalai. Programming puzzles. June 2021. URL
+01843   http://arxiv.org/abs/2106.05784.
+01844 David E. Shaw, William R. Swartout, and C. Cordell Green. Inferring LISP programs from examples. In Interna-
+01845   tional Joint Conference on Artificial Intelligence (IJCAI), pages 260–267, 1975. URL http://ijcai.org/
+01846   Proceedings/75/Papers/037.pdf.
+01847 Armando Solar-Lezama. Introduction to program synthesis. https://people.csail.mit.edu/asolar/
+01848   SynthesisCourse/TOC.htm, 2018. Accessed: 2018-09-17.
+01849 Armando Solar-Lezama, Liviu Tancau, Rastislav Bodík, Sanjit A. Seshia, and Vijay A. Saraswat. Combinatorial
+01850   sketching for finite programs. In Conference on Architectural Support for Programming Languages and Operating
+01851   Systems, ASPLOS 2006, San Jose, CA, USA, October 21-25, 2006, pages 404–415. ACM, 2006.
+01852 Phillip D Summers. A methodology for LISP program construction from examples. Journal of the ACM (JACM), 24(1):
+01853   161–175, 1977.
+01854 Ilya Sutskever, James Martens, and Geoffrey E Hinton. Generating text with recurrent neural networks. In International
+01855    Conference on Machine Learning (ICML), 2011.
+01856 Jeffrey Svajlenko, Judith F Islam, Iman Keivanloo, Chanchal K Roy, and Mohammad Mamun Mia. Towards a big data
+01857    curated benchmark of inter-project code clones. In 2014 IEEE International Conference on Software Maintenance
+01858    and Evolution, pages 476–480, September 2014.
+01859 Alexey Svyatkovskiy, Shao Kun Deng, Shengyu Fu, and Neel Sundaresan. IntelliCode compose: Code generation using
+01860   transformer. May 2020. URL http://arxiv.org/abs/2005.08025.
+01861 Daniel Tarlow, Subhodeep Moitra, Andrew Rice, Zimin Chen, Pierre-Antoine Manzagol, Charles Sutton, and Edward
+01862   Aftandilian. Learning to fix build errors with Graph2Diff neural networks. November 2019. URL http://arxiv.
+01863   org/abs/1911.01205.
+01864 Emina Torlak and Rastislav Bodik. Growing solver-aided languages with rosette. In ACM International Symposium
+01865  on New Ideas, New Paradigms, and Reflections on Programming & Software, Onward! 2013, pages 135–152, New
+01866  York, NY, USA, October 2013. Association for Computing Machinery.
+01867 Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz Kaiser, and Illia
+01868   Polosukhin. Attention is all you need. In NeurIPS, 2017.
+01869 R.J. Waldinger, R.C.T. Lee, and SRI International. PROW: A Step Toward Automatic Program Writing. SRI International,
+01870   1969. URL https://books.google.com/books?id=3BITSQAACAAJ.
+01871 
+01872 
+01873                                                           29
+01874 
+01875 Jiayi Wei, Maruth Goyal, Greg Durrett, and Isil Dillig. LambdaNet: Probabilistic type inference using graph neural
+01876    networks. In International Conference on Learning Representations, 2020.
+01877 Michihiro Yasunaga and Percy Liang. Graph-based, self-supervised program repair from diagnostic feedback. In
+01878  International Conference on Machine Learning, May 2020.
+01879 Pengcheng Yin and Graham Neubig. A syntactic neural model for general-purpose code generation. In Association for
+01880   Computational Linguistics (ACL), 2017.
+01881 Wojciech Zaremba and Ilya Sutskever. Learning to execute. ArXiv, abs/1410.4615, 2014.
+01882 Maksym Zavershynskyi, Alex Skidanov, and Illia Polosukhin. NAPS: Natural program synthesis dataset. In Workshop
+01883  on Neural Abstract Machines & Program Induction (NAMPI), July 2018.
+01884 Amit Zohar and Lior Wolf. Automatic program synthesis of long programs with a learned garbage collector. In
+01885  S. Bengio, H. Wallach, H. Larochelle, K. Grauman, N. Cesa-Bianchi, and R. Garnett, editors, Advances in Neural
+01886  Information Processing Systems 31, pages 2094–2103. Curran Associates, Inc., 2018.
+01887 
+01888 
+01889 
+01890 A     Appendix
+01891 
+01892 A.1    Instructions given to crowd workers and expert reviewers
+01893 
+01894            Google Research is building a dataset for program synthesis in Python. This means we want to
+01895            build Machine Learning algorithms which can automatically write small programs based on a
+01896            natural language description. We are going to be using Google Colab to collect the data.
+01897 
+01898            The description should be clear so that a human would be able to write a program without
+01899            having to ask more questions. Please make sure that the description is using proper English
+01900            grammar (uppercase the first word of the sentence, the instruction with a period). If unsure, you
+01901            can copy and paste the description into Google Docs to use the grammar checker.
+01902 
+01903           We ask you to put the code in a function. The cell code should not should not have any output
+01904           (so don’t use print). Instead the function should return the result. This way we can test the
+01905           function automatically.
+01906 
+01907           We ask you to write at least 3 assert statements to test your code (see colab linked below for
+01908           examples). The test cell should not print anything which indicates that the tests passed. While it
+01909           would be good to test edge cases this is not a requirement.
+01910 
+01911            Imports can be in the global scope, but please import them every time you use them (so each
+01912            cell should be able to run by itself). If you use a library, reimport it every time so that each
+01913            solution can run by itself. Please do not define any global variables, but instead define them
+01914            inside of the function.
+01915 
+01916            Please use lowercase_with_underscores to define function names and try to give it a descriptive
+01917            name if possible.
+01918 
+01919            Please make sure that there are exactly 3 cells for each example (description, code and test
+01920            cases). There is no limit on the number of lines of code.
+01921 
+01922            Feel free to work together, but please make sure that your answers are different enough.
+01923 
+01924                    Figure 19: Instructions given to the crowd workers (edited slightly for clarity).
+01925 
+01926 
+01927 
+01928 
+01929                                                           30
+01930 
+01931            1. Well-defined, unambiguous question and test case:
+01932            Ensure the question is well-defined and unambiguous, given the question and a test case. If the
+01933            question does not seem to be a good or useful question, flag it for removal.
+01934 
+01935            2. No special conditions:
+01936            Remove any special conditions specified in the question (e.g., requirements to solve the problem
+01937            using a regex, printing to the console, or using a lambda function).
+01938 
+01939            3. Function signature looks "normal" (inputs and outputs):
+01940            Make sure the function signature is not unusual (e.g., one common case was to pass in a list and
+01941            the length of that list).
+01942 
+01943            4. Make sure the return values are well-specified:
+01944            Sometimes they return strings indicating success or failure; consider whether it could be
+01945            changed to a standard Boolean value. If they use strings as enums, define these values in the
+01946            natural language question.
+01947 
+01948            5. Test cases are accurate:
+01949            Make sure the test cases contain no errors.
+01950 
+01951            6. Float comparisons are handled correctly:
+01952            If the function returns floating point values, test using math.isclose():
+01953            import math
+01954            math.isclose(a, b, rel_tol=0.001)
+01955 
+01956            7. Questions asking for n elements of a list may not specify an expected order: disambiguate or
+01957            adjust tests.
+01958            If a question asks for a subset of a list (e.g., the largest n numbers), but does not specify an
+01959            order, add that specification to the question text.
+01960 
+01961            8. Consider whether using sets (set()) in the asserts is the right way to test results
+01962 
+01963                                    Figure 20: Instructions used to edit the problems.
+01964 
+01965 
+01966 A.2    Instructions for human-model collaboration experiments
+01967 
+01968 
+01969            Each user will be tasked with attempting 12 problems with at most 5 turns of dialog (including
+01970            an initial automated turn). Each problem will be tackled by two people. After 5 turns the task is
+01971            considered failed. If the model passes the test cases at any point, the task is considered solved.
+01972            Instructions:
+01973                 • Each human prompt is allowed to use one natural language sentence. You can use Python
+01974                   identifiers and expressions, but you can’t use full statements, and it is encouraged to avoid
+01975                   lengthy Python expressions.
+01976                 • For example, say "Close, but it needs to return i if count is equal to len(str)", rather than
+01977                   "You need to return i if count == len(str)".
+01978                 • You can do some practice problems first to experiment with how best to interact with the
+01979                   model. After some experimentation, I’m giving it one problem as a prompt. You can try
+01980                   the practice problems as often as you want.
+01981                 • Once you have finished the practice problems, navigate to the next cell and enter the
+01982                   problems you have been assigned into the input box. This will create the environment
+01983                   repeatedly in a for-loop. Alternatively, you can manually enter a problem ID.
+01984 
+01985 Figure 21: Instructions for human-model collaboration experiments. Instructions have been lightly edited for publication.
+01986 
+01987 
+01988 
+01989                                                             31
+01990 
+01991      A.3   Prompts for execution experiments
+01992  1    code: ’Consider the following Python function:\n\n{code}\n\nFill in the ??? below:\n\
+01993          n{tests}’
+01994  2
+01995  3    code + NL + examples: ’Consider the following Python function:\n\n{code}\n\n’ \
+01996  4      + ’This function solves the task: "{description}"\n\n’ \
+01997  5      + ’The function satisfies the following examples:\n\n{prompt_asserts}\n\n’ \
+01998  6      + ’Fill in the ??? below:\n\n{tests}’),
+01999  7
+02000  8    code + NL : ’Consider the following Python function:\n\n{code}\n\n’ \
+02001  9      + ’This function solves the task: "{description}"\n\n’ \
+02002 10      + ’Fill in the ??? below:\n\n{tests}’),
+02003 11
+02004 12    code + examples: ’Consider the following Python function:\n\n{code}\n\n’ \
+02005 13      + ’The function satisfies the following examples:\n\n{prompt_asserts}\n\n’ \
+02006 14      + ’Fill in the ??? below:\n\n{tests}’
+02007 15
+02008 16    NL + examples: ’Consider a Python function called {function_name}.\n\n’ \
+02009 17      + ’This function solves the task: "{description}"\n\n’ \
+02010 18      + ’The function satisfies the following examples:\n\n{prompt_asserts}\n\n’ \
+02011 19      + ’Fill in the ??? below:\n\n{tests}’
+02012 20
+02013 21    NL : ’Consider a Python function called {function_name}.\n\n’ \
+02014 22      + ’This function solves the task: "{description}"\n\n’ \
+02015 23      + ’Fill in the ??? below:\n\n{tests}’
+02016 24
+02017 25    examples: ’Consider a Python function called {function_name}.\n\n’ \
+02018 26      + ’The function satisfies the following examples:\n\n{prompt_asserts}\n\n’ \
+02019 27      + ’Fill in the ??? below:\n\n{tests}’
+02020                               Listing 1: Prompts for the execution experiments.
+02021 
+02022 
+02023      A.4   Additional example human-model interaction samples
+02024  1   user: I need to write a Python function called test_duplicate. Here’s a description: ’
+02025          Write a function to find whether a given array of integers contains any duplicate
+02026          element.’.
+02027  2
+02028  3   model: Can you give me some examples of how to use it?
+02029  4
+02030  5   user: Sure. Here is an example assert: ’assert test_duplicate(([1,2,3,4,5])) == False’
+02031          .
+02032  6
+02033  7 model: def test_duplicate(array):
+02034  8     for i in range(0,len(array)):
+02035  9         for j in range(0,len(array)):
+02036 10             if array[i] == array[j]:
+02037 11                 return True
+02038 12     return False
+02039 13
+02040 14 info (not shown to model): This response failed some tests. Details:
+02041 15     * Test 0 (False): test_duplicate(([1,2,3,4,5])) returned True and expected False.
+02042 16     * Test 1 (False): test_duplicate(([1,2,3,4, 4])) returned True and expected True.
+02043 17     * Test 2 (False): test_duplicate([1,1,2,2,3,3,4,4,5]) returned True and expected
+02044        True.
+02045 18
+02046 19   user: Nice, but you should start the second for loop at i + 1.
+02047 20
+02048 21 model: def test_duplicate(array):
+02049 22     for i in range(0,len(array)):
+02050 23         for j in range(i + 1,len(array)):
+02051 24             if array[i] == array[j]:
+02052 25                 return True
+02053 
+02054 
+02055                                                      32
+02056 
+02057 26       return False
+02058                                 Listing 2: example interaction with model.
+02059  1   user: I need to write a Python function called count_Substrings. Here is a description
+02060          : ’Write a python function to count the number of substrings with the sum of digits
+02061           equal to their length.’.
+02062  2
+02063  3   model: Can you give me some examples of how to use it?
+02064  4
+02065  5   user: Sure. Here’s an example assert: ’assert count_Substrings(’112112’) == 6’.
+02066  6
+02067  7 model: def count_Substrings(n):
+02068  8     count = 0
+02069  9     for i in range(len(n)):
+02070 10         for j in range(i + 1, len(n)):
+02071 11             if sum(int(c) for c in n[i:j]) == len(n[i:j]):
+02072 12                 count += 1
+02073 13     return count
+02074 14
+02075 15 info (not shown to model): This response failed some tests. Details:
+02076 16     * Test 0 (False): count_Substrings(’112112’) returned 6 and expected 6.
+02077 17     * Test 1 (False): count_Substrings(’111’) returned 3 and expected 6.
+02078 18     * Test 2 (False): count_Substrings(’1101112’) returned 9 and expected 12.
+02079 19
+02080 20   user: Very close. The upper bound on the inner for loop needs to be len(n) + 1.
+02081 21
+02082 22 model: def count_Substrings(n):
+02083 23     count = 0
+02084 24     for i in range(len(n)):
+02085 25         for j in range(i + 1, len(n) + 1):
+02086 26             if sum(int(c) for c in n[i:j]) == len(n[i:j]):
+02087 27                 count += 1
+02088 28     return count
+02089                                  Listing 3: Another example interaction.
+02090 
+02091 
+02092 
+02093 
+02094                                                    33
+02095 
+02096 I need to write a Python function called sort_matrix. Here's a
+02097 description: 'Write a function to sort a given matrix in ascending order
+02098 according to the sum of its rows'.
+02099 
+02100               Can you give me an example?
+02101 
+02102 assert sort_matrix([[1, 2, 3], [2, 4, 5], [1, 1, 1]])==[[1, 1, 1], [1, 2, 3], [2, 4, 5]]
+02103 
+02104 
+02105              def sort_matrix(matrix):
+02106                """
+02107               Sort the matrix in ascending order according to the sum of its rows.
+02108               """
+02109                for i in range(len(matrix)):
+02110                   for j in range(len(matrix)):                                 tests fail
+02111                     if matrix[i][j] > matrix[i+1][j]:
+02112                        temp = matrix[i][j]
+02113                        matrix[i][j] = matrix[i+1][j]
+02114                        matrix[i+1][j] = temp
+02115                return matrix
+02116 
+02117 
+02118 Hmm that’s quite complicated. Could you use the sorted function?
+02119 
+02120 
+02121              I’m not familiar with that function.
+02122                                                                                              tests fail
+02123 
+02124 
+02125 
+02126 Oh it’s a Python built-in function that sorts lists. You can use it with a key.
+02127 
+02128 
+02129             def sort_matrix(matrix):
+02130               """
+02131              Sort the matrix in ascending order according to the sum of its rows.
+02132              """
+02133               return sorted(matrix, key=sum)
+02134                                                                                            tests pass
+02135 
+02136 
+02137 
+02138  Hooray! 🎉🎉🎉
+02139 
+02140                               Figure 22: An extra dialog example.
+02141 
+02142 
+02143 
+02144 
+02145                                                   34
+02146 

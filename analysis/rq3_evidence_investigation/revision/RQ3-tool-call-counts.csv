@@ -1,0 +1,4 @@
+protocol,rows,mean_compile_seconds,mean_pyright_seconds,total_tool_seconds,tool_calls
+direct,6193,0.000495,0.674953,4183.05,22964
+agentic,6193,0.000362,0.561141,3477.39,19004
+hosted,1126,0.000207,0.447978,504.66,2574

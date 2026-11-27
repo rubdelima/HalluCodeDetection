@@ -1,0 +1,7 @@
+population,repetition,n,exact_delta,recall_delta,fpr_delta
+matched_valid,0,24835,-0.009583,0.05257,0.044199
+matched_valid,1,24835,-0.010711,0.051548,0.044755
+matched_valid,2,24835,-0.010469,0.051402,0.044921
+all_available,0,24854,-0.009455,0.052232,0.044
+all_available,1,24854,-0.010622,0.051211,0.044444
+all_available,2,24854,-0.010501,0.050919,0.044833

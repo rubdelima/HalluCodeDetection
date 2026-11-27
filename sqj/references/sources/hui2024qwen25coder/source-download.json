@@ -1,0 +1,17 @@
+{
+  "requested_url": "https://arxiv.org/src/2409.12186",
+  "retrieved_utc": "2026-11-27T13:40:14.623779+00:00",
+  "extracted": false,
+  "final_url": "https://arxiv.org/src/2409.12186",
+  "http_status": 200,
+  "content_type": "application/gzip",
+  "bytes": 1867635,
+  "sha256": "9675c7e1915eff1131bf78d4c28dc4c9599e9e27ff675cb24f3de8a8ffe22805",
+  "status": "SOURCE_ARCHIVE",
+  "file": "source.tar",
+  "archive_members": 31,
+  "latex_members": [
+    "main.tex",
+    "math_commands.tex"
+  ]
+}

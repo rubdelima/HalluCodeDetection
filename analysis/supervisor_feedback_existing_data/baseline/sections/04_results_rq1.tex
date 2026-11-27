@@ -1,0 +1,177 @@
+% ============================================================================
+% 04_results_rq1.tex -- Results, RQ1: Detection Reliability
+%
+% This file opens the Results section. Files 05 and 06 continue it with RQ2
+% and RQ3 as subsections; keep the input order in the master file.
+%
+% Sequence per subsection: result; evidence (table or figure with denominator);
+% contrast; bounded interpretation; caveat. Report useful detections and false
+% alarms together; never rank by recall alone.
+%
+% Roster: 14 general-purpose SLMs; two hosted comparators reported apart;
+% four fine-tuned detectors excluded (RQ2). Table and figure environments are
+% owned by the integration pass and must not be edited here.
+% ============================================================================
+
+\section{Results}\label{sec:results}
+
+\subsection{RQ1: Detection Reliability}\label{sec:rq1}
+
+\subsubsection{The accuracy floor and what it hides}\label{sec:rq1-cohort}
+
+The RQ1 cohort is the task-held-out partition, 1,243 candidates from 113
+tasks, each judged three times per condition with the labels collapsed by
+majority, so the candidate, not the repeated requests behind it, is the unit
+of analysis. Reference outcomes are execution-derived. Of the 1,243
+candidates, 900 (72.41\%) carry exactly Correct and 343 carry at least one
+of Syntax, Runtime or Functional. Runtime appears on 79 candidates,
+Functional on 272 and Syntax on 17, and 25 carry Runtime together with
+Functional.
+
+A rule that returns only Correct reproduces 900 of 1,243 reference sets
+(72.41\%) and never raises an alarm, and its macro-F1 collapses because it
+never predicts the other three classes. Eleven of the 14 general-purpose
+SLMs score below that line, and the best exact-set score clears it by 91
+candidates.
+
+Exact agreement and alert quality do not rank the roster alike. The model
+with the highest exact agreement raises the fewest alerts in the block,
+while Gemma 3 4B, at less than half that exact score, alerts on nearly nine
+in ten failing candidates (Table~\ref{tab:rq1-reliability}). Exact set
+rewards staying silent on correct code and assembling the whole label set,
+so it conflates deciding that a program fails with naming why.
+
+\begin{table*}[tbp]
+\centering
+\caption{Reliability and alerting for the 14 general-purpose SLMs. Unit is the
+candidate (1,243 from 113 tasks); Runtime and Functional are class recall
+(n/79 and n/272), alerts count candidates with any error label, and precision
+is supported alerts over alerts raised. The trivial rule flags nothing; the two
+hosted comparators are listed apart from the SLM block.}
+\label{tab:rq1-reliability}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}rrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Exact set} & \textbf{Macro-F1} & \textbf{Runtime} &
+\textbf{Functional} & \textbf{Alerts} & \textbf{Precision} \\
+\midrule
+Muse Glimmer 30B       & 991/1,243 (79.7) & 0.548 & 22/79 (27.8) & 151/272 (55.5) & 270 & 202/270 (74.8) \\
+GPT-OSS 20B            & 942/1,243 (75.8) & 0.529 & 24/79 (30.4) & 153/272 (56.2) & 327 & 216/327 (66.1) \\
+Gemma 4 31B            & 905/1,243 (72.8) & 0.491 & 19/79 (24.1) & 139/272 (51.1) & 347 & 201/347 (57.9) \\
+\midrule
+Rule: only Correct    & 900/1,243 (72.4) & 0.210 & 0/79 (0.0) & 0/272 (0.0) & 0 & undefined \\
+\midrule
+Qwen 2.5 Coder 32B     & 811/1,243 (65.2) & 0.435 & 10/79 (12.7) & 110/272 (40.4) & 379 & 165/379 (43.5) \\
+Qwen 3.8 27B           & 783/1,243 (63.0) & 0.427 & 10/79 (12.7) & 207/272 (76.1) & 603 & 273/603 (45.3) \\
+Qwen 2.5 Coder 7B      & 774/1,243 (62.3) & 0.337 & 2/79 (2.5)   & 128/272 (47.1) & 431 & 178/431 (41.3) \\
+Qwen 3 Coder 30B       & 755/1,243 (60.7) & 0.391 & 7/79 (8.9)   & 179/272 (65.8) & 572 & 247/572 (43.2) \\
+Ornith 1.5 35B         & 699/1,243 (56.2) & 0.360 & 6/79 (7.6)   & 212/272 (77.9) & 680 & 277/680 (40.7) \\
+Devstral Small 2 24B   & 671/1,243 (54.0) & 0.387 & 14/79 (17.7) & 174/272 (64.0) & 645 & 239/645 (37.1) \\
+Gemma 4 E2B IT         & 648/1,243 (52.1) & 0.346 & 14/79 (17.7) & 195/272 (71.7) & 704 & 266/704 (37.8) \\
+GLM 4.7 Flash          & 629/1,243 (50.6) & 0.375 & 21/79 (26.6) & 177/272 (65.1) & 731 & 277/731 (37.9) \\
+Gemma 4 E4B IT         & 575/1,243 (46.3) & 0.379 & 26/79 (32.9) & 237/272 (87.1) & 875 & 319/875 (36.5) \\
+Gemma 3 4B IT          & 478/1,243 (38.5) & 0.267 & 8/79 (10.1)  & 223/272 (82.0) & 926 & 294/926 (31.8) \\
+Gemma 3 4B             & 410/1,243 (33.0) & 0.235 & 5/79 (6.3)   & 230/272 (84.6) & 996 & 301/996 (30.2) \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Hosted comparators, not part of the 14-SLM block}} \\
+\midrule
+DeepSeek V4.1 Flash    & 948/1,243 (76.3) & 0.517 & 11/79 (13.9) & 142/272 (52.2) & 279 & 191/279 (68.5) \\
+MiMo V2.6 Flash        & 877/1,243 (70.6) & 0.479 & 12/79 (15.2) & 163/272 (59.9) & 428 & 232/428 (54.2) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsubsection{Runtime is the systematic weakness}\label{sec:rq1-classes}
+
+Flagging a failure and naming its type diverge almost entirely on Runtime.
+No SLM names more than 26 of the 79 Runtime positives. The deficit belongs
+to the class rather than to a few weak models: 32 of the 79 Runtime
+positives are named by none of the 14, and none is named by all 14, whereas
+43 of the 272 Functional positives are named by all 14.
+
+The misses differ in kind. On the 54 candidates whose only reference failure
+is Runtime, the 14 SLMs named Runtime in 147 of 756 judgments, named
+Functional without Runtime in 435, and returned only Correct in 152. A
+Functional answer still stops the program for review but misdirects the
+diagnosis, whereas the 152 clearances release a failing program. A miss
+count that merges the two understates how often the roster at least noticed
+a defect. Seventeen of those 79 positives are timeouts, and with no stored
+failing input a slow program cannot be separated from a wrong one.
+
+Syntax marks a different limit. One SLM names 16 of the 17 Syntax positives,
+but with a denominator that small a single candidate moves recall by nearly
+six points, so the class supports only a label-level statement. It also
+pools grammar errors with output-contract mismatches, which the stored
+labels do not separate.
+
+\subsubsection{The cost of alerting}\label{sec:rq1-fp}
+
+Alerting is the operation a validator would use, and pooled over the 14 SLMs
+it is unsupported more often than supported. The roster raised 8,486 alerts,
+3,455 on failing candidates and 5,031 on correct ones, for alert precision
+of 40.71\% and recall of 71.95\% (Figure~\ref{fig:rq1-tradeoff}). Two kinds
+of error hide in that pooled rate: 1,347 judgments on failing candidates
+carried no error label, while 656 named an error outside the reference set.
+
+No condition avoids the trade. Gemma 4 E4B IT reaches the highest alert
+recall, 319 of 343 failing candidates (93.00\%), at 556 false alarms among
+900 correct ones, while Muse Glimmer 30B raises the fewest false alarms, 68
+of 900, and intercepts 202 of 343. At the first operating point, 61.78\% of
+correct programs would be interrupted; at the second, 41.11\% of failing
+programs would pass review. Which cost is acceptable depends on the
+validation setting, and this study measures neither review effort nor the
+consequence of a missed defect.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\columnwidth]{rq1-alert-tradeoff.pdf}
+\caption{Alert recall against false alarms for the 16 general conditions.
+Recall uses the 343 failing candidates and false alarms the 900 correct ones;
+filled circles are the 14 SLMs and open squares the two hosted comparators. No
+condition pairs recall above 85\% with fewer than 60 false alarms per 100
+correct candidates}
+\label{fig:rq1-tradeoff}
+\end{figure}
+
+The two hosted comparators occupy the same plane rather than a better one.
+At the false-alarm level of MiMo V2.6 Flash no SLM reaches its recall, yet
+its exact agreement falls below what a silent rule achieves. DeepSeek V4.1
+Flash reaches the upper edge of the SLM block without exceeding it
+(Table~\ref{tab:rq1-reliability}, Figure~\ref{fig:rq1-tradeoff}).
+
+\subsubsection{Agreement and self-detection}\label{sec:rq1-blindspots}
+
+Agreement is not accuracy. No SLM reproduced the full reference set for 56
+of the 1,243 candidates. Unanimity was wrong in both directions: four of the
+343 failing candidates were returned as only Correct by all 14 SLMs, and 14
+of the 900 correct candidates received an error label from all 14, for 18
+wrong unanimous verdicts.
+
+The two unanimous errors are opposite, and neither is specific to a class.
+On MBPP/427 a program zero-pads a day where the reference tests expect no
+padding; it fails 109 of 115 tests, and all 14 returned only Correct. On
+HumanEval/103 a routine that passes 951 of 951 stored tests was labeled
+Functional by all 14. A unanimous
+verdict therefore carries no warranty on its own, and the cases illustrate
+mechanisms rather than their frequency.
+
+Judging one's own output offers no advantage. Eleven generators also served
+as detectors, and over their 343 own failing candidates they flagged 218
+(63.56\%), 5.19 percentage points below the peer mean of 68.8\% (95\% CI
+$-9.34$ to $-1.07$, task-clustered bootstrap). The exact-set difference was
+smaller and its interval included zero. Because the prompt never named the
+generating model, these are emitted labels rather than demonstrated self-
+recognition.
+
+RQ1 therefore has a bounded answer. Exact agreement is a weak criterion
+because a rule that flags nothing already matches most reference sets, and
+the three SLMs that clear it do so by a narrow margin. Detection is partial
+and diagnosis is uneven: most judgments on failing candidates raise an
+alert, but Runtime is rarely named and a minority of those judgments clears
+the program outright. Alarms are more often unsupported than supported, and
+self-judgment reproduces the same limits. These statements hold for
+function-level Python candidates from HumanEval+ and MBPP+ under this
+roster, prompt and label protocol. They do not extend to repositories, other
+languages or unseen task distributions, and they do not identify a detector
+fit to gate a release. Specialization is evaluated in RQ2.

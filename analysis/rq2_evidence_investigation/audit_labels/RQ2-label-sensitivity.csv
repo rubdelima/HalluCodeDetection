@@ -1,0 +1,4 @@
+condition,treatment,n,exact_n,exact,macro_f1,alert_p,alert_r,alert_tp,alert_fp,alert_fn,alert_tn
+ft-balanced-acc,as_stored,1243,846,0.680611,0.379695,0.508584,0.690962,237,229,106,671
+ft-balanced-acc,vocabulary_filtered,1243,846,0.680611,0.379695,0.508584,0.690962,237,229,106,671
+ft-balanced-acc,affected_candidate_excluded,1242,846,0.681159,0.379815,0.508584,0.690962,237,229,106,670

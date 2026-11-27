@@ -1,0 +1,112 @@
+00001	Qwen3-Coder: Agentic Coding in the World | Qwen
+00002	We have a new blog!
+00003	View this page at qwen.ai.
+00004	This page will automatically redirect in 5 seconds.
+00005	If you are not redirected automatically, please click the button below.
+00006	Go Now
+00007	Blog
+00008	Publication
+00009	About
+00010	Try Qwen Chat
+00011	Qwen3-Coder: Agentic Coding in the World
+00012	July 22, 2025 · 5 min · 1000 words · Qwen Team | Translations:
+00013	简体中文
+00014	GITHUB
+00015	HUGGING FACE
+00016	MODELSCOPE
+00017	DISCORD
+00018	Today, we’re announcing Qwen3-Coder, our most agentic code model to date. Qwen3-Coder is available in multiple sizes, but we’re excited to introduce its most powerful variant first: Qwen3-Coder-480B-A35B-Instruct — a 480B-parameter Mixture-of-Experts model with 35B active parameters which supports the context length of 256K tokens natively and 1M tokens with extrapolation methods, offering exceptional performance in both coding and agentic tasks. Qwen3-Coder-480B-A35B-Instruct sets new state-of-the-art results among open models on Agentic Coding, Agentic Browser-Use, and Agentic Tool-Use, comparable to Claude Sonnet 4.
+00019	Alongside the model, we’re also open-sourcing a command-line tool for agentic coding: Qwen Code. Forked from Gemini Code, Qwen Code has been adapted with customized prompts and function calling protocols to fully unleash the capabilities of Qwen3-Coder on agentic coding tasks. Qwen3-Coder works seamlessly with the community’s best developer tools. As a foundation model, we hope it can be used anywhere across the digital world — Agentic Coding in the World!
+00020	Qwen3-Coder#
+00021	Pre-Training#
+00022	There’s still room to scale in pretraining—and with Qwen3-Coder, we’re advancing along multiple dimensions to strengthen the model’s core capabilities:
+00023	Scaling Tokens: 7.5T tokens (70% code ratio), excelling in coding while preserving general and math abilities.
+00024	Scaling Context: Natively supports 256K context and can be extended up to 1M with YaRN, optimized for repo-scale and dynamic data (e.g., Pull Requests) to empower Agentic Coding.
+00025	Scaling Synthetic Data: Leveraged Qwen2.5-Coder to clean and rewrite noisy data, significantly improving overall data quality.
+00026	Post-Training#
+00027	Scaling Code RL: Hard to Solve, Easy to Verify#
+00028	Unlike the prevailing focus on competitive-level code generation in the community, we believe all code tasks are naturally well-suited for execution-driven large-scale reinforcement learning. That’s why we scaled up Code RL training on a broader set of real-world coding tasks. By automatically scaling test cases of diversity coding tasks, we created high-quality training instances and successfully unlocked the full potential of reinforcement learning. It not only significantly boosted code execution success rates, but also brought gains to other tasks. This encourages us to keep exploring hard-to-solve, easy-to-verify tasks as fertile ground for large-scale reinforcement learning.Scaling Long-Horizon RL#
+00029	In real-world software engineering tasks like SWE-Bench, Qwen3-Coder must engage in multi-turn interaction with the environment, involving planning, using tools, receiving feedback, and making decisions. In the post-training phase of Qwen3-Coder, we introduced long-horizon RL (Agent RL) to encourage the model to solve real-world tasks through multi-turn interactions using tools. The key challenge of Agent RL lies in environment scaling. To address this, we built a scalable system capable of running 20,000 independent environments in parallel, leveraging Alibaba Cloud’s infrastructure. The infrastructure provides the necessary feedback for large-scale reinforcement learning and supports evaluation at scale. As a result, Qwen3-Coder achieves state-of-the-art performance among open-source models on SWE-Bench Verified without test-time scaling.
+00030	Code with Qwen3-Coder#
+00031	Qwen Code#
+00032	Qwen Code is a research-purpose CLI tool adapted from Gemini CLI, with enhanced parser and tool support for Qwen-Coder models.
+00033	Make sure you have installed nodejs 20+:
+00034	You could install it via the following commands:
+00035	curl -qL https://www.npmjs.com/install.sh | sh
+00036	Then install Qwen code via npm manager:
+00037	npm i -g @qwen-code/qwen-code
+00038	The other way is to install from the source:
+00039	git clone https://github.com/QwenLM/qwen-code.git
+00040	cd qwen-code && npm install && npm install -g
+00041	Qwen Code supports the OpenAI SDK when calling LLMs, and you can export the following environment variables or simply put them under the .envfile.
+00042	export OPENAI_API_KEY="your_api_key_here"
+00043	export OPENAI_BASE_URL="https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
+00044	export OPENAI_MODEL="qwen3-coder-plus"
+00045	Now enjoy your vibe coding with Qwen-Code and Qwen, by simply typing: qwen!
+00046	Claude Code#
+00047	In addition to Qwen Code, you can now use Qwen3‑Coder with Claude Code. Simply request an API key on Alibaba Cloud Model Studio platform and install Claude Code to start coding.
+00048	npm install -g @anthropic-ai/claude-code
+00049	We have provided two entrypoints for seamlessly experiencing coding with Qwen3-Coder.
+00050	Optional 1: Claude Code proxy API#
+00051	export ANTHROPIC_BASE_URL=https://dashscope-intl.aliyuncs.com/api/v2/apps/claude-code-proxy
+00052	export ANTHROPIC_AUTH_TOKEN=your-dashscope-apikey
+00053	Then you should be able to use Claude Code with Qwen3-Coder!
+00054	Optional 2: claude-code-config npm package for router customization#
+00055	claude-code-router aims for customizing different backend models for Claude Code. The dashscope team also provide a convenient config npm extension, namely claude-code-config, that provides default configuration for claude-code-router with DashScope support.
+00056	Run installation:
+00057	npm install -g @musistudio/claude-code-router
+00058	npm install -g @dashscope-js/claude-code-config
+00059	and then run configuration:
+00060	ccr-dashscope
+00061	The command will automatically generate the config json files and plugin directories for ccr. (You could also manually adjust these under ~/.claude-code-router/config.json and ~/.claude-code-router/plugins/ )
+00062	Start using claude code via ccr:
+00063	ccr code
+00064	Cline#
+00065	Configure the Qwen3-Coder-480B-A35B-Instruct to cline
+00066	‒ Go to the Cline configuration settings
+00067	‒ For API Provider, select ‘OpenAI Compatible’
+00068	‒ For the OpenAI Compatible API Key, enter the key obtained from Dashscope
+00069	‒ Check ‘Use custom base URL’ and enter: https://dashscope-intl.aliyuncs.com/compatible-mode/v1
+00070	‒ Enter qwen3-coder-plus
+00071	Use Cases#
+00072	Example: Physics-Based Chimney Demolition Simulation with Controlled Explosion
+00073	Next
+00074	Example: Qwen with Cline
+00075	Next
+00076	Example: Qwen Chat Web Dev
+00077	Next
+00078	Example: Testing Your WPM with a Famous Quote
+00079	Next
+00080	Example: Bouncing Ball in Rotation Hypercube
+00081	Next
+00082	Example: Solar System Simulation
+00083	Next
+00084	Example: DUET Game
+00085	Next
+00086	API#
+00087	You can directly access the API of Qwen3-Coder through Alibaba Cloud Model Studio. Here is a demonstration of how to use this model with the Qwen API.
+00088	import os
+00089	from openai import OpenAI
+00090	# Create client - using intl URL for users outside of China
+00091	# If you are in mainland China, use the following URL:
+00092	# "https://dashscope.aliyuncs.com/compatible-mode/v1"
+00093	client = OpenAI(
+00094	api_key=os.getenv("DASHSCOPE_API_KEY"),
+00095	base_url="https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+00096	)
+00097	prompt = "Help me create a web page for an online bookstore."
+00098	# Send request to qwen3-coder-plus model
+00099	completion = client.chat.completions.create(
+00100	model="qwen3-coder-plus",
+00101	messages=[
+00102	{"role": "system", "content": "You are a helpful assistant."},
+00103	{"role": "user", "content": prompt}
+00104	],
+00105	)
+00106	# Print the response
+00107	print(completion.choices[0].message.content.strip())
+00108	Further Work#
+00109	We are still actively working to improve the performance of our Coding Agent, aiming for it to take on more complex and tedious tasks in software engineering, thereby freeing up human productivity. More model sizes of Qwen3-Coder are on the way, delivering strong performance while reducing deployment costs. Additionally, we are actively exploring whether the Coding Agent can achieve self-improvement—an exciting and inspiring direction.
+00110	© 2026 Qwen
+00111	Powered by
+00112	Hugo

@@ -1,0 +1,125 @@
+00001	[2503.19786] Gemma 3 Technical Report
+00002	Skip to main content
+00003	Search
+00004	Submit
+00005	Donate
+00006	Log in
+00007	Search arXiv
+00008	Press Enter to search · Advanced search
+00009	Computer Science > Computation and Language
+00010	arXiv:2503.19786 (cs)
+00011	[Submitted on 25 Mar 2025]
+00012	Title:Gemma 3 Technical Report
+00013	Authors:Gemma Team: Aishwarya Kamath, Johan Ferret, Shreya Pathak, Nino Vieillard, Ramona Merhej, Sarah Perrin, Tatiana Matejovicova, Alexandre Ramé, Morgane Rivière, Louis Rouillard, Thomas Mesnard, Geoffrey Cideron, Jean-bastien Grill, Sabela Ramos, Edouard Yvinec, Michelle Casbon, Etienne Pot, Ivo Penchev, Gaël Liu, Francesco Visin, Kathleen Kenealy, Lucas Beyer, Xiaohai Zhai, Anton Tsitsulin, Robert Busa-Fekete, Alex Feng, Noveen Sachdeva, Benjamin Coleman, Yi Gao, Basil Mustafa, Iain Barr, Emilio Parisotto, David Tian, Matan Eyal, Colin Cherry, Jan-Thorsten Peter, Danila Sinopalnikov, Surya Bhupatiraju, Rishabh Agarwal, Mehran Kazemi, Dan Malkin, Ravin Kumar, David Vilar, Idan Brusilovsky, Jiaming Luo, Andreas Steiner, Abe Friesen, Abhanshu Sharma, Abheesht Sharma, Adi Mayrav Gilady, Adrian Goedeckemeyer, Alaa Saade, Alex Feng, Alexander Kolesnikov, Alexei Bendebury, Alvin Abdagic, Amit Vadi, András György, André Susano Pinto, Anil Das, Ankur Bapna, Antoine Miech, Antoine Yang, Antonia Paterson, Ashish Shenoy, Ayan Chakrabarti, Bilal Piot, Bo Wu, Bobak Shahriari, Bryce Petrini, Charlie Chen, Charline Le Lan, Christopher A. Choquette-Choo, CJ Carey, Cormac Brick, Daniel Deutsch, Danielle Eisenbud, Dee Cattle, Derek Cheng, Dimitris Paparas, Divyashree Shivakumar Sreepathihalli, Doug Reid, Dustin Tran, Dustin Zelle, Eric Noland, Erwin Huizenga, Eugene Kharitonov, Frederick Liu, Gagik Amirkhanyan, Glenn Cameron, Hadi Hashemi, Hanna Klimczak-Plucińska, Harman Singh, Harsh Mehta, Harshal Tushar Lehri, Hussein Hazimeh, Ian Ballantyne, Idan Szpektor, Ivan Nardini
+00014	, Jean Pouget-Abadie, Jetha Chan, Joe Stanton, John Wieting, Jonathan Lai, Jordi Orbay, Joseph Fernandez, Josh Newlan, Ju-yeong Ji, Jyotinder Singh, Kat Black, Kathy Yu, Kevin Hui, Kiran Vodrahalli, Klaus Greff, Linhai Qiu, Marcella Valentine, Marina Coelho, Marvin Ritter, Matt Hoffman, Matthew Watson, Mayank Chaturvedi, Michael Moynihan, Min Ma, Nabila Babar, Natasha Noy, Nathan Byrd, Nick Roy, Nikola Momchev, Nilay Chauhan, Noveen Sachdeva, Oskar Bunyan, Pankil Botarda, Paul Caron, Paul Kishan Rubenstein, Phil Culliton, Philipp Schmid, Pier Giuseppe Sessa, Pingmei Xu, Piotr Stanczyk, Pouya Tafti, Rakesh Shivanna, Renjie Wu, Renke Pan, Reza Rokni, Rob Willoughby, Rohith Vallu, Ryan Mullins, Sammy Jerome, Sara Smoot, Sertan Girgin, Shariq Iqbal, Shashir Reddy, Shruti Sheth, Siim Põder, Sijal Bhatnagar, Sindhu Raghuram Panyam, Sivan Eiger, Susan Zhang, Tianqi Liu, Trevor Yacovone, Tyler Liechty, Uday Kalra, Utku Evci, Vedant Misra, Vincent Roseberry, Vlad Feinberg, Vlad Kolesnikov, Woohyun Han, Woosuk Kwon, Xi Chen, Yinlam Chow, Yuvein Zhu, Zichuan Wei, Zoltan Egyed, Victor Cotruta, Minh Giang, Phoebe Kirk, Anand Rao, Kat Black, Nabila Babar, Jessica Lo, Erica Moreira, Luiz Gustavo Martins, Omar Sanseviero, Lucas Gonzalez, Zach Gleicher, Tris Warkentin, Vahab Mirrokni, Evan Senter, Eli Collins, Joelle Barral, Zoubin Ghahramani, Raia Hadsell, Yossi Matias, D. Sculley, Slav Petrov, Noah Fiedel, Noam Shazeer, Oriol Vinyals, Jeff Dean, Demis Hassabis, Koray Kavukcuoglu, Clement Farabet, Elena Buchatskaya, Jean-Baptiste Alayrac, Rohan Anil, Dmitry (Dima)Lepikhin, Sebastian Borgeaud, Olivier Bachem, Armand Joulin, Alek Andreev, Cassidy Hardin, Robert Dadashi, Léonard Hussenot
+00015	et al. (116 additional authors not shown)
+00016	You must enable JavaScript to view entire author list.
+00017	View a PDF of the paper titled Gemma 3 Technical Report, by Gemma Team: Aishwarya Kamath and 213 other authors
+00018	View PDF
+00019	HTML (experimental)
+00020	Abstract:We introduce Gemma 3, a multimodal addition to the Gemma family of lightweight open models, ranging in scale from 1 to 27 billion parameters. This version introduces vision understanding abilities, a wider coverage of languages and longer context - at least 128K tokens. We also change the architecture of the model to reduce the KV-cache memory that tends to explode with long context. This is achieved by increasing the ratio of local to global attention layers, and keeping the span on local attention short. The Gemma 3 models are trained with distillation and achieve superior performance to Gemma 2 for both pre-trained and instruction finetuned versions. In particular, our novel post-training recipe significantly improves the math, chat, instruction-following and multilingual abilities, making Gemma3-4B-IT competitive with Gemma2-27B-IT and Gemma3-27B-IT comparable to Gemini-1.5-Pro across benchmarks. We release all our models to the community.
+00021	Subjects:
+00022	Computation and Language (cs.CL); Artificial Intelligence (cs.AI)
+00023	Cite as:
+00024	arXiv:2503.19786 [cs.CL]
+00025	(or
+00026	arXiv:2503.19786v1 [cs.CL] for this version)
+00027	https://doi.org/10.48550/arXiv.2503.19786
+00028	Focus to learn more
+00029	arXiv-issued DOI via DataCite
+00030	Submission history
+00031	From: Thomas Mesnard [view email]
+00032	[v1]
+00033	Tue, 25 Mar 2025 15:52:34 UTC (3,351 KB)
+00034	Full-text links:
+00035	Access Paper:
+00036	View a PDF of the paper titled Gemma 3 Technical Report, by Gemma Team: Aishwarya Kamath and 213 other authors
+00037	View PDF
+00038	HTML (experimental)
+00039	TeX Source
+00040	view license
+00041	Additional Features
+00042	Audio Summary
+00043	Current browse context:
+00044	cs.CL
+00045	< prev
+00046	|
+00047	next >
+00048	new
+00049	|
+00050	recent
+00051	| 2025-03
+00052	Change to browse by:
+00053	cs
+00054	cs.AI
+00055	References & Citations
+00056	SciX
+00057	Google Scholar
+00058	Semantic Scholar
+00059	export BibTeX citation
+00060	Loading...
+00061	BibTeX formatted citation
+00062	×
+00063	loading...
+00064	Data provided by:
+00065	Bookmark
+00066	Bibliographic Tools
+00067	Bibliographic and Citation Tools
+00068	Bibliographic Explorer Toggle
+00069	Bibliographic Explorer (What is the Explorer?)
+00070	Connected Papers Toggle
+00071	Connected Papers (What is Connected Papers?)
+00072	Litmaps Toggle
+00073	Litmaps (What is Litmaps?)
+00074	scite.ai Toggle
+00075	scite Smart Citations (What are Smart Citations?)
+00076	Code, Data, Media
+00077	Code, Data and Media Associated with this Article
+00078	alphaXiv Toggle
+00079	alphaXiv (What is alphaXiv?)
+00080	Links to Code Toggle
+00081	CatalyzeX Code Finder for Papers (What is CatalyzeX?)
+00082	DagsHub Toggle
+00083	DagsHub (What is DagsHub?)
+00084	GotitPub Toggle
+00085	Gotit.pub (What is GotitPub?)
+00086	Huggingface Toggle
+00087	Hugging Face (What is Huggingface?)
+00088	ScienceCast Toggle
+00089	ScienceCast (What is ScienceCast?)
+00090	Demos
+00091	Demos
+00092	Replicate Toggle
+00093	Replicate (What is Replicate?)
+00094	Spaces Toggle
+00095	Hugging Face Spaces (What is Spaces?)
+00096	Spaces Toggle
+00097	TXYZ.AI (What is TXYZ.AI?)
+00098	Related Papers
+00099	Recommenders and Search Tools
+00100	Link to Influence Flower
+00101	Influence Flower (What are Influence Flowers?)
+00102	Core recommender toggle
+00103	CORE Recommender (What is CORE?)
+00104	Author
+00105	Venue
+00106	Institution
+00107	Topic
+00108	About arXivLabs
+00109	arXivLabs: experimental projects with community collaborators
+00110	arXivLabs is a framework that allows collaborators to develop and share new arXiv features directly on our website.
+00111	Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.
+00112	Have an idea for a project that will add value for arXiv's community? Learn more about arXivLabs.
+00113	Which authors of this paper are endorsers? |
+00114	Disable MathJax (What is MathJax?)
+00115	We gratefully acknowledge support from our major funders,
+00116	member institutions, ,
+00117	and all contributors.
+00118	About ·
+00119	Help ·
+00120	Contact ·
+00121	Subscribe ·
+00122	Copyright ·
+00123	Privacy ·
+00124	Accessibility ·
+00125	Operational Status (opens in new tab)

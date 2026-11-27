@@ -1,0 +1,108 @@
+\section{Experimental Evaluation}
+
+We demonstrate the efficiency of the new design-framework through three sets of  experiments.
+
+\subsection{Performance Evaluation Using a Collection of Tests}
+
+
+As described in the previous section, \emph{Optuna} not only allows the user to use his/her own customized sampling procedure that suits the purpose, but also comes with multiple built-in optimization algorithms including the mixture of independent and relational sampling, which is not featured in currently existing frameworks.
+For example, \emph{Optuna} can use the mixture of TPE and CMA-ES.
+We compared the optimization performance of the TPE+CMA-ES against those of other sampling algorithms on a collection of tests for black-box optimization~\cite{evalset2016, Dewancker2016}, which contains 56 test cases.
+We implemented four adversaries to compare against TPE+CMA-ES: random search as a baseline method, \emph{Hyperopt}~\cite{1749-4699-8-1-014008} as a TPE-based method, \emph{SMAC3}~\cite{Hutter:2011:SMO:2177360.2177404} as a random-forest based method, and \emph{GPyOpt} as a Gaussian Process based method.
+For TPE+CMA-ES,  we used TPE for the first 40 steps and used CMA-ES for the rest.
+For the evaluation metric, we used the best-attained objective  value found in  80 \textit{trials}.
+Following the work of Dewancker et al.~\cite{Dewancker2016}, we repeated each \emph{study} 30 times for each algorithm and applied Paired Mann-Whitney U test with $ \alpha = 0.0005 $ to the results in order to statistically compare TPE+CMA-ES's performance against the rival algorithms.
+
+
+The results are shown in Figure~\ref{fig:results-test-collection}. TPE+CMA-ES finds statistically worse solution than random search in only 1/56 test cases, performs worse than \emph{Hyperopt} in 1/56 cases, and performs worse than \emph{SMAC3} in 3/56 cases.
+Meanwhile, \emph{GPyOpt} performed better than TPE+CMA-ES in 34/56 cases in terms of the best-attained loss value.
+At the same time, TPE+CMA-ES takes an order-of-magnitude less times per trial than \emph{GPyOpt}.
+\begin{sloppypar}
+Figure~\ref{fig:test_collection_dim_vs_time} shows the average time spent for each test case.
+TPE+CMA-ES, \emph{Hyperopt}, \emph{SMAC3}, and random search finished one \textit{study} within few seconds even for the test case with more than ten design variables. On the other hand, \emph{GPyOpt} required twenty times longer duration to complete a \textit{study}.
+We see that the mixture of TPE and CMA-ES is a cost-effective choice among current lines of advanced optimization algorithms.
+If the time of evaluation is a bottleneck, the user may use Gaussian Process based method as a sampling algorithm.
+We plan in near future to also develop an interface on which the user of \emph{Optuna} can easily deploy external optimization software as well.
+
+\end{sloppypar}
+
+\begin{figure}
+	  \begin{center}
+			\includegraphics[width=6.5cm]{./fig/outline/test-collection-best-kdd-cr-ol.pdf}
+	        \captionof{figure}{Result of comparing TPE+CMA-ES against other existing methods in terms of best attained objective value.  Each algorithm was applied to each \emph{study} 30 times, and Paired Mann-Whitney U test with $ \alpha = 0.0005 $ was used to determine whether TPE+CMA-ES outperforms each rival.}
+	        \label{fig:results-test-collection}
+	  \end{center}
+\end{figure}
+\begin{figure}
+	  \begin{center}
+			\includegraphics[width=6.5cm]{./fig/outline/test-collection-dim-vs-time-kdd-cr-ol.pdf}
+	        \captionof{figure}{Computational time spent by different frameworks for each test case.	        }
+	        \label{fig:test_collection_dim_vs_time}
+	  \end{center}
+\end{figure}
+
+
+\subsection{Performance Evaluation of Pruning} \label{Performance Evaluation of Pruning}
+
+We evaluated the performance gain from the pruning procedure in the \emph{Optuna}-implemented optimization of Alex Krizhevsky's neural network (AlexNet)~\cite{Krizhevsky:2012:ICD:2999134.2999257} on the Street View House Numbers (SVHN) dataset~\cite{Netzer-2011-SVHN}.
+We tested our pruning system together with random search and TPE.
+Following the experiment in \cite{Li2018-hyperband}, we used a subnetwork of AlexNet (hereinafter called simplified AlexNet), which consists of three convolutional layers and a fully-connected layer and involves 8 hyperparameters.
+
+For each experiment, we executed a \emph{study} with one NVIDIA Tesla P100 card, and terminated each \emph{study} $4$ hours into the experiment.
+We repeated each \emph{study} 40 times.
+With pruning, both TPE and random search was able to conduct a greater number of \emph{trials} within the same time limit.
+On average, TPE and random search \emph{without} pruning completed 35.8 and 36.0 \emph{trials} per \emph{study}, respectively.
+On the other hand, TPE \emph{with} pruning explored 1278.6 \emph{trials} on average per \emph{study}, of which 1271.5 were pruned during the process.
+Random search \emph{with} pruning explored 1119.3 \emph{trials} with 1111.3 pruned \emph{trials}.
+
+Figure \ref{fig:alexnet_svhn} shows the transition of the average test errors.
+The result clearly suggests that pruning can significantly accelerate the optimization for both TPE and random search.
+Our implementation of ASHA significantly outperforms Median pruning, a pruning method featured in \emph{Vizier}.
+This result also suggests that sampling algorithm alone is not sufficient for cost-effective optimization.
+The bottleneck of sampling algorithm is the computational cost required for each \emph{trial}, and pruning algorithm is necessary for fast optimization.
+
+
+\subsection{Performance Evaluation of Distributed Optimization} \label{Performance Evaluation of Distributed Optimization}
+We also evaluated the scalability of \emph{Optuna}'s distributed optimization.
+Based on the same experimental setup used in Section~\ref{Performance Evaluation of Pruning}, we recorded the transition of the best scores obtained by TPE with 1, 2, 4, and 8 workers in a distributed environment.
+Figure~\ref{fig:distributed_alexnet_svhn_time} shows the relationship between optimization score and execution time.
+We can see that the convergence speed increases with the number of workers.
+
+In the interpretation of this experimental results, however,  we have to give a consideration to the fact that the relationship between the number of workers and the efficiency of optimization is not as intuitive as the relationship between the number of workers and the number of \emph{trials}.
+This is especially the case for a SMBO~\cite{Hutter:2011:SMO:2177360.2177404} such as TPE, where the algorithm is designed to sequentially evaluate each \emph{trial}.
+The result illustrated in Figure~\ref{fig:distributed_alexnet_svhn_trials} resolves this concern.
+Note that the optimization scores per the number of \emph{trials} (i.e., parallelization efficiency) barely changes with the number of workers.
+This shows that the performance is linearly scaling with the number of \emph{trials}, and hence with the number of workers.
+Figure \ref{fig:pruning_distributed_alexnet_svhn_trials} illustrates the result of optimization that uses both parallel computation and pruning.
+The result suggests that our optimization scales linearly with the number of workers even when implemented with a pruning algorithm.
+
+\begin{figure*}[htb]
+\centering
+\subfloat[][]{
+\includegraphics[width=5.7cm]{./fig/outline/alexnet18pct-svhn-hyperband-setting-4h-crop_r5-ol2.pdf}
+\label{fig:alexnet_svhn}
+\hspace{0.7em}
+}
+%\hfill
+\subfloat[][]{
+\includegraphics[width=6.0cm]{./fig/outline/elapsed-distributed-alexnet18pct-svhn-hyperband-setting-ol.pdf}
+\label{fig:distributed_alexnet_svhn_time}
+\hspace{-0.7em}
+}
+\subfloat[][]{
+\includegraphics[width=6.0cm]{./fig/outline/trials-distributed-alexnet18pct-svhn-hyperband-setting-ol.pdf}
+\label{fig:distributed_alexnet_svhn_trials}
+}
+\caption{The transition of average test errors of simplified AlexNet for SVHN dataset. Figure (a) illustrates the effect of pruning mechanisms on TPE and random search. Figure (b) illustrates the effect of the number of workers on the performance. Figure (c) plots the test errors against the number of \emph{trials} for different number of workers.
+Note that the number of workers has no effect on the relation between the number of executed \emph{trials} and the test error.
+The result also shows the superiority of ASHA pruning over median pruning.}
+\end{figure*}
+
+\begin{figure}
+	  \begin{center}
+			\includegraphics[width=6.5cm]{./fig/outline/pruning-distributed-alexnet18pct-svhn-hyperband-setting-ol.pdf}
+			\caption{Distributed hyperparameter optimization process for the minimization of average test errors of simplified AlexNet for SVHN dataset.
+			The optimization was done with ASHA pruning.}
+	        \label{fig:pruning_distributed_alexnet_svhn_trials}
+	  \end{center}
+\end{figure}

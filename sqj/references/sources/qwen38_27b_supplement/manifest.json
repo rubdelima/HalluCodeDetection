@@ -1,0 +1,35 @@
+{
+  "key": "qwen38_27b_supplement",
+  "captures": [
+    {
+      "requested_url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+      "file": "card.html",
+      "retrieved_utc": "2026-11-27T13:37:52.176704+00:00",
+      "final_url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 942818,
+      "sha256": "ac1e16c598f3ff9c3903935a73f3a93043528a876bd8984690ec54e173682303"
+    },
+    {
+      "requested_url": "https://huggingface.co/Qwen/Qwen3.8-27B/raw/main/README.md",
+      "file": "card.md",
+      "retrieved_utc": "2026-11-27T13:37:53.281345+00:00",
+      "final_url": "https://huggingface.co/Qwen/Qwen3.8-27B/raw/main/README.md",
+      "http_status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 65056,
+      "sha256": "7c24f46af1e0024e6ce9b799df6f4865f9200acf3b6f92b6530c37248cc9e821"
+    },
+    {
+      "requested_url": "https://huggingface.co/api/models/Qwen/Qwen3.8-27B",
+      "file": "metadata.json",
+      "retrieved_utc": "2026-11-27T13:37:53.782391+00:00",
+      "final_url": "https://huggingface.co/api/models/Qwen/Qwen3.8-27B",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 15004,
+      "sha256": "8283736c3620335726455a516aaaa8467c688bf0187f7d797c9ec9cc27669bbe"
+    }
+  ]
+}

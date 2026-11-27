@@ -1,0 +1,117 @@
+\begin{tcolorbox}[breakable, toprule at break=0pt, bottomrule at break=0pt,colback=white]
+\begin{lstlisting}[style=text]
+Explain the code line by line, and then translate the following C++ program into Python
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=prompt]
+(*@\codehl{[c++]}@*)
+int add_1_to_a_given_number ( int x ) {
+  int m = 1;
+  while ( x & m ) {
+    x = x ^ m;
+    m <<= 1;
+  }
+  x = x ^ m;
+  return x;
+}
+(*@\codehl{[/c++]}@*)
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=text]
+(*@\codehl{[explanation]}@*)
+The code is an implementation of adding 1 to a given number.
+int m = 1
+Using the variable m as a mask, the initial value of m is 1.
+
+while ( x & m ) {
+    x = x ^ m;
+    m <<= 1;
+}
+In the while loop, if the current digit of the given number is 1, then it will be flipped to 0, and the mask will be shifted to the next digit. This iteration will be executed until the first 0 of the number is met.
+
+x = x ^ m;
+The first 0 will be flipped to 1. Thus, 1 will be added to the given number.
+
+return x;
+Finally, the function returns the incremented number.
+(*@\codehl{[/explanation]}@*)
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=prompt]
+(*@\codehl{[python]}@*)
+def add_1_to_a_given_number(x):
+    m = 1
+    while (x & m):
+        x = (x ^ m)
+        m <<= 1
+    x = (x ^ m)
+    return x
+(*@\codehl{[/python]}@*)
+(*@\codehl{[c++]}@*)
+unsigned int program_for_factorial_of_a_number ( unsigned int n ) {
+  if ( n == 0 ) return 1;
+  return n * program_for_factorial_of_a_number ( n - 1 );
+}
+(*@\codehl{[/c++]}@*)
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=text]
+(*@\codehl{[explanation]}@*)
+The code is an implementation of calculating the factorial of a number.
+
+if ( n == 0 ) return 1;
+The function is defined recursively. When the given number is equal to 0, the result of the factorial is 1.
+
+return n * program_for_factorial_of_a_number ( n - 1 );
+Otherwise, the result of the factorial is the product of the given number and the (given number minus 1) factorial.
+(*@\codehl{[/explanation]}@*)
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=prompt]
+(*@\codehl{[python]}@*)
+def program_for_factorial_of_a_number(n):
+    return (1 if ((n == 1) or (n == 0)) else (n * program_for_factorial_of_a_number((n - 1))))
+(*@\codehl{[/python]}@*)
+(*@\codehl{[c++]}@*)
+long long int sum_pairwise_products ( int n ) {
+  long long int sum = 0;
+  for ( int i = 1;
+  i <= n;
+  i ++ ) for ( int j = i;
+  j <= n;
+  j ++ ) sum = sum + i * j;
+  return sum;
+}
+(*@\codehl{[/c++]}@*)
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=text]
+(*@\codehl{[explanation]}@*)
+The code is an implementation of summing the products of all the possible pairs.
+
+long long int sum = 0;
+The variable sum is used to record the result.
+
+for ( int i = 1;
+  i <= n;
+  i ++ ) for ( int j = i;
+  j <= n;
+  j ++ )
+There are two nested loops. The outer loop iterates until i (the index of the first number of a pair) is equal to the given number. The inner loop iterates until j (the index of the second number of the pair) is equal to the given number.
+
+sum = sum + i * j;
+When the two loops are executed, the product of the pair will be calculated and then added to the variable sum.
+
+return sum;
+Finally, the function returns the sum.
+(*@\codehl{[/explanation]}@*)
+(*@\codehl{[python]}@*)
+def sum_pairwise_products(n):
+    sm = 0
+    for i in range(1, (n + 1)):
+        for j in range(i, (n + 1)):
+            sm = (sm + (i * j))
+    return sm
+(*@\codehl{[/python]}@*)
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=prompt]
+(*@\codehl{[c++]}@*)
+(*@\inserthl{<insert C++ program here>}@*)
+(*@\codehl{[/c++]}@*)
+(*@\codehl{[explanation]}@*)
+\end{lstlisting}
+\end{tcolorbox}

@@ -1,0 +1,129 @@
+00001	[2409.12186] Qwen2.5-Coder Technical Report
+00002	Skip to main content
+00003	Search
+00004	Submit
+00005	Donate
+00006	Log in
+00007	Search arXiv
+00008	Press Enter to search · Advanced search
+00009	Computer Science > Computation and Language
+00010	arXiv:2409.12186 (cs)
+00011	[Submitted on 18 Sep 2024 (v1), last revised 12 Nov 2024 (this version, v3)]
+00012	Title:Qwen2.5-Coder Technical Report
+00013	Authors:Binyuan Hui, Jian Yang, Zeyu Cui, Jiaxi Yang, Dayiheng Liu, Lei Zhang, Tianyu Liu, Jiajun Zhang, Bowen Yu, Keming Lu, Kai Dang, Yang Fan, Yichang Zhang, An Yang, Rui Men, Fei Huang, Bo Zheng, Yibo Miao, Shanghaoran Quan, Yunlong Feng, Xingzhang Ren, Xuancheng Ren, Jingren Zhou, Junyang Lin
+00014	View a PDF of the paper titled Qwen2.5-Coder Technical Report, by Binyuan Hui and 23 other authors
+00015	View PDF
+00016	HTML (experimental)
+00017	Abstract:In this report, we introduce the Qwen2.5-Coder series, a significant upgrade from its predecessor, CodeQwen1.5. This series includes six models: Qwen2.5-Coder-(0.5B/1.5B/3B/7B/14B/32B). As a code-specific model, Qwen2.5-Coder is built upon the Qwen2.5 architecture and continues pretrained on a vast corpus of over 5.5 trillion tokens. Through meticulous data cleaning, scalable synthetic data generation, and balanced data mixing, Qwen2.5-Coder demonstrates impressive code generation capabilities while retaining general and math skills. These models have been evaluated on a wide range of code-related tasks, achieving state-of-the-art (SOTA) performance across more than 10 benchmarks, including code generation, completion, reasoning, and repair, consistently outperforming larger models of the same model size. We believe that the release of the Qwen2.5-Coder series will advance research in code intelligence and, with its permissive licensing, support wider adoption by developers in real-world applications.
+00018	Subjects:
+00019	Computation and Language (cs.CL)
+00020	Cite as:
+00021	arXiv:2409.12186 [cs.CL]
+00022	(or
+00023	arXiv:2409.12186v3 [cs.CL] for this version)
+00024	https://doi.org/10.48550/arXiv.2409.12186
+00025	Focus to learn more
+00026	arXiv-issued DOI via DataCite
+00027	Submission history
+00028	From: Binyuan Hui [view email]
+00029	[v1]
+00030	Wed, 18 Sep 2024 17:57:57 UTC (1,243 KB)
+00031	[v2]
+00032	Mon, 11 Nov 2024 17:55:09 UTC (1,824 KB)
+00033	[v3]
+00034	Tue, 12 Nov 2024 13:24:25 UTC (1,824 KB)
+00035	Full-text links:
+00036	Access Paper:
+00037	View a PDF of the paper titled Qwen2.5-Coder Technical Report, by Binyuan Hui and 23 other authors
+00038	View PDF
+00039	HTML (experimental)
+00040	TeX Source
+00041	view license
+00042	Additional Features
+00043	Audio Summary
+00044	Current browse context:
+00045	cs.CL
+00046	< prev
+00047	|
+00048	next >
+00049	new
+00050	|
+00051	recent
+00052	| 2024-09
+00053	Change to browse by:
+00054	cs
+00055	References & Citations
+00056	SciX
+00057	Google Scholar
+00058	Semantic Scholar
+00059	export BibTeX citation
+00060	Loading...
+00061	BibTeX formatted citation
+00062	×
+00063	loading...
+00064	Data provided by:
+00065	Bookmark
+00066	Bibliographic Tools
+00067	Bibliographic and Citation Tools
+00068	Bibliographic Explorer Toggle
+00069	Bibliographic Explorer (What is the Explorer?)
+00070	Connected Papers Toggle
+00071	Connected Papers (What is Connected Papers?)
+00072	Litmaps Toggle
+00073	Litmaps (What is Litmaps?)
+00074	scite.ai Toggle
+00075	scite Smart Citations (What are Smart Citations?)
+00076	Code, Data, Media
+00077	Code, Data and Media Associated with this Article
+00078	alphaXiv Toggle
+00079	alphaXiv (What is alphaXiv?)
+00080	Links to Code Toggle
+00081	CatalyzeX Code Finder for Papers (What is CatalyzeX?)
+00082	DagsHub Toggle
+00083	DagsHub (What is DagsHub?)
+00084	GotitPub Toggle
+00085	Gotit.pub (What is GotitPub?)
+00086	Huggingface Toggle
+00087	Hugging Face (What is Huggingface?)
+00088	ScienceCast Toggle
+00089	ScienceCast (What is ScienceCast?)
+00090	Demos
+00091	Demos
+00092	Replicate Toggle
+00093	Replicate (What is Replicate?)
+00094	Spaces Toggle
+00095	Hugging Face Spaces (What is Spaces?)
+00096	Spaces Toggle
+00097	TXYZ.AI (What is TXYZ.AI?)
+00098	Related Papers
+00099	Recommenders and Search Tools
+00100	Link to Influence Flower
+00101	Influence Flower (What are Influence Flowers?)
+00102	Core recommender toggle
+00103	CORE Recommender (What is CORE?)
+00104	Author
+00105	Venue
+00106	Institution
+00107	Topic
+00108	About arXivLabs
+00109	arXivLabs: experimental projects with community collaborators
+00110	arXivLabs is a framework that allows collaborators to develop and share new arXiv features directly on our website.
+00111	Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.
+00112	Have an idea for a project that will add value for arXiv's community? Learn more about arXivLabs.
+00113	Which authors of this paper are endorsers? |
+00114	Disable MathJax (What is MathJax?)
+00115	We gratefully acknowledge support from our major funders,
+00116	member institutions, ,
+00117	and all contributors.
+00118	About ·
+00119	Help ·
+00120	Contact ·
+00121	Subscribe ·
+00122	Copyright ·
+00123	Privacy ·
+00124	Accessibility ·
+00125	Operational Status (opens in new tab)
+00126	Major funding support from
+00127	(opens in new tab)
+00128	(opens in new tab)
+00129	(opens in new tab)

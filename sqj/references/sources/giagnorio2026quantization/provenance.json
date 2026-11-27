@@ -1,0 +1,26 @@
+{
+  "key": "giagnorio2026quantization",
+  "doi": "10.1145/3794763.3794810",
+  "artifacts": [
+    {
+      "requested_url": "https://arxiv.org/pdf/2503.07103",
+      "retrieved_utc": "2026-11-27T13:35:33.472771+00:00",
+      "final_url": "https://arxiv.org/pdf/2503.07103",
+      "status": 200,
+      "content_type": "application/pdf",
+      "file": "paper.pdf",
+      "bytes": 690922,
+      "sha256": "2221bc737ac244c57b1fc5637992c28611c432415640639d991d1579a706bf35"
+    },
+    {
+      "requested_url": "https://arxiv.org/abs/2503.07103",
+      "retrieved_utc": "2026-11-27T13:35:34.124686+00:00",
+      "final_url": "https://arxiv.org/abs/2503.07103",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "file": "landing.html",
+      "bytes": 43144,
+      "sha256": "68dd570ff278c2e71062477f2128d33bae757115f4ddf0a6496d8fc468fb8a7f"
+    }
+  ]
+}

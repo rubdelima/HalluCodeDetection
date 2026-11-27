@@ -1,0 +1,52 @@
+[
+  {
+    "url": "https://github.com/evalplus/evalplus/releases/tag/v0.2.0",
+    "retrieved_utc": "2026-11-27T14:13:23.071404+00:00",
+    "exit_code": 0,
+    "response_info": "200\nhttps://github.com/evalplus/evalplus/releases/tag/v0.2.0\ntext/html; charset=utf-8",
+    "error": null,
+    "file": "release-v0.2.0.html",
+    "bytes": 150226,
+    "sha256": "3044d96a499d57500f555f8c0392d59eda636fe309885bc123f0c95296cb9de4"
+  },
+  {
+    "url": "https://api.github.com/repos/evalplus/evalplus/releases/tags/v0.2.0",
+    "retrieved_utc": "2026-11-27T14:13:23.689379+00:00",
+    "exit_code": 0,
+    "response_info": "200\nhttps://api.github.com/repos/evalplus/evalplus/releases/tags/v0.2.0\napplication/json; charset=utf-8",
+    "error": null,
+    "file": "release-v0.2.0.json",
+    "bytes": 42783,
+    "sha256": "3a8d14ed1b5909d1301ae5be50347643aa6d71239e3ddb981bfe746c921cc1c8"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/evalplus/evalplus/v0.2.0/README.md",
+    "retrieved_utc": "2026-11-27T14:13:23.753501+00:00",
+    "exit_code": 0,
+    "response_info": "200\nhttps://raw.githubusercontent.com/evalplus/evalplus/v0.2.0/README.md\ntext/plain; charset=utf-8",
+    "error": null,
+    "file": "README-v0.2.0.md",
+    "bytes": 10893,
+    "sha256": "ddae32fc82a79f93e81b2180fb6077e69ed6b00af42fd4dd927001754f66774a"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/evalplus/evalplus/master/README.md",
+    "retrieved_utc": "2026-11-27T14:13:24.020000+00:00",
+    "exit_code": 0,
+    "response_info": "200\nhttps://raw.githubusercontent.com/evalplus/evalplus/master/README.md\ntext/plain; charset=utf-8",
+    "error": null,
+    "file": "README-current.md",
+    "bytes": 15259,
+    "sha256": "667f3f937cf8dfa67dd6624c24c22cb0e938c9b31179cf2e40457d2708ff2260"
+  },
+  {
+    "url": "https://evalplus.github.io/",
+    "retrieved_utc": "2026-11-27T14:13:24.088545+00:00",
+    "exit_code": 0,
+    "response_info": "200\nhttps://evalplus.github.io/\ntext/html; charset=utf-8",
+    "error": null,
+    "file": "official-site.html",
+    "bytes": 3175,
+    "sha256": "e845ff1be4321c3ac92dd1ec096699c52bcef04c870162f5204301e3edb77ebe"
+  }
+]

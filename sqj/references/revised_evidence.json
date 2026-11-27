@@ -1,0 +1,290 @@
+{
+  "liu2023evalplus": {
+    "document": "sources/liu2023evalplus/alternative.txt",
+    "quote": "the popular H UMAN E VAL benchmark by 80×",
+    "role": "Origem de EvalPlus/HumanEval+; as citações sobre MBPP+ e 563 tarefas são agora acompanhadas de Liu 2024. O software oficial de 2023 já recomendava este artigo para citar o projeto.",
+    "quote_found": true,
+    "line": 31,
+    "line_end": 31
+  },
+  "tian2025codehalu": {
+    "document": "sources/tian2025codehalu/landing.txt",
+    "quote": "propose a classification method for code hallucination based on execution verification",
+    "role": "Estudo de alucinações de código com verificação por execução; o tipo BibTeX foi alinhado à exportação Crossref, sem mudar a obra.",
+    "quote_found": true,
+    "line": 18,
+    "line_end": 18
+  },
+  "dou2026wrongcode": {
+    "document": "sources/dou2026wrongcode/paper.txt",
+    "quote": "a taxonomy of bugs",
+    "role": "Estudo de código incorreto e taxonomia de bugs; usado como exemplo de resultados derivados de execução, sem alegar prevalência universal.",
+    "quote_found": true,
+    "line": 37,
+    "line_end": 37
+  },
+  "lee2025hallucination": {
+    "document": "sources/lee2025hallucination/paper.txt",
+    "quote": "there remains a lack of standardized methods",
+    "role": "Survey pertinente à taxonomia e avaliação de alucinações; integra uma citação coletiva, sem atribuição de um novo experimento primário a este survey.",
+    "quote_found": true,
+    "line": 29,
+    "line_end": 29
+  },
+  "liu2024evalperf": {
+    "document": "sources/liu2024evalperf/alternative.txt",
+    "quote": "We put HumanEval+ (164 tasks) and MBPP+ (399 tasks) together as the initial tasks to DPE,",
+    "role": "Documenta explicitamente HumanEval+ (164) e MBPP+ (399), o total de 563 e avaliação de eficiência por execução; cobre o componente MBPP+ nas citações coletivas.",
+    "quote_found": true,
+    "line": 351,
+    "line_end": 351
+  },
+  "kowalczuk2027codetrans": {
+    "document": "sources/kowalczuk2027codetrans/published.txt",
+    "quote": "framework compiles, executes, and tests these translations",
+    "role": "Tradução e reparo avaliados por critérios/testes de execução. Ano 2027 é o ano real do volume, com publicação online em novembro de 2026.",
+    "quote_found": true,
+    "line": 173,
+    "line_end": 173
+  },
+  "tong2024codejudge": {
+    "document": "sources/tong2024codejudge/landing.txt",
+    "quote": "We investigate different ways to guide the LLM in performing “slow thinking” to arrive at an in-depth and reliable evaluation.",
+    "role": "Julgamento de código com análise e sumarização estruturadas. Nas citações agrupadas, Jin cobre sobre-rejeição e Zhan os efeitos da evidência.",
+    "quote_found": true,
+    "line": 53,
+    "line_end": 53
+  },
+  "jin2026reviewers": {
+    "document": "sources/jin2026reviewers/published.txt",
+    "quote": "LLMs frequently misclassify correct code",
+    "role": "Sobrecorreção e rejeição de código correto em julgamento de conformidade; componente correspondente das citações agrupadas.",
+    "quote_found": true,
+    "line": 26,
+    "line_end": 26
+  },
+  "zhan2026judge": {
+    "document": "sources/zhan2026judge/alternative.txt",
+    "quote": "providing a developer reference patch leads to substantial and statistically significant",
+    "role": "Efeitos da evidência fornecida ao juiz na correção de patches; não se extrapola sua população de patches Java para uma medição neste corpus Python.",
+    "quote_found": true,
+    "line": 32,
+    "line_end": 32
+  },
+  "andriushchenko2026efficient": {
+    "document": "sources/andriushchenko2026efficient/landing.txt",
+    "quote": "we train a lightweight Transformer-based detector that uses LLM internal representations to identify hallucinations",
+    "role": "Detector especializado e localização de alucinações; não é apresentado como o mesmo classificador externo de quatro rótulos deste estudo.",
+    "quote_found": true,
+    "line": 56,
+    "line_end": 56
+  },
+  "hsieh2023distilling": {
+    "document": "sources/hsieh2023distilling/landing.txt",
+    "quote": "Our method extracts LLM rationales as additional supervision for training small models within a multi-task framework.",
+    "role": "Supervisão por racionales melhora modelos menores em outras tarefas; a redação não atribui benefício causal de rationales ao treinamento local sem ablação.",
+    "quote_found": true,
+    "line": 60,
+    "line_end": 60
+  },
+  "dolcetti2026feedback": {
+    "document": "sources/dolcetti2026feedback/published.txt",
+    "quote": "static analysis and incorrectness evaluation phases",
+    "role": "Pipeline de geração, avaliação, análise estática e reparo iterativo; a fonte combina testes e análise estática, sem isolar o efeito de Pyright.",
+    "quote_found": true,
+    "line": 35,
+    "line_end": 35
+  },
+  "chen2024selfdebug": {
+    "document": "sources/chen2024selfdebug/paper.txt",
+    "quote": "investigating the execution results",
+    "role": "Self-debugging com execução/explicação e testes disponíveis; publicação ICLR 2024 confirmada e grafia Schärli preservada.",
+    "quote_found": true,
+    "line": 22,
+    "line_end": 22
+  },
+  "patcas2026codequality": {
+    "document": "sources/patcas2026codequality/alternative.txt",
+    "quote": "addresses RQ4 by introducing an execution-based evaluation",
+    "role": "Avaliação de questões de qualidade com protocolo de testes executáveis na versão editorial; sustenta o exemplo de estudo de qualidade baseado em execução.",
+    "quote_found": true,
+    "line": 1667,
+    "line_end": 1667
+  },
+  "huang2024effibench": {
+    "document": "sources/huang2024effibench/alternative.txt",
+    "quote": "execution time and total memory usage",
+    "role": "Medições de tempo e memória por execução de código; mantida a referência publicada NeurIPS 2024, em vez de trocá-la pelo preprint por contagens de citações.",
+    "quote_found": true,
+    "line": 36,
+    "line_end": 37
+  },
+  "giagnorio2026quantization": {
+    "document": "sources/giagnorio2026quantization/paper.txt",
+    "quote": "the new frontier for LLM quantization is 4-bit precision",
+    "role": "Estudo de quantização pós-treinamento para geração de código; usado apenas como precedente dessa configuração, sem validar sua execução local.",
+    "quote_found": true,
+    "line": 39,
+    "line_end": 39
+  },
+  "hu2022lora": {
+    "document": "sources/hu2022lora/paper.txt",
+    "quote": "greatly reducing the number of trainable parameters for downstream tasks.",
+    "role": "Adaptação com menos parâmetros treináveis; publicação ICLR 2022 confirmada pela página dos autores. A extração une pa-/rameters no fim da linha.",
+    "quote_found": true,
+    "line": 24,
+    "line_end": 25
+  },
+  "dettmers2023qlora": {
+    "document": "sources/dettmers2023qlora/published-paper.txt",
+    "quote": "4-bit NormalFloat (NF4)",
+    "role": "NF4 de 4 bits e adaptadores LoRA; DOI editorial NeurIPS acrescentado a partir do registro canônico.",
+    "quote_found": true,
+    "line": 22,
+    "line_end": 22
+  },
+  "akiba2019optuna": {
+    "document": "sources/akiba2019optuna/paper.txt",
+    "quote": "methods including TPE",
+    "role": "Capacidade de busca com TPE e reprodução condicionada a sementes/objetivo determinístico; não é garantia automática do experimento.",
+    "quote_found": true,
+    "line": 269,
+    "line_end": 269
+  },
+  "chen2021humaneval": {
+    "document": "sources/chen2021humaneval/paper.raw.txt",
+    "quote": "we create a dataset of 164 original programming problems with unit tests.",
+    "role": "Origem do HumanEval; as extensões + são sustentadas pelas referências EvalPlus/EvalPerf na mesma chamada.",
+    "quote_found": true,
+    "line": 153,
+    "line_end": 154
+  },
+  "austin2021mbpp": {
+    "document": "sources/austin2021mbpp/paper.txt",
+    "quote": "contains 974 short Python programs constructed by crowd-sourcing",
+    "role": "Origem do MBPP; não se atribui a este artigo o recorte de 399 MBPP+. As referências EvalPlus/EvalPerf cobrem a extensão.",
+    "quote_found": true,
+    "line": 220,
+    "line_end": 220
+  },
+  "pythoncompile": {
+    "document": "sources/pythoncompile/landing.html.txt",
+    "quote": "into a code or AST object.",
+    "role": "Documentação da compilação; corrigida a frase sobre imports para compilabilidade. O documento é Web e não exige DOI.",
+    "quote_found": true,
+    "line": 700,
+    "line_end": 700
+  },
+  "microsoftpyright": {
+    "document": "sources/microsoftpyright/README.md",
+    "quote": "static type checker for Python",
+    "role": "Identidade de analisador estático; não implica cobertura completa de erros de execução ou prova de correção funcional.",
+    "quote_found": true,
+    "line": 3,
+    "line_end": 3
+  },
+  "rastogi2025devstral": {
+    "document": "sources/rastogi2025devstral/paper.txt",
+    "quote": "Devstral-Small is a small 24B model",
+    "role": "Relatório da família Devstral-Small; o lançamento Small 2 é documentado pela outra referência da mesma chamada.",
+    "quote_found": true,
+    "line": 18,
+    "line_end": 19
+  },
+  "mistralai2025devstral2": {
+    "document": "sources/mistralai2025devstral2/release.html.txt",
+    "quote": "Devstral Small 2: 24B parameter model",
+    "role": "Fonte específica de Devstral Small 2 24B, distinto de Devstral 2 123B.",
+    "quote_found": true,
+    "line": 64,
+    "line_end": 64
+  },
+  "zai2026glm47flash": {
+    "document": "sources/zai2025glm47flash/card.md",
+    "quote": "GLM-4.7-Flash is a 30B-A3B MoE model.",
+    "role": "Ano corrigido para 2026, confirmado também pelo resumo oficial de treinamento GLM. 30B é a designação nominal da família.",
+    "quote_found": true,
+    "line": 27,
+    "line_end": 27
+  },
+  "gemmateam2025gemma3": {
+    "document": "sources/gemmateam2025gemma3/paper.txt",
+    "quote": "4B-IT competitive with Gemma2-27B-IT",
+    "role": "Família Gemma 3 e variante 4B IT; preservada a designação nominal. A palavra Gemma3- está separada desse fragmento por um cabeçalho na extração; o PDF conserva a leitura.",
+    "quote_found": true,
+    "line": 23,
+    "line_end": 23
+  },
+  "gemmateam2026gemma4": {
+    "document": "sources/gemmateam2026gemma4/paper.txt",
+    "quote": "out of 5B and 8B total parameters respectively.",
+    "role": "Família Gemma 4 31B e designações E2B/E4B; a legenda explicita que as últimas são nomes de checkpoints.",
+    "quote_found": true,
+    "line": 98,
+    "line_end": 98
+  },
+  "openai2025gptoss": {
+    "document": "sources/openai2025gptoss/paper.txt",
+    "quote": "20.91B",
+    "role": "Nome nominal GPT-OSS 20B preservado; a legenda informa que os tamanhos são nominais/aproximados, sem tratar 20 versus 20,91 como erro de identidade.",
+    "quote_found": true,
+    "line": 184,
+    "line_end": 184
+  },
+  "meta2026museglimmer": {
+    "document": "sources/meta2026museglimmer/card.md",
+    "quote": "29.6B",
+    "role": "Muse Glimmer 30B é nome nominal compatível com cerca de 29,6B. O item bibliográfico descreve o cartão, não outro relatório.",
+    "quote_found": true,
+    "line": 29,
+    "line_end": 29
+  },
+  "ornithteam2026ornith15": {
+    "document": "sources/ornithteam2026ornith15/release.html.txt",
+    "quote": "35B MoE",
+    "role": "Relatório oficial com a escala nominal 35B; o papel de teacher é uma configuração local, não propriedade inferida do relatório.",
+    "quote_found": true,
+    "line": 10,
+    "line_end": 10
+  },
+  "hui2024qwen25coder": {
+    "document": "sources/hui2024qwen25coder/paper.txt",
+    "quote": "Qwen2.5-Coder-(0.5B/1.5B/3B/7B/14B/32B).",
+    "role": "Relatório confirma as duas escalas usadas, 7B e 32B. Lista completa de autores obtida do arXiv.",
+    "quote_found": true,
+    "line": 26,
+    "line_end": 26
+  },
+  "qwenteam2026qwen38": {
+    "document": "revision_sources/qwen38_pinned_card.md",
+    "quote": "Number of Parameters: 27B",
+    "role": "Cartão específico Qwen3.8-27B substitui a referência genérica ao Qwen3 original; não foi acrescentada uma 37ª entrada.",
+    "quote_found": true,
+    "line": 37,
+    "line_end": 37
+  },
+  "qwenteam2025qwen3coder30b": {
+    "document": "revision_sources/qwen30_pinned_card.md",
+    "quote": "Number of Parameters: 30.5B in total and 3.3B activated",
+    "role": "Cartão específico Qwen3-Coder-30B-A3B-Instruct substitui o lançamento centrado em 480B. 30B é a escala nominal usada no estudo.",
+    "quote_found": true,
+    "line": 28,
+    "line_end": 28
+  },
+  "deepseekai2026deepseekv41flash": {
+    "document": "sources/deepseekai2026deepseekv41flash/card.md",
+    "quote": "552B backbone parameters",
+    "role": "A legenda qualifica corretamente a contagem de backbone. Não se inventou uma soma com a memória condicional Engram.",
+    "quote_found": true,
+    "line": 45,
+    "line_end": 45
+  },
+  "xiaomimimo2026mimov26flash": {
+    "document": "sources/xiaomimimo2026mimov26flash/card.md",
+    "quote": "309B total / 15B activated parameters",
+    "role": "Título do documento corrigido para Flash-RL. O texto distingue o cartão público do alias de inferência mimo-v2.6-flash, confirmado pelos registros e API do provedor.",
+    "quote_found": true,
+    "line": 80,
+    "line_end": 80
+  }
+}

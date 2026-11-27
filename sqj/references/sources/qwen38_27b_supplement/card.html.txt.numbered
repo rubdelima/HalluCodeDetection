@@ -1,0 +1,779 @@
+00001	Qwen/Qwen3.8-27B · Hugging Face
+00002	Hugging Face
+00003	Search models, datasets, users... Ctrl K
+00004	Models
+00005	Datasets
+00006	Spaces
+00007	Buckets
+00008	Docs
+00009	Enterprise
+00010	Pricing
+00011	More
+00012	Website
+00013	Tasks
+00014	HuggingChat
+00015	Collections
+00016	Languages
+00017	Organizations
+00018	Community
+00019	Blog
+00020	Posts
+00021	Daily Papers
+00022	Hardware
+00023	Learn
+00024	Discord
+00025	Forum
+00026	GitHub
+00027	Solutions
+00028	Team & Enterprise
+00029	Hugging Face PRO
+00030	Enterprise Support
+00031	Inference Providers
+00032	Inference Endpoints
+00033	Storage Buckets
+00034	Log In
+00035	Sign Up
+00036	Qwen
+00037	/
+00038	Qwen3.8-27B
+00039	Like 21.9k
+00040	Follow
+00041	Qwen 118k
+00042	Image-Text-to-Text
+00043	Transformers
+00044	Safetensors
+00045	qwen3_5
+00046	conversational
+00047	Eval Results
+00048	License: apache-2.0
+00049	Model card Files Files and versions
+00050	xet
+00051	Community
+00052	247
+00053	More actions
+00054	Deploy
+00055	Copy to bucket
+00056	Use this model
+00057	Instructions to use Qwen/Qwen3.8-27B with libraries, inference providers, notebooks, and local apps. Follow these links to get started.
+00058	Libraries
+00059	Transformers
+00060	How to use Qwen/Qwen3.8-27B with Transformers:
+00061	# Use a pipeline as a high-level helper
+00062	from transformers import pipeline
+00063	pipe = pipeline("image-text-to-text", model="Qwen/Qwen3.8-27B")
+00064	messages = [
+00065	{
+00066	"role": "user",
+00067	"content": [
+00068	{"type": "image", "url": "https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/p-blog/candy.JPG"},
+00069	{"type": "text", "text": "What animal is on the candy?"}
+00070	]
+00071	},
+00072	]
+00073	pipe(text=messages) # pip install -U transformers accelerate
+00074	# Load model directly
+00075	from transformers import AutoProcessor, AutoModelForMultimodalLM
+00076	processor = AutoProcessor.from_pretrained("Qwen/Qwen3.8-27B")
+00077	model = AutoModelForMultimodalLM.from_pretrained("Qwen/Qwen3.8-27B", device_map="auto")
+00078	messages = [
+00079	{
+00080	"role": "user",
+00081	"content": [
+00082	{"type": "image", "url": "https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/p-blog/candy.JPG"},
+00083	{"type": "text", "text": "What animal is on the candy?"}
+00084	]
+00085	},
+00086	]
+00087	inputs = processor.apply_chat_template(
+00088	messages,
+00089	add_generation_prompt=True,
+00090	tokenize=True,
+00091	return_dict=True,
+00092	return_tensors="pt",
+00093	).to(model.device)
+00094	outputs = model.generate(**inputs, max_new_tokens=256)
+00095	print(processor.decode(outputs[0][inputs["input_ids"].shape[-1]:]))
+00096	Inference
+00097	Inference Providers
+00098	HuggingChat
+00099	Notebooks
+00100	Google Colab
+00101	Kaggle
+00102	Local Apps Settings
+00103	vLLM
+00104	How to use Qwen/Qwen3.8-27B with vLLM:
+00105	Install from pip and serve model # Install vLLM from pip:
+00106	pip install vllm
+00107	# Start the vLLM server:
+00108	vllm serve "Qwen/Qwen3.8-27B"
+00109	# Call the server using curl (OpenAI-compatible API):
+00110	curl -X POST "http://localhost:8000/v1/chat/completions" \
+00111	-H "Content-Type: application/json" \
+00112	--data '{
+00113	"model": "Qwen/Qwen3.8-27B",
+00114	"messages": [
+00115	{
+00116	"role": "user",
+00117	"content": [
+00118	{
+00119	"type": "text",
+00120	"text": "Describe this image in one sentence."
+00121	},
+00122	{
+00123	"type": "image_url",
+00124	"image_url": {
+00125	"url": "https://cdn.britannica.com/61/93061-050-99147DCE/Statue-of-Liberty-Island-New-York-Bay.jpg"
+00126	}
+00127	}
+00128	]
+00129	}
+00130	]
+00131	}'Use Docker docker model run hf.co/Qwen/Qwen3.8-27B
+00132	SGLang
+00133	How to use Qwen/Qwen3.8-27B with SGLang:
+00134	Install from pip and serve model # Install SGLang from pip:
+00135	pip install sglang
+00136	# Start the SGLang server:
+00137	python3 -m sglang.launch_server \
+00138	--model-path "Qwen/Qwen3.8-27B" \
+00139	--host 0.0.0.0 \
+00140	--port 30000
+00141	# Call the server using curl (OpenAI-compatible API):
+00142	curl -X POST "http://localhost:30000/v1/chat/completions" \
+00143	-H "Content-Type: application/json" \
+00144	--data '{
+00145	"model": "Qwen/Qwen3.8-27B",
+00146	"messages": [
+00147	{
+00148	"role": "user",
+00149	"content": [
+00150	{
+00151	"type": "text",
+00152	"text": "Describe this image in one sentence."
+00153	},
+00154	{
+00155	"type": "image_url",
+00156	"image_url": {
+00157	"url": "https://cdn.britannica.com/61/93061-050-99147DCE/Statue-of-Liberty-Island-New-York-Bay.jpg"
+00158	}
+00159	}
+00160	]
+00161	}
+00162	]
+00163	}'Use Docker images docker run --gpus all \
+00164	--shm-size 32g \
+00165	-p 30000:30000 \
+00166	-v ~/.cache/huggingface:/root/.cache/huggingface \
+00167	--env "HF_TOKEN=<secret>" \
+00168	--ipc=host \
+00169	lmsysorg/sglang:latest \
+00170	python3 -m sglang.launch_server \
+00171	--model-path "Qwen/Qwen3.8-27B" \
+00172	--host 0.0.0.0 \
+00173	--port 30000
+00174	# Call the server using curl (OpenAI-compatible API):
+00175	curl -X POST "http://localhost:30000/v1/chat/completions" \
+00176	-H "Content-Type: application/json" \
+00177	--data '{
+00178	"model": "Qwen/Qwen3.8-27B",
+00179	"messages": [
+00180	{
+00181	"role": "user",
+00182	"content": [
+00183	{
+00184	"type": "text",
+00185	"text": "Describe this image in one sentence."
+00186	},
+00187	{
+00188	"type": "image_url",
+00189	"image_url": {
+00190	"url": "https://cdn.britannica.com/61/93061-050-99147DCE/Statue-of-Liberty-Island-New-York-Bay.jpg"
+00191	}
+00192	}
+00193	]
+00194	}
+00195	]
+00196	}'
+00197	Docker Model Runner
+00198	How to use Qwen/Qwen3.8-27B with Docker Model Runner:
+00199	docker model run hf.co/Qwen/Qwen3.8-27B
+00200	Browse
+00201	Quantizations to use this model in llama.cpp, Ollama, LM Studio, or any compatible app.
+00202	Qwen3.8-27B
+00203	Qwen3.8 Highlights
+00204	Model Overview
+00205	Benchmark Results
+00206	Text Performance
+00207	VL Performance
+00208	Quickstart
+00209	Serving Qwen3.8
+00210	API Usage
+00211	Best Practices
+00212	Citation
+00213	Qwen3.8-27B
+00214	This repository contains model weights and configuration files for the post-trained model in the Hugging Face Transformers format.
+00215	These artifacts are compatible with Hugging Face Transformers, vLLM, SGLang, TokenSpeed, etc.
+00216	For users seeking managed, scalable inference without infrastructure maintenance, the official Qwen API service is provided by Qwen Cloud.
+00217	In particular, Qwen3.8-27B will be available as a hosted version with more production features, e.g., 1M context length by default, official built-in tools. For more information, please refer to the Qwen3.8-27B Overview. The service is coming soon. Stay tuned for updates.
+00218	Following the widespread community adoption of the Qwen3.5 and Qwen3.6 series, we are pleased to introduce Qwen3.8, the most capable generation in the Qwen open-model family to date.
+00219	Built on the architectural foundation of Qwen3.5, Qwen3.8 delivers substantial gains across coding, professional work, research, and long-horizon agentic tasks. Qwen3.8-27B brings these advances to a compact, deployment-friendly dense model: a native vision-language model that understands images and videos, with flexible thinking control, designed to carry complex, multi-step tasks through to completion with greater reliability.
+00220	Qwen3.8 Highlights
+00221	Qwen3.8-27B features the following enhancements:
+00222	Core Capabilities: Comprehensive improvements across coding, professional work, research, and long-horizon agentic tasks.
+00223	Agent Execution: Stronger autonomous planning and better handling of environment feedback, leading to more reliable end-to-end task completion.
+00224	Downstream Compatibility: Broader support for popular harnesses and development tools, making it easier to integrate into your existing stack.
+00225	Flexible Thinking Control: Thinking mode is on by default and can be disabled per request; reasoning depth can be tuned with reasoning_effort, and reasoning context from historical messages is retained via preserve_thinking.
+00226	Vision-Language Understanding: Native support for image and video understanding, from STEM diagrams and documents to hour-scale videos.
+00227	Model Overview
+00228	Type: Causal Language Model with Vision Encoder
+00229	Training Stage: Pre-training & Post-training
+00230	Language Model
+00231	Number of Parameters: 27B
+00232	Hidden Dimension: 5120
+00233	Token Embedding: 248,320 (Padded)
+00234	Number of Layers: 64
+00235	Hidden Layout: 16 × (3 × (Gated DeltaNet → FFN) → 1 × (Gated Attention → FFN))
+00236	Gated DeltaNet:
+00237	Number of Linear Attention Heads: 48 for V and 16 for QK
+00238	Head Dimension: 128
+00239	Gated Attention:
+00240	Number of Attention Heads: 24 for Q and 4 for KV
+00241	Head Dimension: 256
+00242	Rotary Position Embedding Dimension: 64
+00243	Feed Forward Network:
+00244	Intermediate Dimension: 17,408
+00245	LM Output: 248,320 (Padded)
+00246	MTP (Multi-Token Prediction): trained with multiple steps
+00247	Context Length: 262,144 natively and extensible up to 1,000,000 tokens.
+00248	Benchmark Results
+00249	Text Performance
+00250	Qwen3.8-27BQwen3.6-27BQwen3.7-PlusMuse Glimmer-30BOpus4.6 Max
+00251	Coding
+00252	Agentic terminal coding
+00253	Terminal Bench 2.1 (Terminus)
+00254	73.0
+00255	63.4
+00256	64.0
+00257	51.7
+00258	78.2
+00259	Agentic coding
+00260	SWE-bench Pro
+00261	61.7
+00262	53.5
+00263	57.6
+00264	51.2
+00265	53.4
+00266	Repo-level code generation
+00267	NL2Repo-Bench
+00268	42.3
+00269	36.2
+00270	41.1
+00271	--
+00272	47.6
+00273	Agentic coding
+00274	DeepSWE 1.1
+00275	42.2
+00276	13.3
+00277	14.2
+00278	--
+00279	--
+00280	Software engineering
+00281	QwenSWEBench
+00282	79.0
+00283	49.3
+00284	59.2
+00285	--
+00286	63.8
+00287	Agent
+00288	Long-horizon office work
+00289	CoWorkBench
+00290	70.7
+00291	61.0
+00292	65.1
+00293	--
+00294	68.2
+00295	Professional job tasks
+00296	JobBench
+00297	33.4
+00298	21.8
+00299	27.6
+00300	--
+00301	--
+00302	Frontier agentic tasks
+00303	Agents' Last Exam
+00304	Pass@1
+00305	20.4
+00306	Score
+00307	42.9
+00308	Pass@1
+00309	10.6
+00310	Score
+00311	27.3
+00312	Pass@1
+00313	13.2
+00314	Score
+00315	33.6
+00316	--
+00317	--
+00318	General
+00319	Instruction following
+00320	IFBench
+00321	79.5
+00322	69.1
+00323	79.1
+00324	77.0
+00325	62.5
+00326	Scientific reasoning
+00327	GPQA Diamond
+00328	89.2
+00329	87.8
+00330	90.3
+00331	83.5
+00332	91.3
+00333	Multidisciplinary reasoning
+00334	HLE
+00335	30.8
+00336	24.0
+00337	34.7
+00338	22.0
+00339	40.0
+00340	Competitive coding
+00341	LiveCodeBench v6
+00342	90.3
+00343	83.9
+00344	89.6
+00345	--
+00346	88.8
+00347	SWE-bench Pro: Except for Opus4.6 Max, which uses the officially reported score, all models are evaluated with the Claude Code harness at temp=1.0, top_p=0.95, and a 256K context window. Problematic tasks were corrected, and all baseline models were re-evaluated on the refined benchmark.
+00348	NL2Repo-Bench: Evaluated with the Claude Code harness. To prevent reward hacking, we disable Bash commands that attempt to access the specific repository, such as pip download, pip install, and git clone.
+00349	DeepSWE 1.1: Evaluated with the Claude Code harness at temp=1.0, top_p=0.95, and a 256K context window.
+00350	QwenSWEBench: In-house coding benchmark for evaluating models' software engineering capabilities. Evaluated with the Claude Code harness. Reporting avg@3 with an 8-hour timeout, max_tokens=32,768, temperature=1.0, and a 256K context window.
+00351	CoWorkBench: In-house cowork benchmark for evaluating long-horizon tasks across computer science, finance, law, medical, and other productivity domains.
+00352	HLE: Judged by GPT-4o.
+00353	The best result in each row is shown in bold.
+00354	Empty cells (--) indicate that results are not yet available or not applicable.
+00355	VL Performance
+00356	Qwen3.8-27BQwen3.6-27BQwen3.7-PlusMuse Glimmer-30BOpus4.6 Max
+00357	Agentic Multimodal Intelligence
+00358	Computer use
+00359	OSWorld-Verified
+00360	84.363.973.365.972.7
+00361	Browser use
+00362	WebArena-Verified
+00363	64.848.855.3----
+00364	Mobile use
+00365	AndroidWorld
+00366	81.970.381.0--62.0
+00367	Application recreation
+00368	RecreationBench
+00369	47.129.830.2----
+00370	Multimodal tool use
+00371	ClawEval-MM
+00372	Pass@3
+00373	57.4
+00374	Average
+00375	56.9
+00376	Pass@3
+00377	42.6
+00378	Average
+00379	50.4
+00380	Pass@3
+00381	57.4
+00382	Average
+00383	60.1
+00384	--
+00385	Pass@3
+00386	52.5
+00387	Average
+00388	54.7
+00389	Multimodal software engineering
+00390	SWE-MM
+00391	38.625.730.0--27.1
+00392	Visual web development
+00393	Vision2Web
+00394	62.945.042.1----
+00395	General Multimodal Intelligence
+00396	Visual math problem solving
+00397	MathVision
+00398	Without CI
+00399	90.0
+00400	With CI
+00401	94.6
+00402	Without CI
+00403	85.1
+00404	Without CI
+00405	90.3
+00406	--
+00407	Without CI
+00408	65.5
+00409	General visual reasoning
+00410	BabyVision
+00411	Without CI
+00412	65.7
+00413	With CI
+00414	85.6
+00415	Without CI
+00416	28.9
+00417	Without CI
+00418	64.7
+00419	With CI
+00420	70.4
+00421	--
+00422	Without CI
+00423	12.6
+00424	Scientific chart analysis
+00425	CharXiv (RQ)
+00426	Without CI
+00427	83.7
+00428	With CI
+00429	90.2
+00430	Without CI
+00431	78.4
+00432	Without CI
+00433	85.8
+00434	With CI
+00435	85.9
+00436	78.8
+00437	Without CI
+00438	66.0
+00439	Document intelligence
+00440	OmniDocBench 1.5
+00441	91.189.491.475.886.6
+00442	Real-world perception
+00443	RealWorldQA
+00444	85.984.186.9--73.9
+00445	Embodied intelligence
+00446	ERQA
+00447	65.562.569.8--40.8
+00448	MathVision, BabyVision, and CharXiv (RQ): Where both settings are available, cells report “Without CI” and “With CI” separately; otherwise, only the available setting is shown. A small number of incorrect ground-truth annotations in MathVision and CharXiv (RQ) were corrected following manual verification, and all reported scores on those benchmarks were computed using the corrected annotations.
+00449	MathVision: Qwen3.8-27B is evaluated using the fixed prompt: “Please reason step by step, and put your final answer within \boxed{}.” For the remaining models, we report the higher score from two prompt variants—one with and one without the \boxed{} formatting requirement.
+00450	WebArena-Verified: Scores are computed with the official WebArena-Verified grader under the OSWorld scaffold.
+00451	RecreationBench: An in-house, long-horizon application-recreation benchmark designed to evaluate hybrid-agent capabilities across five platforms: desktop (Ubuntu, macOS, and Windows), mobile (Android), and the web.
+00452	ClawEval-MM: Scores are reported as “Pass@3 / average score.” Pass@3 is the percentage of tasks passed in at least one of three trials; the average score is the mean benchmark score across the three trials.
+00453	Vision2Web: Scores are averaged across the frontend, webpage, and website categories. Evaluations use the Claude Code harness and are judged by gpt-5.4-2026-03-05.
+00454	SWE-MM: Scores are evaluated on the Claude Code harness using the public dev split of SWE-bench Multimodal, with the modifications described in Appendix 8.3 of the Claude Opus 4.7 system card.
+00455	Empty cells (--) indicate that results are not yet available or not applicable.
+00456	Quickstart
+00457	For streamlined integration, we recommend using Qwen3.8 via APIs.
+00458	Serving Qwen3.8
+00459	Inference efficiency and throughput vary significantly across frameworks.
+00460	We recommend using the latest framework versions to ensure optimal performance and compatibility.
+00461	For production workloads or high-throughput scenarios, dedicated serving engines such as SGLang, vLLM, or TokenSpeed are recommended.
+00462	Qwen3.8 can be deployed with popular inference frameworks, e.g.:
+00463	SGLang: Qwen3.8 Cookbook
+00464	vLLM: Qwen3.8 Recipe
+00465	TokenSpeed: Qwen3.8 Recipe
+00466	API Usage
+00467	Qwen3.8 models operate in thinking mode by default, generating thinking content signified by <think>\n...</think>\n\n before producing the final response.
+00468	To disable thinking content and obtain a direct response, refer to the examples here.
+00469	We recommend using the following sets of sampling parameters for generation:
+00470	Thinking Mode: temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0, repetition_penalty=1.0
+00471	Instruct (or non-thinking) mode: temperature=0.7, top_p=0.80, top_k=20, min_p=0.0, presence_penalty=1.5, repetition_penalty=1.0
+00472	Please note that the support for sampling parameters varies according to inference frameworks.
+00473	Qwen3.8 comes with official support for reasoning_effort, which can be used to adjust reasoning depth and control cost:
+00474	xhigh (default): for complex tasks demanding thorough analysis
+00475	medium: balancing accuracy and speed
+00476	low: efficient reasoning optimizing for speed and cost
+00477	In addition, preserve_thinking is enabled by default for all workloads for the best out-of-the-box experience. To disable preserved thinking, refer to the examples here.
+00478	In multi-turn agentic tasks, lower reasoning effort does not always reduce overall task completion time. Although it may produce faster per-turn responses, it can also lead to insufficient analysis, more failures, and repeated retries, which may increase total latency and token consumption.
+00479	Chat Completions API
+00480	The Chat Completions API can be used with most inference frameworks, as well as Qwen Cloud.
+00481	Before starting, make sure the OpenAI Python SDK is installed and the API key and the API base URL are configured, e.g.:
+00482	pip install -U openai
+00483	# Set the following accordingly
+00484	export OPENAI_BASE_URL='your-base-url'
+00485	export OPENAI_API_KEY='your-api-key'
+00486	Text-Only Input
+00487	from openai import OpenAI
+00488	# Configured by environment variables
+00489	client = OpenAI()
+00490	messages = [{"role": "user", "content": "Write a Python function to merge two sorted linked lists."}]
+00491	completion = client.chat.completions.create(
+00492	model="Qwen/Qwen3.8-27B",
+00493	messages=messages,
+00494	extra_body={
+00495	"chat_template_kwargs": {
+00496	"enable_thinking": True, # on by default
+00497	"preserve_thinking": True, # on by default
+00498	},
+00499	},
+00500	reasoning_effort="xhigh", # xhigh by default; supported levels are xhigh, medium, and low
+00501	stream=True,
+00502	stream_options={"include_usage": True},
+00503	)
+00504	reasoning_content = ""
+00505	answer_content = ""
+00506	is_answering = False
+00507	print("\n" + "=" * 20 + "Reasoning" + "=" * 20 + "\n")
+00508	for chunk in completion:
+00509	if not chunk.choices:
+00510	print("\nUsage:")
+00511	print(chunk.usage)
+00512	continue
+00513	delta = chunk.choices[0].delta
+00514	if hasattr(delta, "reasoning_content") and delta.reasoning_content is not None:
+00515	if not is_answering:
+00516	print(delta.reasoning_content, end="", flush=True)
+00517	reasoning_content += delta.reasoning_content
+00518	elif hasattr(delta, "reasoning") and delta.reasoning is not None:
+00519	if not is_answering:
+00520	print(delta.reasoning, end="", flush=True)
+00521	reasoning_content += delta.reasoning
+00522	if hasattr(delta, "content") and delta.content:
+00523	if not is_answering:
+00524	print("\n" + "=" * 20 + "Answer" + "=" * 20 + "\n")
+00525	is_answering = True
+00526	print(delta.content, end="", flush=True)
+00527	answer_content += delta.content
+00528	messages.append({
+00529	"role": "assistant",
+00530	"content": answer_content,
+00531	"reasoning_content": reasoning_content,
+00532	"reasoning": reasoning_content,
+00533	})
+00534	Image Input
+00535	from openai import OpenAI
+00536	# Configured by environment variables
+00537	client = OpenAI()
+00538	messages = [
+00539	{
+00540	"role": "user",
+00541	"content": [
+00542	{
+00543	"type": "image_url",
+00544	"image_url": {
+00545	"url": "https://qianwen-res.oss-accelerate.aliyuncs.com/Qwen3.5/demo/CI_Demo/mathv-1327.jpg"
+00546	}
+00547	},
+00548	{
+00549	"type": "text",
+00550	"text": "The centres of the four illustrated circles are in the corners of the square. The two big circles touch each other and also the two little circles. With which factor do you have to multiply the radii of the little circles to obtain the radius of the big circles?\nChoices:\n(A) $\\frac{2}{9}$\n(B) $\\sqrt{5}$\n(C) $0.8 \\cdot \\pi$\n(D) 2.5\n(E) $1+\\sqrt{2}$"
+00551	}
+00552	]
+00553	}
+00554	]
+00555	chat_response = client.chat.completions.create(
+00556	model="Qwen/Qwen3.8-27B",
+00557	messages=messages,
+00558	)
+00559	print("Chat response:", chat_response)
+00560	Video Input
+00561	from openai import OpenAI
+00562	# Configured by environment variables
+00563	client = OpenAI()
+00564	messages = [
+00565	{
+00566	"role": "user",
+00567	"content": [
+00568	{
+00569	"type": "video_url",
+00570	"video_url": {
+00571	"url": "https://qianwen-res.oss-accelerate.aliyuncs.com/Qwen3.5/demo/video/N1cdUjctpG8.mp4"
+00572	}
+00573	},
+00574	{
+00575	"type": "text",
+00576	"text": "How many porcelain jars were discovered in the niches located in the primary chamber of the tomb?"
+00577	}
+00578	]
+00579	}
+00580	]
+00581	chat_response = client.chat.completions.create(
+00582	model="Qwen/Qwen3.8-27B",
+00583	messages=messages,
+00584	)
+00585	# When vLLM is launched with `--media-io-kwargs '{"video": {"num_frames": -1}}'`,
+00586	# video frame sampling can be configured via `extra_body` (e.g., by setting `fps`).
+00587	# This feature is currently supported only in vLLM.
+00588	#
+00589	# By default, `fps=2` and `do_sample_frames=True`.
+00590	# With `do_sample_frames=True`, you can customize the `fps` value to set your desired video sampling rate.
+00591	# chat_response = client.chat.completions.create(
+00592	# model="Qwen/Qwen3.8-27B",
+00593	# messages=messages,
+00594	# extra_body={
+00595	# "mm_processor_kwargs": {"fps": 2, "do_sample_frames": True},
+00596	# },
+00597	# )
+00598	print("Chat response:", chat_response)
+00599	Instruct (or Non-Thinking) Mode
+00600	Qwen3.8-27B will think by default before responding.
+00601	You can obtain a direct response from the model without thinking by configuring the API parameters.
+00602	For example,
+00603	from openai import OpenAI
+00604	# Configured by environment variables
+00605	client = OpenAI()
+00606	messages = [
+00607	{
+00608	"role": "user",
+00609	"content": [
+00610	{
+00611	"type": "image_url",
+00612	"image_url": {
+00613	"url": "https://qianwen-res.oss-accelerate.aliyuncs.com/Qwen3.5/demo/RealWorld/RealWorld-04.png"
+00614	}
+00615	},
+00616	{
+00617	"type": "text",
+00618	"text": "Where is this?"
+00619	}
+00620	]
+00621	}
+00622	]
+00623	chat_response = client.chat.completions.create(
+00624	model="Qwen/Qwen3.8-27B",
+00625	messages=messages,
+00626	temperature=0.7,
+00627	top_p=0.8,
+00628	presence_penalty=1.5,
+00629	extra_body={
+00630	"top_k": 20,
+00631	"chat_template_kwargs": {"enable_thinking": False},
+00632	},
+00633	)
+00634	print("Chat response:", chat_response)
+00635	If you are using APIs from Qwen Cloud, in addition to changing model, please use "enable_thinking": False instead of "chat_template_kwargs": {"enable_thinking": False}.
+00636	Disable Preserved Thinking
+00637	By default, Qwen3.8 retains thinking blocks from all historical messages, maintaining a complete reasoning trace across the conversation. This behavior, known as preserved thinking, ensures full context continuity and is especially beneficial for agent scenarios where decision consistency and reduced redundant reasoning are critical. It also improves KV cache utilization, optimizing inference efficiency in both thinking and non-thinking modes.
+00638	If you prefer to retain only the thinking blocks from the latest user message, you can disable this behavior by setting preserve_thinking to False:
+00639	from openai import OpenAI
+00640	# Configured by environment variables
+00641	client = OpenAI()
+00642	messages = [...]
+00643	chat_response = client.chat.completions.create(
+00644	model="Qwen/Qwen3.8-27B",
+00645	messages=messages,
+00646	extra_body={
+00647	"chat_template_kwargs": {"preserve_thinking": False},
+00648	},
+00649	)
+00650	print("Chat response:", chat_response)
+00651	If you are using APIs from Qwen Cloud, in addition to changing model, please use "preserve_thinking": False directly instead of wrapping it in chat_template_kwargs.
+00652	Best Practices
+00653	To achieve optimal performance, we recommend the following settings:
+00654	Sampling Parameters: We suggest using the following sets of sampling parameters:
+00655	Thinking Mode: temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0, repetition_penalty=1.0
+00656	Instruct (or non-thinking) mode: temperature=0.7, top_p=0.80, top_k=20, min_p=0.0, presence_penalty=1.5, repetition_penalty=1.0
+00657	For supported frameworks, you can adjust the presence_penalty parameter between 0 and 2 to reduce endless repetition. However, using a higher value may occasionally result in language mixing and a slight decrease in model performance.
+00658	Adequate Output Length: To optimize performance on agentic tasks, we recommend allocating sufficient output length to allow the model to generate detailed and comprehensive responses. For frameworks that support separate token limits for internal reasoning and final outputs, we suggest the following configuration within the 1M context length:
+00659	Reasoning Content: Set the maximum output length to 262,144 tokens.
+00660	Final Response: Set the maximum output length to 131,072 tokens.
+00661	These settings provide the necessary capacity for complex reasoning while ensuring ample space for high-quality final deliverables.
+00662	Processing Ultra-Long Texts: Qwen3.8-27B natively supports context lengths of up to 262,144 tokens. For long-horizon tasks where the total length (including both input and output) exceeds this limit, we recommend using RoPE scaling techniques to handle long texts effectively, e.g., YaRN.
+00663	YaRN is currently supported by several inference frameworks, e.g., vLLM, SGLang, and TokenSpeed.
+00664	In general, there are two approaches to enabling YaRN for supported frameworks:
+00665	Modifying the model configuration file:
+00666	In the config.json file, change the rope_parameters fields in text_config to:
+00667	{
+00668	"mrope_interleaved": true,
+00669	"mrope_section": [
+00670	11,
+00671	11,
+00672	10
+00673	],
+00674	"rope_type": "yarn",
+00675	"rope_theta": 10000000,
+00676	"partial_rotary_factor": 0.25,
+00677	"factor": 4.0,
+00678	"original_max_position_embeddings": 262144,
+00679	}
+00680	Passing command line arguments:
+00681	For vLLM, you can use
+00682	VLLM_ALLOW_LONG_MAX_MODEL_LEN=1 vllm serve ... --hf-overrides '{"text_config": {"rope_parameters": {"mrope_interleaved": true, "mrope_section": [11, 11, 10], "rope_type": "yarn", "rope_theta": 10000000, "partial_rotary_factor": 0.25, "factor": 4.0, "original_max_position_embeddings": 262144}}}' --max-model-len 1000000
+00683	For SGLang, you can use
+00684	SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1 python -m sglang.launch_server ... --json-model-override-args '{"text_config": {"rope_parameters": {"mrope_interleaved": true, "mrope_section": [11, 11, 10], "rope_type": "yarn", "rope_theta": 10000000, "partial_rotary_factor": 0.25, "factor": 4.0, "original_max_position_embeddings": 262144}}}' --context-length 1000000
+00685	For TokenSpeed, you can use
+00686	TOKENSPEED_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1 tokenspeed serve ... --hf-overrides '{"text_config": {"rope_parameters": {"mrope_interleaved": true, "mrope_section": [11, 11, 10], "rope_type": "yarn", "rope_theta": 10000000, "partial_rotary_factor": 0.25, "factor": 4.0, "original_max_position_embeddings": 262144}}}' --max-model-len 1000000
+00687	All the notable open-source frameworks implement static YaRN, which means the scaling factor remains constant regardless of input length, potentially impacting performance on shorter texts.
+00688	We advise modifying the rope_parameters configuration only when processing long contexts is required.
+00689	It is also recommended to modify the factor as needed. For example, if the typical context length for your application is 524,288 tokens, it would be better to set factor as 2.0.
+00690	Long Video Understanding: To optimize inference efficiency for plain text and images, the size parameter in the released video_preprocessor_config.json is conservatively configured. It is recommended to set the longest_edge parameter in the video_preprocessor_config file to 469,762,048 (corresponding to 224k video tokens) to enable higher frame-rate sampling for hour-scale videos and thereby achieve superior performance. For example,
+00691	{"longest_edge": 469762048, "shortest_edge": 4096}
+00692	Alternatively, override the default values via engine startup parameters. For implementation details, refer to: vLLM / SGLang.
+00693	Citation
+00694	If you find our work helpful, feel free to give us a cite.
+00695	@misc{qwen38,
+00696	title = {{Qwen3.8-Max}: A New Bar for Coding and Cowork},
+00697	url = {https://qwen.ai/blog?id=qwen3.8},
+00698	author = {{Qwen Team}},
+00699	month = {August},
+00700	year = {2026}
+00701	}
+00702	Downloads last month 5,752,506
+00703	Safetensors
+00704	Model size
+00705	28B params
+00706	Tensor type
+00707	BF16
+00708	·
+00709	Chat template
+00710	Files info
+00711	Inference Providers NEW
+00712	Image-Text-to-Text
+00713	Examples
+00714	Chat ChatProviders (7) Providers (7)Metrics Metrics
+00715	Getting started
+00716	Input a message to start chatting with Qwen/Qwen3.8-27B.
+00717	Send
+00718	Powered by OpenRouter
+00719	Maximize
+00720	Model tree for Qwen/Qwen3.8-27B
+00721	Adapters
+00722	409 models
+00723	Finetunes
+00724	1,069 models
+00725	Merges
+00726	34 models
+00727	Quantizations
+00728	1,973 models
+00729	Spaces using Qwen/Qwen3.8-27B 100
+00730	🏆
+00731	hf-audio/open_asr_leaderboard
+00732	🖼
+00733	RioShiina/ImageGen
+00734	🔓
+00735	JonathanColetti/Qwen3.8-27B-Uncensored-Demo
+00736	📈
+00737	emanforhelp/model-pulse
+00738	📱
+00739	ginigen-ai/edge-ai-news
+00740	🟩
+00741	Dhshshd/Ninqggoai
+00742	🔓
+00743	amisima/Qwen3.8-27B-Uncensored-Demo
+00744	💻
+00745	apathy-exe/Qwen3.8-27B
+00746	+ 95 Spaces + 92 Spaces
+00747	Collection including Qwen/Qwen3.8-27B
+00748	Qwen3.8
+00749	Collection
+00750	4 items • Updated Aug 13 • 619
+00751	Evaluation results
+00752	Idavidrein/gpqa · Diamond View evaluation results leaderboard
+00753	89.2
+00754	llamaindex/ParseBench-2 leaderboard
+00755	Overall View evaluation results
+00756	source
+00757	Pipeline name: qwen3_8_27b_thinking_parse_with_layout. Results: https://huggingface.co/datasets/llamaindex/ParseBench-2-results/tree/21ecc920c6969f69353d4be51d27a4346979f645/results/qwen3_8_27b_thinking_parse_with_layout; served checkpoint: Qwen/Qwen3.8-27B-FP8; thinking enabled (chat template default effort).
+00758	73.39 *
+00759	Text View evaluation results
+00760	source
+00761	Pipeline name: qwen3_8_27b_thinking_parse_with_layout. Results: https://huggingface.co/datasets/llamaindex/ParseBench-2-results/tree/21ecc920c6969f69353d4be51d27a4346979f645/results/qwen3_8_27b_thinking_parse_with_layout; served checkpoint: Qwen/Qwen3.8-27B-FP8; thinking enabled (chat template default effort).
+00762	81.53 *
+00763	Formatting View evaluation results
+00764	source
+00765	Pipeline name: qwen3_8_27b_thinking_parse_with_layout. Results: https://huggingface.co/datasets/llamaindex/ParseBench-2-results/tree/21ecc920c6969f69353d4be51d27a4346979f645/results/qwen3_8_27b_thinking_parse_with_layout; served checkpoint: Qwen/Qwen3.8-27B-FP8; thinking enabled (chat template default effort).
+00766	79.33 *
+00767	+4 more
+00768	harborframework/terminal-bench · Terminalbench 4 View evaluation results
+00769	source leaderboard
+00770	5.6 *
+00771	harborframework/terminal-bench-science · Terminalbenchscience 0 1 View evaluation results
+00772	source leaderboard
+00773	0.5 *
+00774	Expand 13 benchmarks
+00775	System theme
+00776	Company
+00777	TOS Privacy About Careers
+00778	Website
+00779	Models Datasets Spaces Pricing Docs

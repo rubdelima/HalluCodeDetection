@@ -1,0 +1,10 @@
+construct,operationalization,unit,actual_independent_variable,threat,evidence
+Syntax,parent label: non-compiling or delivery-contract violation, candidate,score label,grammar and contract mixed; current code has no contract branch,A02
+Runtime,exception or timeout, candidate,score label,two distinguishable outcomes combined; timeout inputs missing,A02
+Correct,tests pass, candidate,score label,test-suite-relative not semantic correctness,A02
+Alert,any error label,detector-candidate,reduced prediction,alerting is not diagnosing; class misses still alert,A05
+Direct protocol,single-agent review with tools,model-task,interaction architecture,label suggests one-shot; code is revision,A01
+Agentic protocol,two-agent review with tools,model-task,agent architecture + history handling,not isolated from prompt/history,A01
+Hosted,API models on direct code path,model-task,model identity + backend,not a protocol; confounded with model,A01
+SLM,14 local models <=35B,model roster,model selection,no explicit cutoff defined,A03
+Feedback,diagnostics + reliability instruction,detector-candidate,prompt block,block effect not sentence effect,A05

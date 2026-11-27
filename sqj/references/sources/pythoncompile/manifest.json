@@ -1,0 +1,17 @@
+{
+  "key": "pythoncompile",
+  "retrieved_utc": "2026-11-27T13:37:17.349679+00:00",
+  "files": [
+    {
+      "file": "landing.html",
+      "requested_url": "https://docs.python.org/3.13/library/functions.html#compile",
+      "final_url": "https://docs.python.org/3.13/builtins/functions.html#compile",
+      "http_status": 200,
+      "content_type": "text/html",
+      "sha256": "a1937b3e13873a6357ef413590113b9d61413cf2772c87635bda15fd47d4b5df",
+      "bytes": 314465,
+      "retrieved_utc": "2026-11-27T13:35:15.307144+00:00"
+    }
+  ],
+  "failures": []
+}

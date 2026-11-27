@@ -1,0 +1,116 @@
+% \begin{table}[t]
+% %\Oliver{For these tables either only use All or remove it, since it does not provide much value in addition ot the three others.}
+% \caption{Execution metrics for all datasets, prompt templates, and models (\%). The numbers are aggregated for all language pairs.}
+% \label{tab:iteration_1_stats_percent_total}
+
+% \setlength{\tabcolsep}{2.5pt} % spacing between cells
+% \renewcommand{\arraystretch}{1} % spacing between rows
+
+% \footnotesize
+% \resizebox{\textwidth}{!}{%
+% \begin{tabular}{@{}lcccccccccccccc@{}}
+% \toprule
+
+% & Codestral & \multicolumn{3}{c}{D-Mistral} & \multicolumn{2}{c}{D-Phi-2} & D-Mixtral & Llama 3 
+
+% & \multicolumn{3}{c}{Mistral}  & \multicolumn{2}{c}{Mixtral} & Phi-3 \\ 
+
+% % \midrule
+% \cmidrule(l){2-2}
+% \cmidrule(l){3-5}
+% \cmidrule(l){6-7}
+% \cmidrule(l){8-8}
+% \cmidrule(l){9-9}
+% \cmidrule(l){10-12}
+% \cmidrule(l){13-14}
+% \cmidrule(l){15-15}
+
+% & \multicolumn{1}{c}{MD}
+% & \multicolumn{1}{c}{RM}
+% & \multicolumn{1}{c}{MD}
+% & \multicolumn{1}{c}{VT}
+% & \multicolumn{1}{c}{RM}
+% & \multicolumn{1}{c}{MD} 
+% & \multicolumn{1}{c}{MD} 
+% & \multicolumn{1}{c}{MD} 
+% & \multicolumn{1}{c}{RM} 
+% & \multicolumn{1}{c}{MD} 
+% & \multicolumn{1}{c}{VT} 
+% & \multicolumn{1}{c}{RM}
+% & \multicolumn{1}{c}{MD} 
+% & \multicolumn{1}{c}{MD} \\
+
+% \midrule
+% \textbf{All} & & & & & & & & & & & & & & \\ 
+% \quad success & \textbf{56.29} & 21.66 & \textbf{22.71} & 12.56 & \textbf{6.13} & 3.77 & \textbf{27.53} & \textbf{17.91} & 7.65 & \textbf{8.51} & 4.86 & 22.31 & \textbf{23.14} & \textbf{9.75} \\
+% \qquad compile & 13.89 & 47.88 & 46.07 & 41.85 & 74.23 & 76.29 & 38.73 & 57.66 & 68.97 & 69.11 & 57.84 & 54.05 & 48.00 & 61.89 \\
+% \qquad runtime & 20.23 & 16.37 & 16.13 & 20.07 & 10.63 & 7.91 & 20.59 & 15.85 & 12.65 & 13.27 & 18.54 & 11.13 & 14.66 & 17.04 \\
+% \qquad incorrect & 9.58 & 14.08 & 15.09 & 25.52 & 9.01 & 12.04 & 13.16 & 8.57 & 10.72 & 9.10 & 18.76 & 12.51 & 14.20 & 11.32 \\
+ 
+
+% \textbf{AVATAR} & & & & & & & & & & & & & & \\
+% \quad success & 49.66 & 15.79 & 16.63 & 8.43 & 2.58 & 1.46 & 20.79 & 11.69 & 4.16 & 5.56 & 2.08 & 15.56 & 16.85 & 5.84 \\
+% \qquad compile & 17.25 & 53.37 & 51.18 & 48.26 & 78.09 & 83.71 & 42.53 & 62.53 & 75.00 & 73.31 & 63.60 & 59.66 & 53.15 & 66.29 \\
+% \qquad runtime & 19.61 & 15.51 & 15.51 & 19.66 & 10.06 & 6.46 & 21.52 & 15.39 & 11.97 & 13.48 & 18.03 & 10.96 & 14.44 & 17.30 \\
+% \qquad incorrect & 13.48 & 15.34 & 16.69 & 23.65 & 9.27 & 8.37 & 15.17 & 10.39 & 8.88 & 7.64 & 16.29 & 13.82 & 15.56 & 10.56 \\
+ 
+
+% \textbf{BitHacks} & & & & & & & & & & & & & & \\ 
+% \quad success & 55.36 & 21.43 & 26.79 & 5.36 & 8.93 & 1.79 & 28.57 & 25.00 & 14.29 & 7.14 & 8.93 & 33.93 & 30.36 & 8.93 \\
+% \qquad compile & 17.86 & 55.36 & 55.36 & 51.79 & 82.14 & 85.71 & 48.21 & 57.14 & 69.64 & 78.57 & 60.71 & 41.07 & 39.29 & 73.21 \\
+% \qquad runtime & 16.07 & 8.93 & 7.14 & 8.93 & 3.57 & 7.14 & 7.14 & 5.36 & 5.36 & 5.36 & 5.36 & 3.57 & 3.57 & 5.36 \\
+% \qquad incorrect & 10.71 & 14.29 & 10.71 & 33.93 & 5.36 & 5.36 & 16.07 & 12.50 & 10.71 & 8.93 & 25.00 & 21.43 & 26.79 & 12.50 \\
+ 
+
+% \textbf{CodeNet} & & & & & & & & & & & & & & \\ 
+% \quad success & 61.31 & 26.10 & 27.20 & 15.85 & 8.73 & 5.55 & 32.58 & 22.45 & 10.13 & 10.76 & 6.86 & 27.12 & 27.71 & 12.71 \\
+% \qquad compile & 11.27 & 43.56 & 41.99 & 36.78 & 71.13 & 70.47 & 35.64 & 54.00 & 64.41 & 65.72 & 53.43 & 50.13 & 44.32 & 58.31 \\
+% \qquad runtime & 20.81 & 17.20 & 16.82 & 20.64 & 11.23 & 9.03 & 20.21 & 16.45 & 13.35 & 13.31 & 19.24 & 11.44 & 15.08 & 17.12 \\
+% \qquad incorrect & 6.61 & 13.14 & 13.98 & 26.74 & 8.90 & 14.96 & 11.57 & 7.10 & 12.12 & 10.21 & 20.47 & 11.31 & 12.88 & 11.86 \\
+ 
+
+% \bottomrule
+% \end{tabular}}
+% \end{table}
+
+\begin{table}[t]
+\caption{Execution metrics for all datasets, prompt templates, and models
+(\%), aggregated over all language pairs. Arrows denote metric direction:
+success ($\uparrow$) is higher-is-better; compile, runtime, and incorrect
+($\downarrow$) are lower-is-better. Per model, the best success rate across
+prompts is in bold.}
+\label{tab:iteration_1_stats_percent_total}
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccccccccc@{}}
+\toprule
+& Codestral & \multicolumn{3}{c}{D-Mistral} & \multicolumn{2}{c}{D-Phi-2} & D-Mixtral & Llama 3
+& \multicolumn{3}{c}{Mistral} & \multicolumn{2}{c}{Mixtral} & Phi-3 \\
+\cmidrule(l){2-2}\cmidrule(l){3-5}\cmidrule(l){6-7}\cmidrule(l){8-8}\cmidrule(l){9-9}\cmidrule(l){10-12}\cmidrule(l){13-14}\cmidrule(l){15-15}
+& MD & RM & MD & VT & RM & MD & MD & MD & RM & MD & VT & RM & MD & MD \\
+\midrule
+\textbf{All} & & & & & & & & & & & & & & \\
+\quad success\,$\uparrow$   & \textbf{56.29} & 21.66 & \textbf{22.71} & 12.56 & \textbf{6.13} & 3.77 & \textbf{27.53} & \textbf{17.91} & 7.65 & \textbf{8.51} & 4.86 & 22.31 & \textbf{23.14} & \textbf{9.75} \\
+\qquad compile\,$\downarrow$ & 13.89 & 47.88 & 46.07 & 41.85 & 74.23 & 76.29 & 38.73 & 57.66 & 68.97 & 69.11 & 57.84 & 54.05 & 48.00 & 61.89 \\
+\qquad runtime\,$\downarrow$ & 20.23 & 16.37 & 16.13 & 20.07 & 10.63 & 7.91 & 20.59 & 15.85 & 12.65 & 13.27 & 18.54 & 11.13 & 14.66 & 17.04 \\
+\qquad incorrect\,$\downarrow$ & 9.58 & 14.08 & 15.09 & 25.52 & 9.01 & 12.04 & 13.16 & 8.57 & 10.72 & 9.10 & 18.76 & 12.51 & 14.20 & 11.32 \\
+\textbf{AVATAR} & & & & & & & & & & & & & & \\
+\quad success\,$\uparrow$   & 49.66 & 15.79 & 16.63 & 8.43 & 2.58 & 1.46 & 20.79 & 11.69 & 4.16 & 5.56 & 2.08 & 15.56 & 16.85 & 5.84 \\
+\qquad compile\,$\downarrow$ & 17.25 & 53.37 & 51.18 & 48.26 & 78.09 & 83.71 & 42.53 & 62.53 & 75.00 & 73.31 & 63.60 & 59.66 & 53.15 & 66.29 \\
+\qquad runtime\,$\downarrow$ & 19.61 & 15.51 & 15.51 & 19.66 & 10.06 & 6.46 & 21.52 & 15.39 & 11.97 & 13.48 & 18.03 & 10.96 & 14.44 & 17.30 \\
+\qquad incorrect\,$\downarrow$ & 13.48 & 15.34 & 16.69 & 23.65 & 9.27 & 8.37 & 15.17 & 10.39 & 8.88 & 7.64 & 16.29 & 13.82 & 15.56 & 10.56 \\
+\textbf{BitHacks} & & & & & & & & & & & & & & \\
+\quad success\,$\uparrow$   & 55.36 & 21.43 & 26.79 & 5.36 & 8.93 & 1.79 & 28.57 & 25.00 & 14.29 & 7.14 & 8.93 & 33.93 & 30.36 & 8.93 \\
+\qquad compile\,$\downarrow$ & 17.86 & 55.36 & 55.36 & 51.79 & 82.14 & 85.71 & 48.21 & 57.14 & 69.64 & 78.57 & 60.71 & 41.07 & 39.29 & 73.21 \\
+\qquad runtime\,$\downarrow$ & 16.07 & 8.93 & 7.14 & 8.93 & 3.57 & 7.14 & 7.14 & 5.36 & 5.36 & 5.36 & 5.36 & 3.57 & 3.57 & 5.36 \\
+\qquad incorrect\,$\downarrow$ & 10.71 & 14.29 & 10.71 & 33.93 & 5.36 & 5.36 & 16.07 & 12.50 & 10.71 & 8.93 & 25.00 & 21.43 & 26.79 & 12.50 \\
+\textbf{CodeNet} & & & & & & & & & & & & & & \\
+\quad success\,$\uparrow$   & 61.31 & 26.10 & 27.20 & 15.85 & 8.73 & 5.55 & 32.58 & 22.45 & 10.13 & 10.76 & 6.86 & 27.12 & 27.71 & 12.71 \\
+\qquad compile\,$\downarrow$ & 11.27 & 43.56 & 41.99 & 36.78 & 71.13 & 70.47 & 35.64 & 54.00 & 64.41 & 65.72 & 53.43 & 50.13 & 44.32 & 58.31 \\
+\qquad runtime\,$\downarrow$ & 20.81 & 17.20 & 16.82 & 20.64 & 11.23 & 9.03 & 20.21 & 16.45 & 13.35 & 13.31 & 19.24 & 11.44 & 15.08 & 17.12 \\
+\qquad incorrect\,$\downarrow$ & 6.61 & 13.14 & 13.98 & 26.74 & 8.90 & 14.96 & 11.57 & 7.10 & 12.12 & 10.21 & 20.47 & 11.31 & 12.88 & 11.86 \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,25 @@
+claim_id,claim,manuscript_location,scope,evidence_status,severity,evidence,counterevidence,impact,recommendation
+C1,RQ1 test cohort 900 correct and 343 failing,04:26;05:62,RQ1,SUPPORTED_NO_DIVERGENCE,P3,dataset_base labels; split dump,na,none,NO_CHANGE
+C2,RQ1 hosted comparators do not exceed SLM block,04:141-143,RQ1,SUPPORTED_NO_DIVERGENCE,P3,04 table values match phase4,na,none,NO_CHANGE
+C3,RQ2 Best 575 to 971 exact and +31.9 CI,05:32-40,RQ2,SUPPORTED_NO_DIVERGENCE,P3,RQ2 dossier; rq3_specialization CSV,na,none,NO_CHANGE
+C4,RQ2 always-correct 0.210 macro-F1,05:62,RQ2,SUPPORTED_NO_DIVERGENCE,P3,arithmetic,na,none,NO_CHANGE
+C5,Compilation 17/0/0 on Syntax,06:54,RQ3-static,CONFIRMED_DIVERGENCE,P2,phase5 pre-fix signal; current normalizer compiles Mbpp/638,A05-F1,row numeric; wording wrong,DOCUMENTATION_ONLY
+C6,Fixed union 0.712 to 0.722,06:31-37,RQ3-static,SUPPORTED_NO_DIVERGENCE,P3,V03 aggregates,na,none,NO_CHANGE
+C7,Feedback 24835 valid; 1631/1896; -1.07 pp,06:69-72,RQ3-feedback,SUPPORTED_NO_DIVERGENCE,P3,V01,na,none,NO_CHANGE
+C8,Conditional 170/333 and 1/136 and 9/83,06:97-103,RQ3-feedback,SUPPORTED_NO_DIVERGENCE,P3,V02 conditional,na,none,NO_CHANGE
+C9,Direct 5962; 472/255; +3.64 (2.55-4.81),06:145-155,RQ3-revision,CONFIRMED_DIVERGENCE,P1,derived initial labels; final historical,no stored initial labels,provenance gap,DOCUMENTATION_ONLY
+C10,Agentic 5957; 533/145; +6.51,06:154,RQ3-revision,SUPPORTED_NO_DIVERGENCE,P3,A01 flow identity; derived initial caveat,6 empty finals,caveat shared with C9,DOCUMENTATION_ONLY
+C11,Hosted 1084; 67/4; +5.81,06:155,RQ3-revision,CONFIRMED_DIVERGENCE,P1,direct code path; mimo-v2.5,table labels protocol,comparability, RESTRICT_CLAIM_OR_SCOPE
+C12,Mean cycles 1.854/1.534/1.143 and caps 985/405/10,06:122-126,RQ3-revision,SUPPORTED_NO_DIVERGENCE,P3,len(rounds); A01 cycle stats,na,none,NO_CHANGE
+C13,Three revision protocols compared,06:138-155,RQ3-revision,REPORTING_AMBIGUITY,P1,direct vs agentic differ in architecture; hosted in models/backend,no claim of superiority,table caption misleading,RESTRICT_CLAIM_OR_SCOPE
+C14,Each revision run starts from a fresh generation,06:115,RQ3-revision,SUPPORTED_NO_DIVERGENCE,P3,phase6 code path; hosted probe reuse,na,none,NO_CHANGE
+C15,Corrections/regressions measured within run,06:128,RQ3-revision,CONFIRMED_DIVERGENCE,P1,final stored; initial derived,no stored initial levels,provenance,DOCUMENTATION_ONLY
+C16,All protocols cover 542 tasks; 21 MBPP absent,06:126,RQ3-revision,REPORTING_AMBIGUITY,P2,runs cover 563; paired covers 542,Phase7 rows for Mbpp/249,scope wording,DOCUMENTATION_ONLY
+C17,Direct generation is one-shot,author recollection (not manuscript),RQ3-revision,CONFIRMED_DIVERGENCE,P2,phase6 direct has review loop since cd92540,Phase1 is one-shot,AUTHOR_DECISION
+C18,Agentic is a defined workflow,06:121,RQ3-revision,REPORTING_AMBIGUITY,P2,code defines developer/analyzer split,text does not define,clarity,DOCUMENTATION_ONLY
+C19,Hosted is a protocol,06:155,RQ3-revision,CONFIRMED_DIVERGENCE,P1,default direct mode,direct code path,comparability,RESTRICT_CLAIM_OR_SCOPE
+C20,Revision used McNemar+Holm,02:164-165,RQ3-revision,CONFLICTING_OUTPUT,P1,stored table different cohort,reported CIs are bootstrap,methods mismatch,RESTRICT_CLAIM_OR_SCOPE
+C21,MiMo is V2.6 Flash,03:62;04:80,RQ3 shared,CONFIRMED_DIVERGENCE,P1,detection v2.6; revision v2.5,roster/citation V2.5,identity,CORRECT_OR_RESTRICT
+C22,All inference 0.0,03:71,RQ1-RQ3,CONFIRMED_DIVERGENCE,P1,corpus T=1.0; judgments 0.0,na,description,DOCUMENTATION_ONLY
+C23,MiMo 310B,03:62,shared,UNVERIFIED_RISK,P2,official card 309B,no source for 310B,metadata,DOCUMENTATION_ONLY
+C24,Declarations and data availability absent,main.tex:72-75,paper-wide,CONFIRMED_DIVERGENCE,P0,journal requires statements,none,submission completeness,AUTHOR_DECISION

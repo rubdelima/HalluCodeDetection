@@ -1,0 +1,38 @@
+\begin{figure}[h]
+\begin{tcolorbox}[title=Problem description, left=2mm,right=1mm,top=0.5mm, bottom=0mm,colback=white]
+\begin{lstlisting}[style=sql]
+CREATE TABLE customers (
+customer_id number ,
+customer_name text ,
+customer_details text ,
+primary key ( customer_id )
+)
+insert into customers (customer_id, customer_name, customer_details) values (1, 'Savannah', 'rerum') ;
+
+CREATE TABLE orders (
+order_id number ,
+customer_id number ,
+order_status text ,
+date_order_placed time ,
+order_details text ,
+primary key ( order_id ),
+foreign key ( customer_id ) references customers ( customer_id )
+)
+insert into orders (order_id, customer_id, order_status, date_order_placed, order_details) values (1, 2, 'Shipped', '2009-02-21 15:26:19', NULL);
+...
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+Question: Which customers have both "On Road" and "Shipped" as order status? List the customer names.
+\end{lstlisting}
+\end{tcolorbox}
+\begin{tcolorbox}[title=Output SQL, left=2mm,right=1mm,top=0.5mm, bottom=0mm ,colback=white]
+\begin{lstlisting}[style=sql]
+SQL: SELECT customers.customer_name FROM customers JOIN orders ON customers.customer_id = orders.customer_id
+WHERE orders.order_status = "On Road"
+INTERSECT SELECT customers.customer_name FROM customers JOIN orders ON customers.customer_id = orders.customer_id
+WHERE orders.order_status = "Shipped"
+\end{lstlisting}
+\end{tcolorbox}
+\caption{An exemplar for text-to-SQL generation. The problem is taken from the Spider dataset~\citep{yu-etal-2018-spider}. The problem description contains the database schema, and the model is required to predict the SQL query. The prompt includes the contents of one row from each table.}
+\label{fig:spider-sample}
+\end{figure}

@@ -1,0 +1,433 @@
+00001	                                                    Devstral: Fine-tuning Language Models
+00002	                                                        for Coding Agent Applications
+00003	
+00004	
+00005	                                                                          Mistral AI × All Hands AI
+00006	
+00007	
+00008	
+00009	                                                                                    Abstract
+00010	arXiv:2509.25193v1 [cs.SE] 8 Aug 2025
+00011	
+00012	
+00013	
+00014	
+00015	                                                 We introduce Devstral-Small, a lightweight open source model for code agents
+00016	                                                 with the best performance among models below 100B size. In this technical report,
+00017	                                                 we give an overview of how we design and develop a model and craft specializations
+00018	                                                 in agentic software development. The resulting model, Devstral-Small is a small
+00019	                                                 24B model, fast and easy to serve. Despite its size, Devstral-Small still attains
+00020	                                                 competitive performance compared to models more than an order of magnitude
+00021	                                                 larger.
+00022	
+00023	
+00024	
+00025	                                        1     Introduction
+00026	
+00027	                                        Large language models (LLMs) have been increasingly adapted for code-related tasks, demonstrating
+00028	                                        remarkable capabilities in generating, understanding, and completing code [Austin et al., 2021,
+00029	                                        Chen et al., 2021, OpenAI, 2025, Anthropic, 2025]. Several high-performance open code com-
+00030	                                        pletion models—such as CodeLlama [Roziere et al., 2023], Qwen 2.5 Coder [Hui et al., 2024] or
+00031	                                        Codestral [Mistral AI, 2025]—were released for code completion and generation tasks.
+00032	                                        In the past year, the coding agent has emerged as a unique and novel application of LLM code
+00033	                                        LLMs [Cognition AI, 2025, Yang et al., 2024, Wang et al., 2025]: the integration of LLMs into agent-
+00034	                                        based systems has opened new avenues for automating complex software engineering workflows,
+00035	                                        such as solving issues, performing refactors or implementing features involving several files in
+00036	                                        a codebase. Agentic coding is, however, challenging; previous generations of models excel in
+00037	                                        generating syntactically correct code but often struggle with complex, multi-step programming tasks
+00038	                                        that require reasoning over project-specific contexts or external tools. Although closed models have
+00039	                                        made significant progress Anthropic [2025], OpenAI [2025], open models still lack the agentic
+00040	                                        capabilities needed for iterative development processes, such as debugging or integrating with
+00041	                                        software tools. Hence, code agents use mainly closed models such as Claude [Anthropic, 2025].
+00042	                                        Addressing this gap, we introduce Devstral-Small, a 24B model specialized for code agent
+00043	                                        applications. By incorporating agentic reasoning, Devstral-Small possess the capabilities to
+00044	                                        interact with development environments and handle multi-step tasks more effectively. Despite having
+00045	                                        only 24B parameters, Devstral-Small is a high-performing model for agentic tasks for code.
+00046	
+00047	
+00048	                                        2     Devstral-Small
+00049	
+00050	                                        2.1   Base Model
+00051	
+00052	                                        Devstral-Small is a dense Transformer consisting of a total of 24 billion parameters. It is based on
+00053	                                        Mistral Small 3, has 40 layers and uses grouped query attention. The model is pre-trained on diverse
+00054	                                        sources of text including both natural language and code. A long context extension phase boosts the
+00055	                                        model context size to 128k tokens suitable for code agent and other long context tasks.
+00056	
+00057	2.2        Data
+00058	
+00059	For code agents, we want to foster an interaction pattern in which the agent, and consequently the
+00060	underlying model, alternates between chain-of-thought [Wei et al., 2022] reasoning and actions within
+00061	the coding environment to perform the software engineering task. We generate supervised trajectories
+00062	by running an agent in the SWE-Gym environments [Pan et al., 2024] with the OpenHands CodeAct
+00063	scaffold [Wang et al., 2025, 2024]. We execute unit tests to determine the final patch quality.
+00064	We also include a selected mixture of natural language data to retain general natural language
+00065	understanding capabilities in Devstral-Small.
+00066	
+00067	2.3        Post-training
+00068	
+00069	We employ a two-stage training process. Initially, we train the model on a larger subset of rollouts
+00070	that meet our first level of quality standards, determined by a heuristic filter. In the second stage, we
+00071	fine-tune the model using only the trajectories that pass our strictest filters.
+00072	We then perform additional rounds of rollouts with the finetuned model, and train further the model
+00073	with policy optimization.
+00074	
+00075	3         Experiments
+00076	We show that Devstral-Small achieves the state-of-the-art result among open models (§3.2).
+00077	Furthermore, we conduct further analysis to examine the impact of the iterative evaluation protocol,
+00078	maximum iteration limit, and the temperature used for sampling LLMs (see §3.3).
+00079	
+00080	3.1        Setup
+00081	
+00082	We evaluate Devstral-Small using an agentic evaluation setup, where the model has access to a
+00083	bash execution and a file edition tool. The agent explores and edits the code in a code base, mimicking
+00084	the actions of a human software engineer. No retrieval tool or multi-sample voting is utilized.
+00085	
+00086	Scaffold and Settings We evaluate Devstral-Small using the OpenHands scaffold [Wang et al.,
+00087	2025]. OpenHands is an open platform designed to develop AI agents that interact with the world
+00088	similarly to human software developers. It provides a comprehensive framework that enables agents to
+00089	write code, interact with command lines, and browse the web within a secure, sandboxed environment.
+00090	The platform features an event stream architecture that captures all agent actions and observations,
+00091	allowing for detailed analysis and improvement of agent behavior. This makes it an ideal scaffold
+00092	for evaluating and comparing coding agent models such as Devstral-Small in a standardized
+00093	environment. All evaluation experiments in this paper are conducted using OpenHands1 . We utilize
+00094	the built-in function calling template of OpenHands [OpenHands Team, 2025b] and disable the in-
+00095	context learning examples for function calling. We disable the web browsing feature of OpenHands
+00096	during evaluation.
+00097	
+00098	Benchmarks We perform our main results and ablations on SWE-bench Verified [Chowdhury
+00099	et al., 2024]. We compare Devstral-Small to prominent open-source models available at the time
+00100	of the release using the OpenHands scaffold [OpenHands Team, 2025a].
+00101	
+00102	Generation For reproducibility, the results reported in this paper are obtained using the open-source
+00103	vLLM [Kwon et al., 2023] framework. We use the online server optimized with paged attention and
+00104	automatic prefix caching [Kwon et al., 2023].
+00105	
+00106	Iterative Evaluation Protocol We adopt the iterative evaluation protocol from OpenHands [Open-
+00107	Hands Team, 2024] to address the inherent stochasticity of agents and produce more consistent
+00108	results. Notably, even with temperature 0, sources of nondeterminism persist. The LLM backend
+00109	may still exhibit slight stochasticity due to underlying hardware-level implementation details (e.g.,
+00110	GPU parallelism or floating-point rounding differences). In addition, agent runtime effects—such as
+00111	      1
+00112	          at commit dc8fc45e94e32498b026a6b6ea91aa0dcb2aa689 for reproducibility
+00113	
+00114	
+00115	                                                    2
+00116	
+00117	differences in file system state or metadata like mtime (modification time)—can lead to variations
+00118	in the input prompt depending on when the evaluation is executed. These subtle shifts can result in
+00119	different outputs despite ostensibly identical initial conditions.
+00120	Instead of repeatedly running the same instance many times and averaging pass@1 estimates, our
+00121	protocol achieves comparable robustness with far fewer executions. For each SWE-bench instance,
+00122	we allow up to 3 independent attempts to generate a patch. Each attempt proceeds until the agent
+00123	either completes the task with an AgentFinishAction or hits the iteration limit. The first attempt
+00124	uses temperature=0, we raise it to 0.1 in the second and third attempts to introduce controlled variation
+00125	and improve coverage. By aggregating up to three varied attempts (with preference to later solutions),
+00126	we obtain stable and reliable performance metrics at a fraction of the computational cost. This
+00127	makes the evaluation process significantly more efficient and scalable. We leave exploration of more
+00128	advanced refinement strategies (e.g. Madaan et al. [2023]) to future work.
+00129	
+00130	
+00131	
+00132	3.2   Results
+00133	
+00134	In Figure Figure 1, we plot the performance of Devstral-Small and other open models available
+00135	at the time of the release against model size using the OpenHands scaffold and the same iterative
+00136	evaluation protocol. Devstral-Small outperforms other open models such as Qwen 3 and Deepseek
+00137	V3 despite being a fraction of their size.
+00138	These results highlight the effectiveness of specialized code agent models. Fundamentally, software
+00139	engineering tasks differ from those in competitive programming, which has been the traditional focus
+00140	of code generation models. By focusing on software engineering, Devstral-Small achieves strong
+00141	performance with only 24 billion parameters.
+00142	
+00143	
+00144	
+00145	
+00146	Figure 1: Devstral-Small achieves state-of-the-art results among open models with the OpenHands
+00147	scaffold. It outperforms models such as Qwen 3 235B and DeepSeek-V3 that are approximately 10
+00148	and 28 times larger respectively.
+00149	
+00150	
+00151	
+00152	In Figure 2, we compare the performance of Devstral-Small against both closed and open models,
+00153	evaluated under various scaffolds, including those customized for their models. Devstral-Small sig-
+00154	nificantly outperforms the small models from OpenAI and Anthropic. For instance, Devstral-Small
+00155	exceeds the performance of the recent GPT-4.1-mini by over 20%.
+00156	
+00157	
+00158	                                                   3
+00159	
+00160	Figure 2: Devstral-Small compared to other model on any scaffold. We compare the perfor-
+00161	mance of Devstral-Small to the reported SWE-Bench performance of GPT-4.1 mini and Claude
+00162	3.5 Haiku on custom scaffolds and to SWE-smith on the SWE-Agent scaffold.
+00163	
+00164	
+00165	3.3     Analysis
+00166	
+00167	In this section, we conduct some extra experiments to provide more insight into the behavior of
+00168	Devstral-Small. Specifically, we examine how the model behaves with different rollout horizons.
+00169	Additionally, we present pass@N metrics at various temperatures to provide a view of the model’s
+00170	action landscape.
+00171	
+00172	3.3.1    Maximum Iteration Limits
+00173	To understand how computational budget affects agent performance, we examined various maximum
+00174	iteration limits during evaluation. We assessed our model under three different constraints: 30, 50,
+00175	and 100 turns. These constraints represent different levels of computational resources allocated to
+00176	each attempt at solving a github issue.
+00177	All these experiments are conducted with temperature 0 and employ the iterative evaluation protocol
+00178	described in subsection 3.1. This setup allows us to isolate the effect of the iteration limits on model
+00179	performance while maintaining consistency across experimental conditions.
+00180	Table 1 presents the results of our maximum iteration limit experiment. The results reveal several
+00181	important insights about the relationship between computational budget and agent performance.
+00182	Performance increases substantially from 30 to 50 iterations, with the resolve rate improving from
+00183	36.8% to 46.8%. However, further increasing the limit from 50 to 100 iterations yields no additional
+00184	performance gains, with both configurations achieving identical 46.8% resolve rates.
+00185	
+00186	                                Max Iterations     Resolve Rate (%)
+00187	                                   30                  36.80
+00188	                                   50                  46.80
+00189	                                  100                  46.80
+00190	Table 1: Performance of Devstral-Small under different maximum iteration limits. All experiments
+00191	conducted with temperature=0 using the iterative evaluation protocol on SWE-bench Verified.
+00192	
+00193	
+00194	                                                   4
+00195	
+00196	These findings suggest that 50 iterations represent an optimal balance between computational ef-
+00197	ficiency and performance for Devstral-Small on software engineering tasks. The plateau in
+00198	performance beyond 50 iterations indicates that the model typically either solves problems within
+00199	this limit or encounters fundamental challenges that additional iterations cannot overcome.
+00200	
+00201	
+00202	
+00203	
+00204	3.4   Temperature Scaling
+00205	
+00206	
+00207	
+00208	To investigate the impact of the sampling temperature on model performance, we conduct a
+00209	comprehensive temperature scaling experiment using the OpenHands scaffold. We evaluate
+00210	Devstral-Small across four different temperature settings: T = 0.1, 0.4, 0.7, 1.0, representing
+00211	a range from near-deterministic to highly stochastic generation. All experiments use a maximum
+00212	iteration limit of 100 and do not employ the iterative evaluation protocol to isolate the effects of
+00213	temperature variation.
+00214	We measure performance using the Pass@K metric, which evaluates whether the model succeeds in
+00215	at least one of K attempts. This metric is particularly relevant for understanding how temperature
+00216	affects the model’s ability to generate successful solutions when given multiple opportunities.
+00217	Table 2 presents the detailed Pass@K results across different temperature settings. The results
+00218	reveal interesting patterns in how temperature affects model performance at different K values.
+00219	Lower temperatures (T=0.1, T=0.4) tend to perform better at higher K values, suggesting that more
+00220	deterministic generation benefits from multiple attempts. In contrast, higher temperatures show
+00221	more variable performance, with T=1.0 achieving competitive results at Pass@4 despite lower initial
+00222	performance.
+00223	
+00224	
+00225	
+00226	
+00227	                    Temperature       Pass@1     Pass@2      Pass@3      Pass@4
+00228	                     T=0.1            43.2%     54.6%      58.8%    62.0%
+00229	                     T=0.4            42.4%     52.2%      59.6%    62.2%
+00230	                     T=0.7            43.2%     52.2%      55.4%    59.4%
+00231	                     T=1.0            43.6%     52.0%      57.6%    60.4%
+00232	Table 2: Temperature scaling experiment results showing Pass@K performance across different
+00233	temperature settings. All experiments conducted with a maximum of 100 iterations without iterative
+00234	evaluation protocol.
+00235	
+00236	
+00237	
+00238	
+00239	12:13amFigure 3 illustrates these results, clearly depicting performance trends for various values
+00240	of K and temperature settings. The figure shows that while all temperature settings achieve similar
+00241	Pass@1 performance, around 43%, the benefits of multiple attempts (higher K) vary significantly with
+00242	temperature. Lower temperatures consistently improve with increased K, whereas higher temperatures
+00243	display more volatile performance patterns. These results are counter-intuitive, as higher temperatures
+00244	are expected to scale better with K, as is the case for competitive programming exercises.
+00245	
+00246	
+00247	                                                  5
+00248	
+00249	Figure 3: Temperature scaling experiment visualization showing Pass@K performance trends on a
+00250	logarithmic scale. Lower temperatures (blue) consistently improve with increased K, while higher
+00251	temperatures (red/orange) exhibit more variable performance patterns.
+00252	
+00253	
+00254	
+00255	
+00256	3.4.1   Iterative Evaluation Protocol Ablation
+00257	
+00258	
+00259	To validate the effectiveness of our iterative evaluation protocol, we present ablation results across
+00260	the three iterations in Table 3. The results demonstrate the effectiveness of the iterative approach,
+00261	showing consistent improvements in resolve rates across iterations while significantly reducing empty
+00262	patch instances after the first iteration.
+00263	
+00264	
+00265	
+00266	
+00267	         Iteration    Instances Run      Resolution Rate (%)      Empty Patch Rate (%)
+00268	              1              500                  43.0                        7.6
+00269	              2              191                  45.8                        0.0
+00270	              3              121                  46.8                        0.0
+00271	Table 3: Ablation results for the iterative evaluation protocol. The resolution rate is calculated as
+00272	resolved instances divided by total instances (500). The empty patch rate represents the percentage of
+00273	instances that resulted in empty patches. Instances run shows the number of instances processed in
+00274	each iteration.
+00275	
+00276	
+00277	
+00278	
+00279	4   Refreshing Devstral-Small Data
+00280	
+00281	
+00282	After releasing the first generation of Devstral-Small, we developed an updated version by im-
+00283	proving our dataset. We meticulously refined the data generation and curation process through
+00284	careful ablation studies. To improve generalization to diverse scaffolds, we created a variety of
+00285	pseudo-scaffolds. Our training included prompts in both XML and our native function calling formats.
+00286	Furthermore, we fine-tuned the data filtering mechanism to ensure high-quality trajectory selection,
+00287	which helped calibrate the first-stage data (as described in Section subsection 2.3).
+00288	
+00289	
+00290	                                                  6
+00291	
+00292	                                     Figure 4: Devstral-2507
+00293	
+00294	
+00295	These improvements resulted in Devstral-Small-2507. In Figure Figure 4, we present the perfor-
+00296	mance versus model size for our models and various other popular models. We observe a significant
+00297	performance improvement between the first and second versions of Devstral-Small. These positive
+00298	results highlight a clear path forward for developing better models, where high-quality data play a
+00299	crucial role, as seen in many other LLM applications. Additionally, we include two large open-source
+00300	Mixture of Experts (MoE) models: Kimi K2, with 1 trillion parameters, and Qwen3-Coder, with 480
+00301	billion parameters, both released after Devstral-Small-2507.
+00302	
+00303	5   Conclusion
+00304	In this technical report, we introduce Devstral-Small, a high-performance open-source model for
+00305	agentic coding. It remains the best of its weight class, being the most capable model below 100B
+00306	parameters and easily deployable on device.
+00307	Devstral-Small is a lightweight 24B model, which learned to use scaffolds to inspect, edit, enhance,
+00308	and fix code segments within code bases. It is fast and deployable on local devices.
+00309	
+00310	Core Contributors
+00311	Baptiste Rozière, Graham Neubig, Gauthier Guinet, Guillaume Lample, Joachim Studnia, Kush Jain,
+00312	Luyu Gao, Siddharth Gandhi, Wen-Ding Li, Xingyao Wang
+00313	
+00314	Contributors
+00315	Abhinav Rastogi, Adam Yang, Albert Q. Jiang, Alexander H. Liu, Alexandre Sablayrolles, Amélie
+00316	Héliou, Amélie Martin, Anmol Agarwal, Andy Ehrenberg, Andy Lo, Antoine Roux, Arthur Darcet,
+00317	Arthur Mensch, Baptiste Bout, Baptiste Rozière, Baudouin De Monicault, Chris Bamford, Christian
+00318	Wallenwein, Christophe Renaudin, Clémence Lanfranchi, Clément Denoix, Corentin Barreau, Darius
+00319	Dabert Devon Mizelle, Diego de las Casas, Elliot Chane-Sane, Emilien Fugier, Emma Bou Hanna,
+00320	Gabrielle Berrada, Gauthier Delerce, Georgii Novikov, Guillaume Martin, Himanshu Jaju, Jan
+00321	Ludziejewski, Jason Rute, Jean-Malo Delignon, JeanHadrien Chabran, Joep Barmentlo, Jonas Amar,
+00322	Josselin Somerville Roberts, Julien Denize, Karan Saxena, Karmesh Yadav, Kartik Khandelwal,
+00323	Khyathi Raghavi Chandu, Lélio Renard Lavaud, Léonard Blier, Lingxiao Zhao, Louis Martin, Lucile
+00324	Saulnier, Marie Pellat, Mathilde Guillaumin, Mathis Felardos, Matthieu Dinot, Maxime Darrin,
+00325	Maximilian Augustin, Mickaël Seznec, Neha Gupta, Nikhil Raghuraman, Olivier Duchenne, Patricia
+00326	Wang, Patrick von Platen, Patryk Saffer, Paul Jacob, Paul Wambergue, Paula Kurylowicz, Philomène
+00327	Chagniot, Pierre Stock, Pravesh Agrawal, Rémi Delacourt, Roman Soletskyi, Romain Sauvestre,
+00328	Sagar Vaze, Sanchit Gandhi, Sandeep Subramanian, Shashwat Dalal, Soham Ghosh, Srijan Mishra,
+00329	Sumukh Aithal, Szymon Antoniak, Teven Le Scao, Thibaut Lavril, Thibault Schueller, Thomas
+00330	
+00331	
+00332	                                                 7
+00333	
+00334	Foubert, Thomas Robert, Thomas Wang, Timothée Lacroix, Tom Bewley, Valeriia Nemychnikova,
+00335	Victor Paltz, Virgile Richard, William Marshall, Xuanyu Zhang, Yihan Wan, Yunhao Tang
+00336	
+00337	
+00338	
+00339	
+00340	                                           8
+00341	
+00342	References
+00343	Anthropic. Claude 4. https://www.anthropic.com/news/claude-4, 2025. Accessed: 2025-
+00344	  06-11.
+00345	
+00346	Jacob Austin, Augustus Odena, Maxwell Nye, Maarten Bosma, Henryk Michalewski, David Dohan,
+00347	  Ellen Jiang, Carrie Cai, Michael Terry, Quoc Le, and Charles Sutton. Program synthesis with large
+00348	  language models, 2021. URL https://arxiv.org/abs/2108.07732.
+00349	
+00350	Mark Chen, Jerry Tworek, Heewoo Jun, Qiming Yuan, Henrique Ponde de Oliveira Pinto, Jared
+00351	 Kaplan, Harri Edwards, Yuri Burda, Nicholas Joseph, Greg Brockman, Alex Ray, Raul Puri,
+00352	 Gretchen Krueger, Michael Petrov, Heidy Khlaaf, Girish Sastry, Pamela Mishkin, Brooke Chan,
+00353	 Scott Gray, Nick Ryder, Mikhail Pavlov, Alethea Power, Lukasz Kaiser, Mohammad Bavarian,
+00354	 Clemens Winter, Philippe Tillet, Felipe Petroski Such, Dave Cummings, Matthias Plappert, Fotios
+00355	 Chantzis, Elizabeth Barnes, Ariel Herbert-Voss, William Hebgen Guss, Alex Nichol, Alex Paino,
+00356	 Nikolas Tezak, Jie Tang, Igor Babuschkin, Suchir Balaji, Shantanu Jain, William Saunders,
+00357	 Christopher Hesse, Andrew N. Carr, Jan Leike, Josh Achiam, Vedant Misra, Evan Morikawa,
+00358	 Alec Radford, Matthew Knight, Miles Brundage, Mira Murati, Katie Mayer, Peter Welinder, Bob
+00359	 McGrew, Dario Amodei, Sam McCandlish, Ilya Sutskever, and Wojciech Zaremba. Evaluating
+00360	 large language models trained on code, 2021. URL https://arxiv.org/abs/2107.03374.
+00361	
+00362	Neil Chowdhury, James Aung, Chan Jun Shern, Oliver Jaffe, Dane Sherburn, Giulio Starace, Evan
+00363	  Mays, Rachel Dias, Marwan Aljubeh, Mia Glaese, Carlos E. Jimenez, John Yang, Leyton Ho, Tejal
+00364	  Patwardhan, Kevin Liu, and Aleksander Madry. Introducing SWE-bench verified, 2024. URL
+00365	  https://openai.com/index/introducing-swe-bench-verified/.
+00366	
+00367	Cognition AI.   Devin, the ai software engineer.                 https://cognition.ai/blog/
+00368	  introducing-devin, 2025.
+00369	
+00370	Binyuan Hui, Jian Yang, Zeyu Cui, Jiaxi Yang, Dayiheng Liu, Lei Zhang, Tianyu Liu, Jiajun Zhang,
+00371	  Bowen Yu, Keming Lu, et al. Qwen2. 5-coder technical report. arXiv preprint arXiv:2409.12186,
+00372	  2024.
+00373	
+00374	Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu, Joseph E.
+00375	 Gonzalez, Hao Zhang, and Ion Stoica. Efficient memory management for large language model
+00376	 serving with pagedattention. In Proceedings of the ACM SIGOPS 29th Symposium on Operating
+00377	 Systems Principles (SOSP), October 2023. doi: 10.1145/3600006.3613165.
+00378	
+00379	Aman Madaan, Niket Tandon, Prakhar Gupta, Skyler Hallinan, Luyu Gao, Sarah Wiegreffe, Uri Alon,
+00380	 Nouha Dziri, Shrimai Prabhumoye, Yiming Yang, Shashank Gupta, Bodhisattwa Prasad Majumder,
+00381	 Katherine Hermann, Sean Welleck, Amir Yazdanbakhsh, and Peter Clark. Self-refine: Iterative
+00382	 refinement with self-feedback. In Advances in Neural Information Processing Systems (NeurIPS),
+00383	 September 2023. URL https://arxiv.org/abs/2303.17651.
+00384	
+00385	Mistral AI. codestral-2501. https://mistral.ai/news/codestral-2501, 2025.
+00386	
+00387	OpenAI. GPT-4.1. https://platform.openai.com/docs/models/gpt-4.1, 2025. Accessed:
+00388	  2025-06-11.
+00389	
+00390	OpenHands Team. OpenHands: Evaluation Protocol for SWE-bench. https://github.
+00391	  com/All-Hands-AI/OpenHands/tree/main/evaluation/benchmarks/swe_bench#
+00392	  run-inference-rollout-on-swe-bench-instances-generate-patch-from-problem-statement,
+00393	  2024. Accessed: 2025-06-20.
+00394	
+00395	OpenHands Team. OpenHands Benchmark Performance Spreadsheet. https://docs.google.
+00396	  com/spreadsheets/d/1wOUdFCMyY6Nt0AIqF705KN4JKOWgeI4wUGUP60krXXs/,        2025a.
+00397	  Google Sheets, accessed on 2025-06-20.
+00398	
+00399	OpenHands Team.   OpenHands: Function Call Converter Module (fn_call_converter.py).
+00400	  https://github.com/All-Hands-AI/OpenHands/blob/main/openhands/llm/fn_
+00401	  call_converter.py, 2025b. Accessed: 2025-06-20.
+00402	
+00403	
+00404	                                                9
+00405	
+00406	Jiayi Pan, Xingyao Wang, Graham Neubig, Navdeep Jaitly, Heng Ji, Alane Suhr, and Yizhe Zhang.
+00407	   Training software engineering agents and verifiers with SWE-gym, 2024. URL https://arxiv.
+00408	   org/abs/2412.21139. Published as ICLR 2025.
+00409	Baptiste Roziere, Jonas Gehring, Fabian Gloeckle, Sten Sootla, Itai Gat, Xiaoqing Ellen Tan, Yossi
+00410	  Adi, Jingyu Liu, Romain Sauvestre, Tal Remez, et al. Code llama: Open foundation models for
+00411	  code. arXiv preprint arXiv:2308.12950, 2023.
+00412	Xingyao Wang, Yangyi Chen, Lifan Yuan, Yizhe Zhang, Yunzhu Li, Hao Peng, and Heng Ji.
+00413	  Executable code actions elicit better LLM agents. In Forty-first International Conference on
+00414	  Machine Learning, ICML 2024, Vienna, Austria, July 21-27, 2024. OpenReview.net, 2024. URL
+00415	  https://openreview.net/forum?id=jJ9BoXAfFa.
+00416	Xingyao Wang, Boxuan Li, Yufan Song, Frank F. Xu, Xiangru Tang, Mingchen Zhuge, Jiayi Pan,
+00417	  Yueqi Song, Bowen Li, Jaskirat Singh, Hoang H. Tran, Fuqiang Li, Ren Ma, Mingzhang Zheng,
+00418	  Bill Qian, Yanjun Shao, Niklas Muennighoff, Yizhe Zhang, Binyuan Hui, Junyang Lin, Robert
+00419	  Brennan, Hao Peng, Heng Ji, and Graham Neubig. Openhands: An open platform for ai software
+00420	  developers as generalist agents, 2025. URL https://arxiv.org/abs/2407.16741.
+00421	Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia, Ed H Chi,
+00422	  Quoc V Le, and Denny Zhou. Chain of thought prompting elicits reasoning in large language
+00423	  models. arXiv preprint arXiv:2201.11903, 2022.
+00424	John Yang, Carlos E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik R. Narasimhan,
+00425	  and Ofir Press. SWE-agent: Agent-computer interfaces enable automated software engineering.
+00426	  In Advances in Neural Information Processing Systems (NeurIPS 2024), 2024. URL https:
+00427	  //arxiv.org/abs/2405.15793.
+00428	
+00429	
+00430	
+00431	
+00432	                                               10
+00433	

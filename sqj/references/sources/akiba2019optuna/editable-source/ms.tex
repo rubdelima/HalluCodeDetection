@@ -1,0 +1,117 @@
+\pdfoutput=1
+%% arara directives
+% arara: xelatex
+% arara: bibtex
+% arara: xelatex
+% arara: xelatex
+
+\documentclass[twocolumn, switch]{article} % Method A for two-column formatting
+\input{sections/00-preamble}
+
+% Change font size for footnote
+\usepackage{scrextend}
+\addtokomafont{footnote}{\fontsize{7pt}{9pt}\selectfont}
+\deffootnote[0em]{1em}{0.1em}{\textsuperscript{\makebox[1em][l]{\thefootnotemark}}}
+
+\usepackage{preprint}
+
+
+%% Math packages
+\usepackage{amsmath, amsthm, amssymb, amsfonts}
+
+%% Bibliography options
+\usepackage[numbers,square]{natbib}
+\bibliographystyle{unsrtnat}
+%\usepackage{natbib}
+%\bibliographystyle{Geology}
+
+%% General packages
+% \usepackage[utf8]{inputenc}	% allow utf-8 input
+% \usepackage[T1]{fontenc}	% use 8-bit T1 fonts
+% \usepackage{fontspec}
+\usepackage{textcomp}
+\usepackage{xcolor}		% colors for hyperlinks
+\usepackage[colorlinks = true,
+            % linkcolor = purple,
+            linkcolor = black,
+            urlcolor  = blue,
+            citecolor = cyan,
+            anchorcolor = black]{hyperref}	% Color links to references, figures, etc.
+\usepackage{booktabs} 		% professional-quality tables
+\usepackage{nicefrac}		% compact symbols for 1/2, etc.
+\usepackage{microtype}		% microtypography
+\usepackage{lineno}		% Line numbers
+\usepackage{float}			% Allows for figures within multicol
+%\usepackage{multicol}		% Multiple columns (Method B)
+
+\usepackage{lipsum}		%  Filler text
+
+ %% Special figure caption options
+\usepackage{newfloat}
+\DeclareFloatingEnvironment[name={Supplementary Figure}]{suppfigure}
+\usepackage{sidecap}
+\sidecaptionvpos{figure}{c}
+
+% Section title spacing  options
+\usepackage{titlesec}
+\titlespacing\section{0pt}{12pt plus 3pt minus 3pt}{1pt plus 1pt minus 1pt}
+\titlespacing\subsection{0pt}{10pt plus 3pt minus 3pt}{1pt plus 1pt minus 1pt}
+\titlespacing\subsubsection{0pt}{8pt plus 3pt minus 3pt}{1pt plus 1pt minus 1pt}
+
+
+%%%%%%%%%%%%%%%%   Title   %%%%%%%%%%%%%%%%
+\title{Optuna:  A Next-generation Hyperparameter Optimization Framework}
+
+% Add watermark with submission status
+\usepackage{xwatermark}
+% Left watermark
+%\newwatermark[firstpage,color=gray!60,angle=90,scale=0.32, xpos=-4.05in,ypos=0]{\href{https://doi.org/}{\color{gray}{Publication doi}}}
+% Right watermark
+\newwatermark[firstpage,color=gray!60,angle=90,scale=0.32, xpos=3.9in,ypos=0]{\href{https://doi.org/}{\color{gray}{Preprint doi}}}
+% Bottom watermark
+% \newwatermark[firstpage,color=gray!90,angle=0,scale=0.28, xpos=0in,ypos=-5in]{*correspondence: \texttt{akiba@preferred.jp}}
+
+%%%%%%%%%%%%%%%  Author list  %%%%%%%%%%%%%%%
+\usepackage{authblk}
+\renewcommand*{\Authfont}{\bfseries}
+\author[1\thanks{\tt{akiba@preferred.jp}}]{Takuya Akiba}
+\author[1]{Shotaro Sano}
+\author[1]{Toshihiko Yanase}
+\author[1]{Takeru Ohta}
+\author[1]{Masanori Koyama}
+\affil[1]{Preferred Networks, Inc.}
+
+
+%%%%%%%%%%%%%%    Front matter    %%%%%%%%%%%%%%
+\begin{document}
+
+\twocolumn[ % Method A for two-column formatting
+  \begin{@twocolumnfalse} % Method A for two-column formatting
+
+\maketitle
+
+\input{sections/01-abstract}
+\vspace{0.35cm}
+
+  \end{@twocolumnfalse} % Method A for two-column formatting
+] % Method A for two-column formatting
+
+%\begin{multicols}{2} % Method B for two-column formatting (doesn't play well with line numbers), comment out if using method A
+
+
+%%%%%%%%%%%%%%%  Main text   %%%%%%%%%%%%%%%
+% \linenumbers
+
+\input{sections/02-introduction}
+\input{sections/05-define_by_run}
+\input{sections/06-optimization}
+\input{sections/07-system}
+\input{sections/08-evaluation}
+\input{sections/09-case_study}
+\input{sections/10-conclusions}
+
+\bibliography{optuna}
+
+
+%\end{multicols}  % Method B for two-column formatting (doesn't play well with line numbers), comment out if using method A
+\end{document}

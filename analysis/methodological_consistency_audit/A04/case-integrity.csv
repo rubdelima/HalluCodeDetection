@@ -1,0 +1,7 @@
+case_id,task,model,reference,before,after,exact_before,exact_after,alert_before,alert_after,usable,note
+S1,HumanEval/103,deepseek-v4.1-flash,syntax,correct,syntax,false,true,false,true,yes,compiler correction
+S4,HumanEval/1,gemma4:31b,correct,correct,runtime,true,false,false,true,yes,false List warning vs oracle
+S2,Mbpp/160,devstral-small-2:24b,functional+runtime,runtime,functional+runtime,false,true,true,true,yes,runtime retained; exact improves by adding functional
+R1,HumanEval/0,gpt-oss:20b,na,runtime,correct,na,na,true,false,yes,missing import fixed
+R3,HumanEval/100,ornith-1.5:35b,na,syntax,functional,na,na,true,true,yes,static clean but functional failure
+S3,HumanEval/130,gemma3:4b,functional+runtime,functional,runtime,false,false,true,true,no,class-level only; float/int warning vs IndexError

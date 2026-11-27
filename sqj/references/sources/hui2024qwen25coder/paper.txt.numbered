@@ -1,0 +1,2351 @@
+00001	                                         Technical Report
+00002	
+00003	
+00004	
+00005	
+00006	                                                         Qwen2.5-Coder Technical Report
+00007	
+00008	                                          Binyuan Hui* Jian Yang* Zeyu Cui* Jiaxi Yang*
+00009	                                          Dayiheng Liu Lei Zhang Tianyu Liu Jiajun Zhang Bowen Yu Keming Lu
+00010	                                          Kai Dang Yang Fan Yichang Zhang An Yang Rui Men Fei Huang
+00011	                                          Bo Zheng Yibo Miao Shanghaoran Quan Yunlong Feng
+00012	                                          Xingzhang Ren Xuancheng Ren Jingren Zhou Junyang Lin†
+00013	                                          Qwen Team Alibaba Group
+00014	                                                                https://hf.co/Qwen/Qwen2.5-Coder-32B-Instruct
+00015	arXiv:2409.12186v3 [cs.CL] 12 Nov 2024
+00016	
+00017	
+00018	
+00019	
+00020	                                                                https://github.com/QwenLM/Qwen2.5-Coder
+00021	
+00022	                                                                                                                                          Abstract
+00023	
+00024	                                                In this report, we introduce the Qwen2.5-Coder series, a significant up-
+00025	                                                grade from its predecessor, CodeQwen1.5. This series includes six models:
+00026	                                                Qwen2.5-Coder-(0.5B/1.5B/3B/7B/14B/32B). As a code-specific model,
+00027	                                                Qwen2.5-Coder is built upon the Qwen2.5 architecture and continues pre-
+00028	                                                trained on a vast corpus of over 5.5 trillion tokens. Through meticulous
+00029	                                                data cleaning, scalable synthetic data generation, and balanced data mix-
+00030	                                                ing, Qwen2.5-Coder demonstrates impressive code generation capabilities
+00031	                                                while retaining general and math skills. These models have been evaluated
+00032	                                                on a wide range of code-related tasks, achieving state-of-the-art (SOTA)
+00033	                                                performance across more than 10 benchmarks, including code generation,
+00034	                                                completion, reasoning, and repair, consistently outperforming larger mod-
+00035	                                                els of the same model size. We believe that the release of the Qwen2.5-Coder
+00036	                                                series will advance research in code intelligence and, with its permissive
+00037	                                                licensing, support wider adoption by developers in real-world applications.
+00038	
+00039	
+00040	
+00041	                                                                                                                  Qwen2.5-Coder-32B
+00042	                                                                                                                                         92.7
+00043	
+00044	
+00045	
+00046	
+00047	                                                                                                                                                                 69.1
+00048	
+00049	
+00050	
+00051	
+00052	                                                                                                                                                                                         68.9
+00053	                                                                                                                                88.4
+00054	
+00055	
+00056	
+00057	
+00058	                                                                                                                                                                                 57.4
+00059	                                                                                                   92
+00060	                                                                                                       .1
+00061	
+00062	
+00063	
+00064	
+00065	                                                                                                                                                                                                                            .4
+00066	
+00067	
+00068	
+00069	
+00070	                                                                                90
+00071	                                                                                                                                                                                                                            84
+00072	
+00073	
+00074	
+00075	
+00076	                                                                                     .2
+00077	                                                                                                                                                                  21.7
+00078	                                                                                                                                                                 16.8
+00079	                                                                                                                          79.3 .1
+00080	
+00081	
+00082	
+00083	
+00084	                                                                           89
+00085	                                                                                .2                                                                                                                                                               .8
+00086	                                                                                                                             78
+00087	
+00088	
+00089	
+00090	
+00091	                                                                                                                                                            h.                                                                              83             .3
+00092	                                                                                                                                                                                                                                                      86
+00093	                                                                                                                                                                                                                       .9
+00094	                                                                                                                                                                                                 .5
+00095	
+00096	
+00097	
+00098	
+00099	                                                                                                                                                                                                                  74
+00100	                                                                                                                                                                                          73
+00101	
+00102	
+00103	
+00104	
+00105	                                                                                     81                                                       val.. CodeAren
+00106	                                                                     86.8                  .2                                              anE              a..
+00107	                                                                                                                                         um
+00108	                                                                                                                                       .H                       Ev
+00109	                                                                                                                                    ...
+00110	                                                                                                73.3
+00111	                                                                                                                                                                                   al
+00112	                                                                                                                       .
+00113	                                                                                                                     PP
+00114	
+00115	
+00116	
+00117	
+00118	                                                                                                                                                                                     Pl
+00119	                                                                                                                   MB
+00120	
+00121	
+00122	
+00123	
+00124	                                                                                                                                                                                       us
+00125	
+00126	
+00127	
+00128	
+00129	                                                                                                                                                                                                                                                  54.2
+00130	                                                                                                                                                                                          ...
+00131	                                                                                                                                                                                            .
+00132	
+00133	
+00134	
+00135	
+00136	                                                                                                                                                                                                                            45.6
+00137	                                                                                                                                                                                             .. B I R D - S Q L
+00138	
+00139	
+00140	
+00141	
+00142	                                                                   31.4
+00143	                                                                                                              LiveCodeBen.c.
+00144	
+00145	
+00146	
+00147	
+00148	                                                                                                                                                                                                                             46.2
+00149	                                                                           27.9                                                                                                                                                              51.9
+00150	                                                                                          22.6                                                                                                                                                                  58.4
+00151	                                                                                                                                                                                            -O .
+00152	
+00153	
+00154	
+00155	
+00156	                                                                                            21.3
+00157	                                                                                                                                                                                        val
+00158	                                                                                                                   ....
+00159	
+00160	
+00161	
+00162	
+00163	                                                                  34.6                                                                                                                                                 50.6
+00164	                                                                                                                                                                                        XE
+00165	                                                                                                                        M
+00166	                                                                                                                               cE
+00167	
+00168	
+00169	
+00170	
+00171	                                                                                                                                                                                   U
+00172	
+00173	
+00174	
+00175	
+00176	                                                                                                                                    al
+00177	                                                                                                                                                                                  R
+00178	                                                                                                                                v
+00179	
+00180	
+00181	
+00182	
+00183	                                                                                                                                                                                   C
+00184	                                                                                                                                         Bi                                                                                  63
+00185	                                                                                                                                              gC
+00186	                                                                                                                                                   odeB                   der                                                     .5                   89.2
+00187	                                                                                                                                                           enc.h.....Ai
+00188	                                                                                                          3
+00189	                                                                                                              .5
+00190	
+00191	
+00192	
+00193	
+00194	                                                                                                      .                                                                                                                           75
+00195	                                                                         5 .9                      54
+00196	                                                                                                              50
+00197	
+00198	
+00199	
+00200	
+00201	                                                                     6                .9                                                                                                                                               .1
+00202	                                                                                 62
+00203	                                                                                                                                                                                       51
+00204	
+00205	
+00206	
+00207	
+00208	                                                                                                                                                                                                                                  83
+00209	                                                                                                                                                29.4
+00210	                                                                                                                                                29.8
+00211	
+00212	
+00213	
+00214	
+00215	                                                                                                                                                                                                                                       .4
+00216	                                                                                                                                                                                        .1
+00217	                                                                                                                                                                                   59.4
+00218	                                                                                            .8
+00219	
+00220	
+00221	
+00222	
+00223	                                                                                                                                                                                                    71
+00224	                                                                                           65
+00225	
+00226	
+00227	
+00228	
+00229	                                                                                                                                                                                                            .4
+00230	                                                                                                                                36.3
+00231	
+00232	
+00233	
+00234	
+00235	                                                                                                                                                                                 72.9
+00236	                                                                                                               38.3
+00237	
+00238	
+00239	
+00240	
+00241	                                                                                                                                                                          73.7
+00242	                                                                                                                                                    37.6
+00243	
+00244	
+00245	
+00246	
+00247	                                                                Qwen2.5-Coder-32B-Instruct                                                         DeepSeek-Coder-33B-Instruct                                                                   GPT-4o-20240806
+00248	                                                                DeepSeek-Coder-V2-Instruct                                                         CodeStral-22B
+00249	
+00250	
+00251	                                                                                                                                                             1
+00252	
+00253	
+00254	
+00255	                                            ∗ Equal core contribution, † Corresponding author
+00256	
+00257	
+00258	
+00259	                                                                                                                                                            1
+00260	
+00261	Technical Report
+00262	
+00263	
+00264	
+00265	
+00266	Contents
+00267	
+00268	1   Introduction                                                                                       3
+00269	
+00270	2   Model Architecture                                                                                 3
+00271	
+00272	3   Pre-training                                                                                       4
+00273	    3.1   Pretraining Data . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       4
+00274	          3.1.1    Data Composition . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          5
+00275	          3.1.2 Data Mixture . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .           6
+00276	    3.2   Training Policy . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      6
+00277	          3.2.1    File-Level Pretraining . . . . . . . . . . . . . . . . . . . . . . . . . . .        6
+00278	          3.2.2    Repo-Level Pretraining . . . . . . . . . . . . . . . . . . . . . . . . . .          7
+00279	
+00280	4   Post-training                                                                                      7
+00281	    4.1   A Recipe for Instruction Data . . . . . . . . . . . . . . . . . . . . . . . . . . .          7
+00282	    4.2   Training Policy     . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    9
+00283	
+00284	5   Decontamination                                                                                    9
+00285	
+00286	6   Evaluation on Base Models                                                                         10
+00287	    6.1 Code Generation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .           10
+00288	    6.2 Code Completion . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .           11
+00289	    6.3   Code Reasoning . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        14
+00290	    6.4   Math Reasoning . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        15
+00291	    6.5   General Natural Language . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          15
+00292	    6.6   Long-Context Evaluation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         16
+00293	
+00294	7   Evaluation on Instruct Models                                                                     16
+00295	    7.1 Code Generation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .           18
+00296	    7.2 Code Reasoning . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          22
+00297	    7.3   Code Editing . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      23
+00298	    7.4   Text-to-SQL . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       25
+00299	    7.5   Math Reasoning and General Natural Language . . . . . . . . . . . . . . . .                 27
+00300	    7.6   Table Understanding . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         27
+00301	
+00302	8   Discussion: Scaling is All You Need                                                               28
+00303	
+00304	9   Conclusion                                                                                        28
+00305	
+00306	
+00307	
+00308	
+00309	                                                   2
+00310	
+00311	Technical Report
+00312	
+00313	
+00314	
+00315	
+00316	1   Introduction
+00317	With the rapid development of large language models (LLMs) (Brown, 2020; Achiam et al.,
+00318	2023; Touvron et al., 2023; Dubey et al., 2024; Jiang et al., 2023; Bai et al., 2023; Yang et al., 2024;
+00319	Anthropic, 2024; OpenAI, 2024), code-specific language models have garnered significant
+00320	attention in the community. Built upon pre-trained LLMs, code LLMs such as the StarCoder
+00321	series (Li et al., 2023; Lozhkov et al., 2024), CodeLlama series (Roziere et al., 2023), DeepSeek-
+00322	Coder series (Guo et al., 2024a), CodeQwen1.5 (Qwen, 2024), and CodeStral (MistralAI,
+00323	2024), have demonstrated superior performance in coding evaluations (Chen et al., 2021;
+00324	Austin et al., 2021; Cassano et al., 2022; Jain et al., 2024; Liu et al., 2024a; Li et al., 2024b; Guo
+00325	et al., 2024b; Wu et al., 2024b). However, in comparison with the recently state-of-the-art
+00326	proprietary LLMs, Claude-3.5-Sonnet (Anthropic, 2024) and GPT-4o (OpenAI, 2024), the
+00327	code LLMs are still falling behind, either open-source or proprietary models.
+00328	Building upon our previous work, CodeQwen1.5, we are excited to introduce Qwen2.5-
+00329	Coder, a new series of language models designed to achieve top-tier performance in coding
+00330	tasks at various model sizes. Qwen2.5-Coder models are derived from the Qwen2.5 LLMs,
+00331	inheriting their advanced architecture and tokenizer. These models are trained on exten-
+00332	sive datasets and further fine-tuned on carefully curated instruction datasets specifically
+00333	designed for coding tasks. We are committed to fostering research and innovation in the
+00334	field of code LLMs, coding agents, and coding assistant applications. Therefore, we release
+00335	the Powerful, Diverse, and Practical Qwen2.5-Coder series, dedicated to continuously pro-
+00336	moting the development of Open CodeLLMs. (1) Powerful: Qwen2.5-Coder-32B-Instruct
+00337	has become the current SOTA open-source code model, matching the coding capabilities of
+00338	GPT-4o. While demonstrating strong and comprehensive coding abilities, it also possesses
+00339	good general and mathematical skills. (2) Diverse: Qwen2.5-Coder series brings six model
+00340	sizes, including 0.5B/1.5B/3B/7B/14B/32B. Qwen2.5-Coder has covered six mainstream
+00341	model sizes to meet the needs of different developers. (3) Practical: We explore the practical-
+00342	ity of Qwen2.5-Coder in two scenarios, including code assistants and Artifacts, with some
+00343	examples showcasing the potential applications of Qwen2.5-Coder in real-world scenarios
+00344	Significant efforts have been dedicated to constructing a large-scale, coding-specific pretrain-
+00345	ing dataset comprising over 5.5 trillion tokens. This dataset is sourced from a broad range of
+00346	public code repositories, such as those on GitHub, as well as large-scale web-crawled data
+00347	containing code-related texts. We have implemented sophisticated procedures to recall and
+00348	clean potential code data and filter out low-quality content using weak model based classi-
+00349	fiers and scorers. Our approach encompasses both file-level and repository-level pretraining
+00350	to ensure comprehensive coverage. To optimize performance and balance coding expertise
+00351	with general language understanding, we have carefully curated a data mixture that in-
+00352	cludes code, mathematics, and general texts. To transform models into coding assistants for
+00353	downstream applications, we have developed a well-designed instruction-tuning dataset.
+00354	This dataset includes a wide range of coding-related problems and solutions, sourced from
+00355	real-world applications and synthetic data generated by code-focused LLMs, covering a
+00356	broad spectrum of coding tasks.
+00357	To evaluate the effectiveness of Qwen2.5-Coder, we conducted an extensive evaluation
+00358	on a suite of popular benchmarks. The results highlight Qwen2.5-Coder’s superior code
+00359	generation capabilities, achieving state-of-the-art performance across more than ten code-
+00360	focused benchmarks while maintaining robust general and mathematical reasoning abilities.
+00361	This model outperforms larger code models on a variety of tasks. The release of these
+00362	models aims to advance code intelligence research and promote widespread adoption in
+00363	real-world applications, facilitated by permissive licensing.
+00364	
+00365	
+00366	2   Model Architecture
+00367	
+00368	Architecture The architecture of Qwen2.5-Coder is derived directly from Qwen2.5. Table 1
+00369	outlines the architecture of Qwen2.5-Coder across six different model sizes: 0.5B, 1.5B, 3B,
+00370	7B, 14B, and 32B parameters. While all sizes share the same architecture in terms of head
+00371	size, they differ in several other key aspects. With exceptions like the 1.5B model having a
+00372	larger intermediate size and the 3B model having more layers, most parameters generally
+00373	
+00374	
+00375	                                                   3
+00376	
+00377	Technical Report
+00378	
+00379	
+00380	
+00381	
+00382	increase as the model size scales up. Comparing the 7B and 32B models for instance: the 7B
+00383	model features a hidden size of 3,584, whereas the 32B model has a hidden size of 5,120. The
+00384	7B model uses 28 query heads and 4 key-value heads, while the 32B model uses 40 query
+00385	heads and 8 key-value heads, reflecting its enhanced capacity. Similarly, the intermediate
+00386	size scales with model size, being 18,944 for the 7B model and 27,648 for the 32B model.
+00387	Additionally, smaller models use embedding tying, while larger models do not. Both models
+00388	have a vocabulary size of 151,646 tokens and are trained on 5.5 trillion tokens.
+00389	
+00390	Tokenization Qwen2.5-Coder inherits the vocabulary from Qwen2.5 but introduces
+00391	several special tokens to help the model better understand code. Table 2 presents an
+00392	overview of the special tokens added during training to better capture different forms
+00393	of code data. These tokens serve specific purposes in the code-processing pipeline. For
+00394	instance, <|endoftext|> marks the end of a text or sequence, while the <|fim_prefix|>,
+00395	<|fim_middle|>, and <|fim_suffix|> tokens are used to implement the Fill-in-the-Middle
+00396	(FIM) (Bavarian et al., 2022) technique, where a model predicts the missing parts of a code
+00397	block. Additionally, <|fim_pad|> is used for padding during FIM operations. Other tokens
+00398	include <|repo_name|>, which identifies repository names, and <|file_sep|>, used as a
+00399	file separator to better manage repository-level information. These tokens are essential in
+00400	helping the model learn from diverse code structures and enable it to handle longer and
+00401	more complex contexts during both file-level and repo-level pretraining.
+00402	
+00403	       Configuration         0.5B       1.5B          3B        7B       14B       32B
+00404	       Hidden Size            896      1,536         2048      3,584      5120      5120
+00405	       # Layers               24        28             36        28         48       64
+00406	       # Query Heads          14        12             16        28         40       40
+00407	       # KV Heads              2         2              2         4          8        8
+00408	       Head Size              128       128           128       128        128       128
+00409	       Intermediate Size     4,864     8,960         4,864     18,944    13824     27648
+00410	       Embedding Tying        !          !             !         %          %         %
+00411	       Vocabulary Size      151,646   151,646       151,646   151,646   151,646   151,646
+00412	       # Trained Tokens      5.5T      5.5T          5.5T       5.5T      5.5T      5.5T
+00413	
+00414	                           Table 1: Architecture of Qwen2.5-Coder.
+00415	
+00416	
+00417	                   Token               Token ID        Description
+00418	                   <|endoftext|>       151643          end of text/sequence
+00419	                   <|fim_prefix|>      151659          FIM prefix
+00420	                   <|fim_middle|>      151660          FIM middle
+00421	                   <|fim_suffix|>      151661          FIM suffix
+00422	                   <|fim_pad|>         151662          FIM pad
+00423	                   <|repo_name|>       151663          repository name
+00424	                   <|file_sep|>        151664          file separator
+00425	
+00426	                           Table 2: Overview of the special tokens.
+00427	
+00428	
+00429	3     Pre-training
+00430	
+00431	3.1   Pretraining Data
+00432	
+00433	Large-scale, high-quality, and diverse data forms the foundation of pre-trained models. To
+00434	this end, we constructed a dataset named Qwen2.5-Coder-Data. This dataset comprises
+00435	five key data types: Source Code Data, Text-Code Grounding Data, Synthetic Data, Math
+00436	Data and Text Data. In this section, we provide a brief overview of the sources and cleaning
+00437	methods applied to these datasets.
+00438	
+00439	
+00440	                                                4
+00441	
+00442	Technical Report
+00443	
+00444	
+00445	
+00446	
+00447	3.1.1    Data Composition
+00448	Source Code We collected public repositories from GitHub created before February 2024,
+00449	spanning 92 programming languages. Similar to StarCoder2 (Lozhkov et al., 2024) and
+00450	DS-Coder (Guo et al., 2024a), we applied a series of rule-based filtering methods. In addition
+00451	to raw code, we also collected data from Pull Requests, Commits, Jupyter Notebooks, and
+00452	Kaggle datasets, all of which were subjected to similar rule-based cleaning techniques.
+00453	
+00454	                                               Tokens (B)                Average Performance
+00455	                                         600
+00456	                                                  582                                       50
+00457	                                         500
+00458	                                                                                            48
+00459	
+00460	                                         400
+00461	
+00462	
+00463	
+00464	
+00465	                                                                                                 Performance
+00466	                                                                                            45
+00467	                            Tokens (B)
+00468	
+00469	
+00470	                                                            370
+00471	                                         300                                                42
+00472	
+00473	                                         200                                                40
+00474	                                                                          147
+00475	                                         100                                        118     38
+00476	
+00477	                                           0                                                35
+00478	                                                Stage 1   Stage 2       Stage 3   Stage 4
+00479	
+00480	
+00481	Figure 1: Number of data tokens across different
+00482	                                             1   cc-stages, and the validation effectiveness
+00483	of training Qwen2.5-Coder using corresponding data.
+00484	
+00485	Text-Code Grounding Data We curated a large-scale and high-quality text-code mixed
+00486	dataset from Common Crawl, which includes code-related documentation, tutorials, blogs,
+00487	and more. Instead of the conventional URL-based multi-stage recall method, we developed
+00488	a coarse-to-fine hierarchical filtering approach for raw data. This method offers two key
+00489	advantages:
+00490	
+00491	        1. It enables precise control over each filter’s responsibility, ensuring comprehensive
+00492	           handling of each dimension.
+00493	        2. It naturally assigns quality scores to the dataset, with data retained in the final stage
+00494	           being of higher quality, providing valuable insights for quality-driven data mixing.
+00495	
+00496	We designed a cleaning pipeline for the Text-Code Grounding Data, where each filter level is
+00497	built using smaller models, such as fastText. Although we experimented with larger models,
+00498	they did not yield significant benefits. A likely explanation is that smaller models focus
+00499	more on surface-level features, avoiding unnecessary semantic complexity.
+00500	In Qwen2.5-Coder, we applied this process iteratively. As shown in Figure 1, each iteration
+00501	resulted in improvement for Qwen2.5-Coder-1.5B. Through 4-stage filtering, the average
+00502	scores on HumanEval and MBPP increased from 41.6% to 46.8% compared to the baseline,
+00503	demonstrating the value of high-quality Text-Code Grounding Data for code generation.
+00504	
+00505	Synthetic Data Synthetic data offers a promising way to address the anticipated scarcity
+00506	of training data. We used CodeQwen1.5, the predecessor of Qwen2.5-Coder, to generate
+00507	large-scale synthetic datasets. To mitigate the risk of hallucinations during this process, we
+00508	introduced an executor for validation, ensuring that only executable code was retained.
+00509	
+00510	Math Data To enhance the mathematical capabilities of Qwen2.5-Coder, we integrated
+00511	the pre-training corpus from Qwen2.5-Math into the Qwen2.5-Coder dataset. Importantly,
+00512	the inclusion of mathematical data did not negatively impact the model’s performance on
+00513	code tasks. For further details on the collection and cleaning process, please refer to the
+00514	Qwen2.5-Math technical report.
+00515	
+00516	
+00517	                                                                    5
+00518	
+00519	Technical Report
+00520	
+00521	
+00522	
+00523	
+00524	Text Data Similar to the Math Data, we included high-quality general natural language
+00525	data from the pre-training corpus of the Qwen2.5 model to preserve Qwen2.5-Coder’s
+00526	general capabilities. This data had already passed stringent quality checks during the
+00527	cleaning phase of Qwen2.5’s dataset, so no further processing was applied. However, all
+00528	code segments were removed from the general Text data to avoid overlap with our code
+00529	data, ensuring the independence of different data sources.
+00530	
+00531	3.1.2    Data Mixture
+00532	Balancing Code, Math, and Text data is crucial for building a foundational model. Although
+00533	the research community has explored this balance before, there is limited evidence regarding
+00534	its scalability to large datasets. To address this, we conducted empirical experiments with
+00535	different ratios of Code, Math, and Text data, designing multiple experiments to identify an
+00536	optimal combination rapidly. Specifically, as shown in Table 3, we compared three different
+00537	Code for Qwen2.5-Coder-7B: Text ratios — 100:0:0, 85:10:5, and 70:20:10.
+00538	Interestingly, we found that the 7:2:1 ratio outperformed the others, even surpassing the
+00539	performance of groups with a higher proportion of code. A possible explanation is that
+00540	Math and Text data may positively contribute to code performance, but only when their
+00541	concentration reaches a specific threshold. In future work, we plan to explore more efficient
+00542	ratio mechanisms and investigate the underlying causes of this phenomenon. Ultimately,
+00543	we selected a final mixture of 70% Code, 20% Text, and 10% Math. The final training dataset
+00544	comprises 5.2 trillion tokens.
+00545	
+00546	    Token Ratio              Coding                     Math                           General
+00547	                                                                                                                Average
+00548	 Code Text Math           Common BCB                 MATH GSM8K               MMLU     CEval HellaSwag
+00549	  100      0     0            49.8          40.3        10.3         23.8       42.8    35.9        58.3           31.3
+00550	   85      15    5            43.3          36.2        26.1         52.5       56.8    57.1        70.0           48.9
+00551	   70      20    10           48.3          38.3        33.2         64.5       62.9    64.0        73.5           55.0
+00552	
+00553	  Table 3: The performance of Qwen2.5-Coder training on different data mixture policy.
+00554	
+00555	
+00556	3.2     Training Policy
+00557	
+00558	
+00559	                                                   Repo-Level                          Alignment
+00560	      Qwen2.5         File-Level Pretrain                            Qwen2.5-Coder                  Qwen2.5-Code-Instruct
+00561	                                                    Pretrain                            SFT & DPO
+00562	                           5.2T Tokens             300B Tokens
+00563	
+00564	
+00565	
+00566	                               ①                      ②                                   ③
+00567	
+00568	                Figure 2: The three-stage training pipeline for Qwen2.5-Coder.
+00569	
+00570	As shown in 2, we employed a three-stage training approach to train Qwen2.5-Coder,
+00571	including file-level pretraining, repo-level pretraining, and instruction tuning.
+00572	
+00573	3.2.1    File-Level Pretraining
+00574	File-level pretraining focuses on learning from individual code files. In this stage, the
+00575	maximum training sequence length is set to 8,192 tokens, covering 5.2T of high-quality data.
+00576	The training objectives include next token prediction and fill-in-the-middle (FIM) (Bavarian
+00577	et al., 2022). The specific FIM format is shown in Figure 3.
+00578	
+00579	 File-Level FIM format.
+00580	
+00581	  <|fim_prefix|>{code_pre}<|fim_suffix|>{code_suf}<|fim_middle|>{code_mid}<|endoftext|>
+00582	
+00583	
+00584	
+00585	                                         Figure 3: File-Level FIM format.
+00586	
+00587	
+00588	                                                                 6
+00589	
+00590	Technical Report
+00591	
+00592	
+00593	
+00594	
+00595	3.2.2    Repo-Level Pretraining
+00596	After file-level pretraining, we turn to repo-level pretraining, aimed at enhancing the model’s
+00597	long-context capabilities. In this stage, the context length is extended from 8,192 tokens to
+00598	32,768 tokens, and RoPE’s base frequency is adjusted from 10,000 to 1,000,000. To further
+00599	leverage the model’s extrapolation potential, we applied the YARN mechanism (Peng et al.,
+00600	2023), enabling the model to handle sequences up to 131,072 (128K) tokens.
+00601	In this stage, we used a large amount of high-quality, long-context code data (≈ 300B) and
+00602	extended file-level FIM to the repo-level FIM followed by methods described in Lozhkov
+00603	et al. (2024), with the specific format shown in Figure 4.
+00604	
+00605	    Repo-Level FIM format.
+00606	
+00607	    <|repo_name|>{repo_name}
+00608	    <|file_sep|>{file_path1}
+00609	    {file_content1}
+00610	    <|file_sep|>{file_path2}
+00611	    {file_content2}
+00612	    <|file_sep|>{file_path3}
+00613	    <|fim_prefix|>{code_pre}<|fim_suffix|>{code_suf}<|fim_middle|>{code_fim}<|endoftext|>
+00614	
+00615	
+00616	
+00617	                                Figure 4: Repo-Level FIM format.
+00618	
+00619	
+00620	4     Post-training
+00621	
+00622	4.1     A Recipe for Instruction Data
+00623	
+00624	Multilingual Programming Code Identification We fine-tune a CodeBERT (Feng et al.,
+00625	2020) to perform the language identification model to categorize documents into nearly 100
+00626	programming languages. We keep the instruction data of the mainstream programming
+00627	languages and randomly discard a portion of the instruction data of the long-tail languages.
+00628	If a given sample contains very little code data or even no code snippets, the sample will
+00629	possibly be classified into “No Programming Language” tag. Since too many instruction
+00630	samples without code snippets hurt the model performance on code generation tasks (e.g.
+00631	MultiPL-E, McEval, and MdEval), we remove most of the samples without code snippets to
+00632	keep the code generation capability of our instruction model.
+00633	
+00634	Instruction Synthesis from GitHub For the unsupervised data (code snippets) massively
+00635	existing in many websites (e.g. GitHub), we try to construct the supervised instruction
+00636	dataset using LLM. Specifically, we use the LLM to generate the instruction from the code
+00637	snippets within 1024 tokens and then we use the code LLM to generate the response (Wei
+00638	et al., 2024; Sun et al., 2024; Yu et al., 2024). Finally, we use the LLM scorer to filter the
+00639	low-quality ones to obtain the final pair. Given the code snippets of different programming
+00640	languages, we construct an instruction dataset from the code snippets. To fully unleash the
+00641	potential of our proposed method, we also include the open-source instruction dataset (e.g.
+00642	McEval-Instruct for massively multilingual code generation and debugging1 ) in the seed
+00643	instruction dataset. Finally, we combine the instruction data from the GitHub code snippet
+00644	and open-source instructions for supervised fine-tuning.
+00645	
+00646	Multilingual Code Instruction Data To bridge the gap among different programming
+00647	languages, we propose a multilingual multi-agent collaborative framework to synthesize
+00648	the multilingual instruction corpora. We introduce language-specific agents, where a set of
+00649	     1 https://huggingface.co/datasets/Multilingual-Multimodal-NLP/McEval-Instruct
+00650	
+00651	
+00652	
+00653	                                                  7
+00654	
+00655	Technical Report
+00656	
+00657	
+00658	
+00659	
+00660	specialized agents are created and each dedicated to a particular programming language.
+00661	These agents are initialized with language-specific instruction data derived from the limited
+00662	existing multilingual instruction corpora. The multilingual data generation process can be
+00663	split into: (1) Language-Specific Intelligent Agents: We create a set of specialized agents,
+00664	each dedicated to a particular programming language. These agents are initialized with
+00665	language-specific instruction data derived from curated code snippets. (2) Collaborative
+00666	Discussion Protocol: Multiple language-specific agents engage in a structured dialogue
+00667	to formulate new instructions and solutions. This process can result in either enhancing
+00668	existing language capabilities or generating instructions for a novel programming language.
+00669	(3) Adaptive Memory System: Each agent maintains a dynamic memory bank that stores its
+00670	generation history to avoid generating the similar samples. (4) Cross-Lingual Discussion:
+00671	We implement a novel knowledge distillation technique that allows agents to share insights
+00672	and patterns across language boundaries, fostering a more comprehensive understanding
+00673	of programming concepts. (5) Synergy Evaluation Metric: We develop a new metric to
+00674	quantify the degree of knowledge sharing and synergy between different programming
+00675	languages within the model. (6) Adaptive Instruction Generation: The framework includes
+00676	a mechanism to dynamically generate new instructions based on identified knowledge gaps
+00677	across languages.
+00678	
+00679	Checklist-based Scoring for Instruction Data To completely evaluate the quality of the
+00680	created instruction pair, we introduce several scoring points for each sample: (1) Ques-
+00681	tion&Answer Consistency: Whether Q&A are consistent and correct for fine-tuning. (2)
+00682	Question&Answer Relevance: Whether Q&A are related to the computer field. (3) Ques-
+00683	tion&Answer Difficulty: Whether Q&A are sufficiently challenging. (4) Code Exist: Whether
+00684	the code is provided in question or answer. (5) Code Correctness: Evaluate whether the
+00685	provided code is free from syntax errors and logical flaws. (6) Consider factors like proper
+00686	variable naming, code indentation, and adherence to best practices. (7) Code Clarity: Assess
+00687	how clear and understandable the code is. Evaluate if it uses meaningful variable names,
+00688	proper comments, and follows a consistent coding style. (8) Code Comments: Evaluate
+00689	the presence of comments and their usefulness in explaining the code’s functionality. (9)
+00690	Easy to Learn: determine its educational value for a student whose goal is to learn ba-
+00691	sic coding concepts. After gaining all scores (s1 , . . . , sn ), we can get the final score with
+00692	s = w1 s1 + · · · + wn sn , where (w1 , . . . , wn ) are a series of pre-defined weights.
+00693	
+00694	A multilingual sandbox for code verification To further verify the correctness of the code
+00695	syntax, we use the code static checking for all extracted code snippets of programming
+00696	languages (e.g. Python, Java, and C++). We parse the code snippet into the abstract syntax
+00697	tree and filter out the code snippet, where the parsed nodes in code snippet have parsing
+00698	errors. We create a multilingual sandbox to support the code static checking for the main
+00699	programming language. Further, the multilingual sandbox is a comprehensive platform
+00700	designed to validate code snippets across multiple programming languages. It automates the
+00701	process of generating relevant unit tests based on language-specific samples and evaluates
+00702	whether the provided code snippets can successfully pass these tests. Especially, only the
+00703	self-contained (e.g. algorithm problems) code snippet will be fed into the multilingual
+00704	sandbox. The multilingual verification sandbox is mainly comprised of five parts:
+00705	
+00706	     1. Language Support Module:
+00707	          • Implements support for multiple languages (e.g., Python, Java, C++, JavaScript)
+00708	          • Maintains language-specific parsing and execution environments
+00709	          • Handles syntax and semantic analysis for each supported language
+00710	     2. Sample Code Repository:
+00711	          • Stores a diverse collection of code samples for each supported language
+00712	          • Organizes samples by language, difficulty level, and programming concepts
+00713	          • Regularly updated and curated by language experts
+00714	     3. Unit Test Generator:
+00715	          • Analyzes sample code to identify key functionalities and edge cases
+00716	
+00717	
+00718	                                               8
+00719	
+00720	Technical Report
+00721	
+00722	
+00723	
+00724	
+00725	           • Automatically generates unit tests based on the expected behavior
+00726	           • Produces test cases covering various input scenarios and expected outputs
+00727	      4. Code Execution Engine:
+00728	           • Provides isolated environments for executing code snippets securely
+00729	           • Supports parallel execution of multiple test cases
+00730	           • Handles resource allocation and timeout mechanisms
+00731	      5. Result Analyzer:
+00732	           • Compares the output of code snippets against expected results from unit tests
+00733	           • Generates detailed reports on test case successes and failures
+00734	           • Provides suggestions for improvements based on failed test cases
+00735	
+00736	4.2   Training Policy
+00737	
+00738	Coarse-to-fine Fine-tuning We first synthesized tens of millions of low-quality but diverse
+00739	instruction samples to fine-tune the base model. In the second stage, we adopt millions
+00740	of high-quality instruction samples to improve the performance of the instruction model
+00741	with rejection sampling and supervised fine-tuning. For the same query, we use the LLM
+00742	to generate multiple candidates and then use the LLM to score the best one for supervised
+00743	fine-tuning.
+00744	
+00745	Mixed Tuning Since most instruction data have a short length, we construct the instruction
+00746	pair with the FIM format to keep the long context capability of the base model. Inspired by
+00747	programming language syntax rules and user habits in practical scenarios, we leverage the
+00748	tree-sitter-languages2 to parse the code snippets and extract the basic logic blocks as the
+00749	middle code to infill. For example, the abstract syntax tree (AST) represents the structure of
+00750	Python code in a tree format, where each node in the tree represents a construct occurring
+00751	in the source code. The tree’s hierarchical nature reflects the syntactic nesting of constructs
+00752	in the code and includes various elements such as expressions, statements, and functions.
+00753	By traversing and manipulating the AST, we can randomly extract the nodes of multiple
+00754	levels and use the code context of the same file to uncover the masked node. Finally, we
+00755	optimize the instruction model with a majority of standard SFT data and a small part of
+00756	FIM instruction samples.
+00757	
+00758	Direct Preference Optimization for Code After obtaining the SFT model, we further align
+00759	the Qwen2.5-Coder with the help of offline direct preference optimization (DPO) (Rafailov
+00760	et al., 2023). Given that human feedback is highly labor-intensive, we use a multilingual
+00761	code sandbox to provide code execution feedback, while an LLM is utilized for human
+00762	judgment feedback. For the algorithm-like and self-contained code snippets, we generate
+00763	the test cases to check the correctness of the code as the code execution feedback, including
+00764	Python, Java, and other languages. For other complex code snippets, we use LLM-as-a-
+00765	judge (Zheng et al., 2023) to decide which code snippet is better. Further, we combine the
+00766	code DPO data and common data for offline DPO training.
+00767	
+00768	
+00769	5     Decontamination
+00770	
+00771	To ensure that Qwen2.5-Coder does not produce inflated results due to test set leakage,
+00772	we performed decontamination on all data, including both pre-training and post-training
+00773	datasets. We removed key datasets such as HumanEval, MBPP, GSM8K, and MATH. The
+00774	filtering was done using a 10-gram overlap method, where any training data with a 10-gram
+00775	word-level overlap with the test data was removed.
+00776	
+00777	    2 https://pypi.org/project/tree-sitter-languages/
+00778	
+00779	
+00780	
+00781	                                              9
+00782	
+00783	Technical Report
+00784	
+00785	
+00786	
+00787	
+00788	6     Evaluation on Base Models
+00789	
+00790	For the base model, we conducted a comprehensive and fair evaluation in six key aspects, in-
+00791	cluding code generation, code completion, code reasoning, mathematical reasoning, general
+00792	natural language understanding and long-context modeling. To ensure the reproducibility
+00793	of all results, we made all evaluation codes publicly available3 . For comparing models,
+00794	we chose the most popular and powerful open source language models, including the
+00795	StarCoder2 and DeepSeek-Coder series. Below is the list of artifacts used in the evaluation
+00796	for this section.
+00797	
+00798	       Artifact                Public link
+00799	       Qwen2.5-Coder-0.5B      https://hf.co/Qwen/Qwen2.5-Coder-0.5B
+00800	       Qwen2.5-Coder-1.5B      https://hf.co/Qwen/Qwen2.5-Coder-1.5B
+00801	       Qwen2.5-Coder-3B        https://hf.co/Qwen/Qwen2.5-Coder-3B
+00802	       Qwen2.5-Coder-7B        https://hf.co/Qwen/Qwen2.5-Coder-7B
+00803	       Qwen2.5-Coder-14B       https://hf.co/Qwen/Qwen2.5-Coder-14B
+00804	       Qwen2.5-Coder-32B       https://hf.co/Qwen/Qwen2.5-Coder-32B
+00805	       CodeQwen1.5-7B          https://hf.co/Qwen/CodeQwen1.5-7B
+00806	       StarCoder2-3B           https://hf.co/bigcode/starcoder2-3b
+00807	       StarCoder2-7B           https://hf.co/bigcode/starcoder2-7b
+00808	       StarCoder2-15B          https://hf.co/bigcode/starcoder2-15b
+00809	       DS-Coder-1.3B-Base      https://hf.co/deepseek-ai/deepseek-coder-1.3b-base
+00810	       DS-Coder-6.7B-Base      https://hf.co/deepseek-ai/deepseek-coder-6.7b-base
+00811	       DS-Coder-33B-Base       https://hf.co/deepseek-ai/deepseek-coder-33b-base
+00812	       DS-Coder-V2-Lite-Base   https://hf.co/deepseek-ai/DeepSeek-Coder-V2-Lite-Base
+00813	       DS-Coder-V2-Base        https://hf.co/deepseek-ai/DeepSeek-Coder-V2-Base
+00814	
+00815	                   Table 4: All artifacts released and used in this section.
+00816	
+00817	
+00818	6.1   Code Generation
+00819	
+00820	HumanEval and MBPP Code generation serves as a fundamental capability for code
+00821	models to handle more complex tasks. We selected two popular code generation benchmarks
+00822	to evaluate Qwen2.5-Coder, namely HumanEval (Chen et al., 2021) and MBPP (Austin et al.,
+00823	2021). HumanEval consists of 164 manually written programming tasks, each providing a
+00824	Python function signature and a docstring as input to the model. MBPP, on the other hand,
+00825	comprises 974 programming problems created by crowdsource contributors. Each problem
+00826	includes a problem statement (i.e., a docstring), a function signature, and three test cases.
+00827	To further ensure accurate evaluation, EvalPlus (Liu et al., 2023) extends HumanEval into
+00828	HumanEval+ by adding 80 times more unique test cases and correcting inaccurate ground-
+00829	truth solutions in HumanEval. Similarly, MBPP+ offers 35 times more test cases than the
+00830	original MBPP.
+00831	Additionally, we should notice that MBPP 3-shot is particularly suitable for monitoring
+00832	model convergence during training. Early in the convergence process, the model tends to be
+00833	unstable, causing significant fluctuation in metrics, and simple 3-shot examples effectively
+00834	mitigate it. Therefore, we also report the results of MBPP 3-shot performance.
+00835	As shown in Table 5, Qwen2.5-Coder have shown impressive performance in basic code
+00836	generation, achieving state-of-the-art results among open-source models of the same size
+00837	and surpassing even larger models. In particular, Qwen2.5-Coder-7B outperforms the
+00838	previous best dense model, DS-Coder-33B, across all five metrics.
+00839	
+00840	BigCodeBench-Complete BigCodeBench (Zhuo et al., 2024) is a recent and more challeng-
+00841	ing benchmark for code generation, primarily aimed at evaluating the ability of tool-use
+00842	and complex instruction following. The base model generates the expected code through a
+00843	    3 https://github.com/QwenLM/Qwen2.5-Coder
+00844	
+00845	
+00846	
+00847	                                                10
+00848	
+00849	Technical Report
+00850	
+00851	
+00852	
+00853	
+00854	                                     HumanEval              MBPP             BigCodeBench
+00855	 Model                       Size
+00856	                                     HE   HE+        MBPP   MBPP+   3-shot   Full   Hard
+00857	                                        0.5B+ Models
+00858	 Qwen2.5-Coder-0.5B          0.5B    28.0     23.8   52.9    47.1    40.4    16.1    4.7
+00859	                                            1B+ Models
+00860	 DS-Coder-1.3B               1.3B    34.8     26.8   55.6    46.9    46.2    26.1    3.4
+00861	 Qwen2.5-Coder-1.5B          1.5B    43.9     36.6   69.2    58.6    59.2    34.6    9.5
+00862	                                            3B+ Models
+00863	 StarCoder2-3B                 3B    31.7     27.4   60.2    49.1    47.4    21.4    4.7
+00864	 Qwen2.5-Coder-3B              3B    52.4     42.7   72.2    61.4    65.2    41.1   11.5
+00865	                                            6B+ Models
+00866	 StarCoder2-7B                  7B   35.4     29.9   54.4    45.6    51.8    27.7    8.8
+00867	 DS-Coder-6.7B-Base           6.7B   47.6     39.6   70.2    56.6    60.6    41.1   11.5
+00868	 DS-Coder-V2-Lite-Base    2.4/16B    40.9     34.1   71.9    59.4    62.6    30.6    8.1
+00869	 CodeQwen1.5-7B                 7B   51.8     45.7   72.2    60.2    61.8    45.6   15.5
+00870	 Qwen2.5-Coder-7B               7B   61.6     53.0   76.9    62.9    68.8    45.8   16.2
+00871	                                        14B+ Models
+00872	 StarCoder2-15B               15B    46.3     37.8   66.2    53.1    57.0    38.4   12.2
+00873	 Qwen2.5-Coder-14B            14B    64.0     57.9   81.0    66.7    71.4    51.8   22.3
+00874	                                        20B+ Models
+00875	 DS-Coder-33B-Base            33B    54.9     47.6   74.2    60.7    66.0    49.1   20.3
+00876	 DS-Coder-V2-Base         21/236B    50.0     43.3   82.5    65.7    71.2    48.7   21.6
+00877	 Qwen2.5-Coder-32B            32B    65.9     60.4   83.0    68.2    76.4    53.6   26.4
+00878	
+00879	Table 5: Performance of various models on HumanEval, MBPP and the “complete” task of
+00880	BigCodeBench.
+00881	
+00882	
+00883	completion mode, given a function signature and documentation, which is referred to as
+00884	BigCodeBench-Complete. It consists of two subsets: the full set and the hard set. Compared
+00885	to HumanEval and MBPP, BigCodeBench is suited for out-of-distribution (OOD) evaluation.
+00886	Table 5 illustrates that Qwen2.5-Coder continues to show strong performance on
+00887	BigCodeBench-Complete, underscoring the model’s generalization potential.
+00888	
+00889	Multi-Programming Language The evaluations mentioned above focus on the Python
+00890	language. However, we expect a strong code model to be not only proficient in Python but
+00891	also versatile across multiple programming languages to meet the complex and evolving
+00892	demands of software development. To more comprehensively evaluate Qwen2.5-Coder’s
+00893	proficiency in handling multiple programming languages, we selected the MultiPL-E (Cas-
+00894	sano et al., 2022) and chose to evaluate eight mainstream languages from this benchmark,
+00895	including Python, C++, Java, PHP, TypeScript, C#, Bash and JavaScript.
+00896	As shown in the table 6, Qwen2.5-Coder also achieved state-of-the-art results in the multi-
+00897	programming language evaluation, with its capabilities well-balanced across various lan-
+00898	guages. It scored over 60% in five out of the eight languages.
+00899	
+00900	
+00901	6.2   Code Completion
+00902	
+00903	Many developer aid tools rely on the capability to autocomplete code based on preced-
+00904	ing and succeeding code snippets. Qwen2.5-Coder utilizes the Fill-In-the-Middle (FIM)
+00905	training strategy, as introduced in Bavarian et al. (2022), enabling the model to generate
+00906	code that is contextually coherent. To assess its code completion proficiency, we utilize the
+00907	HumanEval-FIM benchmark (Allal et al., 2023), CrossCodeEval (Ding et al., 2024), Cross-
+00908	CodeLongEval (Wu et al., 2024a), RepoEval (Zhang et al., 2023) and SAFIM (Gong et al.,
+00909	
+00910	
+00911	                                               11
+00912	
+00913	Technical Report
+00914	
+00915	
+00916	
+00917	
+00918	 Model                               Size             Python    C++          Java   PHP       TS              C#      Bash         JS       Average
+00919	                                                               0.5B+ Models
+00920	 Qwen2.5-Coder-0.5B                  0.5B              28.0     25.5         22.8   23.6      30.8            31.0     7.0       29.2        24.7
+00921	                                                               1B+ Models
+00922	 DS-Coder-1.3B-Base                  1.3B              34.8     31.1         32.3   24.2      28.9            36.7     10.1      28.6        28.3
+00923	 Qwen2.5-Coder-1.5B                  1.5B              42.1     42.9         38.6   41.0      49.1            46.2     20.3      49.1        41.1
+00924	                                                               3B+ Models
+00925	 StarCoder2-3B                            3B           31.7     30.4         29.8   32.9      39.6            34.8     13.9      35.4        31.1
+00926	 Qwen2.5-Coder-3B                         3B           52.4     52.8         44.9   49.1      55.4            51.3     24.7      53.4        48.0
+00927	                                                               6B+ Models
+00928	 StarCoder2-7B                          7B             35.4     40.4         38.0   30.4      34.0            46.2     13.9      36.0        34.3
+00929	 DS-Coder-6.7B-Base                   6.7B             49.4     50.3         43.0   38.5      49.7            50.0     28.5      48.4        44.7
+00930	 DS-Coder-V2-Lite-Base            2.4/16B              40.9     45.9         34.8   47.2      48.4            41.7     19.6      44.7        40.4
+00931	 CodeQwen1.5-7B                         7B             51.8     52.2         42.4   46.6      52.2            55.7     36.7      49.7        48.4
+00932	 Qwen2.5-Coder-7B                       7B             61.6     62.1         53.2   59.0      64.2            60.8     38.6      60.3        57.5
+00933	                                                               14B+ Models
+00934	 StarCoder2-15B                       15B              46.3     47.2         46.2   39.1      42.1            53.2     15.8      43.5        41.7
+00935	 Qwen2.5-Coder-14B                    14B              64.0     69.6         46.8   64.6      69.2            63.3     39.9      61.5        59.9
+00936	                                                               20B+ Models
+00937	 DS-Coder-33B-Base                   33B               56.1     58.4         51.9   44.1      52.8            51.3     32.3      55.3        50.3
+00938	 DS-Coder-V2-Base                21/236B               50.0     59.6         50.0   55.3      58.5            45.6     36.1      59.6        51.8
+00939	 Qwen2.5-Coder-32B                   32B               65.9     68.3         70.9   64.6      66.0            68.4     39.9      67.1        63.9
+00940	
+00941	                            Table 6: Performance of different models on MultiPL-E.
+00942	
+00943	
+00944	2024). Figure 5 shows the overall evaluation results of Qwen2.5-Coder-32B on different code
+00945	completion benchmarks.
+00946	
+00947	         88.3 86.1
+00948	                     85.0
+00949	
+00950	
+00951	                                   71.2
+00952	                                          67.7 67.2
+00953	
+00954	                                                                57.1
+00955	                                                                                           51.6
+00956	                                                                       48.8 47.8
+00957	                                                                                                  43.7 43.4
+00958	                                                                                                                         36.9
+00959	                                                                                                                                31.9 30.4
+00960	
+00961	
+00962	
+00963	
+00964	      Humaneval-FIM                 SAFIM                     CrossCodeEval                RepoEval                  CrossCodeLongEval
+00965	
+00966	            Qwen2.5-Coder-32B-Base                              DS-Coder-33B-Base                             DS-Coder-V2-Lite-Base
+00967	
+00968	
+00969	Figure 5: The code completion performance1 of competitive models on five benchmarks,
+00970	Humaneval-FIM, SAFIM, CrossCodeEval, RepoEval, CrossCodeLongEval.
+00971	
+00972	Humaneval-FIM benchmark challenges the model to accurately predict missing sections
+00973	of code within tasks derived from Humaneval. We use the single-line infilling settings
+00974	across Python, Java, and JavaScript, focusing on predicting a single line of code within
+00975	given contexts. Performance was measured using the Exact Match metric, which determines
+00976	the proportion of the first generated code line that precisely match the ground truth. The
+00977	table 7 illustrates that Qwen2.5-Coder surpasses alternative models concerning model
+00978	size. Specifically, Qwen2.5-Coder-1.5B achieves an average performance improvement of
+00979	3.7%, rivaling the majority of models exceeding 6 billion parameters. Moreover, Qwen2.5-
+00980	Coder-7B stands as the leading model among those over 6 billion parameters, matching the
+00981	performance of the formidable 33 billion parameter model, DS-Coder-33B-Base. Notably,
+00982	we excluded DS-Coder-v2-236B from comparison due to its design focus not being on code
+00983	completion tasks.
+00984	
+00985	
+00986	                                                                       12
+00987	
+00988	Technical Report
+00989	
+00990	
+00991	
+00992	
+00993	                                                           Humaneval-FIM
+00994	        Model                           Size
+00995	                                                Python     Java JavaScript Average∗
+00996	                                        0.5B+ Models
+00997	        Qwen2.5-Coder-0.5B              0.5B        70.3   78.1    81.2         77.7
+00998	                                         1B+ Models
+00999	        DS-Coder-1.3B-Base              1.3B        72.8   84.3    81.7         80.7
+01000	        Qwen2.5-Coder-1.5B              1.5B        77.0   85.6    85.0         83.5
+01001	                                         3B+ Models
+01002	        StarCoder2-3B                     3B        70.9   84.4    81.8         80.4
+01003	        Qwen2.5-Coder-3B                  3B        78.7   88.0    87.4         85.7
+01004	                                         6B+ Models
+01005	        StarCoder2-7B                     7B        70.8   86.0    84.4         82.0
+01006	        DS-Coder-6.7B-Base              6.7B        78.1   87.4    84.1         84.0
+01007	        DS-Coder-V2-Lite-Base       2.4/16B         78.7   87.8    85.9         85.0
+01008	        CodeQwen1.5-7B                    7B        75.8   85.7    85.0         83.3
+01009	        Qwen2.5-Coder-7B                  7B        79.7   88.5    87.6         86.2
+01010	                                        14B+ Models
+01011	        StarCoder2-15B                  15B         74.2   85.2    84.6         82.6
+01012	        Qwen2.5-Coder-14B               14B         80.5   91.0    88.5         87.7
+01013	                                        20B+ Models
+01014	        CodeStral-22B                   22B         76.7   82.5    86.0         82.7
+01015	        DS-Coder-33B-Base               33B         80.1   89.0    86.8         86.2
+01016	        Qwen2.5-Coder-32B               32B         81.5   91.0    89.4         88.3
+01017	
+01018	Table 7: Performance of different approaches on the Humaneval-FIM Tasks. ∗ Average refers
+01019	to a weighted mean calculated based on the number of samples for each language.
+01020	
+01021	
+01022	In real-world scenarios, code completion often depends on accessing cross-file context and
+01023	dependencies. CrossCodeEval is a benchmark that requires a deep understanding of this
+01024	cross-file context to accurately complete the code. In our evaluation, we set a maximum
+01025	sequence length of 8192 tokens, designate a maximum output length of 50 tokens, and
+01026	impose a limit of 2048 tokens for the cross-file context. For the cross-file context, we use
+01027	the official BM25 search results provided by Ding et al. (2024). We evaluate performance
+01028	using Exact Match (EM) and Edit Similarity (ES) metrics. Table 8 shows that the Qwen2.5-
+01029	Coder-32B achieves state-of-the-art performance with a 3.7% improvement. Qwen2.5-Coder
+01030	outperforms all the models with a comparable model size. Meanwhile, Qwen2.5-Coder-7B
+01031	has a comparable performance with other models exceeding 20 billion parameters.
+01032	CrossCodeLongEval is a long context benchmark on cross file code completion tasks. In
+01033	our evaluation, we set a maximum sequence length of 8192 tokens and set the maximum
+01034	output as 256 tokens for function completion and 50 tokens for other tasks. The cross-file
+01035	context is truncated to 2048 tokens. For the cross-file context, we use the official BM25 search
+01036	results provided by Wu et al. (2024a). We evaluate performance using Exact Match (EM)
+01037	and Edit Similarity (ES) metrics. Qwen2.5-Coder-32B achieves state-of-the-art performance,
+01038	as detailed in Table 9. The Qwen2.5-Coder series surpasses all other models of a similar size.
+01039	All models demonstrate low Exact Match (EM) results on function completion tasks, likely
+01040	due to the complexity of generating multi-line code snippets that are challenging to match
+01041	precisely.
+01042	RepoEval is a benchmark designed to evaluate repository-level code completion capabilities
+01043	across three granularities: line, API invocation, and function body completion. In our
+01044	evaluation, we set a maximum sequence length of 8192 tokens, set the maximum output as
+01045	256 tokens for function completion and 50 tokens for other tasks, and impose a limit of 2048
+01046	
+01047	
+01048	                                               13
+01049	
+01050	Technical Report
+01051	
+01052	
+01053	
+01054	
+01055	                               Python          Java          TypeScript           C#           Average
+01056	      Model
+01057	                              EM     ES     EM          ES   EM     ES     EM          ES     EM     ES
+01058	                                            0.5B+ Models
+01059	      Qwen2.5-Coder-0.5B      22.7   66.2   21.7    66.8     21.9   67.2   32.1        75.4   24.6   68.9
+01060	                                            1B+ Models
+01061	      DS-Coder-1.3B-Base      33.4   72.6   34.9    74.5     36.7   76.4   46.6        83.5   37.9   76.8
+01062	      Qwen2.5-Coder-1.5B      35.5   74.3   37.9    76.5     37.6   77.4   49.8        84.5   40.2   78.2
+01063	                                            3B+ Models
+01064	      StarCoder2-3B           11.0   62.7   11.6    69.7     8.8    75.8    8.2        71.2    9.9   69.8
+01065	      Qwen2.5-Coder-3B        38.4   76.1   42.8    79.8     41.6   80.5   56.7        87.1   44.9   80.9
+01066	                                            6B+ Models
+01067	      StarCoder2-7B           10.9   63.1    8.3    71.0      6.7   76.8    7.3        72.1    8.3   70.8
+01068	      DS-Coder-6.7B-Base      41.1   79.2   39.9    80.1     46.3   82.4   55.0        86.9   45.6   82.1
+01069	      DS-Coder-V2-Lite-Base   41.8   78.3   46.1    81.2     44.6   81.4   58.7        87.9   47.8   82.2
+01070	      CodeQwen1.5-7B          40.7   77.8   47.0    81.6     45.8   82.2   59.7        87.6   48.3   82.3
+01071	      Qwen2.5-Coder-7B        42.4   78.6   48.1    82.6     46.8   83.4   59.7        87.9   49.3   83.1
+01072	                                            14B+ Models
+01073	      StarCoder2-15B          28.2   70.5   26.7    71.0     24.7   76.3   25.2        74.2   26.2   73.0
+01074	      Qwen2.5-Coder-14B       47.7   81.7   54.7    85.7     52.9   86.0   66.4        91.1   55.4   86.1
+01075	                                            20B+ Models
+01076	      CodeStral-22B           49.3   82.7   44.1    71.1     51.0   85.0   53.7        83.6   49.5   80.6
+01077	      DS-Coder-33B-Base       44.2   80.4   46.5    82.7     49.2   84.0   55.2        87.8   48.8   83.7
+01078	      Qwen2.5-Coder-32B       49.2   82.1   56.4    86.6     54.9   87.0   68.0        91.6   57.1   86.8
+01079	
+01080	          Table 8: Performance of different approaches on the CrossCodeEval Tasks.
+01081	
+01082	
+01083	
+01084	tokens for the cross-file context. Besides, we utilize the official sparse retriever (Lu et al.,
+01085	2022) to extract the cross-file context. We evaluate performance using Exact Match (EM)
+01086	and Edit Similarity (ES) metrics. As shown in Table 10, Qwen2.5-Coder-32B achieves state-
+01087	of-the-art performance with an average improvement of 7.9% EM and 4.2% ES compared
+01088	to DS-Coder-33B-Base. Furthermore, Qwen2.5-Coder-14B and Qwen2.5-Coder-7B achieve
+01089	comparable performance to models with more than 20B parameters, while maintaining
+01090	state-of-the-art results among models of similar size.
+01091	SAFIM is a syntax-aware fill-in-the-middle benchmark that emphasizes AST-based code
+01092	completion, specifically targeting algorithmic blocks, control-flow expressions, and API
+01093	function calls. The benchmark consists of 17,720 examples from 8,590 code files created
+01094	after April 2022, deliberately avoiding overlap with mainstream pretraining corpora. For
+01095	evaluation, we use pass@1 rate as the metric for algorithmic and control-flow tasks, and
+01096	Exact Match (EM) for API completion tasks.
+01097	
+01098	
+01099	
+01100	6.3     Code Reasoning
+01101	
+01102	Code is a highly abstract form of logical language, and reasoning based on code helps
+01103	us determine whether a model truly understands the reasoning flow behind the code.
+01104	We selected CRUXEval (Gu et al., 2024) as the benchmark, which includes 800 Python
+01105	functions along with corresponding input-output examples. It consists of two distinct
+01106	tasks: CRUXEval-I, where the large language model (LLM) must predict the output based
+01107	on a given input; and CRUXEval-O, where the model must predict the input based on a
+01108	known output. For both CRUXEval-I and CRUXEval-O, we used a chain-of-thought (CoT)
+01109	approach, requiring the LLM to output steps sequentially during simulated execution.
+01110	
+01111	
+01112	                                                   14
+01113	
+01114	Technical Report
+01115	
+01116	
+01117	
+01118	
+01119	                              Chunk Completion      Function completion      Average
+01120	      Model
+01121	                              EM         ES          EM         ES          EM     ES
+01122	                                      0.5B+ Models
+01123	      Qwen2.5-Coder-0.5B      29.8       64.2        9.5        38.0        19.7   51.1
+01124	                                       1B+ Models
+01125	      DS-Coder-1.3B-Base      40.6       71.9        9.6        39.4        25.1   55.7
+01126	      Qwen2.5-Coder-1.5B      44.2       73.9       12.4        44.4        28.3   59.2
+01127	                                       3B+ Models
+01128	      StarCoder2-3B           18.5       62.0       10.2        39.2        14.3   50.6
+01129	      Qwen2.5-Coder-3B        46.6       76.1       13.5        46.4        30.0   61.3
+01130	                                       6B+ Models
+01131	      StarCoder2-7B           19.4       63.6       10.2        40.0        14.8   51.8
+01132	      DS-Coder-6.7B-Base      48.4       78.2       10.7        42.4        29.6   60.3
+01133	      DS-Coder-V2-Lite-Base   49.5       77.1       11.4        43.1        30.4   60.1
+01134	      CodeQwen1.5-7B          48.2       77.5        6.4        30.6        27.3   54.1
+01135	      Qwen2.5-Coder-7B        52.4       79.3       14.4        48.4        33.4   63.8
+01136	                                      14B+ Models
+01137	      StarCoder2-15B          21.3       53.7        7.8        30.5        14.6   42.1
+01138	      Qwen2.5-Coder-14B       56.9       81.8       15.4        49.8        36.1   65.8
+01139	                                      20B+ Models
+01140	      CodeStral-22B           56.7       81.8       10.5        37.8        33.6   59.8
+01141	      DS-Coder-33B-Base       52.0       79.9       11.9        44.3        32.0   62.1
+01142	      Qwen2.5-Coder-32B       57.3       82.1       16.4        50.8        36.9   66.4
+01143	
+01144	       Table 9: Performance of different approaches on the CrossCodeLongEval Tasks.
+01145	
+01146	
+01147	As shown in Table 11, Qwen2.5-Coder delivered highly promising results, achieving a score
+01148	of 56.5 on CRUXEval-I and 56.0 on CRUXEval-O, thanks to our focus on executable quality
+01149	during the code cleaning process.
+01150	
+01151	6.4    Math Reasoning
+01152	
+01153	Mathematics and coding have always been closely intertwined. Mathematics forms the
+01154	foundational discipline for coding, while coding serves as a vital tool in mathematical
+01155	fields. As such, we expect an open and powerful code model to exhibit strong mathematical
+01156	capabilities as well. To assess Qwen2.5-Coder’s mathematical performance, we selected
+01157	five popular benchmarks, including MATH (Hendrycks et al., 2021), GSM8K (Cobbe et al.,
+01158	2021), MMLU-STEM (Hendrycks et al., 2020) and TheoremQA (Chen et al., 2023). Table 12
+01159	highlights Qwen2.5-Coder’s strengths in mathematics, which likely stem from two key
+01160	factors: first, the model’s strong foundation built on Qwen2.5, and second, the careful
+01161	mixing of code and mathematical data during training, which has ensured a well-balanced
+01162	performance across these domains.
+01163	
+01164	6.5    General Natural Language
+01165	
+01166	In addition to mathematical ability, we aim to retain as much of the base model’s general-
+01167	purpose capabilities as possible, such as general knowledge. To evaluate general natural
+01168	language understanding, we selected MMLU (Hendrycks et al., 2021) and its variant MMLU-
+01169	Redux (Gema et al., 2024), along with four other benchmarks: ARC-Challenge (Clark et al.,
+01170	2018), TruthfulQA (Lin et al., 2021), WinoGrande (Sakaguchi et al., 2019), and HellaSwag
+01171	(Zellers et al., 2019). Similar to the results in mathematics, Table 14 highlights Qwen2.5-
+01172	
+01173	
+01174	                                            15
+01175	
+01176	Technical Report
+01177	
+01178	
+01179	
+01180	
+01181	                                      Line         Function         API         Average
+01182	         Model
+01183	                                   EM      ES     EM       ES    EM       ES   EM     ES
+01184	                                          0.5B+ Models
+01185	         Qwen2.5-Coder-0.5B        44.2   72.6    4.6     48.0   35.6   68.5   28.1   63.0
+01186	                                             1B+ Models
+01187	         DS-Coder-1.3B-Base        58.7   80.4     6.2    48.8   45.8   75.0   36.9   68.1
+01188	         Qwen2.5-Coder-1.5B        59.8   82.6    10.6    52.4   51.0   80.1   40.5   71.7
+01189	                                             3B+ Models
+01190	         StarCoder2-3B             22.3   67.4     3.1    51.6   20.6   70.1   15.3   63.0
+01191	         Qwen2.5-Coder-3B          64.9   85.0    12.3    55.8   54.7   81.3   44.0   74.0
+01192	                                             6B+ Models
+01193	         StarCoder2-7B             19.5   67.6     4.0    53.5   19.1   72.8   14.2   64.7
+01194	         DS-Coder-6.7B-Base        63.1   85.5     9.9    53.3   52.3   81.7   41.7   73.5
+01195	         DS-Coder-V2-Lite-Base     66.5   85.4    10.8    53.9   53.1   81.3   43.4   73.5
+01196	         CodeQwen1.5-7B            59.7   81.5     4.8    44.3   46.1   77.5   36.9   67.8
+01197	         Qwen2.5-Coder-7B          67.3   86.1    13.2    55.2   58.4   83.9   46.3   75.1
+01198	                                             14B+ Models
+01199	         StarCoder2-15B            30.9   62.5     5.5    43.7   21.7   60.3   19.4   55.5
+01200	         Qwen2.5-Coder-14B         74.3   90.1    14.1    59.5   63.4   87.3   50.6   79.0
+01201	                                             20B+ Models
+01202	         Codestral-22B-v0.1        40.9   51.7     9.9    49.2   24.8   40.8   30.0   46.6
+01203	         DS-Coder-33B-Base         66.5   86.6    10.3    52.9   54.2   83.5   43.7   74.3
+01204	         Qwen2.5-Coder-32B         76.1   90.5    13.6    57.5   65.1   87.6   51.6   78.5
+01205	
+01206	           Table 10: Performance of different approaches on the RepoEval Tasks.
+01207	
+01208	
+01209	Coder’s advantage in general natural language capabilities compared to other coders, further
+01210	validating the effectiveness of Qwen2.5-Coder data mixing strategy.
+01211	
+01212	6.6   Long-Context Evaluation
+01213	
+01214	Long context capability is crucial for code LLMs, serving as the core skill for understanding
+01215	repository-level code and becoming a code agent. However, most of the current code
+01216	models still have very limited support for length, which hinders their potential for practical
+01217	application. Qwen2.5-Coder aims to further advance the progress of open-source code
+01218	models in long context modeling. To achieve this, we have collected and constructed
+01219	long sequence code data at the repository level for pre-training. Through careful data
+01220	proportioning and organization, we have enabled it to support input lengths of up to 128K
+01221	tokens.
+01222	
+01223	Needle in the Code We created a simple but basic synthetic task called Needle in the Code,
+01224	inspired by popular long-context evaluations in the text domain. In this task, we inserted a
+01225	very simple custom function at various positions within a code repo (we chose Megatron 4 to
+01226	honor its contributions to open-source LLMs!) and tested whether the model could replicate
+01227	this function at the end of the codebase. The figure below shows that Qwen2.5-Coder is
+01228	capable of successfully completing this task within a 128k length range.
+01229	
+01230	7     Evaluation on Instruct Models
+01231	For the evaluation of the instruct models, we rigorously assessed six core areas: code genera-
+01232	tion, code reasoning, code editing, text-to-sql, mathematical reasoning and general natural language
+01233	    4 https://github.com/NVIDIA/Megatron-LM
+01234	
+01235	
+01236	
+01237	                                                 16
+01238	
+01239	Technical Report
+01240	
+01241	
+01242	
+01243	
+01244	                                                              CRUXEval
+01245	              Model                           Size
+01246	                                                        Input-CoT Output-CoT
+01247	                                      0.5B+ Models
+01248	              Qwen2.5-Coder-0.5B              0.5B        35.2            23.0
+01249	                                       1B+ Models
+01250	              DS-Coder-1.3B-Base              1.3B        32.1            28.2
+01251	              Qwen2.5-Coder-1.5B              1.5B        43.8            34.6
+01252	                                       3B+ Models
+01253	              StarCoder2-3B                        3B     42.1            29.2
+01254	              Qwen2.5-Coder-3B                     3B     46.5            43.8
+01255	                                       6B+ Models
+01256	              StarCoder2-7B                      7B       39.5            35.1
+01257	              DS-Coder-6.7B-Base               6.7B       39.0            41.0
+01258	              DS-Coder-V2-Lite-Base        2.4/16B        53.4            46.1
+01259	              CodeQwen1.5-7B                     7B       44.8            40.1
+01260	              Qwen2.5-Coder-7B                   7B       56.5            56.0
+01261	                                      14B+ Models
+01262	              StarCoder2-15B                   15B        46.1            47.6
+01263	              Qwen2.5-Coder-14B                14B        60.6            66.4
+01264	                                      20B+ Models
+01265	              DS-Coder-33B-Base                33B        50.6            48.8
+01266	              DS-Coder-V2-Base             21/236B        62.7            67.4
+01267	              Qwen2.5-Coder-32B                32B        62.5            69.4
+01268	
+01269	Table 11: Performance of different models on CRUXEval with Input-CoT and Output-CoT
+01270	settings.
+01271	
+01272	
+01273	        Qwen2.5-Coder                                                  Correct          Incorrect
+01274	   0%
+01275	  11%
+01276	  22%
+01277	  33%
+01278	  44%
+01279	  56%
+01280	  67%
+01281	  78%
+01282	  89%
+01283	 100%
+01284	            10k     23k     35k      48k      61k       74k      86k       99k       112k      128k
+01285	                                                                                 Context Length
+01286	                                               1
+01287	
+01288	
+01289	
+01290	
+01291	 Figure 6: The long context ability of Qwen2.5-Coder, evaluated by Needle in the Code.
+01292	
+01293	
+01294	
+01295	understanding. The evaluation was structured to ensure a fair and thorough comparison
+01296	across models. All evaluation code is publicly accessible for reproducibility5 . To ensure a
+01297	broad comparison, we included some of the most popular and widely-used open-source
+01298	instruction-tuned models, notably versions from the DeepSeek-Coder series and Codestral
+01299	models. Below is a list of all artifacts referenced in this section.
+01300	
+01301	  5 https://github.com/QwenLM/Qwen2.5-Coder
+01302	
+01303	
+01304	
+01305	                                              17
+01306	
+01307	Technical Report
+01308	
+01309	
+01310	
+01311	
+01312	                                      MATH         GSM8K     MMLU STEM      TheoremQA
+01313	 Model                         Size
+01314	                                      4-shot        4-shot     5-shot          5-shot
+01315	                                      0.5B+ Models
+01316	 Qwen2.5-Coder-0.5B            0.5B    15.4         34.5        34.4            14.3
+01317	                                       1B+ Models
+01318	 DS-Coder-1.3B-Base            1.3B    4.6          4.4         24.5             8.9
+01319	 Qwen2.5-Coder-1.5B            1.5B    30.9         65.8        49.0            21.4
+01320	                                       3B+ Models
+01321	 StarCoder2-3B                   3B    10.8         21.6        34.9            12.1
+01322	 Qwen2.5-Coder-3B                3B    40.0         75.7        56.0            29.5
+01323	                                       6B+ Models
+01324	 StarCoder2-7B                   7B    14.6         32.7        39.8            16.0
+01325	 DS-Coder-6.7B-Base            6.7B    10.3         21.3        34.2            13.6
+01326	 DS-Coder-V2-Lite-Base     2.4/16B     39.0         67.1        58.5            29.3
+01327	 CodeQwen1.5-7B                  7B    10.6         37.7        39.6            15.8
+01328	 Qwen2.5-Coder-7B                7B    46.6         83.9        67.6            34.0
+01329	                                      14B+ Models
+01330	 StarCoder2-15B                 15B    23.7         57.7        49.2            20.5
+01331	 Qwen2.5-Coder-14B              14B    52.8         88.7        73.9            39.6
+01332	                                      20B+ Models
+01333	 DS-Coder-33B-Base             33B     14.4         35.4        39.5            17.5
+01334	 DS-Coder-V2-Base          21/236B     50.6         85.8        76.0            39.4
+01335	 Qwen2.5-Coder-32B             32B     57.2         91.1        75.1            43.1
+01336	
+01337	Table 12: Performance of various models on four math benchmarks, named MATH, GSM8K,
+01338	MMLU STEM and TheoremQA respectively.
+01339	
+01340	
+01341	7.1   Code Generation
+01342	
+01343	Building on the performance improvements of the Qwen2.5-Coder series base models, our
+01344	Qwen2.5-Coder series instruct models similarly demonstrated outstanding performance in
+01345	code generation tasks.
+01346	
+01347	HumanEval and MBPP We also assessed the code generation capabilities of the Qwen2.5-
+01348	Coder series instruction models using the EvalPlus (Liu et al., 2023) dataset. As shown by
+01349	the results in Table 16, our Qwen2.5-Coder-7B-Instruct model demonstrated exceptional
+01350	accuracy, significantly outperforming other models with a comparable parameter count.
+01351	Remarkably, it even surpassed larger models with over 20 billion parameters, such as
+01352	CodeStral-22B and DS-Coder-33B-Instruct. Furthermore, our Qwen2.5-Coder-32B-Instruct
+01353	model achieved the highest performance on EvalPlus, even outperforming DS-Coder-V2-
+01354	Instruct, making it the most powerful open-source code model to date.
+01355	
+01356	BigCodeBench-Instruct The instruct split provided by BigCodeBench (Zhuo et al., 2024)
+01357	is designed to evaluate the code generation capabilities of instruction-based models. We
+01358	evaluated the Qwen2.5-Coder series instruct models on the BigCodeBench-Instruct dataset.
+01359	As indicated in Table 16, the Qwen2.5-Coder-7B-Instruct model outperformed other instruct
+01360	models with comparable parameter sizes, achieving notably high accuracy scores on both the
+01361	full and hard subsets, reaching 41.0% on the full subset and 18.2% on the hard subset. This
+01362	highlights the robust code generation capabilities of the Qwen2.5-Coder instruct models.
+01363	Furthermore, the Qwen2.5-Coder-32B-Instruct achieved accuracy rates of 49.6% on the
+01364	complete split and 27.0% on the hard split, establishing it as the best-performing open-
+01365	source code generation model and surpassing several closed-source APIs.
+01366	
+01367	
+01368	                                              18
+01369	
+01370	Technical Report
+01371	
+01372	
+01373	
+01374	
+01375	                                                               MMLU
+01376	                Model                          Size
+01377	                                                        Base    Pro Redux
+01378	                                       0.5B+ Models
+01379	                Qwen2.5-Coder-0.5B             0.5B     42.0   13.3   40.6
+01380	                                       1B+ Models
+01381	                DS-Coder-1.3B-Base             1.3B     25.8   11.4   24.5
+01382	                Qwen2.5-Coder-1.5B             1.5B     53.6   23.1   50.9
+01383	                                       3B+ Models
+01384	                StarCoder2-3B                     3B    36.6   15.5   37.0
+01385	                Qwen2.5-Coder-3B                  3B    61.2   32.0   59.5
+01386	                                       6B+ Models
+01387	                StarCoder2-7B                    7B     38.8   17.2   38.6
+01388	                DS-Coder-6.7B-Base             6.7B     36.4   16.7   36.5
+01389	                DS-Coder-V2-Lite-Base      2.4/16B      60.5   33.4   58.3
+01390	                CodeQwen1.5-7B                   7B     40.5   17.2   41.2
+01391	                Qwen2.5-Coder-7B                 7B     68.0   40.1   66.6
+01392	                                       14B+ Models
+01393	                StarCoder2-15B                    15B   64.1   24.3   48.8
+01394	                Qwen2.5-Coder-14B                 14B   75.2   49.3   72.4
+01395	                                       20B+ Models
+01396	                DS-Coder-33B-Base                 33B   39.4   18.4   38.7
+01397	                Qwen2.5-Coder-32B                 32B   79.1   50.4   77.5
+01398	
+01399	Table 13: MMLU results of different models, a general benchmark for common knowledge.
+01400	
+01401	
+01402	LiveCodeBench LiveCodeBench (Jain et al., 2024) is a comprehensive and contamination-
+01403	free benchmark designed to evaluate the coding capabilities of LLMs. It continuously
+01404	gathers new problems from leading competitive programming platforms like LeetCode6 ,
+01405	AtCoder7 , and CodeForces8 , ensuring an up-to-date and diverse set of challenges. Currently,
+01406	it hosts over 600 high-quality coding problems published between May 2023 and September
+01407	2024.
+01408	To further demonstrate our model’s effectiveness on real-world competitive programming
+01409	tasks, we evaluated the Qwen-2.5-Coder series instruct models on the LiveCodeBench (2407-
+01410	2409) dataset. As shown in Table 16, the Qwen-2.5-Coder-7B-Instruct model achieved an
+01411	impressive Pass@1 accuracy of 37.6%, significantly outperforming other models with similar
+01412	parameter counts. Notably, it also outperformed larger models, such as CodeStral-22B-v0.1
+01413	and DS-Coder-33B-Instruct. Additionally, our Qwen-2.5-Coder-32B-Instruct model achieved
+01414	an accuracy of 31.4%, surpassing all open-source code generation models and reaching a
+01415	level comparable to many closed-source APIs.
+01416	
+01417	Multi-Programming Language The Qwen2.5-Coder series instruct models have inherited
+01418	the high performance of the base model on the Multi-Programming Language. To further
+01419	evaluate their capabilities, we tested the instruct models on two specific benchmarks:
+01420	MultiPL-E (Cassano et al., 2022) and McEval (Chai et al., 2024).
+01421	
+01422	MultiPL-E As shown by the evaluation results in Table 17, Qwen2.5-Coder-7B-Instruct
+01423	consistently outperforms other models with similar parameter counts, such as DS-Coder-
+01424	  6 https://leetcode.com
+01425	  7 https://atcoder.jp
+01426	  8 https://codeforces.com
+01427	
+01428	
+01429	
+01430	                                             19
+01431	
+01432	Technical Report
+01433	
+01434	
+01435	
+01436	
+01437	 Model                          Size   ARC-Challenge     TruthfulQA   WinoGrande   HellaSwag
+01438	                                           0.5B+ Models
+01439	 Qwen2.5-Coder-0.5B             0.5B       34.4             42.7         54.8        48.4
+01440	                                           1B+ Models
+01441	 DS-Coder-1.3B-Base             1.3B       25.4             42.7         53.3        39.5
+01442	 Qwen2.5-Coder-1.5B             1.5B       45.2             44.0         60.7        61.8
+01443	                                           3B+ Models
+01444	 StarCoder2-3B                   3B        34.2             40.5         57.1        48.1
+01445	 Qwen2.5-Coder-3B                3B        52.9             49.2         67.4        70.9
+01446	                                           6B+ Models
+01447	 StarCoder2-7B                  7B         38.7             42.0         57.1        52.4
+01448	 DS-Coder-6.7B-Base           6.7B         36.4             40.2         57.6        53.8
+01449	 DS-Coder-V2-Lite-Base    2.4/16B          57.3             38.8         72.9        76.1
+01450	 CodeQwen1.5-7B                 7B         35.7             42.2         59.8        56.0
+01451	 Qwen2.5-Coder-7B               7B         60.9             50.6         72.9        76.8
+01452	                                           14B+ Models
+01453	 StarCoder2-15B                 15B        47.2             37.9         64.3        64.1
+01454	 Qwen2.5-Coder-14B              14B        66.0             55.2         76.8        80.2
+01455	                                           20B+ Models
+01456	 DS-Coder-33B-Base            33B          42.2             40.0         62.0        60.2
+01457	 DS-Coder-V2-Base         21/236B          64.3             41.4         83.7        86.0
+01458	 Qwen2.5-Coder-32B            32B          70.5             54.2         80.8        83.0
+01459	
+01460	Table 14: General performance of different models on four popular general benchmarks,
+01461	ARC-Challenge, TruthfulQA, WinoGrande and HellaSwag.
+01462	
+01463	
+01464	 Artifact                         Public link
+01465	 Qwen2.5-Coder-0.5B-Instruct      https://hf.co/Qwen/Qwen2.5-Coder-0.5B-Instruct
+01466	 Qwen2.5-Coder-1.5B-Instruct      https://hf.co/Qwen/Qwen2.5-Coder-1.5B-Instruct
+01467	 Qwen2.5-Coder-3B-Instruct        https://hf.co/Qwen/Qwen2.5-Coder-3B-Instruct
+01468	 Qwen2.5-Coder-7B-Instruct        https://hf.co/Qwen/Qwen2.5-Coder-7B-Instruct
+01469	 Qwen2.5-Coder-14B-Instruct       https://hf.co/Qwen/Qwen2.5-Coder-14B-Instruct
+01470	 Qwen2.5-Coder-32B-Instruct       https://hf.co/Qwen/Qwen2.5-Coder-32B-Instruct
+01471	 CodeQwen1.5-7B-Chat              https://hf.co/Qwen/CodeQwen1.5-7B-Chat
+01472	 CodeLlama-7B-Instruct            https://hf.co/meta-llama/CodeLlama-7b-Instruct-hf
+01473	 CodeLlama-13B-Instruct           https://hf.co/meta-llama/CodeLlama-13b-Instruct-hf
+01474	 CodeLlama-34B-Instruct           https://hf.co/meta-llama/CodeLlama-34b-Instruct-hf
+01475	 CodeLlama-70B-Instruct           https://hf.co/meta-llama/CodeLlama-70b-Instruct-hf
+01476	 DS-Coder-1.3B-instruct           https://hf.co/deepseek-ai/deepseek-coder-1.3b-instruct
+01477	 DS-Coder-6.7B-instruct           https://hf.co/deepseek-ai/deepseek-coder-6.7b-instruct
+01478	 DS-Coder-33B-instruct            https://hf.co/deepseek-ai/deepseek-coder-33b-instruct
+01479	 DS-Coder-V2-Lite-Instruct        https://hf.co/deepseek-ai/DeepSeek-Coder-V2-Lite-Instruct
+01480	 DS-Coder-V2-Instruct             https://hf.co/deepseek-ai/DeepSeek-Coder-V2-Instruct
+01481	 Starcoder2-15B-Instruct-v0.1     https://hf.co/bigcode/starcoder2-15b-instruct-v0.1
+01482	 CodeStral-22B-v0.1               https://hf.co/mistralai/Codestral-22B-v0.1
+01483	 Yi-Coder-1.5B-Chat               https://hf.co/01-ai/Yi-Coder-1.5B-Chat
+01484	 Yi-Coder-9B-Chat                 https://hf.co/01-ai/Yi-Coder-9B-Chat
+01485	
+01486	                   Table 15: All artifacts released and used in this section.
+01487	
+01488	
+01489	
+01490	V2-Lite-Instruct, in code generation tasks across eight programming languages. Both
+01491	Qwen2.5-Coder-7B-Instruct and Qwen2.5-Coder-14B-Instruct even surpass larger models,
+01492	like CodeStral-22B and DS-Coder-33B-Instruct (which have over 20 billion parameters),
+01493	underscoring their strong code generation capabilities across multiple languages. Our
+01494	Qwen2.5-Coder-32B-Instruct model achieves comparable performance to the DS-Coder-V2-
+01495	
+01496	
+01497	                                                  20
+01498	
+01499	Technical Report
+01500	
+01501	
+01502	
+01503	
+01504	                                           HumanEval          MBPP       BigCodeBench   LiveCodeBench
+01505	 Model                             Size
+01506	                                           HE   HE+        MBPP MBPP+    Full   Hard        Pass@1
+01507	                                                  0.5B+ Models
+01508	 Qwen2.5-Coder-0.5B-Instruct       0.5B    61.6    57.3    52.4   43.7   11.1   1.4          2.0
+01509	                                                  1B+ Models
+01510	 DS-Coder-1.3B-Instruct            1.3B    65.9    60.4    65.3   54.8   22.8   3.4          5.1
+01511	 Yi-Coder-1.5B-Chat                1.5B    69.5    64.0    65.9   57.7   23.8   11.5         4.8
+01512	 Qwen2.5-Coder-1.5B-Instruct       1.5B    70.7    66.5    69.2   59.4   32.5    6.8         6.1
+01513	                                                  3B+ Models
+01514	 Qwen2.5-Coder-3B-Instruct           3B    84.1    80.5    73.6   62.4   35.8   14.2        10.8
+01515	                                                  6B+ Models
+01516	 CodeLlama-7B-Instruct                7B   40.9    33.5    54.0   44.4   21.9    3.4         7.1
+01517	 DS-Coder-6.7B-Instruct             6.7B   74.4    71.3    74.9   65.6   35.5   10.1        15.5
+01518	 CodeQwen1.5-7B-Chat                  7B   83.5    78.7    77.7   67.2   39.6   18.9         7.9
+01519	 Yi-Coder-9B-Chat                     9B   82.3    74.4    82.0   69.0   38.1   11.5        17.2
+01520	 DS-Coder-V2-Lite-Instruct      2.4/16B    81.1    75.6    82.8   70.4   36.8   16.2        16.3
+01521	 Qwen2.5-Coder-7B-Instruct            7B   88.4    84.1    83.5   71.7   41.0   18.2        18.2
+01522	                                                  13B+ Models
+01523	 CodeLlama-13B-Instruct             13B    40.2    32.3    60.3   51.1   28.5    9.5         6.1
+01524	 Starcoder2-15B-Instruct-v0.1       15B    67.7    60.4    78.0   65.1   37.2   11.5        12.1
+01525	 Qwen2.5-Coder-14B-Instruct         14B    89.6    87.2    86.2   72.8   48.4   22.2        23.4
+01526	                                                  20B+ Models
+01527	 CodeLlama-34B-Instruct             34B    48.2    40.2    61.1   50.5   29.0    8.8         8.4
+01528	 CodeStral-22B-v0.1                 22B    81.1    73.2    78.2   62.2   41.8   16.9        22.6
+01529	 DS-Coder-33B-Instruct              33B    81.1    75.0    80.4   70.1   42.0   17.6        21.3
+01530	 CodeLlama-70B-Instruct             70B    72.0    65.9    77.8   64.6   40.7   11.5         3.3
+01531	 DS-Coder-V2-Instruct           21/236B    85.4    82.3    89.4   75.1   48.2   24.3        27.9
+01532	 Qwen2.5-Coder-32B-Instruct         32B    92.7    87.2    90.2   75.1   49.6   27.0        31.4
+01533	                                                  Closed-APIs
+01534	 Claude-3.5-Sonnet-20240620            -   89.0    81.1    87.6   72.0   45.3   25.7        32.1
+01535	 Claude-3.5-Sonnet-20241022            -   92.1    86.0    91.0   74.6   45.3   23.6        31.6
+01536	 GPT-4o-mini-2024-07-18                -   87.8    84.8    86.0   72.2   46.9   23.6        28.3
+01537	 GPT-4o-2024-08-06                     -   92.1    86.0    86.8   72.5   50.1   25.0        34.6
+01538	 o1-mini                               -   97.6    90.2    93.9   78.3   46.3   23.0        60.0
+01539	 o1-preview                            -   95.1    88.4    93.4   77.8   49.3   27.7        43.1
+01540	
+01541	Table 16: The performance of different instruct models on code generation by HumanEval,
+01542	MBPP, bigcodebench and livecodebench. For bigcodebench here, we report “instruct” tasks
+01543	score.
+01544	
+01545	
+01546	Instruct model with only 32 billion parameters, bringing it very close to the performance of
+01547	several closed-source APIs.
+01548	
+01549	McEval To comprehensively assess the code generation capabilities of the Qwen2.5-Coder
+01550	series models across a broader range of programming languages, we evaluated them on
+01551	the McEval benchmark (Chai et al., 2024), which spans 40 programming languages and
+01552	includes 16,000 test cases. As shown in Figure 7, the Qwen2.5-Coder-32B-Instruct model
+01553	excels when compared to other open-source models on the McEval benchmark, particularly
+01554	across a wide range of programming languages.
+01555	
+01556	MdEval Qwen2.5-Coder is further evaluated on the comprehensive multilingual code
+01557	debugging benchmark MdEval (Liu et al., 2024b) across 18 languages. Compared to the
+01558	multilingual code generation benchmark McEval (Chai et al., 2024), MdEval provides the
+01559	buggy code with example test cases (1.2K samples) to LLM for generating the correct code.
+01560	Figure 8 demonstrates that the Qwen2.5-Coder-32B-Instruct achieves a comparable or better
+01561	performance even compared to LLMs with larger model sizes.
+01562	
+01563	Human Preference Alignment To evaluate the alignment performance of Qwen2.5-Coder-
+01564	32B-Instruct with the human preferences, we adopted an internal annotated evaluation
+01565	benchmark called CodeArena, including nearly 400 human-curated samples. Similar to
+01566	
+01567	
+01568	                                                      21
+01569	
+01570	Technical Report
+01571	
+01572	
+01573	
+01574	
+01575	 Model                             Size    Python   Java   C++    C#     TS      JS    PHP    Bash   Average
+01576	                                               0.5B+ Models
+01577	 Qwen2.5-Coder-0.5B-Instruct       0.5B     62.8    46.2   43.5   62.7   50.3   50.3   52.8   27.8    49.6
+01578	                                               1B+ Models
+01579	 DS-Coder-1.3B-Instruct            1.3B     65.2    51.9   45.3   55.1   59.7   52.2   45.3   12.7    48.4
+01580	 Yi-Coder-1.5B-Chat                1.5B     67.7    51.9   49.1   57.6   57.9   59.6   52.2   19.0    51.9
+01581	 Qwen2.5-Coder-1.5B-Instruct       1.5B     71.2    55.7   50.9   64.6   61.0   62.1   59.0   29.1    56.7
+01582	                                               3B+ Models
+01583	 Qwen2.5-Coder-3B-Instruct           3B     83.5    74.7   68.3   78.5   79.9   75.2   73.3   43.0    72.1
+01584	                                               6B+ Models
+01585	 CodeLlama-7B-Instruct                7B    34.8    30.4   31.1   21.6   32.7    -     28.6   10.1     -
+01586	 DS-Coder-6.7B-Instruct             6.7B    78.6    68.4   63.4   72.8   67.2   72.7   68.9   36.7    66.1
+01587	 CodeQwen1.5-7B-Chat                  7B    84.1    73.4   74.5   77.8   71.7   75.2   70.8   39.2    70.8
+01588	 Yi-Coder-9B-Chat                     9B    85.4    76.0   67.7   76.6   72.3   78.9   72.1   45.6    71.8
+01589	 DS-Coder-V2-Lite-Instruct      2.4/16B     81.1    76.6   75.8   76.6   80.5   77.6   74.5   43.0    73.2
+01590	 Qwen2.5-Coder-7B-Instruct            7B    87.8    76.5   75.6   80.3   81.8   83.2   78.3   48.7    76.5
+01591	                                               13B+ Models
+01592	 CodeLlama-13B-Instruct             13B     42.7    40.5   42.2   24.0   39.0    -     32.3   13.9     -
+01593	 Starcoder2-15B-Instruct-v0.1       15B     68.9    53.8   50.9   62.7   57.9   59.6   53.4   24.7    54.0
+01594	 Qwen2.5-Coder-14B-Instruct         14B     89.0    79.7   85.1   84.2   86.8   84.5   80.1   47.5    79.6
+01595	                                               20B+ Models
+01596	 CodeLlama-34B-Instruct             34B     41.5    43.7   45.3   31.0   40.3    -     36.6   19.6     -
+01597	 CodeStral-22B-v0.1                 22B     81.1    63.3   65.2   43.7   68.6    -     68.9   42.4     -
+01598	 DS-Coder-33B-Instruct              33B     79.3    73.4   68.9   74.1   67.9   73.9   72.7   43.0    69.2
+01599	 CodeLlama-70B-Instruct             70B     67.8    58.2   53.4   36.7   39.0    -     58.4   29.7     -
+01600	 DS-Coder-V2-Instruct           21/236B     90.2    82.3   84.8   82.3   83.0   84.5   79.5   52.5    79.9
+01601	 Qwen2.5-Coder-32B-Instruct         32B     92.7    80.4   79.5   82.9   86.8   85.7   78.9   48.1    79.4
+01602	                                               Closed-APIs
+01603	 Claude-3.5-Sonnet-20240620            -    89.6    86.1   82.6   85.4   84.3   84.5   80.7   48.1    80.2
+01604	 Claude-3.5-Sonnet-20241022            -    93.9    86.7   88.2   87.3   88.1   91.3   82.6   52.5    83.8
+01605	 GPT-4o-mini-2024-07-18                -    87.2    75.9   77.6   79.7   79.2   81.4   75.2   43.7    75.0
+01606	 GPT-4o-2024-08-06                     -    90.9    83.5   76.4   81.0   83.6   90.1   78.9   48.1    79.1
+01607	 o1-mini                               -    95.7    90.5   93.8   77.2   91.2   92.5   84.5   55.1    85.1
+01608	 o1-preview                            -    96.3    88.0   91.9   84.2   90.6   93.8   90.1   47.5    85.3
+01609	
+01610	       Table 17: The performance of different models on instruct format MultiPL-E.
+01611	
+01612	
+01613	Chatbot Arena (Chiang et al., 2024), we use CodeArena to emulate user code-related prompts
+01614	in realistic environments. We use GPT-4o as the evaluation model for preference alignment,
+01615	employing an “A vs. B win” evaluation method, which measures the percentage of instances
+01616	in the test set where the score of A exceeds the score of B. The results in Figure 9 demonstrate
+01617	the advantage of Qwen2.5-Coder-32B-Instruct in preference alignment.
+01618	
+01619	7.2   Code Reasoning
+01620	
+01621	To evaluate the code reasoning capabilities of the Qwen2.5-Coder series instruct mod-
+01622	els, we conducted an assessment on the CRUXEval (Gu et al., 2024) dataset. As shown
+01623	in Table 18, the Qwen2.5-Coder-7B-Instruct model achieved Input-CoT and Output-CoT
+01624	accuracies of 65.8% and 65.9%, respectively—demonstrating a substantial improvement
+01625	over the DS-Coder-V2-Lite-Instruct model, with gains of 12.8% in Input-CoT accuracy
+01626	and 13.0% in Output-CoT accuracy. Additionally, the Qwen2.5-Coder-7B-Instruct model
+01627	outperformed larger models, including CodeStral-22B and DS-Coder-33B-Instruct, high-
+01628	lighting its advanced code reasoning capabilities despite its smaller size. Notably, our
+01629	Qwen2.5-Coder-32B-Instruct model achieved accuracies of 75.2% and 83.4% on Input-CoT
+01630	and Output-CoT, respectively, significantly outperforming other open-source code mod-
+01631	els (including DS-Coder-V2-Instruct) and underscoring its robust performance in code
+01632	reasoning.
+01633	Figure 10 illustrates the relationship between model sizes and code reasoning capabilities.
+01634	The Qwen2.5-Coder instruct models stand out for delivering superior code reasoning
+01635	
+01636	
+01637	                                                    22
+01638	
+01639	Technical Report
+01640	
+01641	
+01642	
+01643	
+01644	                                                  McEval Performance
+01645	
+01646	
+01647	      50
+01648	
+01649	
+01650	       0
+01651	           Average        Coffee        Groovy       Swift          Json       C#          Kotlin          Power
+01652	
+01653	
+01654	      50
+01655	
+01656	
+01657	
+01658	       0
+01659	            Rust           Java            VB       Haskell          R        Shell         Julia           PHP
+01660	
+01661	
+01662	      50
+01663	
+01664	      25
+01665	
+01666	       0
+01667	           Scheme           F#          Python         JS          Ruby       Scala         AWK              C
+01668	
+01669	
+01670	      50
+01671	
+01672	      25
+01673	
+01674	       0
+01675	             C++            Go            Lua        Racket          TS       Clisp         Elixir         Fortran
+01676	
+01677	      50
+01678	
+01679	      25
+01680	
+01681	       0
+01682	             Perl          Elisp         Pascal       Tcl          VimL       Erlang        Dart            Html
+01683	                     Qwen2.5-Coder-7B-Chat         CodeStral-20B               DS-Coder-V1-6.7B-Instruct
+01684	                     DS-Coder-V2-Lite-Instruct     DS-Coder-V1-33B-Instruct    CodeQwen1.5-7B-Chat
+01685	
+01686	
+01687	Figure 7: The McEval Performance of Qwen2.5-Coder-32B-Instruct
+01688	                                           1                   compared with popular
+01689	open-source large code models with similar size.
+01690	
+01691	
+01692	performance with the fewest parameters, surpassing the results of other open-source large
+01693	language models by a significant margin.
+01694	
+01695	7.3   Code Editing
+01696	
+01697	Aider Aider9 has created a code editing benchmark designed to quantitatively measure
+01698	its collaboration with large language models (LLMs). Drawing from a set of 133 Python
+01699	exercises sourced from Exercism10 , the benchmark tests the ability of Aider and LLMs to
+01700	interpret natural language programming requests and translate them into executable code
+01701	that successfully passes unit tests. This assessment goes beyond evaluating raw coding
+01702	proficiency; it also examines how effectively LLMs can edit existing code and format those
+01703	modifications for seamless integration with Aider’s system, ensuring that local source
+01704	files can be updated without issues. The comprehensive nature of this benchmark reflects
+01705	both the technical aptitude of the LLMs and their consistency in task completion. Table 19
+01706	highlights the performance of several language models in the Code Editing task. Among
+01707	these models, Qwen2.5-Coder-7B-Instruct exhibits exceptional code repair capabilities.
+01708	Despite its relatively modest scale of 7 billion parameters, it achieves an impressive PASS@1
+01709	accuracy of 51.9%, significantly outperforming comparable models. Remarkably, it also
+01710	surpasses larger models such as CodeStral-22B and DS-Coder-33B-Instruct , highlighting
+01711	  9 https://github.com/paul-gauthier/aider
+01712	  10 https://github.com/exercism/python
+01713	
+01714	
+01715	
+01716	                                                              23
+01717	
+01718	Technical Report
+01719	
+01720	
+01721	
+01722	
+01723	                                                MdEval Performance
+01724	     100
+01725	
+01726	
+01727	      50
+01728	
+01729	
+01730	       0
+01731	           Average      C          Clisp          C++               Go          Java    JavaScript        Julia          Pascal
+01732	     100
+01733	
+01734	
+01735	      50
+01736	
+01737	
+01738	       0
+01739	             PHP      Python         R           Ruby           Rust           Scala      Swift            C#              F#
+01740	
+01741	                               Qwen2.5-Coder-32B-Instruct           GPT-4o-2024-08-06         DS-Coder-V2-Instruct
+01742	                               DS-Coder-33B-Instruct                Codestral-22B
+01743	
+01744	
+01745	
+01746	                                           1
+01747	Figure 8: The MdEval Performance of Qwen2.5-Coder-32B-Instruct compared with popular
+01748	open-source large code models with similar size.
+01749	
+01750	
+01751	
+01752	                                                                    Win                 Tie                  Lose
+01753	       Claude-3.5-Sonnet-20241022                                         78.1%                                  13.5%    8.4%
+01754	
+01755	
+01756	                   GPT-4o-20240806                                    69.1%                              18.1%           12.8%
+01757	
+01758	
+01759	      Qwen2.5-Coder-32B-Instruct                                      68.9%                              15.6%       15.5%
+01760	
+01761	
+01762	            DS-Coder-V2-Instruct                                57.4%                          17.6%              25.0%
+01763	
+01764	
+01765	                     Codestral-22B              21.7%           15.1%                            63.2%
+01766	
+01767	
+01768	            DS-Coder-33B-Instruct             16.8%         11.9%                             71.3%
+01769	
+01770	                                                                                Percentage
+01771	
+01772	
+01773	Figure 9: The CodeArena Performance of Qwen2.5-Coder-32B-Instruct
+01774	                                          1                       compared with
+01775	popular open-source large code models with similar size.
+01776	
+01777	
+01778	
+01779	its remarkable efficiency and effectiveness in code editing tasks. Our Qwen2.5-Coder-32B-
+01780	Instruct model achieves even higher accuracy, with Pass@1 and Pass@2 rates reaching 60.9%
+01781	and 73.7%, respectively.
+01782	
+01783	
+01784	CodeEditorBench An effective code assistant must excel in generating code based on
+01785	given specifications, as well as in modifying or debugging existing code to meet evolving
+01786	requirements or resolve issues. In evaluating Qwen2.5-Coders proficiency in code modifi-
+01787	cation tasks, we focused on the CodeEditorBench (Guo et al., 2024b) suite, which assesses
+01788	performance across four key dimensions: Debugging, Translation, Switching, and Polishing.
+01789	We employed the same evaluation approach used in the original paper, relying on win
+01790	rate as the metric for overall performance across diverse problem types. The win rate was
+01791	computed for each problem category and then averaged across all categories to obtain the
+01792	overall score. The results in Figure 11 show that Qwen2.5-Coder-32B-Instruct achieves a win
+01793	rate comparable to DS-Coder-V2-Instruct (86.2% win rate), which features a significantly
+01794	larger 236 billion parameter scale.
+01795	
+01796	
+01797	                                                              24
+01798	
+01799	Technical Report
+01800	
+01801	
+01802	
+01803	
+01804	                                                               CRUXEval
+01805	              Model                               Size
+01806	                                                         Input-CoT Output-CoT
+01807	                                       0.5B+ Models
+01808	              Qwen2.5-Coder-0.5B-Instruct         0.5B     33.9       27.8
+01809	                                        1B+ Models
+01810	              DS-Coder-1.3B-Instruct              1.3B     12.9       28.1
+01811	              Yi-Coder-1.5B-Chat                  1.5B     19.9       24.9
+01812	              Qwen2.5-Coder-1.5B-Instruct         1.5B     45.4       37.5
+01813	                                        3B+ Models
+01814	              Qwen2.5-Coder-3B-Instruct            3B      53.2       56.0
+01815	                                        6B+ Models
+01816	              CodeLlama-7B-Instruct                7B      36.1       36.2
+01817	              DS-Coder-6.7B-Instruct             6.7B      42.6       45.1
+01818	              CodeQwen1.5-7B-Chat                  7B      44.0       38.8
+01819	              Yi-Coder-9B-Chat                     9B      47.5       55.6
+01820	              DS-Coder-V2-Lite-Instruct      2.4/16B       53.0       52.9
+01821	              Qwen2.5-Coder-7B-Instruct            7B      65.8       65.9
+01822	                                       13B+ Models
+01823	              CodeLlama-13B-Instruct              13B      47.5       41.1
+01824	              Starcoder2-15B-Instruct-v0.1        15B      45.5       50.9
+01825	              Qwen2.5-Coder-14B-Instruct          14B      69.5       79.5
+01826	                                       20B+ Models
+01827	              CodeLlama-34B-Instruct             34B       48.5       47.1
+01828	              CodeStral-22B-v0.1                 22B       61.3       63.5
+01829	              DS-Coder-33B-Instruct              33B       47.3       50.6
+01830	              CodeLlama-70B-Instruct             70B       56.5       57.8
+01831	              DS-Coder-V2-Instruct           21/236B       70.0       75.1
+01832	              Qwen2.5-Coder-32B-Instruct         32B       75.2       83.4
+01833	                                        Closed-APIs
+01834	              Claude-3.5-Sonnet-20240620             -     75.5       81.8
+01835	              Claude-3.5-Sonnet-20241022             -     84.4       87.2
+01836	              GPT-4o-mini-2024-07-18                 -     67.5       78.4
+01837	              GPT-4o-2024-08-06                      -     78.6       89.2
+01838	              o1-mini                                -     91.6       96.2
+01839	              o1-preview                             -     86.5       81.4
+01840	
+01841	Table 18: The CRUXEval performance of different instruct models, with Input-CoT and
+01842	Output-CoT settings.
+01843	7.4 Text-to-SQL
+01844	
+01845	SQL is one of the essential tools in daily software development and production, but its
+01846	steep learning curve often hinders free interaction between non-programming experts and
+01847	databases. To address this issue, the Text-to-SQL task was introduced, aiming for models
+01848	to automatically map natural language questions to structured SQL queries. Previous
+01849	improvements in Text-to-SQL focused primarily on structure-aware learning, domain-
+01850	specific pre-training, and sophisticated prompt designs.
+01851	Thanks to the use of finely crafted synthetic data during both pre-training and fine-tuning,
+01852	we significantly enhanced Qwen2.5-Coder’s capability in Text-to-SQL tasks. We selected
+01853	two well-known benchmarks, Spider (Yu et al., 2018) and BIRD (Li et al., 2024a), for com-
+01854	prehensive evaluation. To ensure a fair comparison between Qwen2.5-Coder and other
+01855	open-source language models on this task, we used a unified prompt template as input,
+01856	following the work of Chang & Fosler-Lussier (2023). The evaluation prompt consists of
+01857	table representations aligned with database instructions, examples of table content, op-
+01858	tional additional knowledge, and natural language questions. This standardized prompt
+01859	template minimizes biases that may arise from prompt variations. As shown in Figure 12,
+01860	Qwen2.5-Coder outperforms other code models of the same size on the Text-to-SQL task.
+01861	
+01862	
+01863	                                             25
+01864	
+01865	Technical Report
+01866	
+01867	
+01868	
+01869	
+01870	                        CRUXEval-O (CoT)
+01871	          90%        Best performance/size ratio                                                                      Qwen2.5-Coder-32B-Instruct                                                   GPT-4o-0513
+01872	
+01873	                                                                                                                                                                                                   Claude-3-Opus
+01874	
+01875	
+01876	
+01877	                                                                                                                                                                                   DS-Coder-V2-Instruct
+01878	                                                                 Qwen2.5-Coder-7B-Instruct
+01879	
+01880	                                                                                                                                                            Llama3-Instruct
+01881	                                                                                                               Codestral
+01882	
+01883	
+01884	
+01885	                                                                                                  DS-Coder-V2-Lite-Instruct
+01886	
+01887	
+01888	                                                                                                                                    DS-Coder-33B-Instruct
+01889	
+01890	                                                                             DS-Coder-6.7B-Instruct
+01891	          45%
+01892	                         Qwen2.5-Coder-1.5B-Instruct
+01893	                                                                             CodeQwen1.5-7B-Chat
+01894	
+01895	
+01896	
+01897	
+01898	                            DS-Coder-1.3B-Instruct
+01899	
+01900	
+01901	
+01902	
+01903	                                                                                                                                                                                        # of Parameters (B)
+01904	           0%
+01905	                0                           3B                             7B                                                 30B                                                            ???
+01906	
+01907	
+01908	
+01909	
+01910	Figure 10: The relationship between model sizes and code reasoning capabilities. The x-axis
+01911	represents the parameter sizes of different models, and the y-axis indicates the CRUXEval-O
+01912	(CoT) scores respectively.
+01913	
+01914	
+01915	                80
+01916	
+01917	
+01918	                60
+01919	
+01920	
+01921	                40
+01922	
+01923	
+01924	                20
+01925	
+01926	
+01927	                    0
+01928	                            Overall Win Rate                        Code Debug                        Code Translation              Code Requirement Switch Code Polishment Present
+01929	                                                     Qwen2.5-Coder-32B-Instruct           DS-Coder-V2-Instruct                  Codestral-22B-v0.1                 DS-Coder-V1-33B-Instruct
+01930	
+01931	
+01932	                                                                                                                1
+01933	                                       Figure 11: The evaluation results on CodeEditBench.
+01934	
+01935	                                                                         Bird                                                                                                                             Spider
+01936	 Qwen2.5-Coder-32B-Instruct                                   58.4                                                                                                                                                   85.1
+01937	 Qwen2.5-Coder-14B-Instruct                                     56.9                                                                                                                                                84.8
+01938	  Qwen2.5-Coder-7B-Instruct                                            51.1                                                                                                                                        82.0
+01939	                 CodeStral-22B                                              46.2                                                                                                                            76.6
+01940	      DS-Coder-33B-Instruct                                                  45.6                                                                                                                         73.8
+01941	    DS-Coder-V2-Lite-Instruct                                                      41.6                                                                                                                   74.6
+01942	      DS-Coder-6.7B-Instruct                                                           39.8                                                                                                        70.0
+01943	                                                         70         60            50             40                 30         20            40               50              60             70             80        90    100
+01944	
+01945	
+01946	                                                                                                               1
+01947	
+01948	          Figure 12: The text-to-SQL evaluation on various instruct code models.
+01949	
+01950	                70
+01951	
+01952	                60
+01953	
+01954	                50
+01955	
+01956	                40
+01957	
+01958	                30
+01959	
+01960	                20
+01961	
+01962	                10
+01963	
+01964	                 0
+01965	                                   Overall                        Fact Checking                       Num-Reasoning                         Data Analysis                            Visualization
+01966	
+01967	                                                     Qwen2.5-Coder-32B-Instruct          DS-Coder-V2-Instruct                  Codestral-22B-v0.1                 DS-Coder-V1-33B-Instruct
+01968	
+01969	
+01970	                                                       1
+01971	                         Figure 13: The table understanding evaluation on TableBench.
+01972	
+01973	
+01974	
+01975	                                                                                                             26
+01976	
+01977	Technical Report
+01978	
+01979	
+01980	
+01981	
+01982	                                                                  Aider
+01983	               Model                                 Size
+01984	                                                             Pass@1 Pass@2
+01985	                                       0.5B+ Models
+01986	               Qwen2.5-Coder-0.5B-Instruct           0.5B     14.3     14.3
+01987	                                        1B+ Models
+01988	               DS-Coder-1.3B-Instruct                1.3B     18.0     18.8
+01989	               Yi-Coder-1.5B-Chat                    1.5B     17.3     17.3
+01990	               Qwen2.5-Coder-1.5B-Instruct           1.5B     28.6     31.6
+01991	                                        3B+ Models
+01992	               Qwen2.5-Coder-3B-Instruct               3B     33.8     39.1
+01993	                                        6B+ Models
+01994	               CodeLlama-7B-Instruct                    7B    1.5       1.5
+01995	               DS-Coder-6.7B-Instruct                 6.7B    37.6     44.4
+01996	               CodeQwen1.5-7B-Chat                      7B    24.8     38.3
+01997	               Yi-Coder-9B-Chat                         9B    45.9     54.1
+01998	               DS-Coder-V2-Lite-Instruct          2.4/16B     44.4     52.6
+01999	               Qwen2.5-Coder-7B-Instruct                7B    55.6     68.4
+02000	                                       13B+ Models
+02001	               CodeLlama-13B-Instruct                 13B     1.5       1.5
+02002	               Qwen2.5-Coder-14B-Instruct             14B     58.6     69.2
+02003	                                       20B+ Models
+02004	               CodeLlama-34B-Instruct                 34B     1.5       1.5
+02005	               CodeStral-22B-v0.1                     22B     36.8     51.1
+02006	               DS-Coder-33B-Instruct                  33B     50.4     54.5
+02007	               CodeLlama-70B-Instruct                 70B     12.8     15.0
+02008	               DS-Coder-V2-Instruct               21/236B     51.9     73.7
+02009	               Qwen2.5-Coder-32B-Instruct             32B     60.9     73.7
+02010	                                       Closed-APIs
+02011	               Claude-3.5-Sonnet-20240620                -    59.4     66.2
+02012	               Claude-3.5-Sonnet-20241022                -    71.4     86.5
+02013	               GPT-4o-mini-2024-07-18                    -    43.6     55.6
+02014	               GPT-4o-2024-08-06                         -    56.8     74.4
+02015	               o1-mini                                   -    49.6     70.7
+02016	               o1-preview                                -    69.9     88.0
+02017	
+02018	Table 19: The code editing ability of different instruct models evaluated by Aider benchmark.
+02019	The whole edit-format was consistently applied across all our experiments.
+02020	
+02021	7.5   Math Reasoning and General Natural Language
+02022	
+02023	In this section, we provide a comparative analysis of the performance between our Qwen2.5-
+02024	Coder series models and the DS-Coder-V2 series models, with a focus on both mathematical
+02025	computation and general natural language processing tasks. The results in Table 20 highlight
+02026	the versatility of the Qwen2.5-Coder series, which excels not only in complex coding tasks
+02027	but also in advanced general-purpose tasks, setting it apart from its competitors.
+02028	
+02029	
+02030	7.6   Table Understanding
+02031	
+02032	To evaluate the understanding capabilities of structured data, we further evaluate the
+02033	Qwen2.5-Coder on a comprehensive and complex benchmark TableBench (Wu et al., 2024b),
+02034	which includes 18 fields within four major categories of table question answering (TableQA)
+02035	capabilities. We compare Qwen2.5-Coder with other LLMs under the textual chain-of-
+02036	
+02037	
+02038	                                             27
+02039	
+02040	Technical Report
+02041	
+02042	
+02043	
+02044	
+02045	 Model                                                                    Size            MATH               GSM8K             GaoKao2023en                     OlympiadBench                                  CollegeMath                         AIME24
+02046	 DS-Coder-V2-Lite-Instruct                                          2.4/16B                   61.0                  87.6              56.1                                     26.4                                        39.8                           6.7
+02047	 DS-Coder-V2-Instruct                                               21/236B                   74.2                  94.5              65.7                                     37.8                                        45.9                           6.7
+02048	 Qwen2.5-Coder-3B-Instruct                                                  3B                58.1                  80.7              48.8                                     23.6                                        39.7                           6.7
+02049	 Qwen2.5-Coder-7B-Instruct                                                  7B                66.8                  86.7              60.5                                     29.8                                        43.5                          10.0
+02050	 Qwen2.5-Coder-14B-Instruct                                                14B                66.8                  94.2              66.0                                     40.1                                        47.3                          10.0
+02051	 Qwen2.5-Coder-32B-Instruct                                                32B                76.4                  93.0              68.3                                     42.5                                        47.7                          20.0
+02052	 Model                                                                    Size           AMC23               MMLU               MMLU-Pro                                     IFEval                                     CEval                        GPQA
+02053	 DS-Coder-V2-Lite-Instruct                                          2.4/16B                   40.4                  42.5              60.6                                     38.6                                        60.1                          27.6
+02054	 DS-Coder-V2-Instruct                                               21/236B                   52.5                  76.7              65.6                                     40.9                                        73.4                          44.3
+02055	 Qwen2.5-Coder-3B-Instruct                                                  3B                25.0                  56.5              35.2                                     44.2                                        53.9                          28.3
+02056	 Qwen2.5-Coder-7B-Instruct                                                  7B                42.5                  68.7              45.6                                     58.6                                        61.4                          35.6
+02057	 Qwen2.5-Coder-14B-Instruct                                                14B                50.0                  71.7              55.6                                     66.5                                        66.2                          36.8
+02058	 Qwen2.5-Coder-32B-Instruct                                                32B                55.0                  77.6              62.3                                     79.9                                        68.9                          41.8
+02059	
+02060	
+02061	                                                             Table 20: The performance of math and general.
+02062	
+02063	thought (TCoT) setting. Figure 13 demonstrates that Qwen2.5-Coder-32B-Instruct gets the
+02064	best performance 45.1 on TableBench.
+02065	
+02066	8        Discussion: Scaling is All You Need
+02067	
+02068	In Figure 14, We present a comparison of different sizes of Qwen2.5-Coder with other
+02069	open-source LLMs on MBPP-3shot and LiveCodeBench. For the base LLM, we choose
+02070	MBPP-3shot as the evaluation metric. Our extensive experiments show that MBPP-3shot is
+02071	more suitable for evaluating base models and correlates well with the actual performance
+02072	of the models. For the instruction model, we select the latest 4 months of LiveCodeBench
+02073	(2024.07∼2024.11) questions as the evaluation to strictly avoid test data contamination, truly
+02074	reflecting the OOD capabilities of the LLM. There is a positive correlation between model
+02075	size and model performance, and Qwen2.5-Coder has achieved state-of-the-art performance
+02076	across all sizes, encouraging us to continue exploring larger sizes of code LLM.
+02077	
+02078	                                                      MBPP-3shot                                                                                                    LiveCodeBench (2024.07 - 2024.11)
+02079	    80                                                              32B                                                          40
+02080	                                      14B                                                                                                                                                                    32B
+02081	                       7B                                                                        DS-Coder-V2-Base
+02082	    70
+02083	                3B
+02084	                                                                                                                                 30
+02085	                                                                          DS-Coder-33B-Base                                                                                                                                                DS-Coder-V2-Instruct
+02086	                                                                                                                                                                       14B
+02087	                                           DS-Coder-V2 Lite-Base
+02088	                            DS-Coder-6.7B-Base                                                                                                                                               Codestral-22B
+02089	    60   1.5B                                                                                                                                                                                                      DS-Coder-33B-Instruct
+02090	                                              Starcoder2-15B-Base                                                                20                    7B
+02091	                                                                                                                                                                               DS-Coder-V2 Lite-Instruct
+02092	                             Starcoder2-7B-Base                                                                                                               DS-Coder-6.7B-Instruct
+02093	    50               Starcoder2-3B-Base                                                                                                                                          Starcoder2-15B-Instruct
+02094	                                                                                                                                               3B
+02095	                 DS-Coder-1.3B-Base                                                                                              10
+02096	                                                                                                                                         1.5B
+02097	    40   0.5B                                                                            Qwen2.5-Coder-Base                                         DS-Coder-1.3B-Instruct                                                    Qwen2.5-Coder-Instruct
+02098	                                                                                                                                        0.5B
+02099	                                                                                                                                  0
+02100	                                                         Model Size                                                                                                                         Model Size
+02101	
+02102	                                                                                                                           1
+02103	Figure 14: The evaluation results of Qwen2.5-Coder models with different sizes on MBPP-
+02104	3shot and LiveCodeBench.
+02105	
+02106	9        Conclusion
+02107	
+02108	This work introduces Qwen2.5-Coder, the latest addition to the Qwen series. Built upon
+02109	Qwen2.5, a top-tier open-source LLM, Qwen2.5-Coder has been developed through exten-
+02110	sive pre-training and post-training of Qwen2.5-0.5B/1.5B/3B/7B/14B/32B on large-scale
+02111	datasets. To ensure the quality of the pre-training data, we have curated a dataset by collect-
+02112	ing public code data and extracting high-quality code-related content from web texts, while
+02113	filtering out low-quality data using advanced classifiers. Additionally, we have constructed
+02114	a meticulously designed instruction-tuning dataset to transform the base code LLM into a
+02115	strong coding assistant.
+02116	Looking ahead, our research will focus on exploring the impact of scaling up code LLMs
+02117	in terms of both data size and model size. We will also continue to enhance the reasoning
+02118	capabilities of these models, aiming to push the boundaries of what code LLMs can achieve.
+02119	
+02120	
+02121	
+02122	
+02123	                                                                                                                           28
+02124	
+02125	Technical Report
+02126	
+02127	
+02128	
+02129	
+02130	References
+02131	Josh Achiam, Steven Adler, Sandhini Agarwal, Lama Ahmad, Ilge Akkaya, Florencia Leoni
+02132	  Aleman, Diogo Almeida, Janko Altenschmidt, Sam Altman, Shyamal Anadkat, et al.
+02133	  Gpt-4 technical report. arXiv preprint arXiv:2303.08774, 2023.
+02134	
+02135	Loubna Ben Allal, Raymond Li, Denis Kocetkov, Chenghao Mou, Christopher Akiki, Car-
+02136	  los Munoz Ferrandis, Niklas Muennighoff, Mayank Mishra, Alex Gu, Manan Dey, et al.
+02137	  Santacoder: don’t reach for the stars! arXiv preprint arXiv:2301.03988, 2023.
+02138	
+02139	Anthropic. Claude 3.5 sonnet. https://www.anthropic.com/news/claude-3-5-sonnet, 2024.
+02140	 2024.06.21.
+02141	
+02142	Jacob Austin, Augustus Odena, Maxwell Nye, Maarten Bosma, Henryk Michalewski, David
+02143	  Dohan, Ellen Jiang, Carrie Cai, Michael Terry, Quoc Le, et al. Program synthesis with
+02144	  large language models. arXiv preprint arXiv:2108.07732, 2021.
+02145	
+02146	Jinze Bai, Shuai Bai, Yunfei Chu, Zeyu Cui, Kai Dang, Xiaodong Deng, Yang Fan, Wenbin
+02147	   Ge, Yu Han, Fei Huang, et al. Qwen technical report. arXiv preprint arXiv:2309.16609,
+02148	   2023.
+02149	
+02150	Mohammad Bavarian, Heewoo Jun, Nikolas Tezak, John Schulman, Christine McLeavey,
+02151	 Jerry Tworek, and Mark Chen. Efficient training of language models to fill in the middle.
+02152	 arXiv preprint arXiv:2207.14255, 2022.
+02153	
+02154	Tom B Brown. Language models are few-shot learners. arXiv preprint arXiv:2005.14165, 2020.
+02155	
+02156	Federico Cassano, John Gouwar, Daniel Nguyen, Sydney Nguyen, Luna Phipps-Costin,
+02157	  Donald Pinckney, Ming-Ho Yee, Yangtian Zi, Carolyn Jane Anderson, Molly Q Feld-
+02158	  man, et al. Multipl-e: A scalable and extensible approach to benchmarking neural code
+02159	  generation. arXiv preprint arXiv:2208.08227, 2022.
+02160	
+02161	Linzheng Chai, Shukai Liu, Jian Yang, Yuwei Yin, Ke Jin, Jiaheng Liu, Tao Sun, Ge Zhang,
+02162	  Changyu Ren, Hongcheng Guo, et al. Mceval: Massively multilingual code evaluation.
+02163	  arXiv preprint arXiv:2406.07436, 2024.
+02164	
+02165	Shuaichen Chang and Eric Fosler-Lussier. How to prompt llms for text-to-sql: A study
+02166	  in zero-shot, single-domain, and cross-domain settings. arXiv preprint arXiv:2305.11853,
+02167	  2023.
+02168	
+02169	Mark Chen, Jerry Tworek, Heewoo Jun, Qiming Yuan, Henrique Ponde De Oliveira Pinto,
+02170	 Jared Kaplan, Harri Edwards, Yuri Burda, Nicholas Joseph, Greg Brockman, et al. Evalu-
+02171	 ating large language models trained on code. arXiv preprint arXiv:2107.03374, 2021.
+02172	
+02173	Wenhu Chen, Ming Yin, Max Ku, Pan Lu, Yixin Wan, Xueguang Ma, Jianyu Xu, Xinyi Wang,
+02174	 and Tony Xia. Theoremqa: A theorem-driven question answering dataset. In Proceedings
+02175	 of the 2023 Conference on Empirical Methods in Natural Language Processing, pp. 7889–7901,
+02176	 2023.
+02177	
+02178	Wei-Lin Chiang, Lianmin Zheng, Ying Sheng, Anastasios Nikolas Angelopoulos, Tianle
+02179	 Li, Dacheng Li, Hao Zhang, Banghua Zhu, Michael Jordan, Joseph E Gonzalez, et al.
+02180	 Chatbot arena: An open platform for evaluating llms by human preference. arXiv preprint
+02181	 arXiv:2403.04132, 2024.
+02182	
+02183	Peter Clark, Isaac Cowhey, Oren Etzioni, Tushar Khot, Ashish Sabharwal, Carissa Schoenick,
+02184	  and Oyvind Tafjord. Think you have solved question answering? try arc, the ai2 reasoning
+02185	  challenge. arXiv preprint arXiv:1803.05457, 2018.
+02186	
+02187	Karl Cobbe, Vineet Kosaraju, Mohammad Bavarian, Mark Chen, Heewoo Jun, Lukasz Kaiser,
+02188	  Matthias Plappert, Jerry Tworek, Jacob Hilton, Reiichiro Nakano, et al. Training verifiers
+02189	  to solve math word problems. arXiv preprint arXiv:2110.14168, 2021.
+02190	
+02191	
+02192	                                            29
+02193	
+02194	Technical Report
+02195	
+02196	
+02197	
+02198	
+02199	Yangruibo Ding, Zijian Wang, Wasi Ahmad, Hantian Ding, Ming Tan, Nihal Jain, Murali Kr-
+02200	  ishna Ramanathan, Ramesh Nallapati, Parminder Bhatia, Dan Roth, et al. Crosscodeeval:
+02201	  A diverse and multilingual benchmark for cross-file code completion. Advances in Neural
+02202	  Information Processing Systems, 36, 2024.
+02203	Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek Kadian, Ahmad Al-Dahle,
+02204	 Aiesha Letman, Akhil Mathur, Alan Schelten, Amy Yang, Angela Fan, et al. The llama 3
+02205	 herd of models. arXiv preprint arXiv:2407.21783, 2024.
+02206	Zhangyin Feng, Daya Guo, Duyu Tang, Nan Duan, Xiaocheng Feng, Ming Gong, Linjun
+02207	  Shou, Bing Qin, Ting Liu, Daxin Jiang, and Ming Zhou. Codebert: A pre-trained model
+02208	  for programming and natural languages. In Trevor Cohn, Yulan He, and Yang Liu (eds.),
+02209	 Findings of the Association for Computational Linguistics: EMNLP 2020, Online Event, 16-20
+02210	  November 2020, volume EMNLP 2020 of Findings of ACL, pp. 1536–1547. Association for
+02211	  Computational Linguistics, 2020. doi: 10.18653/V1/2020.FINDINGS-EMNLP.139. URL
+02212	  https://doi.org/10.18653/v1/2020.findings-emnlp.139.
+02213	Aryo Pradipta Gema, Joshua Ong Jun Leang, Giwon Hong, Alessio Devoto, Alberto
+02214	  Carlo Maria Mancino, Rohit Saxena, Xuanli He, Yu Zhao, Xiaotang Du, Mohammad
+02215	  Reza Ghasemi Madani, et al. Are we done with mmlu? arXiv preprint arXiv:2406.04127,
+02216	  2024.
+02217	Linyuan Gong, Sida Wang, Mostafa Elhoushi, and Alvin Cheung. Evaluation of llms on
+02218	  syntax-aware code fill-in-the-middle tasks. arXiv preprint arXiv:2403.04814, 2024.
+02219	Alex Gu, Baptiste Rozière, Hugh Leather, Armando Solar-Lezama, Gabriel Synnaeve, and
+02220	  Sida I Wang. Cruxeval: A benchmark for code reasoning, understanding and execution.
+02221	  arXiv preprint arXiv:2401.03065, 2024.
+02222	Daya Guo, Qihao Zhu, Dejian Yang, Zhenda Xie, Kai Dong, Wentao Zhang, Guanting Chen,
+02223	 Xiao Bi, Yu Wu, YK Li, et al. Deepseek-coder: When the large language model meets
+02224	 programming–the rise of code intelligence. arXiv preprint arXiv:2401.14196, 2024a.
+02225	Jiawei Guo, Ziming Li, Xueling Liu, Kaijing Ma, Tianyu Zheng, Zhouliang Yu, Ding Pan,
+02226	   Yizhi Li, Ruibo Liu, Yue Wang, et al. Codeeditorbench: Evaluating code editing capability
+02227	   of large language models. arXiv preprint arXiv:2404.03543, 2024b.
+02228	Dan Hendrycks, Collin Burns, Steven Basart, Andy Zou, Mantas Mazeika, Dawn Song, and
+02229	 Jacob Steinhardt. Measuring massive multitask language understanding. arXiv preprint
+02230	 arXiv:2009.03300, 2020.
+02231	Dan Hendrycks, Collin Burns, Saurav Kadavath, Akul Arora, Steven Basart, Eric Tang,
+02232	 Dawn Song, and Jacob Steinhardt. Measuring mathematical problem solving with the
+02233	 math dataset. arXiv preprint arXiv:2103.03874, 2021.
+02234	Naman Jain, King Han, Alex Gu, Wen-Ding Li, Fanjia Yan, Tianjun Zhang, Sida Wang, Ar-
+02235	 mando Solar-Lezama, Koushik Sen, and Ion Stoica. Livecodebench: Holistic and contami-
+02236	 nation free evaluation of large language models for code. arXiv preprint arXiv:2403.07974,
+02237	 2024.
+02238	AQ Jiang, A Sablayrolles, A Mensch, C Bamford, DS Chaplot, D de las Casas, F Bressand,
+02239	 G Lengyel, G Lample, L Saulnier, et al. Mistral 7b (2023). arXiv preprint arXiv:2310.06825,
+02240	 2023.
+02241	Jinyang Li, Binyuan Hui, Ge Qu, Jiaxi Yang, Binhua Li, Bowen Li, Bailin Wang, Bowen Qin,
+02242	   Ruiying Geng, Nan Huo, et al. Can llm already serve as a database interface? a big bench
+02243	   for large-scale database grounded text-to-sqls. Advances in Neural Information Processing
+02244	   Systems, 36, 2024a.
+02245	Raymond Li, Loubna Ben Allal, Yangtian Zi, Niklas Muennighoff, Denis Kocetkov, Cheng-
+02246	  hao Mou, Marc Marone, Christopher Akiki, Jia Li, Jenny Chim, et al. Starcoder: may the
+02247	  source be with you! arXiv preprint arXiv:2305.06161, 2023.
+02248	
+02249	
+02250	                                            30
+02251	
+02252	Technical Report
+02253	
+02254	
+02255	
+02256	
+02257	Ziming Li, Qianbo Zang, David Ma, Jiawei Guo, Tianyu Zheng, Xinyao Niu, Xiang Yue,
+02258	  Yue Wang, Jian Yang, Jiaheng Liu, et al. Autokaggle: A multi-agent framework for
+02259	  autonomous data science competitions. arXiv preprint arXiv:2410.20424, 2024b.
+02260	Stephanie Lin, Jacob Hilton, and Owain Evans. Truthfulqa: Measuring how models mimic
+02261	  human falsehoods. arXiv preprint arXiv:2109.07958, 2021.
+02262	J Liu, CS Xia, Y Wang, and L Zhang. Is your code generated by chatgpt really correct?
+02263	   rigorous evaluation of large language models for code generation. arxiv preprint arxiv:
+02264	   230501210. 2023, 2023.
+02265	Jiaheng Liu, Ken Deng, Congnan Liu, Jian Yang, Shukai Liu, He Zhu, Peng Zhao, Linzheng
+02266	   Chai, Yanan Wu, Ke Jin, et al. M2rc-eval: Massively multilingual repository-level code
+02267	   completion evaluation. arXiv preprint arXiv:2410.21157, 2024a.
+02268	Shukai Liu, Linzheng Chai, Jian Yang, Jiajun Shi, He Zhu, Liran Wang, Ke Jin, Wei Zhang,
+02269	  Hualei Zhu, Shuyue Guo, et al. Mdeval: Massively multilingual code debugging. arXiv
+02270	  preprint arXiv:2411.02310, 2024b.
+02271	Anton Lozhkov, Raymond Li, Loubna Ben Allal, Federico Cassano, Joel Lamy-Poirier,
+02272	 Nouamane Tazi, Ao Tang, Dmytro Pykhtar, Jiawei Liu, Yuxiang Wei, et al. Starcoder 2
+02273	 and the stack v2: The next generation. arXiv preprint arXiv:2402.19173, 2024.
+02274	Shuai Lu, Nan Duan, Hojae Han, Daya Guo, Seung-won Hwang, and Alexey Svy-
+02275	  atkovskiy. Reacc: A retrieval-augmented code completion framework. arXiv preprint
+02276	  arXiv:2203.07722, 2022.
+02277	MistralAI. Codestral. https://mistral.ai/news/codestral, 2024. 2024.05.29.
+02278	OpenAI. Gpt-4o. https://openai.com/index/hello-gpt-4o, 2024. 2024.05.13.
+02279	Bowen Peng, Jeffrey Quesnelle, Honglu Fan, and Enrico Shippole. Yarn: Efficient context
+02280	  window extension of large language models. arXiv preprint arXiv:2309.00071, 2023.
+02281	Qwen. Code with codeqwen1.5, April 2024.            URL https://qwenlm.github.io/blog/
+02282	 codeqwen1.5/.
+02283	Rafael Rafailov, Archit Sharma, Eric Mitchell, Stefano Ermon, Christopher D Manning, and
+02284	  Chelsea Finn. Direct preference optimization: Your language model is secretly a reward
+02285	  model. arXiv preprint arXiv:2305.18290, 2023.
+02286	Baptiste Roziere, Jonas Gehring, Fabian Gloeckle, Sten Sootla, Itai Gat, Xiaoqing Ellen Tan,
+02287	  Yossi Adi, Jingyu Liu, Romain Sauvestre, Tal Remez, et al. Code llama: Open foundation
+02288	  models for code. arXiv preprint arXiv:2308.12950, 2023.
+02289	Keisuke Sakaguchi, Ronan Le Bras, Chandra Bhagavatula, and Yejin Choi. An adversarial
+02290	 winograd schema challenge at scale. arXiv preprint arXiv:1907.10641, 2019.
+02291	Tao Sun, Linzheng Chai, Jian Yang, Yuwei Yin, Hongcheng Guo, Jiaheng Liu, Bing Wang,
+02292	  Liqun Yang, and Zhoujun Li. Unicoder: Scaling code large language model via universal
+02293	  code. In Lun-Wei Ku, Andre Martins, and Vivek Srikumar (eds.), Proceedings of the 62nd
+02294	  Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), ACL
+02295	  2024, Bangkok, Thailand, August 11-16, 2024, pp. 1812–1824. Association for Computational
+02296	  Linguistics, 2024. URL https://aclanthology.org/2024.acl-long.100.
+02297	Hugo Touvron, Louis Martin, Kevin Stone, Peter Albert, Amjad Almahairi, Yasmine Babaei,
+02298	 Nikolay Bashlykov, Soumya Batra, Prajjwal Bhargava, Shruti Bhosale, et al. Llama 2:
+02299	 Open foundation and fine-tuned chat models. arXiv preprint arXiv:2307.09288, 2023.
+02300	Yuxiang Wei, Zhe Wang, Jiawei Liu, Yifeng Ding, and Lingming Zhang. Magicoder: Em-
+02301	  powering code generation with oss-instruct. In Forty-first International Conference on
+02302	  Machine Learning, ICML 2024, Vienna, Austria, July 21-27, 2024. OpenReview.net, 2024.
+02303	  URL https://openreview.net/forum?id=XUeoOBid3x.
+02304	
+02305	
+02306	                                             31
+02307	
+02308	Technical Report
+02309	
+02310	
+02311	
+02312	
+02313	Di Wu, Wasi Uddin Ahmad, Dejiao Zhang, Murali Krishna Ramanathan, and Xiaofei Ma.
+02314	  Repoformer: Selective retrieval for repository-level code completion. arXiv preprint
+02315	  arXiv:2403.10059, 2024a.
+02316	Xianjie Wu, Jian Yang, Linzheng Chai, Ge Zhang, Jiaheng Liu, Xinrun Du, Di Liang, Daixin
+02317	  Shu, Xianfu Cheng, Tianzhen Sun, et al. Tablebench: A comprehensive and complex
+02318	  benchmark for table question answering. arXiv preprint arXiv:2408.09174, 2024b.
+02319	An Yang, Baosong Yang, Binyuan Hui, Bo Zheng, Bowen Yu, Chang Zhou, Chengpeng Li,
+02320	 Chengyuan Li, Dayiheng Liu, Fei Huang, et al. Qwen2 technical report. arXiv preprint
+02321	 arXiv:2407.10671, 2024.
+02322	Tao Yu, Rui Zhang, Kai Yang, Michihiro Yasunaga, Dongxu Wang, Zifan Li, James Ma,
+02323	  Irene Li, Qingning Yao, Shanelle Roman, et al. Spider: A large-scale human-labeled
+02324	  dataset for complex and cross-domain semantic parsing and text-to-sql task. arXiv preprint
+02325	  arXiv:1809.08887, 2018.
+02326	Zhaojian Yu, Xin Zhang, Ning Shang, Yangyu Huang, Can Xu, Yishujie Zhao, Wenxiang
+02327	  Hu, and Qiufeng Yin. Wavecoder: Widespread and versatile enhancement for code
+02328	  large language models by instruction tuning. In Lun-Wei Ku, Andre Martins, and Vivek
+02329	  Srikumar (eds.), Proceedings of the 62nd Annual Meeting of the Association for Computational
+02330	 Linguistics (Volume 1: Long Papers), ACL 2024, Bangkok, Thailand, August 11-16, 2024, pp.
+02331	  5140–5153. Association for Computational Linguistics, 2024. doi: 10.18653/V1/2024.
+02332	 ACL-LONG.280. URL https://doi.org/10.18653/v1/2024.acl-long.280.
+02333	Rowan Zellers, Ari Holtzman, Yonatan Bisk, Ali Farhadi, and Yejin Choi. Hellaswag: Can a
+02334	  machine really finish your sentence? arXiv preprint arXiv:1905.07830, 2019.
+02335	Fengji Zhang, Bei Chen, Yue Zhang, Jacky Keung, Jin Liu, Daoguang Zan, Yi Mao, Jian-
+02336	  Guang Lou, and Weizhu Chen. Repocoder: Repository-level code completion through
+02337	  iterative retrieval and generation. arXiv preprint arXiv:2303.12570, 2023.
+02338	Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao
+02339	  Zhuang, Zi Lin, Zhuohan Li, Dacheng Li, Eric Xing, et al. Judging llm-as-a-judge with
+02340	  mt-bench and chatbot arena. Advances in Neural Information Processing Systems, 36:46595–
+02341	  46623, 2023.
+02342	Terry Yue Zhuo, Minh Chien Vu, Jenny Chim, Han Hu, Wenhao Yu, Ratnadira Widyasari,
+02343	  Imam Nur Bani Yusuf, Haolan Zhan, Junda He, Indraneil Paul, et al. Bigcodebench:
+02344	  Benchmarking code generation with diverse function calls and complex instructions.
+02345	  arXiv preprint arXiv:2406.15877, 2024.
+02346	
+02347	
+02348	
+02349	
+02350	                                             32
+02351	

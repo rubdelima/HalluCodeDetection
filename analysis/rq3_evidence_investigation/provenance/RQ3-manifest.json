@@ -1,0 +1,148 @@
+{
+  "fingerprints": [
+    {
+      "path": "data/results/evalplus/phase5/static_analysis_results.jsonl",
+      "bytes": 13493253,
+      "sha256": "3372bfa646178f6df6a03328f886ee0e177fedcc6009ad4b8f2642491f3cb7b5",
+      "rows": 37158
+    },
+    {
+      "path": "data/results/evalplus/phase7_local_tools/classification_with_tools.jsonl",
+      "bytes": 35946264,
+      "sha256": "98503069f94b5c54a44bc571e60c4cfa0afc2a74f11d5f307c90009fc1a76832",
+      "rows": 22374
+    },
+    {
+      "path": "data/results/evalplus/phase7/classification_with_tools.jsonl",
+      "bytes": 3125328,
+      "sha256": "d3700f4e6d1a6d7541bdf78415857d753b7d90d6ef02462ed98e006089287460",
+      "rows": 2486
+    },
+    {
+      "path": "data/results/evalplus/phase6_local_tools_legacy_direct/generation_with_tools.jsonl",
+      "bytes": 38738608,
+      "sha256": "403bd75818100321856d2cdd658e50ae018cdbb0fb25ae0a6219af509b228d6b",
+      "rows": 6193
+    },
+    {
+      "path": "data/results/evalplus/phase6_local_agentic/generation_with_tools.jsonl",
+      "bytes": 32842047,
+      "sha256": "94ff41c923103d97588e1ca2937b62d408412a3d306cdc6623b42be74a603194",
+      "rows": 6193
+    },
+    {
+      "path": "data/results/evalplus/phase6/generation_with_tools.jsonl",
+      "bytes": 3979040,
+      "sha256": "6c42f42c5e550138d2578a4ae02ae6fe9ec6087a9ce2d79b37dcd25ece199ad7",
+      "rows": 1126
+    },
+    {
+      "path": "data/results/evalplus/evaluation_results.jsonl",
+      "bytes": 90287834,
+      "sha256": "0983f945910550a54090f2e7f770834de9f4de64815edc3365c02c2892a17f3c",
+      "rows": 74580
+    },
+    {
+      "path": "data/results/evalplus/dataset_base.json",
+      "bytes": 10944733,
+      "sha256": "0a85fdc4a0bc27304ba8dcb7b496abaa2fe1fa22e4bd1367bf50e90c0587b07e",
+      "rows": 1
+    },
+    {
+      "path": "sqj/revisao/a4_split_dump.json",
+      "bytes": 3152911,
+      "sha256": "3ee04312267589ca327889d9bad34fb9e3b7e9b73b8be015aa75ab5b581e327c",
+      "rows": 1
+    },
+    {
+      "path": "analysis/rq1_evidence_investigation/provenance/canonical_rq1_rows.csv",
+      "bytes": 33551599,
+      "sha256": "cdaff2a532d51b3d70bcdbeefb0acb1ff773810ad807558b638e4015ca25fbb5",
+      "rows": 0
+    }
+  ],
+  "phase4": {
+    "rows": 74580,
+    "models": 20
+  },
+  "phase7": {
+    "rows": 24860,
+    "models": 20,
+    "errors": 6,
+    "empty_predictions": 6,
+    "feedback_keys": {
+      "compile_ok": 24860,
+      "pyright_ok": 24860,
+      "compile_diagnostics": 24860,
+      "pyright_diagnostics": 24860,
+      "compile_seconds": 24860,
+      "pyright_seconds": 24860
+    },
+    "feedback_rows_with_compile": 24860
+  },
+  "phase5": {
+    "rows": 37158,
+    "tools": {
+      "compile": 6193,
+      "pyright": 6193,
+      "ruff": 6193,
+      "pylint": 6193,
+      "semgrep": 6193,
+      "crosshair": 6193
+    },
+    "status": {
+      "ok": 37077,
+      "error": 81
+    },
+    "is_test": {
+      "false": 29700,
+      "true": 7458
+    },
+    "sample_coverage_of_phase7": 1243
+  },
+  "phase6": {
+    "direct": {
+      "rows": 6193,
+      "models": 11,
+      "rounds": {
+        "1": 4205,
+        "2": 751,
+        "3": 158,
+        "4": 94,
+        "5": 985
+      },
+      "with_final": 6193,
+      "errors": 0
+    },
+    "agentic": {
+      "rows": 6193,
+      "models": 11,
+      "rounds": {
+        "1": 4525,
+        "3": 252,
+        "4": 87,
+        "5": 405,
+        "2": 924
+      },
+      "with_final": 6187,
+      "errors": 0
+    },
+    "hosted": {
+      "rows": 1126,
+      "models": 2,
+      "rounds": {
+        "1": 1012,
+        "2": 91,
+        "3": 9,
+        "4": 4,
+        "5": 10
+      },
+      "with_final": 1126,
+      "errors": 0
+    }
+  },
+  "pairing": {
+    "models_fully_matched": 20,
+    "models_total": 20
+  }
+}

@@ -1,0 +1,826 @@
+000001	                                             Evaluating the Impact of Post-Training Quantization on Large
+000002	                                                        Language Models for Code Generation
+000003	                                                   Alessandro Giagnorio                           Antonio Mastropaolo                               Saima Afrin
+000004	                                               Università della Svizzera Italiana                     William & Mary                               William & Mary
+000005	                                                         Switzerland                                   United States                                United States
+000006	                                                alessandro.giagnorio@usi.ch                        amastropaolo@wm.edu                             safrin@wm.edu
+000007	
+000008	                                                                         Massimiliano Di Penta                            Gabriele Bavota
+000009	                                                                             University of Sannio                 Università della Svizzera Italiana
+000010	                                                                                    Italy                                   Switzerland
+000011	                                                                             dipenta@unisannio.it                     gabriele.bavota@usi.ch
+000012	arXiv:2503.07103v2 [cs.SE] 27 Jan 2026
+000013	
+000014	
+000015	
+000016	
+000017	                                         Abstract                                                                customized to work on specific, proprietary technology. An alter-
+000018	                                         Large Language Models (LLMs) have shown an impressive capabil-          native would be to leverage open models by training and using
+000019	                                         ity in code generation. The LLM effectiveness generally increases       them locally. However, the large number of trainable parameters
+000020	                                         with its size: The higher the number of LLM’s trainable parameters      implies a conspicuous cost and environmental impact during the
+000021	                                         the better its ability to implement code. However, when it comes        training phase. Also, such models impose hardware requirements
+000022	                                         to deploying LLM-based code generators, larger LLMs pose signifi-       for the inference phase (i.e., when the LLM is used to generate rec-
+000023	                                         cant challenges related to their memory (and, consequently, carbon)     ommendations). For example, DeepSeek Coder-33B would require,
+000024	                                         footprint. A previous work by Wei et al. proposed to leverage quan-     at inference time, ∼64GB of memory (VRAM), which is more than
+000025	                                         tization techniques to reduce the memory footprint of LLM-based         what most of modern laptops are equipped with. Certainly, this
+000026	                                         code generators without substantially degrading their effectiveness.    solution could be circumvented by deploying models for inference
+000027	                                         In short, they studied LLMs featuring up to 16B parameters, quan-       on local servers and using them as services, yet this implies costs,
+000028	                                         tizing their precision from floating point 32 bits down to int 8 bits   increased complexity, and network overhead.
+000029	                                         and showing their limited impact on code generation performance.           One way of reducing models’ requirements at inference time is
+000030	                                         Given the fast pace at which LLM capabilities and quantization          quantization. In its general meaning, the term quantization refers
+000031	                                         techniques are evolving, in this work we present a differentiated       to the process of approximating a large set of numbers with a
+000032	                                         replication of the work by Wei et al. in which we consider (i) on       smaller set. This happens, for example, in signal processing, when
+000033	                                         the one side, more recent and larger code-related LLMs, of up to        an audio (analog) signal is converted into its digital form using a
+000034	                                         34B parameters; (ii) the latest advancements in model quantization      given number of bits. The more bits, the better the sound quality,
+000035	                                         techniques, which allow pushing the compression to the extreme          but the larger the resulting file. In the context of LLM, quantization
+000036	                                         quantization level of 2 bits per model parameter and; (iii) different   implies representing the neural network weights, usually expressed
+000037	                                         types of calibration datasets to guide the quantization process, in-    as 16-bit floating-point (fp16), with simpler values, e.g., 8-bit
+000038	                                         cluding code-specific ones. Our empirical evaluation reveals that       integers — int8. The quantization procedure is performed on the
+000039	                                         the new frontier for LLM quantization is 4-bit precision, resulting     already trained model which, in our context, could be one of the
+000040	                                         in an average memory footprint reduction of 70% compared to the         code-specific LLMs described above (e.g., DeepSeek Coder). To do
+000041	                                         original model without observing any significant decrease in per-       so, an additional (but cheap) calibration process is performed to best
+000042	                                         formance. Additionally, when the quantization becomes even more         approximate the original model weights. Then, in the compression
+000043	                                         extreme (3 and 2 bits), a code-specific calibration dataset helps to    phase, the original weights of the model are replaced by the learned
+000044	                                         limit the loss of performance.                                          approximations. This drastically reduces the memory footprint.
+000045	                                                                                                                    Wei et al. [51] have been the first investigating code genera-
+000046	                                         Keywords                                                                tion via quantization, showing that by quantizing the weights of
+000047	                                                                                                                 a 16B-parameters LLM (i.e., CodeGen [39]) to int8 it was possible
+000048	                                         Empirical Software Engineering, Green AI                                to reduce its memory footprint by 29% with a negligible reduction
+000049	                                                                                                                 in the code generation capabilities. Due to the fast pace at which
+000050	                                         1   Introduction                                                        LLM capabilities and quantization techniques are evolving, in this
+000051	                                         Large Language Models (LLMs) opened up new frontiers in code            work we present a differentiated replication of the study conducted
+000052	                                         generation. However, their usage also introduced new concerns.          by Wei et al. [51]. We experiment with the latest advancements in
+000053	                                         Developers could leverage closed models, often available through        model quantization techniques, which allows to push the compres-
+000054	                                         APIs and often also integrated into the development environments.       sion to extreme quantization levels such as 2 bits per parameter.
+000055	                                         This is the case, for example, of GitHub CoPilot [1] or GPT [3].        Also, we consider different types of calibration datasets to guide
+000056	                                         While in such cases, the training and inference are performed on        the quantization process (i.e., the training data used to approximate
+000057	                                         third-party servers, using such models introduces data privacy is-      the original weights), including code-specific ones. Last but not
+000058	                                         sues [31, 40, 54]. Also, such models are general-purpose and not        least, we focus on newer and larger LLM-based code generators,
+000059	
+000060	                                                              Alessandro Giagnorio, Antonio Mastropaolo, Saima Afrin, Massimiliano Di Penta, and Gabriele Bavota
+000061	
+000062	
+000063	up to 34B parameters, and extend the study to two programming                     Several approaches have been proposed in this direction, such
+000064	languages (Python and Java) instead of Python-only [51].                       as Parameter-Efficient Fine-Tuning (PEFT) [28, 30], Knowledge
+000065	    We consider two families of code-specific LLMs, namely CodeL-              Distillation (KD) [29, 46], and Quantization [24].
+000066	lama [44] and DeepSeek Coder [26], experimenting with three of                    PEFT and KD typically require an additional training phase,
+000067	their variants: CodeLlama 7B, 13B, and 33B, and DeepSeek Coder                 which remains very expensive for large models.
+000068	1.3B, 7B, and 33B. We apply on them the recently proposed Additive                Quantization reduces the memory footprint of large language
+000069	Quantization with Learned Multi-Codebooks (AQLM) [21] quan-                    models (LLMs) by representing model parameters in lower-precision
+000070	tization techniques, which achieved new state-of-the-art results               formats, such as 8-bit integers, instead of standard 16- or 32-bit
+000071	for Natural Language Processing (NLP) benchmarks at extreme                    floating points [24]. Two main strategies exist: Quantization-Aware
+000072	quantization levels (e.g., 2 bits). In particular, we experiment with          Training (QAT) and Post-Training Quantization (PTQ). While QAT
+000073	quantizations at 8, 4, 3, and 2 bits. We assess the code generation            integrates quantization during model training [22] and has been
+000074	capabilities of the baseline (i.e., the original model) and of the quan-       adapted for smaller LLMs [37], its high computational cost makes it
+000075	tized models on two benchmarks, MultiPL-E [11] and McEval [13].                impractical for large-scale models. PTQ, in contrast, converts pre-
+000076	We focus on the Java and Python instances from the two bench-                  trained models to lower-precision formats with minimal training,
+000077	marks for a total of 414 implementation problems. We report the                typically using lightweight calibration datasets [9]. Due to these
+000078	percentage of cases in which the subject models managed to cor-                advantages, we focus only on PTQ techniques in this work.
+000079	rectly implement the required code at the first attempt. On top of                PTQ approaches include weights-only quantization [20, 23, 57],
+000080	that, we experiment with three different calibration datasets: (i)             and weight-activation quantization [19, 55]. For more aggressive
+000081	a general-purpose dataset with randomly sampled content (ran-                  compression (≤ 4) bit, recent methods like QuIP# [50], VPTQ [36]
+000082	dom dataset); (ii) a mixed dataset comprising 50% GitHub code                  and AQLM [21] have advanced the state of the art. AQLM, in par-
+000083	files and 50% samples from Stack Overflow discussions; and (iii) a             ticular, achieves Pareto-optimal performance in sub-3-bit scenarios
+000084	code-specific dataset containing only Java and Python code.                    through Multi-Codebook Quantization (MCQ), significantly outper-
+000085	    The obtained results show that, thanks to novel quantization               forming prior techniques on natural language-related benchmarks.
+000086	techniques, such as AQLM, it is possible to quantize LLMs for the                 In the software engineering domain, little research has been
+000087	task of code generation down to 4 bits without any significant de-             conducted in this direction. Recent studies have explored model
+000088	crease in performance. Such a process results in a memory footprint            compression techniques to enhance the efficiency of large lan-
+000089	reduced by 70%, allowing the deployment of very large models                   guage models (LLMs) for code-related tasks. Sun et al. [48] pro-
+000090	also on hardware-constrained devices (and, in general, lowering                posed a dynamic inference method (Stop&Exit Controller) that
+000091	the deployment cost). To the best of our knowledge, we are the first           accelerates code completion by skipping layers with minimal per-
+000092	to demonstrate the feasibility of reducing precision below 4 bits,             formance degradation. QLoRA, which combines 4-bit quantization
+000093	going as low as 3 and 2 bits, across multiple large code models and            with LoRA fine-tuning, has shown promise for code generation and
+000094	benchmarks. Indeed, for the first time, we show that using ad-hoc              summarization tasks [4, 52]. A broader evaluation of compression
+000095	calibration datasets, especially those containing code samples and             techniques—including pruning, distillation, and quantization—by
+000096	technical language, helps mitigating the performance degradation               d’Aloisio et al. [18] confirmed quantization as the most effective
+000097	typically associated with such extreme quantization levels. Finally,           for maintaining performance while reducing memory usage.
+000098	we found that larger code models are more resilient to information                The most relevant prior work is by Wei et al. [51], who inves-
+000099	loss during extreme quantization.                                              tigated 8-bit quantization of large code models such as PLBART,
+000100	    Our study, on the one side, confirms the findings by Wei et al. [51]       CodeT5, and CodeGen, demonstrating improved energy efficiency
+000101	with larger models, multiple programming languages, and different              with only marginal performance loss. Building on this, our study
+000102	quantization techniques. On the other side, and more importantly,              targets state-of-the-art models—CodeLlama and DeepSeek-Coder
+000103	it shows that the recent progress makes quantization even more                 (up to 34B parameters)—and applies AQLM for extreme quanti-
+000104	attractive, due to the potential for extreme quantization. By pushing          zation down to 2 bits. Furthermore, motivated by findings from
+000105	the precision down to 3 and 2 bits, we are laying the groundwork               Williams and Aletras [53] on the influence of calibration data, we
+000106	for more efficient code-specialized LLMs and the comprehension of              systematically evaluate different calibration datasets to assess their
+000107	the limits of quantization techniques in this context. All the code            role in preserving model quality under aggressive quantization.
+000108	and data used in our study are publicly available [2].
+000109	                                                                               Additive Quantization of Language Models. Additive Quantization of
+000110	                                                                               Language Models (AQLM) employs Multi-Codebook Quantization
+000111	                                                                               (MCQ): A generalization of vector quantization (VQ) used in the
+000112	                                                                               approximate nearest neighbor search algorithms quantizes multiple
+000113	2    Background and Related Work                                               vector dimensions simultaneously by learning “codebooks”—sets
+000114	Green AI for Software Engineering. Castaño et al. [12] documented              of learnable candidate vectors for data encoding. In VQ, a database
+000115	the correlation between the DL models’ carbon footprint and var-               vector is divided into sub-groups, with each group encoded using a
+000116	ious factors like model size and parameter count. The significant              vector from a learned codebook. This process facilitates efficient
+000117	energy consumption and carbon emissions associated with LLMs                   computation of distances or dot products for similarity searches
+000118	have also been widely documented [41, 45], emphasizing the need                by exploiting the linearity of dot products. Additive Quantization
+000119	for techniques aimed at making these models energy-efficient.                  (AQ) [6], a popular MCQ algorithm, performs vector optimization
+000120	
+000121	Evaluating the Impact of Post-Training Quantization on Large Language Models for Code Generation
+000122	
+000123	
+000124	in a way that for a linear layer with 𝑑 in input and 𝑑 out output                      the calibration dataset, built on CodeSearchNet [33], affects quanti-
+000125	features, characterized by its weight matrix 𝑊 ∈ R𝑑out ×𝑑in and                        zation performance.
+000126	a set of calibration inputs 𝑋 ∈ R𝑑in ×𝑛 , the objective is to find a
+000127	configuration of quantized weights 𝑊ˆ that minimizes the squared                          RQ3 : How does extreme quantization affect model accuracy across
+000128	error between the outputs of the original and compressed layers.                       different model sizes? In RQ1 and RQ2 we fix the size of the exper-
+000129	AQ divides weight rows into groups of 𝑔 consecutive elements and                       imented models to 7B for both CodeLlama and DeepSeek Coder
+000130	represents each group by summing vectors selected from multiple                        while experimenting with four quantization levels (8, 4, 3, and 2
+000131	codebooks 𝐶 1, . . . , 𝐶𝑀 , where each codebook contains 2𝐵 vectors for                bits). In this research question, we are interested in determining the
+000132	𝐵-bit encoding. Each group’s weight is quantized by combining a                        extent to which the findings of the previous RQs remain valid when
+000133	chosen vector from each codebook, encoded as a one-hot vector 𝑏𝑚 .                     quantizing LLMs featuring tens of billions of parameters. More
+000134	The full-weight representation is then achieved by concatenating                       specifically, in RQ3 we consider models having different sizes (i.e.,
+000135	these quantized segments according to the following structure:                         1B, 7B, 13B, 33B, and 34B) while fixing the quantization level to 2
+000136	                                                                                       bits.
+000137	                     𝑀
+000138	                     Ê                           𝑀
+000139	                                                 Ê
+000140	             𝑊ci =         𝐶𝑚,𝑏𝑖,1,𝑚 ⊕ · · · ⊕         𝐶𝑚,𝑏𝑖,𝑔,𝑑 ,𝑚                    3.1     Code-Specific LLMs Used in the Study
+000141	                                                               in
+000142	                     𝑚=1                         𝑚=1
+000143	                                                                                       We focus on two state-of-the-art code LLMs, namely CodeLlama and
+000144	where ⊕ denotes concatenation and each 𝑏𝑖,𝑗,𝑚 is a one-hot code                        DeepSeek-Coder. Both these LLMs have shown their effectiveness
+000145	that specifies the selection from the 𝑚-th codebook for the 𝑖-th                       when applied to code generation tasks [15, 35, 43].
+000146	output unit and the 𝑗-th group of input dimensions.
+000147	                                                                                       3.1.1 CodeLlama [44]. CodeLlama is a family of open-source LLMs
+000148	                                                                                       tailored for coding applications, built on the general-purpose Llama
+000149	3    Design                                                                            2 [49] LLM. CodeLlama features Llama 2 models further trained on
+000150	The goal of this study is to conduct a differentiated replication of                   a corpus of 500 billion tokens, including code and natural language.
+000151	the work by Wei et al. [51] to investigate the impact of AQLM on                       Multiple versions of these models are publicly accessible and are
+000152	the performance of LLMs when applied to the code generation                            available in various sizes, with parameters ranging from 7B to 70B.
+000153	task. Also, we aim at studying the impact of different types of                        Additionally, CodeLlama is available in three specialized formats: A
+000154	calibration datasets on the quantization process, an aspect not                        general-purpose version for coding, an Instruct version optimized
+000155	covered in the original study [51]. As previously explained, AQLM                      for instruction tuning, and a Python-specialized variant. CodeL-
+000156	allows the exploration of extreme quantization levels, down to 2                       lama has been selected as a representative model of code-related
+000157	bits, which may unlock new possibilities in the deployment of LLM-                     LLMs given its former successful applications in the automation
+000158	based code generators on constrained hardware environments. The                        of various code-related tasks [32, 47, 52]. In our study, we exploit
+000159	context of the study consists of two state-of-the-art code LLMs, i.e.,                 the general-purpose CodeLlama versions featuring 7B, 13B, and
+000160	CodeLlama [44] and DeepSeek-Coder [26], and two multilingual                           34B parameters. While we attempted to experiment with the 70B
+000161	code generation benchmarks, i.e., MultiPL-E [11] and McEval [13].                      version, the computational cost would have been too high for our
+000162	   We aim at addressing the following research questions (RQs):                        infrastructure. However, given the results obtained with the 34B
+000163	   RQ1 : How does low-bit quantization affect the model’s code gen-                    version, we believe that similar trends would be observed with the
+000164	eration ability? In RQ1 , we aim to investigate the effect of low-bit                  70B version as well.
+000165	quantization on the model’s ability to generate code starting from a
+000166	textual description. As compared to the work by [51], which mostly                     3.1.2 DeepSeek-Coder [26]. DeepSeek-Coder features open-source
+000167	focuses on 8-bit quantization, we experiment with 8, 4, 3, and 2-bit                   LLMs ranging in size from 1B to 33B parameters. Each model is
+000168	quantization. The goal is to carefully study the trade-off between                     available in two operational modes: Instruct (optimized for instruc-
+000169	loss in code generation accuracy and savings in terms of memory                        tion tuning) and Base. These models have undergone extensive
+000170	footprint. The RQ1 ’s findings will provide insights into the extent                   pre-training on 2 trillion tokens (including code-related documents)
+000171	to which LLM-based code generators can be compressed without                           and have shown superior performance compared to many state-of-
+000172	significantly compromising their performance.                                          the-art LLMs for automating software engineering tasks. Notably,
+000173	                                                                                       DeepSeek-Coder has outperformed much larger models like GPT-
+000174	   RQ2 : What impact does the calibration dataset have on model per-                   3.5 [8]. Additionally, the mid-sized version of DeepSeek-Coder, with
+000175	formance? In RQ2 , we analyze the impact of the calibration dataset                    6.7B parameters, has proven competitive with the 33B version of
+000176	on model performance. The calibration dataset is used by the quan-                     CodeLlama. In our study, we use the Base version of DeepSeek-
+000177	tization technique to learn how to best approximate the original                       Coder in its sizes 1B, 7B, 13B, and 33B parameters.
+000178	model’s weights. We experiment with various types of calibration
+000179	datasets, including code-specific ones, which may be more suitable                     3.2     Quantization Technique
+000180	in the context of code generation and help in minimizing the loss                      As previously explained, we rely on the state-of-the-art method
+000181	in performance. Such an analysis is particularly important for the                     for quantization proposed by Egiazarian et al. [21], namely AQLM.
+000182	quantization of models targeting software engineering tasks and                        To clarify the specifics of our study, let us briefly review the fun-
+000183	has not been conducted in the work of Wei et al. [51] where the                        damental workings of AQLM. Given a codebook consisting of 2𝐵
+000184	authors focus solely on examining the extent to which the size of                      candidate vectors and M being the number of available codebooks,
+000185	
+000186	                                                            Alessandro Giagnorio, Antonio Mastropaolo, Saima Afrin, Massimiliano Di Penta, and Gabriele Bavota
+000187	
+000188	
+000189	AQLM encodes groups of g consecutive weights from each model                 may or may not be optimal in the context of code generation. Ta-
+000190	layer by expressing them as the sum of vectors selected from M               ble 2 shows the distribution of the selected samples for both families
+000191	distinct codebooks.                                                          of models. Note that we had to build different calibration datasets
+000192	   A model can be quantized at different levels of precision, mea-           for the two families of LLMs since they exploit different tokenizers.
+000193	sured in bits per parameter, based on the values assigned to g (num-         Thus, a document may feature 𝑛 tokens for CodeLlama and 𝑚 for
+000194	ber of weights to quantize together), M (number of codebooks), and           DeepSeek-Coder, with 𝑛 ≠ 𝑚.
+000195	B (number of bits per codebook). The choice of these values may                 Mixed dataset: This dataset features 50% of samples coming
+000196	have an impact on quantization time, inference latency, and on the           from GitHub code file instances, with an equal distribution of
+000197	final memory footprint and accuracy of the quantized model. In               Python and Java code (since those are the two languages we ex-
+000198	this work we focus on memory footprint and accuracy. Inference la-           periment with), and the remaining 50% of samples coming from
+000199	tency is a different optimization objective, which we leave as future        Stack Overflow discussions having a question score greater than 10
+000200	work. The specific configurations we use for each experimented               and at least one reference to the terms “Python" or “Java". In both
+000201	quantization level are reported in Table 1. A few clarifications are         cases, the samples are again extracted from the RedPajama dataset,
+000202	needed about these configurations. First, the values for the g, M,           e.g., we randomly select 512 GitHub files (256 Java and 256 Python)
+000203	and B parameters are derived from the targeted quantization level.           from RedPajama.
+000204	For example, setting g = 8, M = 4, B = 15 results in ∼8 bits per                Code dataset: The whole 1,024 instances come from the GitHub
+000205	model’s parameters, while lowering M = 2 halves the precision to 4           subset of RedPajama, with 512 being Java files and 512 Python files.
+000206	bits. Second, given a parameters’ configuration, the obtained preci-
+000207	sion slightly varies among the models. For example, CodeLlama 7B
+000208	                                                                             Table 2: Distribution of the Random dataset for the two LLMs
+000209	quantized using g=8, M=1, and B=15, results in an average of 2.02
+000210	                                                                                          Source              CodeLlama       DeepSeek-Coder
+000211	bits per parameter, compared to 1.92 bits per parameter for the 33B
+000212	                                                                                          Common Crawl               834                 835
+000213	version. Finally, for the smallest model (i.e., DeepSeek-Coder 1B),                       C4                          76                  70
+000214	which is only used in the context of RQ3 with the extreme 2-bit                           Github                      62                  61
+000215	quantization, we had to lower B to 14 (rather than 15) to obtain a                        Arxiv                       28                  30
+000216	quantization level close to 2 bits (i.e., 2.05 bits per parameter).                       Wikipedia                   20                  24
+000217	                                                                                          StackExchange                4                   4
+000218	
+000219	    Table 1: AQLM configuration used for quantization                        We use the Random dataset to address RQ1 , while all three datasets
+000220	                   Precision           Values                                are used to answer RQ2 . In RQ3 , we will exploit the dataset providing
+000221	                     8 bit      g = 8, M = 4, B = 15                         the best results as output of RQ2 .
+000222	                     4 bit      g = 8, M = 2, B = 15
+000223	                     3 bit      g = 8, M = 2, B = 12
+000224	                     2 bit      g = 8, M = 1, B = 15                         3.3      Evaluation Dataset
+000225	                                                                             Similarly to previous studies [10, 14, 51], we evaluate the model’s
+000226	    Besides the specific AQLM parameters’ configuration, we had              code generation ability by providing a specification as input and
+000227	to create the calibration dataset used by the technique to minimize          expecting a valid implementation as output. More specifically, the
+000228	the quantization error (see Section 2).                                      code generation task considers a function’s signature and documen-
+000229	    This dataset is usually composed of textual documents either             tation (i.e., natural language description) as a specification and its
+000230	sourced from the training set of the model being quantized or mined          body as the expected implementation.
+000231	from publicly available sources [53]. Since the authors of CodeLlama             We rely on two multilingual benchmarks: MultiPL-E [11] and
+000232	and DeepSeek-Coder have not made their training datasets publicly            McEval [13]. The first includes two popular code generation datasets,
+000233	available, we extracted calibration samples from RedPajama [16],             i.e., HumanEval [14] and MBPP [5]. Among these two datasets, we
+000234	one of the largest open-source datasets. RedPajama features 1.2              only used HumanEval, which was found to be more challenging
+000235	trillion tokens collected from diverse sources, including Common             than MBPP [11]. HumanEval originally included 164 hand-written
+000236	Crawl [17], C4 [42], GitHub [25], Arxiv, Wikipedia, and StackEx-             Python prompts along with canonical solutions and unit test cases
+000237	change. Most of these sources are very likely to be part of the tuning       for evaluating model generations. The MultiPL-E benchmark retains
+000238	datasets used for the experimented models.                                   161 of these Python tasks, 158 of which have also been translated
+000239	    We create three different calibration datasets since they will           into Java. Note that three tasks were not translated because they
+000240	be the focus of RQ2 . For each of them, we selected 1,024 samples            used a Pythonic syntax not directly mappable into Java constructs.
+000241	from RedPajama, each having a sequence length of 4,096 tokens,               McEval is a collection of human-annotated coding tasks spanning
+000242	mimicking what was done by Egiazarian et al. [21] when presenting            different programming languages. Each problem has a signature, a
+000243	AQLM. This means that from each of the 1,024 documents selected              docstring with an exhaustive description of the program require-
+000244	from RedPajama (e.g., a Wikipedia article), we only extract 4,096            ments, a list of test cases, and a label indicating the level of difficulty
+000245	consecutive tokens. The three variations of the calibration dataset          (easy, middle, or hard) of the code to implement. We extracted the
+000246	differ in the “nature” of the documents they feature:                        Python and Java problems from this benchmark, which amounted
+000247	    Random dataset: We randomly sampled the 1,024 samples from               to 50 and 53 samples, respectively. We removed 8 problems from the
+000248	all the documents in the RedPajama dataset. Such a dataset simu-             Python samples that overlap with the HumanEval dataset, thus re-
+000249	lates the choice of a “general purpose” calibration dataset, which           ducing the total number of Python samples to 42. The final Python
+000250	
+000251	Evaluating the Impact of Post-Training Quantization on Large Language Models for Code Generation
+000252	
+000253	
+000254	(Java) problems feature 23 (30) easy tasks, 10 (13) middle-level sam-                  against one of the models quantized with the “Random” dataset.
+000255	ples, and 9 (10) hard problems. Our decision of focusing on Python                     We use the same statistical tests described for RQ1 .
+000256	and Java is due to their popularity and to the fact that they are                         As per RQ3 , we quantize models of different sizes (e.g., 7B, 13B,
+000257	considered high-resource languages, namely languages for which                         and 34B versions of CodeLlama and 1B, 7B and 33B versions of
+000258	LLMs can exploit massive training material, thus usually exhibiting                    DeepSeek-Coder) to the lowest precision, i.e., 2 bits per parameter.
+000259	good code generation performances. This cannot really be said for                      We then observe how the performance drop between the base (non-
+000260	low-resource languages (e.g., R, Racket), which would have intro-                      quantized) model and the 2-bit quantized version varies with respect
+000261	duced an additional challenge for the LLMs besides the extreme                         to the number of model’s parameters, because we want to check the
+000262	quantization we experiment with.                                                       extent to which larger models are impacted by extreme quantization.
+000263	                                                                                       In RQ3 we leverage the best-performing calibration dataset resulting
+000264	                                                                                       from RQ2 during the quantization procedure. Again, pass@1 score
+000265	3.4     Study Procedure and Data Analysis                                              is our dependent variable, and we mirror the previously described
+000266	To answer RQ1 we start by quantizing CodeLlama 7B and DeepSeek-                        statistical analysis also in this RQ.
+000267	Coder 7B via AQLM [21] by leveraging the “Random” calibration                             Finally, in RQ1 and RQ3 , we also experiment with an additional
+000268	dataset. The quantization is performed at 8, 4, 3, and 2 bits following                recently proposed strategy to further boost the performance of
+000269	the configurations in Table 1. Note that we experiment with only                       quantized models [21, 34, 50]. Such a strategy, known as “end-to-
+000270	the 7B versions to contain the computational cost of the study                         end fine-tuning”, can potentially extend the boundaries of the Pareto
+000271	while still being able to observe the impact of quantization on                        optimality, particularly when quantizing at low bit-size precision,
+000272	reasonably sized models. The resulting models and the baseline                         such as 2 bits. The basic idea behind this additional fine-tuning
+000273	(i.e., the non-quantized model) are then tested against the Java and                   (details in Appendix A of [21]) is to use the non-quantized LLM
+000274	Python samples from the two benchmarks to see how quantization                         as a teacher model from which its quantized version can distill
+000275	affects model performance. In particular, given a code generation                      knowledge in order to minimize differences in their predictions on a
+000276	task, the candidate code (i.e., the one generated by an LLM) is                        given dataset. We run the end-to-end fine-tuning on the calibration
+000277	validated against task-specific unit tests and labeled as “pass" if it                 dataset employed for the quantization process and re-used the same
+000278	satisfies all assertions or “fail" otherwise. As done by Wei et al. [51],              hyperparameter configuration by [21]: 5 training epochs, a learning
+000279	as a performance metric, we use pass@1, which assesses the ability                     rate of 1e-5 combined with the Adam optimizer [58], and an early
+000280	of the model to predict a correct solution with a single attempt [14]                  stopping mechanism to prevent overfitting. We discuss the effect
+000281	(i.e., the model is only allowed to output a single candidate solution).               that this further “optimization strategy” has on the performance
+000282	To account for the nondeterminism of the LLM, we invoke the model                      of quantized models at 3 and 2-bit levels. We do not present this
+000283	20 times per code generation problem using a temperature of 0.2 and                    analysis in RQ2 since our only goal there is to isolate the impact of
+000284	a maximum output length of 1,024 tokens for MultiPL-E problems                         the type of calibration dataset.
+000285	and 1,500 tokens for the McEval benchmark, ensuring an output
+000286	window capable of handling the more demanding requirements of                          4    Study Results
+000287	McEval. As anticipated, at each of the 20 invocations, the model                      In this section, we report and discuss the results of our study to
+000288	is only allowed to generate a single candidate solution. Finally,                     address the research questions formulated in Section 3. When re-
+000289	we compute the pass@1 score for each code generation task, i.e.,                      porting statistical tests, we adopt the following notation for the
+000290	the percentage of cases (out of 20) in which the LLM produced a                       significance level: • indicates a 𝑝-value 𝑥 being (0.05 ≤ 𝑥 < 0.1);
+000291	correct solution with the given single attempt. Finally, we report                    * (0.01 ≤ 𝑥 < 0.05); ** (0.001 ≤ 𝑥 < 0.01); and *** (𝑥 < 0.001).
+000292	the average score across all code generation tasks.
+000293	    We compare the base model’s pass@1 score on the Java and                           How does low-bit quantization affect the model’s code generation
+000294	Python benchmarks to that of its quantized version. We comple-                         ability? Table 3 reports for each LLM subject of RQ1 (i.e., CodeLlama
+000295	ment this metric with statistical tests that consider the distribution                 and DeepSeek-Coder 7B) and for both the baseline fp16 precision
+000296	of correct and incorrect predictions for each code generation task.                    model as well as for all its quantized versions: (i) their memory
+000297	In particular, we employ McNemar’s test [38] for pairwise compar-                      footprint in terms of GB, (ii) the pass@1 score they achieved on
+000298	isons of dichotomous results from two distinct treatments and the                      both the Python and the Java benchmarks; and (iii) the results of the
+000299	Odds Ratio (OR) effect size to determine the magnitude of these                        statistical tests (i.e., adjusted 𝑝-value and OR), in which we compare
+000300	differences. To adjust p-values for multiple comparisons, we use                       each quantized model against the baseline. For example, looking
+000301	the Benjamini-Hochberg procedure [56].                                                 at CodeLlama 7B, the fp16-precision baseline requires 13.48GB of
+000302	    To answer RQ2 , we quantized CodeLlama 7B and DeepSeek-                            memory to achieve a 29.8% of pass@1 score on the Python MultiPL-
+000303	Coder 7B again at the same quantization levels used in RQ1 (i.e., 8, 4,                E benchmark, while its 4-bit quantized version only uses 4.00GB
+000304	3, and 2 bits) using, however, the two additional calibration datasets                 of memory with a pass@1 of 29.1%. This difference in performance
+000305	presented in Section 3.2 (i.e., “Mixed” and “Code” dataset). Given                     is not statistically significant. The 4-bit quantized model, when
+000306	the goal of RQ2 (i.e., investigating the impact on the performance                     compared to the fp16-precision baseline, allows achieving a 70%
+000307	of different calibration datasets), the baseline is represented by                     of memory reduction (i.e., 13.48−4.00
+000308	                                                                                                                           13.48 ) at the rather small cost of a
+000309	the quantized models used in RQ1 , which exploited the “Random”                        relative -2% (i.e., 29.1−29.8
+000310	                                                                                                                29.8  ) decrease in pass@1 score.
+000311	calibration dataset. Thus, we compare the pass@1 achieved by the                          Looking at Table 3, the first conclusion that can be made is that,
+000312	models quantized with the “Mixed” and “Code” calibration datasets                      independently from the model and programming language, 4-bit
+000313	
+000314	                                                                            Alessandro Giagnorio, Antonio Mastropaolo, Saima Afrin, Massimiliano Di Penta, and Gabriele Bavota
+000315	
+000316	
+000317	              Table 3: Pass@1 score of the quantized models in comparison to their corresponding baseline models
+000318	                               Model                   Params   Precision                  Size               Python                      Java
+000319	                                                                                                    pass@1     p-value    OR     pass@1   p-value    OR
+000320	                               CodeLlama - Base                 Float16 - Baseline    13.48 GB         29.8       ——      ——       32.2      ——      ——
+000321	                                                          7B
+000322	                               [44]                             8-bit                  7.47 GB         29.7               1.02     31.6              1.12
+000323	                                                                4-bit                  4.00 GB         29.1               1.17     30.7         *    1.29
+000324	                                                                3-bit                  3.80 GB         24.3        ***    2.88     26.5       ***    2.52
+000325	                   MultiPL-E
+000326	
+000327	
+000328	
+000329	
+000330	                                                                2-bit                  2.26 GB         16.4        ***    7.86     14.1       ***   20.83
+000331	                               DeepSeek-Coder - Base            Float16 - Baseline    13.48 GB         45.8       ——      ——       41.4      ——      ——
+000332	                                                          7B
+000333	                               [26]                             8-bit                  7.48 GB         46.2               0.93     41.9              0.92
+000334	                                                                4-bit                  4.00 GB         45.2                1.1     41.4              1.01
+000335	                                                                3-bit                  3.80 GB         41.1        ***     1.9     37.7       ***    1.69
+000336	                                                                2-bit                  2.27 GB         27.6        ***    7.89     23.2       ***    7.78
+000337	                               CodeLlama - Base                 Float16 - Baseline    13.48 GB         12.9        —–      —–      29.3       —–      —–
+000338	                                                          7B
+000339	                               [44]                             8-bit                  7.47 GB         12.9                1.0     29.2              1.02
+000340	                                                                4-bit                  4.00 GB         15.2          •    0.66     25.3       ***    1.96
+000341	                                                                3-bit                  3.80 GB         10.0          *    1.92     21.3       ***    2.85
+000342	                   McEval
+000343	
+000344	
+000345	
+000346	
+000347	                                                                2-bit                  2.26 GB          5.6        ***    3.44     11.4       ***    6.94
+000348	                               DeepSeek-Coder - Base            Float16 - Baseline    13.48 GB         41.8        —–      —–      42.6       —–      —–
+000349	                                                          7B
+000350	                               [26]                             8-bit                  7.48 GB         42.5               0.89     42.8              0.98
+000351	                                                                4-bit                  4.00 GB         40.7                1.2     45.9         *     0.7
+000352	                                                                3-bit                  3.80 GB         36.2        ***    2.21     34.5       ***    2.02
+000353	                                                                2-bit                  2.27 GB         13.7        ***   16.73     23.6       ***    3.22
+000354	
+000355	
+000356	quantization is a safe bet, ensuring high memory reduction with                              end-to-end fine-tuning. For reference, the fp16-precision baseline
+000357	very similar performance in terms of code generation. The result                             is reported as well. In this case, the results of the statistical tests re-
+000358	of the 4-bit CodeLlama model on the Java McEval benchmark is                                 fer to the comparison between a quantized model with end-to-end
+000359	the only exception to this finding, with a statistically significant                         fine-tuning versus the same quantized models without end-to-end
+000360	decrease of pass@1 by 4%. To determine whether this behavior is                              fine-tuning. In other words, a statistically significant 𝑝-value indi-
+000361	due to the higher complexity of the benchmark, we checked the                                cates a significant boost of pass@1 score given by the additional
+000362	difficulty level of each prompt for which the base model returned                            fine-tuning.
+000363	a correct implementation while the quantized model did not. We                                   Our findings show that post-quantization fine-tuning can help
+000364	discovered that 34 failed generations refer to easy problems, 16 to                          in significantly boosting the performance of the 2-bit quantized
+000365	middle-level tasks, and 14 to hard tasks, which is consistent with                           models, with an average relative increase in the pass@1 score of
+000366	the distribution of problem levels in the benchmark (30 easy, 10                             29.31% for CodeLlama and 24.23% for DeepSeek-Coder. In the case
+000367	middle, and 12 hard prompts). After a manual inspection, we found                            of 3-bit models, no significant differences are observed. Still, the 2-
+000368	that the quantized model mainly failed due to assertion errors or                            bit models, despite the significant increase in performance, exhibit
+000369	calls to non-existent APIs.                                                                  considerable degradation when compared to their fp16-precision
+000370	    When moving towards more extreme quantizations (i.e., 3 and                              versions.
+000371	2-bit), the price to pay becomes higher, with a statistically signifi-
+000372	cant loss in pass@1 (see Table 3) which can reach a relative -67.22%                                Findings
+000373	(2-bit quantization, DeepSeek Coder, McEval Python benchmark).
+000374	                                                                                                  Fine-tuning after quantization can help in boosting the performance
+000375	Except for the previous case, DeepSeek-Coder achieves better over-
+000376	                                                                                                  of 2-bit quantized models, while it does not really help already at 3-bit
+000377	all performance than CodeLlama, both in terms of code generation
+000378	                                                                                                  precision. In summary, 4-bit is still the recommended quantization level
+000379	capabilities at fp16-precision as well as in loss of performance with
+000380	                                                                                                  given the current state-of-the-art.
+000381	quantization, which is in most of cases lower on DeepSeek-Coder.
+000382	
+000383	   Findings                                                                                  Which impact does the calibration dataset have on model perfor-
+000384	 With a 4-bit quantization, it is possible to reduce memory footprint                        mance? In RQ2 , we analyze whether the calibration dataset used at
+000385	 by 70% while preserving the code generation capabilities of the LLM.                        quantization time plays a major role in the code generation capa-
+000386	 At more extreme quantization levels, instead, the models suffer major                       bilities of the quantized LLMs. Specifically, we compare the pass@1
+000387	 decreases in performance. The work we partially replicate [51] concluded                    scores achieved in the previous experiment, i.e., using the “Ran-
+000388	 that 8-bit was a safe choice. Our findings, achieved with a more recent                     dom” calibration dataset, with those obtained with the “Mixed” and
+000389	 quantization technique, push the boundaries further down.                                   “Code” datasets. Table 5 reports the results of the three treatments.
+000390	                                                                                                In Table 5 the statistical tests compare each model quantized
+000391	   As anticipated in Section 3.4 we also experimented with end-                              with the “Mixed” or with the “Code” dataset to its same version
+000392	to-end fine-tuning to boost the performances at 3 and 2-bit quan-                            quantized using the “Random” dataset (e.g., CodeLlama 8-bit with
+000393	tization, as suggested by Egiazarian et al. [21]. Table 4 presents                           Mixed dataset vs CodeLlama 8-bit with Random dataset).
+000394	a comparison of the pass@1 score achieved by the 3- and 2-bit                                   For 8-bit and 4-bit models, we do not observe a statistically sig-
+000395	precision models, both with (dark grey) and without (light grey)                             nificant difference in pass@1 score between models quantized with
+000396	
+000397	Evaluating the Impact of Post-Training Quantization on Large Language Models for Code Generation
+000398	
+000399	
+000400	                              Table 4: Pass@1 accuracy of the quantized models compared to their fine-tuned versions
+000401	                             Model                   Params   Precision                 Size              Python                     Java
+000402	                                                                                                pass@1     p-value   OR     pass@1   p-value      OR
+000403	                             CodeLlama - Base                 Float16 - Baseline    13.48 GB       29.8       ——     ——       32.2      ——        ——
+000404	                                                        7B
+000405	                             [44]                             3-bit                  3.80 GB       24.3       ——     ——       26.5      ——        ——
+000406	                                                              2-bit                  2.26 GB       16.4       ——     ——       14.1      ——        ——
+000407	                                                              3-bit + Fine-tuning    3.80 GB     ▼ 24.0              0.91   ▲ 27.8         *      1.31
+000408	                 MultiPL-E
+000409	
+000410	
+000411	
+000412	
+000413	                                                              2-bit + Fine-tuning    2.26 GB     ▲ 19.9        ***   2.01   ▲ 19.0       ***      2.87
+000414	                             DeepSeek-Coder - Base            Float16 - Baseline    13.48 GB       45.8       ——     ——       41.4      ——        ——
+000415	                                                        7B
+000416	                             [26]                             3-bit                  3.80 GB       41.1       ——     ——       37.7      ——        ——
+000417	                                                              2-bit                  2.27 GB       27.6       ——     ——       23.2      ——        ——
+000418	                                                              3-bit + Fine-tuning    3.80 GB     ▲ 41.8              1.13   ▼ 37.7                0.99
+000419	                                                              2-bit + Fine-tuning    2.27 GB     ▲ 33.0        ***   2.67   ▲ 26.8          ***    1.6
+000420	                             CodeLlama - Base                 Float16 - Baseline    13.48 GB       12.9        —–     —–      29.3          —–     —–
+000421	                                                        7B
+000422	                             [44]                             3-bit                  3.80 GB       10.0        —–     —–      21.3          —–     —–
+000423	                                                              2-bit                  2.26 GB        5.6        —–     —–      11.4          —–     —–
+000424	                                                              3-bit + Fine-tuning    3.80 GB     ▲ 10.8              1.37   ▲ 22.0                1.13
+000425	                 McEval
+000426	
+000427	
+000428	
+000429	
+000430	                                                              2-bit + Fine-tuning    2.26 GB     ▲ 7.6          *    1.81   ▲ 14.3           **   1.84
+000431	                             DeepSeek-Coder - Base            Float16 - Baseline    13.48 GB       41.8        —–     —–      42.6          —–     —–
+000432	                                                        7B
+000433	                             [26]                             3-bit                  3.80 GB       36.2        —–     —–      34.5          —–     —–
+000434	                                                              2-bit                  2.27 GB       13.7        —–     —–      23.6          —–     —–
+000435	                                                              3-bit + Fine-tuning    3.80 GB     ▼ 35.6               0.9   ▼ 32.4                0.79
+000436	                                                              2-bit + Fine-tuning    2.27 GB     ▲ 20.2        ***   2.38   ▲ 27.0           **   1.49
+000437	
+000438	
+000439	different calibration datasets. This holds both for CodeLlama and                       This is particularly evident in the CodeLlama family of models,
+000440	DeepSeek-Coder and in both languages (Python and Java). This                            as they are more susceptible to sophisticated natural language re-
+000441	finding reveals that code models are robust to the calibration dataset                  quirements, such as those found in the McEval dataset. We believe
+000442	provided at quantization time for target precisions greater or equal                    including code and domain-specific natural language in the cali-
+000443	to 4 bits per parameter. The only exceptions are the CodeLlama 4-                       bration dataset can help models that frequently struggle to follow
+000444	bit model on the McEval Java benchmark and the DeepSeek-Coder                           complex instructions, like CodeLlama.
+000445	4-bit model on the McEval Python benchmark, which are compared
+000446	with a “Random” quantization that already performs better than                                 Findings
+000447	the fp16-precision baseline. The 4-bit CodeLlama model, instead,                          Calibration datasets significantly impact the performance of the quan-
+000448	shows a statistically significant improvement on the McEval Python                        tized models when targeting precision levels lower than 4 bits per param-
+000449	benchmark after the “Mixed” calibration, thus recovering from the                         eter. Providing code-related samples improves the quantization process,
+000450	performance gap with the baseline observed in Section 4. On the                           resulting in more performant code generation models.
+000451	other hand, we notice that 3-bit and 2-bit precision models are
+000452	more sensible to the samples provided in the calibration dataset.                       How does extreme quantization affect model accuracy across different
+000453	Indeed, both models show a statistically significant improvement                        model sizes? In RQ2 , we reported findings related to the quantiza-
+000454	in performance when calibration datasets feature code samples,                          tion of CodeLlama and DeepSeek-Coder when fixing their size to 7B
+000455	suggesting their need to better approximate the model weights                           parameters. In RQ3 , we explore the impact of extreme quantization
+000456	at extreme quantization levels. Thanks to code-related calibration                      on models of different sizes, namely CodeLlama 7B, 13B, and 34B,
+000457	datasets, a 3-bit quantization might be considered an option in very                    and DeepSeek-Coder 1B, 7B, and 33B. We decided to focus only on
+000458	resource-constrained hardware devices. However, when compar-                            a single quantization level (i.e., 2-bit) since the cost of running these
+000459	ing the 3-bit models quantized using the “Mixed” dataset against                        experiments with models up to 34B parameters is extremely high.
+000460	the fp16-precision baseline, the difference in pass@1 score is still                    Also, we already observed that a 4-bit quantization can preserve
+000461	statistically significant.                                                              the LLM’s code generation capabilities when using a 7B-parameter
+000462	   Similarly, the 2-bit models continue to suffer from a significant                    model. Thus, we wanted to investigate whether larger models could
+000463	performance gap despite major improvements brought by the code-                         handle the most extreme quantization level. We adopt the “Mixed”
+000464	related calibration datasets. This calls for additional research on                     calibration dataset in this RQ. Table 6 reports the achieved results,
+000465	optimizing calibration datasets for code-related tasks, which could                     with the statistical tests comparing the quantized models to the
+000466	help enhance performance even further. Indeed, we only experi-                          fp16-precision baseline and the “Dec (%)” column showing the
+000467	mented with three variants of the calibration datasets, which, due                      percentage relative decrease in pass@1 score. Note that in this RQ,
+000468	to the unavailability of the training sets used for CodeLlama and                       we use 2-bit quantization without and with end-to-end fine-tuning
+000469	DeepSeek-Coder, we cannot guarantee to be representative of the                         since we observed its benefits for the 2-bit precision in RQ1 .
+000470	training instances (a condition that is expected to help the quan-                         As can be seen in the table, an increase in the models’ parameters
+000471	tization process [21]). Although our results do not show a clear                        results in a lower performance degradation at the extreme 2-bit
+000472	winner between the two datasets, providing both code and techni-                        quantization level. This finding suggests that extreme quantiza-
+000473	cal language generally yields better performance for both models.                       tion is less problematic on very large models. However, Table 6
+000474	
+000475	                                                                   Alessandro Giagnorio, Antonio Mastropaolo, Saima Afrin, Massimiliano Di Penta, and Gabriele Bavota
+000476	
+000477	
+000478	                             Table 5: Pass@1 accuracy of the quantized models using different calibration datasets
+000479	                     Model                   Params   Precision                         Size              Python                        Java
+000480	                                                                                                pass@1     p-value     OR     pass@1     p-value     OR
+000481	                     CodeLlama - Base                 Float16 - Baseline           13.48 GB        29.8        ——     ——         32.2        ——      ——
+000482	                                                7B
+000483	                     [44]                             8-bit with Random samples     7.47 GB        29.7        ——     ——         31.6        ——      ——
+000484	                                                      8-bit with Mixed samples      7.47 GB      ▼ 29.7               0.99     ▲ 32.3                1.13
+000485	                                                      8-bit with Code samples       7.47 GB      ▼ 29.2               0.88     ▲ 32.0                1.08
+000486	                                                      4-bit with Random samples     4.00 GB        29.1        ——     ——         30.7        ——      ——
+000487	                                                      4-bit with Mixed samples      4.00 GB      ▼ 29.0               0.96     ▲ 31.4                1.12
+000488	                                                      4-bit with Code samples       4.00 GB      ▲ 30.2               1.22     ▼ 29.8                0.85
+000489	                                                      3-bit with Random samples     3.80 GB        24.3        ——     ——         26.5        ——      ——
+000490	                                                      3-bit with Mixed samples      3.80 GB      ▲ 28.2         ***   2.16     ▲ 28.4          **    1.38
+000491	                                                      3-bit with Code samples       3.80 GB      ▲ 27.0         ***   1.95     ▲ 28.0           *    1.28
+000492	                                                      2-bit with Random samples     2.26 GB        16.4        ——     ——         14.1        ——      ——
+000493	                                                      2-bit with Mixed samples      2.26 GB      ▲ 23.9         ***   3.95     ▲ 21.5         ***    4.21
+000494	                                                      2-bit with Code samples       2.26 GB      ▲ 24.1         ***    4.7     ▲ 19.4         ***    2.51
+000495	         MultiPL-E
+000496	
+000497	
+000498	
+000499	
+000500	                     DeepSeek-Coder - Base            Float16 - Baseline           13.48 GB        45.8        ——     ——         41.4        ——      ——
+000501	                                                7B
+000502	                     [26]                             8-bit with Random samples     7.48 GB        46.2        ——     ——         41.9        ——      ——
+000503	                                                      8-bit with Mixed samples      7.48 GB      ▼ 45.4               0.87     ▲ 43.2           •    1.25
+000504	                                                      8-bit with Code samples       7.48 GB      ▼ 45.9               0.94     ▼ 41.7                0.96
+000505	                                                      4-bit with Random samples     4.00 GB        45.2        ——     ——         41.4        ——      ——
+000506	                                                      4-bit with Mixed samples      4.00 GB      ▼ 44.5               0.89     ▲ 41.8                1.07
+000507	                                                      4-bit with Code samples       4.00 GB      ▼ 44.2               0.86     ▼ 40.6                0.89
+000508	                                                      3-bit with Random samples     3.80 GB        41.1        ——     ——         37.7        ——      ——
+000509	                                                      3-bit with Mixed samples      3.80 GB      ▲ 43.7         ***    1.4     ▲ 39.1                1.23
+000510	                                                      3-bit with Code samples       3.80 GB      ▲ 42.5           •    1.2     ▲ 38.7                1.14
+000511	                                                      2-bit with Random samples     2.27 GB        27.6        ——     ——         23.2        ——      ——
+000512	                                                      2-bit with Mixed samples      2.27 GB      ▲ 35.7         ***   3.05     ▲ 27.4         ***    1.66
+000513	                                                      2-bit with Code samples       2.27 GB      ▲ 34.8         ***   2.57     ▲ 27.5         ***     1.8
+000514	                     CodeLlama - Base                 Float16 - Baseline           13.48 GB        12.9         —–     —–        29.3          —–     —–
+000515	                                                7B
+000516	                     [44]                             8-bit with Random samples     7.47 GB        12.9         —–     —–        29.2          —–     —–
+000517	                                                      8-bit with Mixed samples      7.47 GB      ▲ 13.7               1.19     ▼ 28.6                0.88
+000518	                                                      8-bit with Code samples       7.47 GB      ▼ 12.3               0.88     ▲ 29.5                1.05
+000519	                                                      4-bit with Random samples     4.00 GB        15.2         —–     —–        25.3          —–     —–
+000520	                                                      4-bit with Mixed samples      4.00 GB      ▼ 13.0           •   0.62     ▲ 30.3          ***    2.2
+000521	                                                      4-bit with Code samples       4.00 GB      ▼ 11.1         ***   0.43     ▲ 25.8                 1.1
+000522	                                                      3-bit with Random samples     3.80 GB        10.0         —–     —–        21.3          —–     —–
+000523	                                                      3-bit with Mixed samples      3.80 GB      ▲ 12.3           •   1.86     ▲ 25.5          ***   1.92
+000524	                                                      3-bit with Code samples       3.80 GB      ▲ 10.8               1.35     ▼ 19.9                0.77
+000525	                                                      2-bit with Random samples     2.26 GB         5.6         —–     —–        11.4          —–     —–
+000526	                                                      2-bit with Mixed samples      2.26 GB      ▲ 11.1         ***   4.54     ▲ 12.8                1.37
+000527	                                                      2-bit with Code samples       2.26 GB      ▲ 6.1                1.17     ▲ 12.8                1.36
+000528	         McEval
+000529	
+000530	
+000531	
+000532	
+000533	                     DeepSeek-Coder - Base            Float16 - Baseline           13.48 GB        41.8         —–     —–        42.6          —–     —–
+000534	                                                7B
+000535	                     [26]                             8-bit with Random samples     7.48 GB        42.5         —–     —–        42.8          —–     —–
+000536	                                                      8-bit with Mixed samples      7.48 GB      ▲ 42.7               1.04     ▼ 42.5                0.97
+000537	                                                      8-bit with Code samples       7.48 GB      ▼ 41.3               0.83     ▼ 42.7                0.99
+000538	                                                      4-bit with Random samples     4.00 GB        40.7         —–     —–        45.9          —–     —–
+000539	                                                      4-bit with Mixed samples      4.00 GB      ▼ 39.0               0.79     ▼ 42.8           *    0.74
+000540	                                                      4-bit with Code samples       4.00 GB      ▼ 39.8               0.86     ▲ 46.3                1.04
+000541	                                                      3-bit with Random samples     3.80 GB        36.2         —–     —–        34.5          —–     —–
+000542	                                                      3-bit with Mixed samples      3.80 GB      ▼ 35.5               0.92     ▲ 42.8          ***   2.19
+000543	                                                      3-bit with Code samples       3.80 GB      ▲ 36.5               1.06     ▲ 45.6          ***   2.43
+000544	                                                      2-bit with Random samples     2.27 GB        13.7         —–     —–        23.6          —–     —–
+000545	                                                      2-bit with Mixed samples      2.27 GB      ▲ 26.2         ***   4.39     ▲ 29.1           **   1.55
+000546	                                                      2-bit with Code samples       2.27 GB      ▲ 24.6         ***   4.54     ▲ 28.0           **   1.55
+000547	
+000548	
+000549	still highlights a statistically significant difference in performance                 More interestingly, 2-bit quantizations of large models may out-
+000550	when comparing the 2-bit quantized models to the fp16-precision                     perform their smaller variants at full precision. As an example,
+000551	baselines. The only exception to this trend is CodeLlama 7B on the                  CodeLlama 34B quantized to 2 bits per parameter outperforms its
+000552	Python McEval benchmark, where it closes the gap with the base                      smaller 7B-parameter variant at fp16 precision on both Python
+000553	model due to the significant contribution of the mixed calibration.                 (37.1 vs 29.8) and Java (32.7 vs 32.2) MultiPL-E benchmarks while
+000554	                                                                                    requiring less memory (∼9.38GB vs ∼13.48GB). However, there is
+000555	
+000556	Evaluating the Impact of Post-Training Quantization on Large Language Models for Code Generation
+000557	
+000558	
+000559	                                            Table 6: Pass@1 accuracy of the quantized models on different sizes
+000560	                    Model                   Params   Precision            Size (GB)               Python                                 Java
+000561	                                                                                      pass@1   p-value     OR    Dec (%)   pass@1   p-value      OR     Dec (%)
+000562	                    CodeLlama - Base                 Float16 - Baseline      13.48      29.8       —–      —–        —–      32.2       —–        —–        —–
+000563	                                                7B
+000564	                    [44]                             2-bit                    2.26      23.9       ***    2.68     -19.8     21.5       ***      4.38     -33.2
+000565	                                                     2-bit + Finetuning       2.26      25.5       ***    2.01     -14.4     26.5       ***      1.98     -17.7
+000566	                                                     Float16 - Baseline      24.25      34.3       —–      —–        —–      38.3       —–        —–        —–
+000567	                                               13B
+000568	                                                     2-bit                    3.98      30.9       ***    1.47      -9.9     27.7       ***      3.35     -27.7
+000569	                                                     2-bit + Finetuning       3.98      30.1       ***    1.66     -12.2     32.8       ***      1.84     -14.4
+000570	                                                     Float16 - Baseline      62.74      41.9       —–      —–        —–      44.1       —–        —–        —–
+000571	                                               34B
+000572	                                                     2-bit                    9.54      37.1       ***    1.62     -11.5     32.7       ***      3.64     -25.9
+000573	        MultiPL-E
+000574	
+000575	
+000576	
+000577	
+000578	                                                     2-bit + Finetuning       9.54      36.0       ***    1.97     -14.1     36.1       ***       2.8     -18.1
+000579	                    DeepSeek-Coder - Base            Float16 - Baseline       2.57      28.4       —–      —–        —–      28.8       —–        —–        —–
+000580	                                                1B
+000581	                    [26]                             2-bit                    0.61      13.9       ***    7.56     -51.1      6.6       ***     23.58     -77.1
+000582	                                                     2-bit + Finetuning       0.61      21.7       ***    2.41     -23.6     14.7       ***      6.58     -49.0
+000583	                                                     Float16 - Baseline      13.48      45.8       —–      —–        —–      41.4       —–        —–        —–
+000584	                                                7B
+000585	                                                     2-bit                    2.27      35.7       ***     3.4     -22.1     27.4       ***      6.21     -33.8
+000586	                                                     2-bit + Finetuning       2.27      36.4       ***     3.4     -20.5     32.8       ***      2.84     -20.8
+000587	                                                     Float16 - Baseline      62.16      52.1       —–      —–        —–      47.3       —–        —–        —–
+000588	                                               33B
+000589	                                                     2-bit                    9.38      43.4       ***     2.6     -16.7     34.5       ***      3.43     -27.1
+000590	                                                     2-bit + Finetuning       9.38      43.0       ***    3.25     -17.5     38.7       ***      2.34     -18.2
+000591	                    CodeLlama - Base                 Float16 - Baseline      13.48      12.9       —–      —–        —–      29.3       —–        —–        —–
+000592	                                                7B
+000593	                    [44]                             2-bit                    2.26      11.1               1.3     -14.0     12.8       ***      8.29     -56.3
+000594	                                                     2-bit + Finetuning       2.26      13.0              0.98       0.8     18.3       ***      4.08     -37.5
+000595	                                                     Float16 - Baseline      24.25      18.9       —–      —–        —–      40.9       —–        —–        —–
+000596	                                               13B
+000597	                                                     2-bit                    3.98       9.4       ***    6.71     -50.3     22.3       ***       5.6     -45.5
+000598	                                                     2-bit + Finetuning       3.98      10.4       ***    4.43     -45.0     27.8       ***       3.4     -32.0
+000599	                                                     Float16 - Baseline      62.74      29.0       —–      —–        —–      39.2       —–        —–        —–
+000600	                                               34B
+000601	                                                     2-bit                    9.54      17.6       ***    4.43     -39.3     25.2       ***       3.6     -35.7
+000602	        McEval
+000603	
+000604	
+000605	
+000606	
+000607	                                                     2-bit + Finetuning       9.54      19.0       ***    3.27     -34.5     31.6       ***      1.88     -19.4
+000608	                    DeepSeek-Coder - Base            Float16 - Baseline       2.57      23.8       —–      —–        —–      42.0       —–        —–        —–
+000609	                                                1B
+000610	                    [26]                             2-bit                    0.61       4.4       ***   28.17     -81.5      8.5       ***     45.37     -79.8
+000611	                                                     2-bit + Finetuning       0.61       6.9       ***   12.83     -71.0     15.5       ***     24.42     -63.1
+000612	                                                     Float16 - Baseline      13.48      41.8       —–      —–        —–      42.6       —–        —–        —–
+000613	                                                7B
+000614	                                                     2-bit                    2.27      26.2       ***    5.68     -37.3     29.1       ***      2.16     -31.7
+000615	                                                     2-bit + Finetuning       2.27      30.1       ***     4.5     -28.0     31.0       ***      2.32     -27.2
+000616	                                                     Float16 - Baseline      62.16      55.5       —–      —–        —–      57.0       —–        —–        —–
+000617	                                               33B
+000618	                                                     2-bit                    9.38      36.9       ***     4.8     -33.5     39.2       ***      3.58     -31.2
+000619	                                                     2-bit + Finetuning       9.38      39.8       ***     3.4     -28.3     44.0       ***      3.38     -22.8
+000620	
+000621	
+000622	no clear general trend behind this finding, which seems to be model                       5    Implications of our Findings
+000623	and language-dependent.                                                                   The results of our investigation contribute to the growing body
+000624	   For what concerns the fine-tuned variants, we observe that train-                      of knowledge on quantization methods for code-LLMs, building
+000625	ing after quantization can considerably help smaller models to                            solid foundations for future research in this area. In particular,
+000626	achieve better accuracy. For example, when fine-tuning DeepSeek-                          our findings empirically show the feasibility of applying advanced
+000627	Coder 1B, the performance decrease on Java (MultiPL-E) passes                             quantization techniques, such as AQLM, to reduce the memory
+000628	from -77.1% to -49%, while the one on Python goes from -51.1% to                          footprint of LLMs powering AI systems for SE while maximizing
+000629	-23.6%. We observe that fine-tuning helps reduce the quantization                         performance. Based on the results of our investigation, we can
+000630	error on smaller models. However, as the number of model param-                           emphasize two key takeaways:
+000631	eters increases, we notice that the impact of fine-tuning gradually                       Code-LLMs can be safely quantized down to 4-bit precision
+000632	diminishes and eventually becomes counterproductive.                                      without compromising performances in source code gener-
+000633	                                                                                          ation tasks. We empirically showed that quantizing code-LLMs
+000634	                                                                                          down to 4-bit precision can effectively reduce memory footprint
+000635	                                                                                          by approximately threefold (x3) without sacrificing performance.
+000636	                                                                                          This achievement is relevant in different contexts and domains.
+000637	    Findings                                                                              First, it enables the deployment of larger code models in hardware-
+000638	 When the target model features a large number of parameters, 2-bit quan-                 constrained environments characterized by limited resources. The
+000639	 tization has a lower negative impact on code generation performance.                     consequence is a reduction in energy consumption and an enhance-
+000640	 Given the observed trend, we may expect extremely large code LLMs                        ment in terms of scalability, sustainability, and accessibility of ad-
+000641	 having hundreds of billions of parameters to possibly be able to support a               vanced AI systems grounded on LLMs for code. Moving along these
+000642	 2-bit quantization without any significant loss in performance. However,                 lines, the use of quantized methods also holds potential in the areas
+000643	 further empirical analyses are needed to generalize this hypothesis.                     of security and privacy. Outsourcing code to external tools and
+000644	
+000645	                                                            Alessandro Giagnorio, Antonio Mastropaolo, Saima Afrin, Massimiliano Di Penta, and Gabriele Bavota
+000646	
+000647	
+000648	services to leverage code-LLMs’ automation capabilities can pose             LLMs may be differently impacted by the quantization process.
+000649	significant security risks, including the possibility of data leakage        Although we did not experiment with larger models (e.g., CodeL-
+000650	[31, 40, 54]. In contrast, reduced models can be run locally thanks          lama 70B), the trend observed in RQ3 suggests that the benefits of
+000651	to quantization without significantly compromising performance,              extreme quantization are likely to extend to >34B models as well.
+000652	eliminating the need to depend on third-party solutions and address-         Another threat to external validity concerns the generalizability to
+000653	ing security and privacy concerns. Moreover, for small businesses            other tasks. In this work, we evaluated the effects of quantization
+000654	and startups that lack access to large-scale computing infrastruc-           on code generation tasks. Therefore, the obtained results may not
+000655	ture, quantization provides an opportunity for innovation and offers         generalize to other SE-related tasks.
+000656	a competitive edge, as these organizations can adopt state-of-the-art
+000657	AI solutions for automating software engineering-related practices
+000658	[27]. Finally, in the emergent area of agentic AI systems, where
+000659	multiple smaller models can outperform single monolithic LLMs
+000660	[7], quantization can effectively enable the deployment of large             7     Conclusion and Future Work
+000661	code models as part of such systems, even in resource-constrained            Previous work [51] showed quantization to be an effective way of
+000662	environments.                                                                managing the size of state-of-the-art LLMs that power AI-driven
+000663	Additional research is needed on more extreme quantization                   solutions for the software engineering domain. However, the recent
+000664	levels. While quantization has proven to be an effective tool when           surge in quantization techniques and code-LLMs made us question
+000665	bit precision is not pushed to the extreme (i.e., 2-bit), we observed        on what would be the pros and cons of quantization given (i) new
+000666	that in cases of ultra-low-level quantization, external factors such         advancements, including not only adopting extreme quantization
+000667	as the calibration dataset play a significantly more critical role.          precision levels but also different types of calibration datasets and
+000668	Therefore, the influence of the calibration dataset is not negligible        (ii) large code models featuring up to 34 Billion parameters.
+000669	and requires careful consideration. Optimizing the structure and                 To further explore quantization for code-LLMs, we partially repli-
+000670	composition of the calibration dataset becomes essential in such             cated the foundational study by Wei et al., confirming that quanti-
+000671	scenarios, as it can greatly affect the overall performance of the           zation, as proposed, is an effective approach for reducing memory
+000672	quantized model. Additionally, with the emergence of very Large              usage. Building on their work, we expanded our study’s scope by fo-
+000673	Language Models, models with 100 billion parameters or more are              cusing on source code generation, incorporating two programming
+000674	becoming the standard rather than the exception, even in software            languages—Java and Python—and evaluating two state-of-the-art
+000675	engineering. Codex [14], the model behind GitHub Copilot, is based           code models: (i) CodeLlama and (ii) DeepSeek-Coder.
+000676	on GPT-3, which boasts over 100 billion parameters. However, the                 We investigated low-bit quantization (i.e., 3 and 2 bits), push-
+000677	application of quantization to models of this size remains largely           ing the boundaries of extreme quantization for code models while
+000678	unexplored. Investigating quantization at this scale offers signifi-         also incorporating different calibration datasets: one consisting of
+000679	cant opportunities and could yield new insights that are not yet             randomly selected elements, another featuring a mix of code and
+000680	fully understood, given the current state of affairs.                        technical natural language, and a third made up entirely of code.
+000681	                                                                                 Our findings revealed that code models can be quantized down to
+000682	                                                                             4 bits, achieving a 70% reduction in memory usage while maintain-
+000683	6   Threats to Validity                                                      ing the original performance of the non-quantized model. Moreover,
+000684	Construct validity. This threat is mainly related to the measure-            we observed that the choice of calibration dataset significantly im-
+000685	ments made to address our research questions. As far as models’              pacts the model’s performance. Specifically, when applying low-bit
+000686	accuracy is concerned, we leverage the pass@k measure, used in               quantization (≤4 bits), the selection of curated examples—instead of
+000687	previous work [10, 11, 14, 51] including the Wei et al. study we             randomly sampled ones—was beneficial in mitigating performance
+000688	aimed at partially replicating [51].                                         degradation. Last but not least, we found that larger code models
+000689	   Internal validity. These threats mainly concern the choice of             (with ≥33 billion parameters) were more resilient to information
+000690	hyperparameters for the quantization process, for the end-to-end             loss during quantization, showing a smaller drop in performance
+000691	fine-tuning, and for the inference phase. In Section 3, we explain,          compared to smaller models when the bit precision was reduced to
+000692	for the different phases of our study, how the different hyperparam-         the point of ultra low-bit quantization, i.e., 2 and 3 bits.
+000693	eters have been chosen. More specifically, in some cases, we based               In conclusion, our research not only reaffirms the benefits of
+000694	our choices on what was done in previous work, including the                 quantization, as highlighted by Wei et al., but also extends the
+000695	original AQLM paper [21] and the quantization study we replicated            possibilities of what can be achieved with modern code models
+000696	[51]. In other cases, we made empirical choices, for example when            when using state-of-the-art quantization techniques.
+000697	determining the number of epochs in the end-to-end fine-tuning.                  Our next step is to assess the impact of quantization on a wider
+000698	   Conclusion validity. To support our findings, we leverage suit-           range of code-related tasks, such as code summarization and pro-
+000699	able statistical procedures, i.e., McNemar’s test (adjusted p-values         gram repair, beyond just code generation. We also plan to investi-
+000700	via Benjamini-Hochberg procedure [56]) and Odds Ratio.                       gate the effects of quantization on other dimensions, such as infer-
+000701	   External validity. Concerning the studied LLMs, we focused on             ence latency and energy consumption. These additional analyses
+000702	two widely used models of code, CodeLLama and DeepSeek-Coder.                would offer a more comprehensive understanding of how quantiza-
+000703	Also, we experimented with different model sizes, up to 34B. How-            tion affects code models across the entire spectrum of code-related
+000704	ever, it is possible that other code-based LLMs or general-purpose           tasks, thereby helping to generalize our findings further.
+000705	
+000706	Evaluating the Impact of Post-Training Quantization on Large Language Models for Code Generation
+000707	
+000708	
+000709	8    Acknowledgments                                                                           Information Processing Systems 35 (2022), 30318–30332.
+000710	                                                                                          [20] Tim Dettmers, Ruslan Svirschevski, Vage Egiazarian, Denis Kuznedelev, Elias
+000711	Di Penta acknowledges the Italian “PRIN 2022” project TRex-SE:                                 Frantar, Saleh Ashkboos, Alexander Borzunov, Torsten Hoefler, and Dan Alistarh.
+000712	“Trustworthy Recommenders for Software Engineers”, grant n.                                    2024. SpQR: A Sparse-Quantized Representation for Near-Lossless LLM Weight
+000713	                                                                                               Compression. In The Twelfth International Conference on Learning Representations,
+000714	2022LKJWHC. Dr. Mastropaolo acknowledges the support of the                                    ICLR 2024, Vienna, Austria, May 7-11, 2024. OpenReview.net. https://openreview.
+000715	National Science Foundation (NSF) under grant CCF-2451058.                                     net/forum?id=Q1u25ahSuy
+000716	Giagnorio and Bavota thank the Swiss National Science Founda-                             [21] Vage Egiazarian, Andrei Panferov, Denis Kuznedelev, Elias Frantar, Artem
+000717	                                                                                               Babenko, and Dan Alistarh. 2024. Extreme Compression of Large Language
+000718	tion (SNSF) for the funding provided under the project “PARSED”                                Models via Additive Quantization. In Forty-first International Conference on Ma-
+000719	(grant agreement No. 219294). Giagnorio also thanks CHOOSE for                                 chine Learning, ICML 2024, Vienna, Austria, July 21-27, 2024. OpenReview.net.
+000720	sponsoring his trip to the conference.                                                         https://openreview.net/forum?id=5mCaITRTmO
+000721	                                                                                          [22] Steven K. Esser, Jeffrey L. McKinstry, Deepika Bablani, Rathinakumar Ap-
+000722	                                                                                               puswamy, and Dharmendra S. Modha. 2020. Learned Step Size quantization. In
+000723	                                                                                               8th International Conference on Learning Representations, ICLR 2020, Addis Ababa,
+000724	References                                                                                     Ethiopia, April 26-30, 2020. OpenReview.net. https://openreview.net/forum?id=
+000725	 [1] 2021. GitHub Copilot – Your AI pair programmer. https://github.com/features/              rkgO66VKDS
+000726	     copilot/. Accessed: 2025-02-04.                                                      [23] Elias Frantar, Saleh Ashkboos, Torsten Hoefler, and Dan Alistarh. 2022. Gptq:
+000727	 [2] 2025. Replication Package. https://doi.org/10.5281/zenodo.13752774.                       Accurate post-training quantization for generative pre-trained transformers.
+000728	 [3] Josh Achiam, Steven Adler, Sandhini Agarwal, Lama Ahmad, Ilge Akkaya, Floren-             arXiv preprint arXiv:2210.17323 (2022).
+000729	     cia Leoni Aleman, Diogo Almeida, Janko Altenschmidt, Sam Altman, Shyamal             [24] Amir Gholami, Sehoon Kim, Zhen Dong, Zhewei Yao, Michael W Mahoney,
+000730	     Anadkat, et al. 2023. Gpt-4 technical report. arXiv preprint arXiv:2303.08774             and Kurt Keutzer. 2022. A survey of quantization methods for efficient neural
+000731	     (2023).                                                                                   network inference. In Low-Power Computer Vision. Chapman and Hall/CRC,
+000732	 [4] Saima Afrin, Joseph Call, Khai-Nguyen Nguyen, Oscar Chaparro, and Antonio                 291–326.
+000733	     Mastropaolo. 2025. Resource-Efficient & Effective Code Summarization. In 2025        [25] GitHub. 2025. GitHub. https://github.com/. [Online].
+000734	     IEEE/ACM Second International Conference on AI Foundation Models and Software        [26] Daya Guo, Qihao Zhu, Dejian Yang, Zhenda Xie, Kai Dong, Wentao Zhang,
+000735	     Engineering (Forge). IEEE, 224–235.                                                       Guanting Chen, Xiao Bi, Y Wu, YK Li, et al. 2024. DeepSeek-Coder: When the
+000736	 [5] Jacob Austin, Augustus Odena, Maxwell Nye, Maarten Bosma, Henryk                          Large Language Model Meets Programming–The Rise of Code Intelligence. arXiv
+000737	     Michalewski, David Dohan, Ellen Jiang, Carrie Cai, Michael Terry, Quoc Le,                preprint arXiv:2401.14196 (2024).
+000738	     et al. 2021. Program synthesis with large language models. arXiv preprint            [27] Xinyi Hou, Yanjie Zhao, Yue Liu, Zhou Yang, Kailong Wang, Li Li, Xiapu Luo,
+000739	     arXiv:2108.07732 (2021).                                                                  David Lo, John Grundy, and Haoyu Wang. 2024. Large language models for
+000740	 [6] Artem Babenko and Victor Lempitsky. 2014. Additive quantization for extreme               software engineering: A systematic literature review. ACM Transactions on
+000741	     vector compression. In Proceedings of the IEEE Conference on Computer Vision              Software Engineering and Methodology 33, 8 (2024), 1–79.
+000742	     and Pattern Recognition. 931–938.                                                    [28] Neil Houlsby, Andrei Giurgiu, Stanislaw Jastrzebski, Bruna Morrone, Quentin
+000743	 [7] Peter Belcak, Greg Heinrich, Shizhe Diao, Yonggan Fu, Xin Dong, Saurav Mu-                De Laroussilhe, Andrea Gesmundo, Mona Attariyan, and Sylvain Gelly. 2019.
+000744	     ralidharan, Yingyan Celine Lin, and Pavlo Molchanov. 2025. Small Language                 Parameter-efficient transfer learning for NLP. In International conference on
+000745	     Models are the Future of Agentic AI. arXiv preprint arXiv:2506.02153 (2025).              machine learning. PMLR, 2790–2799.
+000746	 [8] Tom Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared D Kaplan,               [29] Cheng-Yu Hsieh, Chun-Liang Li, Chih-Kuan Yeh, Hootan Nakhost, Yasuhisa Fujii,
+000747	     Prafulla Dhariwal, Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda                Alex Ratner, Ranjay Krishna, Chen-Yu Lee, and Tomas Pfister. 2023. Distilling
+000748	     Askell, et al. 2020. Language models are few-shot learners. Advances in neural            Step-by-Step! Outperforming Larger Language Models with Less Training Data
+000749	     information processing systems 33 (2020), 1877–1901.                                      and Smaller Model Sizes. In Findings of the Association for Computational Linguis-
+000750	 [9] Yaohui Cai, Zhewei Yao, Zhen Dong, Amir Gholami, Michael W Mahoney, and                   tics: ACL 2023, Toronto, Canada, July 9-14, 2023. Association for Computational
+000751	     Kurt Keutzer. 2020. Zeroq: A novel zero shot quantization framework. In Pro-              Linguistics, 8003–8017. https://doi.org/10.18653/v1/2023.findings-acl.507
+000752	     ceedings of the IEEE/CVF conference on computer vision and pattern recognition.      [30] Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
+000753	     13169–13178.                                                                              Wang, Lu Wang, and Weizhu Chen. 2022. LoRA: Low-Rank Adaptation of
+000754	[10] Federico Cassano, John Gouwar, Francesca Lucchetti, Claire Schlesinger, Anders            Large Language Models. In The Tenth International Conference on Learning
+000755	     Freeman, Carolyn Jane Anderson, Molly Q Feldman, Michael Greenberg, Abhinav               Representations, ICLR 2022, Virtual Event, April 25-29, 2022. OpenReview.net.
+000756	     Jangda, and Arjun Guha. 2024. Knowledge transfer from high-resource to low-               https://openreview.net/forum?id=nZeVKeeFYf9
+000757	     resource programming languages for code llms. Proceedings of the ACM on              [31] Ken Huang, Fan Zhang, Yale Li, Sean Wright, Vasan Kidambi, and Vishwas
+000758	     Programming Languages 8, OOPSLA2 (2024), 677–708.                                         Manral. 2023. Security and privacy concerns in ChatGPT. In Beyond AI: ChatGPT,
+000759	[11] Federico Cassano, John Gouwar, Daniel Nguyen, Sydney Nguyen, Luna Phipps-                 Web3, and the Business Landscape of Tomorrow. Springer, 297–328.
+000760	     Costin, Donald Pinckney, Ming-Ho Yee, Yangtian Zi, Carolyn Jane Anderson,            [32] Kai Huang, Jian Zhang, Xiangxin Meng, and Yang Liu. 2024. Template-Guided
+000761	     Molly Q Feldman, et al. 2023. MultiPL-E: a scalable and polyglot approach to              Program Repair in the Era of Large Language Models. In 2025 IEEE/ACM 47th
+000762	     benchmarking neural code generation. IEEE Transactions on Software Engineering            International Conference on Software Engineering (ICSE). IEEE Computer Society,
+000763	     (2023).                                                                                   367–379.
+000764	[12] Joel Castaño, Silverio Martínez-Fernández, Xavier Franch, and Justus Bogner.         [33] Hamel Husain, Ho-Hsiang Wu, Tiferet Gazit, Miltiadis Allamanis, and Marc
+000765	     2023. Exploring the Carbon Footprint of Hugging Face’s ML Models: A Repository            Brockschmidt. 2019. CodeSearchNet Challenge: Evaluating the State of Semantic
+000766	     Mining Study. In 2023 ACM/IEEE International Symposium on Empirical Software              Code Search. CoRR abs/1909.09436 (2019). doi:10.48550/arXiv.1909.09436
+000767	     Engineering and Measurement (ESEM). IEEE, 1–12.                                      [34] Louis Leconte, Lisa Bedin, Van Minh Nguyen, and Eric Moulines. 2024.
+000768	[13] Linzheng Chai, Shukai Liu, Jian Yang, Yuwei Yin, Jiaheng Liu, Tao Sun, Ge Zhang,          ReALLM: A general framework for LLM compression and fine-tuning.
+000769	     Changyu Ren, Hongcheng Guo, Noah Wang, et al. [n. d.]. McEval: Massively                  arXiv:2405.13155 [cs.LG] https://arxiv.org/abs/2405.13155
+000770	     Multilingual Code Evaluation. In The Thirteenth International Conference on          [35] Jia Li, Ge Li, Yongmin Li, and Zhi Jin. 2023. Structured chain-of-thought prompt-
+000771	     Learning Representations.                                                                 ing for code generation. ACM Transactions on Software Engineering and Method-
+000772	[14] Mark Chen, Jerry Tworek, Heewoo Jun, Qiming Yuan, Henrique Ponde                          ology (2023).
+000773	     de Oliveira Pinto, Jared Kaplan, Harri Edwards, Yuri Burda, Nicholas Joseph,         [36] Yifei Liu, Jicheng Wen, Yang Wang, Shengyu Ye, Li Lyna Zhang, Ting Cao, Cheng
+000774	     Greg Brockman, et al. 2021. Evaluating large language models trained on code.             Li, and Mao Yang. 2024. Vptq: Extreme low-bit vector post-training quantization
+000775	     arXiv preprint arXiv:2107.03374 (2021).                                                   for large language models. arXiv preprint arXiv:2409.17066 (2024).
+000776	[15] Tristan Coignion, Clément Quinton, and Romain Rouvoy. 2024. A Performance            [37] Zechun Liu, Barlas Oguz, Changsheng Zhao, Ernie Chang, Pierre Stock, Yashar
+000777	     Study of LLM-Generated Code on Leetcode. In Proceedings of the 28th Interna-              Mehdad, Yangyang Shi, Raghuraman Krishnamoorthi, and Vikas Chandra. 2024.
+000778	     tional Conference on Evaluation and Assessment in Software Engineering. 79–89.            LLM-QAT: Data-Free Quantization Aware Training for Large Language Models.
+000779	[16] Together Computer. 2023. RedPajama Dataset 1T. https://huggingface.co/                    In Findings of the Association for Computational Linguistics, ACL 2024, Bangkok,
+000780	     datasets/togethercomputer/RedPajama-Data-1T. [Online].                                    Thailand and virtual meeting, August 11-16, 2024. Association for Computational
+000781	[17] Common Crawl. 2025. Common Crawl. https://commoncrawl.org/. [Online].                     Linguistics, 467–484. doi:10.18653/V1/2024.FINDINGS-ACL.26
+000782	[18] Giordano d’Aloisio, Luca Traini, Federica Sarro, and Antinisca Di Marco. 2024.       [38] Quinn McNemar. 1947. Note on the sampling error of the difference between
+000783	     On the Compression of Language Models for Code: An Empirical Study on                     correlated proportions or percentages. Psychometrika 12, 2 (1947), 153–157.
+000784	     CodeBERT. arXiv preprint arXiv:2412.13737 (2024).                                    [39] Erik Nijkamp, Bo Pang, Hiroaki Hayashi, Lifu Tu, Huan Wang, Yingbo Zhou,
+000785	[19] Tim Dettmers, Mike Lewis, Younes Belkada, and Luke Zettlemoyer. 2022. Gpt3.               Silvio Savarese, and Caiming Xiong. 2023. CodeGen: An Open Large Language
+000786	     int8 (): 8-bit matrix multiplication for transformers at scale. Advances in Neural        Model for Code with Multi-Turn Program Synthesis. In The Eleventh International
+000787	
+000788	                                                                          Alessandro Giagnorio, Antonio Mastropaolo, Saima Afrin, Massimiliano Di Penta, and Gabriele Bavota
+000789	
+000790	
+000791	     Conference on Learning Representations, ICLR 2023, Kigali, Rwanda, May 1-5, 2023.     [50] Albert Tseng, Jerry Chee, Qingyao Sun, Volodymyr Kuleshov, and Christopher De
+000792	     OpenReview.net.                                                                            Sa. 2024. QuIP#: Even Better LLM Quantization with Hadamard Incoherence and
+000793	[40] Claudio Novelli, Federico Casolari, Philipp Hacker, Giorgio Spedicato, and Lu-             Lattice Codebooks. In Forty-first International Conference on Machine Learning,
+000794	     ciano Floridi. 2024. Generative AI in EU Law: Liability, Privacy, Intellectual             ICML 2024, Vienna, Austria, July 21-27, 2024. OpenReview.net. https://openreview.
+000795	     Property, and Cybersecurity. CoRR abs/2401.07348 (2024).                                   net/forum?id=9BrydUVcoe
+000796	[41] David Patterson, Joseph Gonzalez, Quoc Le, Chen Liang, Lluis-Miquel Munguia,          [51] Xiaokai Wei, Sujan Kumar Gonugondla, Shiqi Wang, Wasi Ahmad, Baishakhi
+000797	     Daniel Rothchild, David So, Maud Texier, and Jeff Dean. 2021. Carbon emissions             Ray, Haifeng Qian, Xiaopeng Li, Varun Kumar, Zijian Wang, Yuchen Tian, et al.
+000798	     and large neural network training. arXiv preprint arXiv:2104.10350 (2021).                 2023. Towards greener yet powerful code generation via quantization: An em-
+000799	[42] Colin Raffel, Noam Shazeer, Adam Roberts, Katherine Lee, Sharan Narang,                    pirical study. In Proceedings of the 31st ACM Joint European Software Engineering
+000800	     Michael Matena, Yanqi Zhou, Wei Li, and Peter J. Liu. 2020. Exploring the Limits           Conference and Symposium on the Foundations of Software Engineering. 224–236.
+000801	     of Transfer Learning with a Unified Text-to-Text Transformer. Journal of Machine      [52] Martin Weyssow, Xin Zhou, Kisub Kim, David Lo, and Houari Sahraoui. 2023. Ex-
+000802	     Learning Research 21, 140 (2020), 1–67. http://jmlr.org/papers/v21/20-074.html             ploring parameter-efficient fine-tuning techniques for code generation with large
+000803	[43] Houxing Ren, Mingjie Zhan, Zhongyuan Wu, Aojun Zhou, Junting Pan, and                      language models. ACM Transactions on Software Engineering and Methodology
+000804	     Hongsheng Li. 2024. ReflectionCoder: Learning from Reflection Sequence for                 (2023).
+000805	     Enhanced One-off Code Generation. arXiv preprint arXiv:2405.17057 (2024).             [53] Miles Williams and Nikolaos Aletras. 2024. On the Impact of Calibration Data
+000806	[44] Baptiste Roziere, Jonas Gehring, Fabian Gloeckle, Sten Sootla, Itai Gat, Xiao-             in Post-training Quantization and Pruning. In Proceedings of the 62nd Annual
+000807	     qing Ellen Tan, Yossi Adi, Jingyu Liu, Tal Remez, Jérémy Rapin, et al. 2023. Code          Meeting of the Association for Computational Linguistics (Volume 1: Long Papers).
+000808	     llama: Open foundation models for code. arXiv preprint arXiv:2308.12950 (2023).            10100–10118.
+000809	[45] Emma Strubell, Ananya Ganesh, and Andrew McCallum. 2020. Energy and                   [54] Xiaodong Wu, Ran Duan, and Jianbing Ni. 2024. Unveiling security, privacy, and
+000810	     policy considerations for modern deep learning research. In Proceedings of the             ethical concerns of ChatGPT. Journal of Information and Intelligence 2, 2 (2024),
+000811	     AAAI conference on artificial intelligence, Vol. 34. 13693–13696.                          102–115.
+000812	[46] Chia-Yi Su and Collin McMillan. 2024. Distilled GPT for source code summariza-        [55] Guangxuan Xiao, Ji Lin, Mickael Seznec, Hao Wu, Julien Demouth, and Song
+000813	     tion. Automated Software Engineering 31, 1 (2024), 22.                                     Han. 2023. Smoothquant: Accurate and efficient post-training quantization for
+000814	[47] Weisong Sun, Yun Miao, Yuekang Li, Hongyu Zhang, Chunrong Fang, Yi Liu,                    large language models. In International Conference on Machine Learning. PMLR,
+000815	     Gelei Deng, Yang Liu, and Zhenyu Chen. 2024. Source Code Summarization in the              38087–38099.
+000816	     Era of Large Language Models. In 2025 IEEE/ACM 47th International Conference          [56] Benjamini Yoav and Hochberg Yosef. 1995. Controlling the False Discovery Rate:
+000817	     on Software Engineering (ICSE). IEEE Computer Society, 419–431.                            A Practical and Powerful Approach to Multiple Testing. Journal of the Royal
+000818	[48] Zhensu Sun, Xiaoning Du, Fu Song, Shangwen Wang, and Li Li. 2024. When                     Statistical Society. Series B (Methodological) 57, 1 (1995), 289–300.
+000819	     Neural Code Completion Models Size up the Situation: Attaining Cheaper and            [57] Zhihang Yuan, Yuzhang Shang, and Zhen Dong. 2024. PB-LLM: Partially Bina-
+000820	     Faster Completion through Dynamic Model Inference. In Proceedings of the                   rized Large Language Models. In The Twelfth International Conference on Learn-
+000821	     IEEE/ACM 46th International Conference on Software Engineering. 1–12.                      ing Representations, ICLR 2024, Vienna, Austria, May 7-11, 2024. OpenReview.net.
+000822	[49] Hugo Touvron, Thibaut Lavril, Gautier Izacard, Xavier Martinet, Marie-Anne                 https://openreview.net/forum?id=BifeBRhikU
+000823	     Lachaux, Timothée Lacroix, Baptiste Rozière, Naman Goyal, Eric Hambro, Faisal         [58] Zijun Zhang. 2018. Improved adam optimizer for deep neural networks. In 2018
+000824	     Azhar, et al. 2023. Llama: Open and efficient foundation language models. arXiv            IEEE/ACM 26th international symposium on quality of service (IWQoS). Ieee, 1–2.
+000825	     preprint arXiv:2302.13971 (2023).
+000826	

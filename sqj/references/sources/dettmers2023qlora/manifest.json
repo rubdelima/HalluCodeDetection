@@ -1,0 +1,57 @@
+{
+  "key": "dettmers2023qlora",
+  "retrieved_utc": "2026-11-27T13:37:15.625346+00:00",
+  "files": [
+    {
+      "file": "landing.html",
+      "requested_url": "https://arxiv.org/abs/2305.14314",
+      "final_url": "https://arxiv.org/abs/2305.14314",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "sha256": "a8471d458d43767325628cf5b1e7b8d88f057a0d51f537f59bea77dd4d7a9b4b",
+      "bytes": 43600,
+      "retrieved_utc": "2026-11-27T13:34:54.762335+00:00"
+    },
+    {
+      "file": "paper.pdf",
+      "requested_url": "https://arxiv.org/pdf/2305.14314",
+      "final_url": "https://arxiv.org/pdf/2305.14314",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "sha256": "33a4e757c19d6ea8d3cca8958fce8fe405e290272e135c99ee66065c775d5bd1",
+      "bytes": 1065470,
+      "retrieved_utc": "2026-11-27T13:34:56.402075+00:00"
+    },
+    {
+      "file": "source.tar",
+      "requested_url": "https://arxiv.org/src/2305.14314",
+      "final_url": "https://arxiv.org/src/2305.14314",
+      "http_status": 200,
+      "content_type": "application/gzip",
+      "sha256": "7bcd63377e69047ba1794497328338408edacbffab04ceb3ba63e95cd06fb198",
+      "bytes": 581747,
+      "retrieved_utc": "2026-11-27T13:34:58.044170+00:00"
+    },
+    {
+      "file": "publication.html",
+      "requested_url": "https://papers.neurips.cc/paper_files/paper/2023/hash/1feb87871436031bdc0f2beaa62a049b-Abstract-Conference.html",
+      "final_url": "https://papers.neurips.cc/paper_files/paper/2023/hash/1feb87871436031bdc0f2beaa62a049b-Abstract-Conference.html",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "sha256": "6c7cb6a8dc144c9cbbddf0346fefde7890094f00174857cc9d8c7a19b07c9485",
+      "bytes": 10266,
+      "retrieved_utc": "2026-11-27T13:36:27.371541+00:00"
+    },
+    {
+      "file": "published-paper.pdf",
+      "requested_url": "https://proceedings.neurips.cc/paper_files/paper/2023/file/1feb87871436031bdc0f2beaa62a049b-Paper-Conference.pdf",
+      "final_url": "https://proceedings.neurips.cc/paper_files/paper/2023/file/1feb87871436031bdc0f2beaa62a049b-Paper-Conference.pdf",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "sha256": "d60251227e6a42d3662bb3b9a93d86464dbff07755c1ae08014edda4608516cf",
+      "bytes": 1110975,
+      "retrieved_utc": "2026-11-27T13:37:02.336261+00:00"
+    }
+  ],
+  "failures": []
+}

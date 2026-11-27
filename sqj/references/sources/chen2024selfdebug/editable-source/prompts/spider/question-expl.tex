@@ -1,0 +1,411 @@
+\begin{tcolorbox}[breakable, toprule at break=0pt, bottomrule at break=0pt,colback=white]
+\begin{lstlisting}[style=text]
+Infer the return type of the question.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+CREATE TABLE song (
+song_name text ,
+artist_name text ,
+country text ,
+f_id number ,
+genre_is text ,
+rating number ,
+languages text ,
+primary key ( f_id )
+)
+insert into song (song_name, artist_name, country, f_id, genre_is, rating, languages) values (Tumi robe nirobe, Shrikanta, India, 1, tagore, 8, bangla);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Question:}@*) What is the id, genre, and name of the artist for every English song ordered by ascending rating?
+(*@\codehl{Answer:}@*) "What is the id" returns 1 column. "What is the genre" returns 1 column. "What is the id, genre" returns 2 columns. "What is the name" returns 1 column. "What is the id, genre, and name" returns 3 columns.The question returns the id, genre, and name of the artist for every English song ordered by ascending rating. So the question returns 3 columns.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+
+CREATE TABLE physician (
+employee_id number ,
+name text ,
+position text ,
+primary key ( employee_id )
+)
+insert into physician (employee_id, name, position) values (1, John Dorian, Staff Internist);
+
+CREATE TABLE procedures (
+code number ,
+name text ,
+cost number ,
+primary key ( code )
+)
+insert into procedures (code, name, cost) values (1, Reverse Rhinopodoplasty, 1500.0);
+
+CREATE TABLE trained_in (
+physician number ,
+treatment text ,
+primary key ( physician ) ,
+foreign key ( physician ) references physician ( employee_id )
+)
+insert into trained_in (physician, treatment) values (3,1);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Question:}@*) Among the procedures that cost more than 1000, which were not specialized in by physician John Wen?
+(*@\codehl{Answer:}@*) "Among the procedures that cost more than 1000, which were not specialized in by physician John Wen" returns 1 column. The question returns the procedures that cost more than 1000, and were not specialized in by physician John Wen. So the question returns 1 column.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+
+CREATE TABLE department (
+department_id number ,
+name text ,
+creation text ,
+ranking number ,
+budget_in_billions number ,
+num_employees number ,
+primary key ( department_id )
+)
+insert into department (department_id, name, creation, ranking, budget_in_billions, num_employees) values (1, State, 1789, 1, 9.9600000000000008526, 30265.999999999999999) ;
+
+CREATE TABLE head (
+head_id number ,
+name text ,
+born_state text ,
+age number ,
+primary key ( head_id )
+)
+insert into head (head_id, name, born_state, age) values (1, Tiger Woods, Alabama, 66.999999999999999998) ;
+
+CREATE TABLE management (
+department_id number ,
+head_id number ,
+temporary_acting text ,
+primary key ( department_id ) ,
+foreign key ( head_id ) references head ( head_id )  ,
+foreign key ( department_id ) references department ( department_id ) 
+)
+insert into management (department_id, head_id, temporary_acting) values (2,5, Yes) ;
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Question:}@*) Which department has more than 1 head at a time? List the id, name and the number of heads.
+(*@\codehl{Answer:}@*) "List the id" returns 1 column. "List the name" returns 1 column. "List the id, name" returns 2 columns. "List the number of heads" returns 1 column. "List the id, name and the number of heads" returns 3 columns. The question returns the id, name and the number of heads of the department has more than 1 head at a time. So the question returns 3 columns.
+
+(*@\codehl{Question:}@*) Show the name and number of employees for the departments managed by heads whose temporary acting value is 'Yes'?
+(*@\codehl{Answer:}@*) "Show the name" returns 1 column. "Show the number of employees" returns 1 column. "Show the name and number of employees" returns 2 columns. The question returns the name and number of employees for the departments managed by heads whose temporary acting value is 'Yes'. So the question returns 2 columns.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+
+CREATE TABLE class (
+class_code text ,
+crs_code text ,
+prof_num number ,
+primary key ( class_code ) ,
+foreign key ( prof_num ) references professor ( emp_num ) ,
+foreign key ( crs_code ) references course ( crs_code )
+)
+insert into class (class_code, crs_code, prof_num) values (10012, ACCT-211, 105);
+
+CREATE TABLE employee (
+emp_num number ,
+emp_lname text ,
+emp_fname text ,
+emp_initial text ,
+emp_jobcode text ,
+primary key ( emp_num )
+)
+insert into employee (emp_num, emp_lname, emp_fname, emp_initial, emp_jobcode values (100, Worley, James, F, CUST);
+
+CREATE TABLE course (
+crs_code text ,
+dept_code text ,
+crs_description text ,
+primary key ( crs_code )
+)
+insert into course ( crs_code, dept_code, crs_description) values (ACCT-211, ACCT, Accounting I);
+
+CREATE TABLE professor (
+emp_num number ,
+dept_code text ,
+prof_office text ,
+primary key ( emp_num ) ,
+foreign key ( emp_num ) references employee ( emp_num )
+)
+insert into professor (emp_num, dept_code, prof_office ) values (103, HIST, DRE 156);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Question:}@*) Find the first names and offices of all instructors who have taught some course and also find the course description.
+(*@\codehl{Answer:}@*) "Find the first names" returns 1 column. "Find the offices" returns 1 column. "Find the first names and offices" returns 2 columns. "Find the first names and offices of all instructors who have taught some course" returns 2 columns. "and also find the course description" returns 1 column. "Find the first names and offices of all instructors who have taught some course and also find the course description" returns 3 columns. The question returns the first names and offices of instructors who have taught some course and the course description. So the question returns 3 columns.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+
+CREATE TABLE airports (
+apid number ,
+name text ,
+city text ,
+country text ,
+elevation text ,
+primary key ( apid )
+)
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Question:}@*) List the id, country, city and name of the airports ordered alphabetically by the name.
+(*@\codehl{Answer:}@*) "List the id" returns 1 column. "List the country" returns 1 column. "List the id, country" returns 2 columns. "List the city" returns 1 column. "List the id, country, city" returns 3 columns. "List the name" returns 1 column. "List the id, country, city, and name" returns 4 columns. The question returns the id, country, city and name of the airports ordered alphabetically by the name. So the question returns 4 columns.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+
+CREATE TABLE student (
+stuid number ,
+lname text ,
+fname text ,
+primary key ( stuid )
+)
+insert into student (stuid, lname, fname) values (1001, Smith, Linda);
+
+CREATE TABLE plays_games (
+stuid number ,
+gameid number ,
+hours_played number ,
+population number ,
+primary key ( stuid ) ,
+foreign key ( stuid ) references student ( stuid )
+)
+insert into plays_games (stuid, gameid, hours_played) values (1001, 1, 35);
+
+CREATE TABLE sports_info (
+stuid number ,
+sport_name text ,
+hours_per_week number ,
+games_played number ,
+primary key ( stuid ) ,
+foreign key ( stuid ) references student ( stuid )
+)
+insert into sport_info (stuid, sport_name, hours_per_week, games_played) values (1001, Athletics, 2, 5);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Question:}@*) What are the ids of all students and number of hours played?
+(*@\codehl{Answer:}@*) "What are the ids" returns 1 column. "What are the number of hours played" returns 1 column. "What are the ids and number of hours played" returns 2 columns. The question returns the ids of students and number of hours played. So the question returns 2 columns.
+
+(*@\codehl{Question:}@*) What is the total number of hours per week and number of games played by students under 20?
+(*@\codehl{Answer:}@*) "What is the total number of hours per week" returns 1 column. "What is the number of games played" returns 1 column. "What is the total number of hours per week and number of games played" returns 2 columns. The question returns the total number of hours per week and number of games played by students under 20. So the question returns 2 columns.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+
+CREATE TABLE journal (
+journal_id number ,
+theme text ,
+primary id ( journal_id )
+)
+insert into journal (journal_id, theme) values (1, Miami Dolphins);
+
+CREATE TABLE editor (
+editor_id number ,
+name text ,
+age number ,
+primary id ( editor_id )
+)
+insert into editor (editor_id, name, age) values (1.0, Kamila Porczyk, 34.0);
+
+CREATE TABLE journal_committee (
+editor_id number ,
+journal_id number ,
+primary id ( editor_id ) ,
+foreign key ( editor_id ) references editor ( editor_id ) ,
+foreign key ( journal_id ) references journal ( journal_id )
+)
+insert into journal_committee (editor_id, journal_id) values (1, 13);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Question:}@*) Show the names and ages of editors and the theme of journals for which they serve on committees, in ascending alphabetical order of theme.
+(*@\codehl{Answer:}@*) "Show the names" returns 1 column. "Show the ages" returns 1 column. "Show the names and ages" returns 2 columns. "Show the theme of journals" returns 1 column. "Show the names and ages of editors and the theme of journals" returns 3 columns. "Show the names and ages of editors and the theme of journals for which they serve on committees" returns 3 columns. "Show the names and ages of editors and the theme of journals for which they serve on committees, in ascending alphabetical order of theme" returns 3 columns. The question returns the names and ages of editors and the theme of journals for which they serve on committees, in ascending alphabetical order of theme. So the question returns 3 columns.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+
+CREATE TABLE people (
+people_id number ,
+sex text ,
+name text ,
+height number ,
+weight number ,
+primary key ( people_id )
+)
+insert into people (people_id, sex, name, height, weight) values (1, M, Hubert Henno, 188, 83);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Question:}@*) Find the average and minimum weight for each gender.
+(*@\codehl{Answer:}@*) "Find the average weight" returns 1 column. "Find the minimum weight" returns 1 column. "Find the average and minimum weight" returns 2 columns. "Find the average and minimum weight for each gender" returns 3 columns. The question returns the average and minimum weight for each gender. So the question returns 3 columns.
+
+(*@\codehl{Question:}@*) List all info about all people.
+(*@\codehl{Answer:}@*) "List all info" returns all columns. The question returns all info about all people. So the question returns all columns.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+
+CREATE TABLE student (
+stuid number ,
+lname text ,
+fname text ,
+age number ,
+sex text ,
+major number ,
+advisor number ,
+city_code text ,
+primary key ( stuid )
+)
+insert into student (stuid, lname, fname, age, sex, major, advisor, city_code) values ( 1001, Smith, Linda, 18, F, 600, 1121, BAL);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Question:}@*) How many students are there for each major?
+(*@\codehl{Answer:}@*) "How many students" returns 1 column. "How many students are there for each major" returns 2 columns. The question returns the number of students for each major. So the question returns 2 columns.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+
+CREATE TABLE accounts (
+account_id number ,
+customer_id number ,
+date_account_opened time ,
+account_name text ,
+other_account_details text ,
+primary key ( account_id ) ,
+foreign key ( customer_id ) references customers ( customer_id )
+)
+insert into accounts (account_id, customer_id, date_account_opened, account_name, other_account_details) values (1, 6, 2016-07-30 22:22:24, 338, Regular);
+
+CREATE TABLE customers (
+customer_id number ,
+customer_first_name text ,
+customer_last_name text ,
+customer_address text ,
+customer_phone text ,
+customer_email text ,
+other_customer_details text ,
+primary key ( customer_id )
+)
+insert into customers (customer_id, customer_first_name, customer_last_name, customer_address, customer_phone, customer_email, other_customer_details) values (1, Aniyah, Feest, 55975 Theodore Estates Lake Brody, VT 57078, (673)872-5338, fahey.dorian@example.com, NULL);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Question:}@*) What are the full names of customers who have accounts?
+(*@\codehl{Answer:}@*) "full names" include the first and the last name. "What are the full names" returns 2 columns. The question returns the full names of customers who have accounts. So the question returns 2 columns.
+
+(*@\codehl{Question:}@*) What are the ids, date opened, name, and other details for all accounts?
+(*@\codehl{Answer:}@*) "What are the ids" returns 1 column. "What are the date opened" returns 1 column. "What are the ids, date opened" returns 2 columns. "What are the name" returns 1 column. "What are the ids, date opened, name" returns 3 columns. "What are the other details" returns 1 column. "What are the ids, date opened, name, and other details" returns 4 columns. The question returns the ids, date opened, name, and other details for all accounts. So the question returns 4 columns.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+
+CREATE TABLE station (
+id number ,
+name text ,
+lat number ,
+long number ,
+dock_count number ,
+city text ,
+installation_date text ,
+primary key ( id )
+)
+insert into station (id, name, lat, long, dock_count, city, installation_date) values (2, San Jose Diridon Caltrain Station, 37.329732,-1.21901782000000011405e+02,27, San Jose, 8/6/2013);
+
+CREATE TABLE status (
+station_id number ,
+bikes_available number ,
+docks_available number ,
+time text ,
+primary key ( ) ,
+foreign key ( station_id ) references station ( id )
+)
+insert into status (station_id, bikes_available, docks_available,time) values (3,12,3, 2015-06-02 12:46:02);
+
+CREATE TABLE trip (
+id number ,
+duration number ,
+bike_id number ,
+start_date time ,
+start_station_name text ,
+start_station_id number ,
+primary key ( id )
+)
+insert into trip (id, duration, bike_id, start_date, start_station_name, start_station_id) values (900504, 384, 454, 8/21/2015 17:03, Howard at 2nd, 63);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Question:}@*) What is the name of every city that has at least 15 stations and how many stations does it have?
+(*@\codehl{Answer:}@*) "What is the name" returns 1 column. "What is the name of every city that has at least 15 stations" returns 1 column. "What is the name of every city that has at least 15 stations and how many stations does it have" returns 2 columns. The question returns the name and the number of stations of every city that has at least 15 stations. So the question returns 2 columns.
+
+(*@\codehl{Question:}@*) Which start station had the most trips starting from August? Give me the name and id of the station.
+(*@\codehl{Answer:}@*) "Give me the name" returns 1 column. "Give me the id" returns 1 column. "Give me the name and id" returns 2 columns. The question returns the name and id of the station that had the most trips starting from August. So the question returns 2 columns.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+
+CREATE TABLE user_profiles (
+uid number ,
+name text ,
+followers number ,
+primary key ( uid )
+)
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Question:}@*) List the name and number of followers for each user, and sort the results by the number of followers in descending order.
+(*@\codehl{Answer:}@*) "List the name" returns 1 column. "List the number of followers" returns 1 column. "List the name and number of followers" returns 2 columns. "List the name and number of followers for each user" returns 2 columns. "List the name and number of followers for each user, and sort the results by the number of followers in descending order" returns 2 columns. The question returns the name and number of followers for each user in the descending order of the number of followers. So the question returns 2 columns.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+
+CREATE TABLE race (
+race_id number ,
+name text ,
+date text ,
+track_id number ,
+primary key ( race_id ) ,
+foreign key (track_id ) references track ( track_id )
+)
+insert into race (race_id, name, date, track_id) values (1, Rolex 24 At Daytona, January 26 January 27, 1);
+
+CREATE TABLE track (
+track_id number ,
+name text ,
+primary key ( track_id )
+)
+insert into track (track_id, name) values (1, Auto Club Speedway);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Question:}@*) Show the name and date for each race and its track name.
+(*@\codehl{Answer:}@*) "Show the name" returns 1 column. "Show the date" returns 1 column. "Show the name and date" returns 2 columns. "Show the name and date for each race" returns 2 columns. "Show the name and date for each race and its track name" returns 3 columns. The question returns the name, date and track name for each race. So the question returns 3 columns.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+
+CREATE TABLE station (
+id number ,
+network_name text ,
+services text ,
+primary key ( id )
+)
+insert into station (id, network_name, services) values (1, Amersham, Metropolitan line and Chiltern Railways);
+
+CREATE TABLE routes (
+train_id number ,
+station_id number ,
+primary key ( train_id ) ,
+foreign key ( station_id ) references station ( id )
+)
+insert into route (train_id, station_id) values (1,1);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Question:}@*) Find the number of trains for each station, as well as the station network name and services.
+(*@\codehl{Answer:}@*) "Find the number of trains" returns 1 column. "Find the number of trains for each station" returns 2 columns. "Find the number of trains for each station, as well as the station network name" returns 2 columns. "Find the number of trains for each station, as well as the station network name and services" returns 3 columns. The question returns the number of trains, the station network name and services for each station. So the question returns 3 columns.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+
+CREATE TABLE manufacturers (
+code number ,
+name text ,
+primary key ( code )
+)
+insert into manufacturers (code, name) values (1, Sony);
+
+CREATE TABLE products (
+code number ,
+name text ,
+manufacturer number ,
+primary key ( code ) ,
+foreign key ( manufacturer ) references manufacturer ( code )
+)
+insert into products (code, name, manufacturer) values (1, Hard drive, 5);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Question:}@*) Find the number of products for each manufacturer, showing the name of each company.
+(*@\codehl{Answer:}@*) "Find the number of products" returns 1 column. "Find the number of products for each manufacturer" returns 2 columns. "Find the number of products for each manufacturer, showing the name of each company" returns 2 columns. The question returns the number of products and the company name for each manufacturer. So the question returns 2 columns.
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\inserthl{<insert database schemas and the new question here>}@*)
+\end{lstlisting}
+\end{tcolorbox}

@@ -1,0 +1,7 @@
+counter,definition,start,increment,max,stored_field,cap_behaviour,cohort,evidence
+rounds,number of tool-check rounds executed,1,one per loop iteration,5,len(row.rounds),loop ends at max_rounds,direct/agentic/hosted,src/phase6/run.py:228-296
+revision_opportunity,round after which a revision can actually be applied,1,when decision=revise and round<max,4 (direct),len(rounds)-1 effective,round 5 direct has no review; agentic round 5 review cannot revise,direct;agentic,src/phase6/run.py:249-267
+tool_check,compiler+Pyright on current candidate,1,one per round,5,round.tool_feedback,compile failure short-circuits Pyright,all,src/static_analysis/feedback.py:47-70
+five_cycle_cap,runs with len(rounds)==5,na,na,na,985/405/10,cap reached not model-chosen submit,direct/agentic/hosted,A01/cycle-stats.csv
+last_decision,decision stored in final round,na,reviewer/analyzer output,na,5208 submit/985 null; 5830 submit/363 revise; 1116 submit/10 null,direct cap rows have no decision; agentic cap rows may record revise,all,A01/trajectory-structure.json
+code_versions,distinct code hashes across rounds,1,revision changes code,5,4232/4649/1012 rows have one version,code unchanged does not mean no review,all,A01/trajectory-structure.json

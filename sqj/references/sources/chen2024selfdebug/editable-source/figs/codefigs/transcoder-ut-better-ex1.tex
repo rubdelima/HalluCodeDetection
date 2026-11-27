@@ -1,0 +1,66 @@
+\begin{figure}[h!]
+\begin{tcbitemize}[raster columns=2, raster equal height=rows,
+size=small]
+\tcbitem[title=C++,colback=white]\begin{lstlisting}[style=cpp]
+int remainder_7_large_numbers ( string num ) {
+  int series [ ] = {
+    1, 3, 2, - 1, - 3, - 2 };
+    int series_index = 0;
+    int result = 0;
+    for ( int i = num . size ( ) - 1; i >= 0; i -- ) {
+      (*@\codehl{int digit = num [ i ] - '0';}@*)
+      result += digit * series [ series_index ];
+      series_index = ( series_index + 1 ) % 6;
+      result %= 7;
+    }
+    if ( result < 0 ) result = ( result + 7 ) % 7;
+    return result;
+  }
+\end{lstlisting}
+\tcbitem[title=Original Python,colback=white]
+\begin{lstlisting}[style=python]
+def remainder_7_large_numbers(num):
+    series = [1, 3, 2, -1, -3, -2]
+    series_index = 0
+    result = 0
+    for i in range((len(num) - 1), -1, -1):
+        (*@\codehl{digit = (num[i] - '0')}@*)
+        result += (digit * series[series_index])
+        series_index = ((series_index + 1) % 6)
+        result %= 7
+    if (result < 0):
+        result = ((result + 7) % 7)
+    return result
+\end{lstlisting}
+\end{tcbitemize}
+\begin{tcolorbox}[title=Self-debugging with UT feedback, left=2mm,right=1mm,top=0.5mm,bottom=0mm, colback=white,colframe=green!50!black]
+\begin{lstlisting}[style=text]
+The Python translation does not do the same thing as the C++ code. These are the results of one failed unit test that tests whether the Python translation's outputs match the C++ program's outputs:
+Failed: assert remainder_7_large_numbers('K') == 6
+Actual Result: Python runtime error: Traceback (most recent call last):
+  File <filename>, line 29, in <module>
+    print(remainder_7_large_numbers('K') )
+  File <filename>, line 22, in remainder_7_large_numbers
+    digit = (num[i] - '0')
+TypeError: unsupported operand type(s) for -: 'str' and 'str'
+Correct the Python translation.
+\end{lstlisting}
+\tcblower
+\begin{lstlisting}[style=python]
+def remainder_7_large_numbers(num):
+    series = [1, 3, 2, -1, -3, -2]
+    series_index = 0
+    result = 0
+    for i in range((len(num) - 1), -1, -1):
+        (*@\codehl{digit = (ord(num[i]) - ord('0'))}@*)
+        result += (digit * series[series_index])
+        series_index = ((series_index + 1) % 6)
+        result %= 7
+    if (result < 0):
+        result = ((result + 7) % 7)
+    return result
+\end{lstlisting}
+\end{tcolorbox}
+\caption{An example where \ours{} with unit test feedback fixes the code translation error, while the simple feedback fails.}
+\label{fig:transcoder-ut-better-ex-1}
+\end{figure}

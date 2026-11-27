@@ -1,0 +1,6 @@
+case,task,generator,reference,base,fine_tuned,fenced,mechanism
+RQ2-C01R,Mbpp/238,qwen2.5-coder:32b,correct (105/105 tests),syntax,all four correct,no,"false syntax alarm, verified non-fenced"
+RQ2-C02,Mbpp/592,qwen3-coder:30b,correct (106/106 tests),functional,all four correct,yes,false functional alarm; raw-vs-normalized caveat
+RQ2-C03,Mbpp/794,glm-4.7-flash:latest,functional (50 failures),correct,best and weighted functional,yes,failure newly detected
+RQ2-C05,Mbpp/391,devstral-small-2:24b,runtime (IndexError),runtime,all four correct,yes,detected failure lost
+RQ2-C06,Mbpp/227,qwen2.5-coder:32b,runtime (AttributeError),functional,all four correct,no,all five wrong; runtime never named

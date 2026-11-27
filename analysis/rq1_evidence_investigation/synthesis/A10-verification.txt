@@ -1,0 +1,25 @@
+A10 headline-number verification
+input: provenance/canonical_rq1_candidates.csv, reliability/A04-detector-overall.csv, reliability/A04-detector-per-class.csv
+script: synthesis/A10_verify_headline_numbers.py
+
+candidates (DETECTION_TEST, candidate_key) = 1243
+candidate-level supports: {'syntax': 17, 'runtime': 79, 'functional': 272, 'correct': 900}
+always-{correct} exact-set accuracy = 900/1243 = 0.7241
+always-{correct} macro-F1 (F1_correct/4) = 0.2100
+general detectors below the always-correct floor: 12/16
+macro-F1 range across 16 general: 0.2347 (gemma3:4b) .. 0.5484 (muse-glimmer:30b)
+general detectors below trivial macro-F1 0.2100: 0/16
+runtime recall, 16 general: min 0.0253 (qwen2.5-coder:7b), median 0.1456, max 0.3291 (google/gemma-4-E4B-it)
+runtime recall < 0.20: 11/16
+runtime recall < 0.33: 16/16
+syntax recall values (16 general): [0.058824, 0.058824, 0.176471, 0.176471, 0.294118, 0.352941, 0.411765, 0.411765, 0.529412, 0.529412, 0.647059, 0.764706, 0.823529, 0.882353, 0.941176, 0.941176]
+syntax precision, defined cells: max 0.6000, undefined cells 0
+pooled 16-detector alert groups: TP=3878 FP=5315 TN=9085 FN=1610
+pooled precision=0.4218 recall=0.7066 false-alarm rate on correct=0.3691
+max alert precision 0.748148 (muse-glimmer:30b) with recall 0.588921
+max alert recall 0.930029 (google/gemma-4-E4B-it) with precision 0.364571
+top-3 exact-set: muse-glimmer:30b       991/1243 = 0.797265
+top-3 exact-set: deepseek-v4.1-flash    948/1243 = 0.762671
+top-3 exact-set: gpt-oss:20b            942/1243 = 0.757844
+distinct tasks = 113; candidates per task = 11.000
+reference-failing candidates = 343/1243 = 0.2759

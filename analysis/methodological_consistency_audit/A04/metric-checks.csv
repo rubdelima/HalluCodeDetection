@@ -1,0 +1,14 @@
+metric,reported,recomputed,status,source
+corpus rows,6193,6193,match,dataset_base.json
+test candidates,1243,1243,match,a4_split_dump unique (task,model)
+reference correct,900,900,match,dataset_base labels
+reference failing,343,343,match,dataset_base labels
+always-correct exact,0.7241,900/1243=0.724055,match,arithmetic
+always-correct macro-F1,0.210,0.209986,match,RQ2 dossier
+feedback attempted,24860,20x1243=24860,match,phase4/7 join
+feedback valid,24835,24860-19-6=24835,match,V01
+feedback corrected/regressed,1631/1896,1631/1896,match,V01
+revision direct evaluable,5962,6193-231=5962,match,A01 flow
+revision agentic evaluable,5957,6193-231-6+1=5957,match,A01 flow
+revision hosted evaluable,1084,1126-42=1084,match,A01 flow
+revision direct net,217,472-255=217,match,RQ3 effects

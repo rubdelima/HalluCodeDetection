@@ -1,0 +1,30 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{class} \PYG{n+nc}{Solution}\PYG{p}{:}
+    \PYG{k}{def} \PYG{n+nf}{restoreIpAddresses}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{s}\PYG{p}{:} \PYG{n+nb}{str}\PYG{p}{)} \PYG{o}{\PYGZhy{}\PYGZgt{}} \PYG{n}{List}\PYG{p}{[}\PYG{n+nb}{str}\PYG{p}{]:}
+        \PYG{k}{def} \PYG{n+nf}{check}\PYG{p}{(}\PYG{n}{i}\PYG{p}{:} \PYG{n+nb}{int}\PYG{p}{,} \PYG{n}{j}\PYG{p}{:} \PYG{n+nb}{int}\PYG{p}{)} \PYG{o}{\PYGZhy{}\PYGZgt{}} \PYG{n+nb}{int}\PYG{p}{:}
+            \PYG{c+c1}{\PYGZsh{} Validate the segment early; disallow leading zeros unless the segment is \PYGZsq{}0\PYGZsq{}}
+            \PYG{k}{if} \PYG{n}{s}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}0\PYGZdq{}} \PYG{o+ow}{and} \PYG{n}{i} \PYG{o}{!=} \PYG{n}{j}\PYG{p}{:}
+                \PYG{k}{return} \PYG{k+kc}{False}
+            \PYG{k}{return} \PYG{l+m+mi}{0} \PYG{o}{\PYGZlt{}=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{s}\PYG{p}{[}\PYG{n}{i} \PYG{p}{:} \PYG{n}{j} \PYG{o}{+} \PYG{l+m+mi}{1}\PYG{p}{])} \PYG{o}{\PYGZlt{}=} \PYG{l+m+mi}{255}
+
+        \PYG{k}{def} \PYG{n+nf}{dfs}\PYG{p}{(}\PYG{n}{i}\PYG{p}{:} \PYG{n+nb}{int}\PYG{p}{):}
+            \PYG{c+c1}{\PYGZsh{} Check for successful completion: correct path found}
+            \PYG{k}{if} \PYG{n}{i} \PYG{o}{\PYGZgt{}=} \PYG{n}{n} \PYG{o+ow}{and} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{t}\PYG{p}{)} \PYG{o}{==} \PYG{l+m+mi}{4}\PYG{p}{:}
+                \PYG{n}{ans}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}.\PYGZdq{}}\PYG{o}{.}\PYG{n}{join}\PYG{p}{(}\PYG{n}{t}\PYG{p}{))}
+                \PYG{k}{return}
+            \PYG{c+c1}{\PYGZsh{} Early termination to prevent unnecessary recursion}
+            \PYG{k}{if} \PYG{n}{i} \PYG{o}{\PYGZgt{}=} \PYG{n}{n} \PYG{o+ow}{or} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{t}\PYG{p}{)} \PYG{o}{\PYGZgt{}=} \PYG{l+m+mi}{4}\PYG{p}{:}
+                \PYG{k}{return}
+            \PYG{c+c1}{\PYGZsh{} Dynamically manage segment additions and pruning}
+            \PYG{k}{for} \PYG{n}{j} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n}{i}\PYG{p}{,} \PYG{n+nb}{min}\PYG{p}{(}\PYG{n}{i} \PYG{o}{+} \PYG{l+m+mi}{3}\PYG{p}{,} \PYG{n}{n}\PYG{p}{)):}
+                \PYG{k}{if} \PYG{n}{check}\PYG{p}{(}\PYG{n}{i}\PYG{p}{,} \PYG{n}{j}\PYG{p}{):}
+                    \PYG{n}{t}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{s}\PYG{p}{[}\PYG{n}{i} \PYG{p}{:} \PYG{n}{j} \PYG{o}{+} \PYG{l+m+mi}{1}\PYG{p}{])}
+                    \PYG{n}{dfs}\PYG{p}{(}\PYG{n}{j} \PYG{o}{+} \PYG{l+m+mi}{1}\PYG{p}{)}
+                    \PYG{n}{t}\PYG{o}{.}\PYG{n}{pop}\PYG{p}{()}  \PYG{c+c1}{\PYGZsh{} Efficient backtracking by removing last segment}
+
+        \PYG{n}{n} \PYG{o}{=} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{s}\PYG{p}{)}
+        \PYG{n}{ans} \PYG{o}{=} \PYG{p}{[]}
+        \PYG{n}{t} \PYG{o}{=} \PYG{p}{[]}  \PYG{c+c1}{\PYGZsh{} Temporary list to manage IP segments}
+        \PYG{n}{dfs}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{)}
+        \PYG{k}{return} \PYG{n}{ans}
+\end{Verbatim}

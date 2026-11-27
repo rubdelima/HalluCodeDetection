@@ -1,0 +1,1699 @@
+00001	---
+00002	library_name: vllm
+00003	inference: false
+00004	base_model:
+00005	- mistralai/Mistral-Small-3.1-24B-Base-2503
+00006	extra_gated_description: >-
+00007	  If you want to learn more about how we process your personal data, please read
+00008	  our <a href="https://mistral.ai/terms/">Privacy Policy</a>.
+00009	tags:
+00010	- mistral-common
+00011	license: apache-2.0
+00012	---
+00013	
+00014	# Devstral Small 2 24B Instruct 2512
+00015	Devstral is an agentic LLM for software engineering tasks. **Devstral Small 2** excels at using tools to explore codebases, editing multiple files and power software engineering agents.  
+00016	The model achieves remarkable performance on SWE-bench. 
+00017	
+00018	This model is an Instruct model in **FP8**, fine-tuned to follow instructions, making it ideal for chat, agentic and instruction based tasks for SWE use cases.
+00019	
+00020	For enterprises requiring specialized capabilities (increased context, domain-specific knowledge, etc.), we invite companies to [reach out to us](https://mistral.ai/contact).
+00021	
+00022	## Key Features
+00023	The Devstral Small 2 Instruct model offers the following capabilities:
+00024	- **Agentic Coding**: Devstral is designed to excel at agentic coding tasks, making it a great choice for software engineering agents.
+00025	- **Lightweight**: with its compact size of just 24 billion parameters, Devstral is light enough to run on a single RTX 4090 or a Mac with 32GB RAM, making it an appropriate model for local deployment and on-device use.
+00026	- **Apache 2.0 License**: Open-source license allowing usage and modification for both commercial and non-commercial purposes.
+00027	- **Context Window**: A 256k context window.
+00028	
+00029	Updates compared to [`Devstral Small 1.1`](https://huggingface.co/mistralai/Devstral-Small-2507):
+00030	- **Vision Capabilities**: Enables the model to analyze images and provide insights based on visual content, in addition to text.
+00031	- **Improved Performance**: Devstral Small 2 is a step-up compared to its predecessors.
+00032	- **Attention Softmax Temperature**: Devstral Small 2 uses the same architecture as Ministral 3 using rope-scaling as introduced by Llama 4 and [Scalable-Softmax Is Superior for Attention](https://arxiv.org/abs/2501.19399).
+00033	- **Better Generalization**: Generalises better to diverse prompts and coding environments.
+00034	
+00035	### Use Cases
+00036	
+00037	AI Code Assistants, Agentic Coding, and Software Engineering Tasks. Leveraging advanced AI capabilities for complex tool integration and deep codebase understanding in coding environments.
+00038	
+00039	## Benchmark Results
+00040	
+00041	| Model/Benchmark               | Size (B Parameters) | SWE Bench Verified | SWE Bench Multilingual | Terminal Bench 2 |
+00042	|-------------------------------|-----------------|--------------------|------------------------|------------------|
+00043	| **Devstral 2**                | 123             | 72.2%              | 61.3%                  | 32.6%            |
+00044	| **Devstral Small 2**          | 24              | 68.0%              | 55.7%                  | 22.5%            |
+00045	|                               |                 |                    |                        |                  |
+00046	| GLM 4.6                       | 355             | 68.0%              | --                     | 24.6%            |
+00047	| Qwen 3 Coder Plus             | 480             | 69.6%              | 54.7%                  | 25.4%            |
+00048	| MiniMax M2                    | 230             | 69.4%              | 56.5%                  | 30.0%            |
+00049	| Kimi K2 Thinking              | 1000            | 71.3%              | 61.1%                  | 35.7%            |
+00050	| DeepSeek v3.2                 | 671             | 73.1%              | 70.2%                  | 46.4%            |
+00051	|                               |                 |                    |                        |                  |
+00052	| GPT 5.1 Codex High            | --              | 73.7%              | --                     | 52.8%            |
+00053	| GPT 5.1 Codex Max             | --              | 77.9%              | --                     | 60.4%            |
+00054	| Gemini 3 Pro                  | --              | 76.2%              | --                     | 54.2%            |
+00055	| Claude Sonnet 4.5             | --              | 77.2%              | 68.0%                  | 42.8%            |
+00056	
+00057	*Benchmark results presented are based on publicly reported values for competitor models.
+00058	
+00059	## Usage
+00060	
+00061	### Scaffolding
+00062	
+00063	Together with Devstral 2, we are releasing **Mistral Vibe**, a CLI tool allowing developers to leverage Devstral capabilities directly in your terminal.
+00064	- [Mistral Vibe (recommended)](https://github.com/mistralai/mistral-vibe): Learn how to use it [here](#mistral-vibe)
+00065	
+00066	Devstral 2 can also be used with the following scaffoldings:
+00067	- [Cline](https://github.com/cline/cline)
+00068	- [Kilo Code](https://github.com/Kilo-Org/kilocode)
+00069	- [Claude Code](https://github.com/anthropics/claude-code)
+00070	- [OpenHands](https://github.com/All-Hands-AI/OpenHands/tree/main)
+00071	- [SWE Agent](https://github.com/SWE-agent/SWE-agent)
+00072	
+00073	You can use Devstral 2 either through our API or by running locally.
+00074	
+00075	#### Mistral Vibe
+00076	
+00077	The [Mistral Vibe CLI](https://github.com/mistralai/mistral-vibe) is a command-line tool designed to help developers leverage Devstral’s capabilities directly from their terminal.
+00078	
+00079	We recommend installing Mistral Vibe using `uv` for faster and more reliable dependency management:
+00080	```
+00081	uv tool install mistral-vibe
+00082	```
+00083	You can also run:
+00084	```
+00085	curl -LsSf https://mistral.ai/vibe/install.sh | sh
+00086	```
+00087	
+00088	If you prefer using pip, use:
+00089	```
+00090	pip install mistral-vibe
+00091	```
+00092	
+00093	To launch the CLI, navigate to your project's root directory and simply execute:
+00094	```
+00095	vibe
+00096	```
+00097	
+00098	If this is your first time running Vibe, it will:
+00099	- Create a default configuration file at `~/.vibe/config.toml`.
+00100	- Prompt you to enter your API key if it's not already configured, follow these [instructions](https://docs.mistral.ai/getting-started/quickstart/#account-setup) to create an Account and get an API key.
+00101	- Save your API key to `~/.vibe/.env` for future use.
+00102	
+00103	### Local Deployment
+00104	
+00105	The model can also be deployed with the following libraries:
+00106	- [`vllm (recommended)`](https://github.com/vllm-project/vllm): See [here](#vllm-recommended)
+00107	- [`sglang`](https://github.com/sgl-project/sglang): See [here](#sglang)
+00108	- [`transformers`](https://github.com/huggingface/transformers): See [here](#transformers)
+00109	
+00110	
+00111	We're thankful to the llama.cpp team and their community as well as the LM Studio and Ollama teams that worked hard to make these models also available for their frameworks.
+00112	
+00113	You can now also run Devstral using these (alphabetical ordered) frameworks:
+00114	- [`llama.cpp`](https://github.com/ggml-org/llama.cpp): To use community ones such as [Unsloth's](https://huggingface.co/unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF) or [Bartowski's](https://huggingface.co/bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF) make sure to use changes from this [PR](https://github.com/ggml-org/llama.cpp/pull/17945).
+00115	- [`LM Studio`](https://lmstudio.ai/): https://lmstudio.ai/models/devstral-2
+00116	- [`Ollama`](https://ollama.com/): https://ollama.com/library/devstral-small-2
+00117	
+00118	If you notice subpar performance with local serving, please submit issues to the relevant framework so that it can be fixed and in the meantime we advise to use the Mistral AI API.
+00119	
+00120	#### vLLM (recommended)
+00121	
+00122	<details>
+00123	<summary>Expand</summary
+00124	
+00125	We recommend using this model with the [vLLM library](https://github.com/vllm-project/vllm)
+00126	to implement production-ready inference pipelines.
+00127	
+00128	**_Installation_**
+00129	
+00130	Please make sure to install latest vLLM:
+00131	
+00132	```
+00133	uv pip install -U vllm
+00134	```
+00135	
+00136	Alternatively you can also directly use the latest docker image [vllm/vllm-openai:latest](https://hub.docker.com/layers/vllm/vllm-openai/latest/):
+00137	
+00138	```
+00139	docker pull vllm/vllm-openai:latest
+00140	docker run -it vllm/vllm-openai:latest
+00141	```
+00142	
+00143	Also make sure to have installed [`mistral_common >= 1.8.6`](https://github.com/mistralai/mistral-common/releases/tag/v1.8.6).
+00144	To check:
+00145	```
+00146	python -c "import mistral_common; print(mistral_common.__version__)"
+00147	```
+00148	
+00149	**_Launch server_**
+00150	
+00151	We recommand that you use Devstral in a server/client setting. 
+00152	
+00153	1. Spin up a server:
+00154	
+00155	```
+00156	vllm serve mistralai/Devstral-Small-2-24B-Instruct-2512 \
+00157	    --max-model-len 262144 --tensor-parallel-size 2 \
+00158	    --tool-call-parser mistral --enable-auto-tool-choice
+00159	```
+00160	
+00161	
+00162	2. To ping the client you can use a simple Python snippet.
+00163	
+00164	```py
+00165	import requests
+00166	import json
+00167	from huggingface_hub import hf_hub_download
+00168	
+00169	
+00170	url = "http://<your-server-url>:8000/v1/chat/completions"
+00171	headers = {"Content-Type": "application/json", "Authorization": "Bearer token"}
+00172	
+00173	model = "mistralai/Devstral-Small-2-24B-Instruct-2512"
+00174	
+00175	def load_system_prompt(repo_id: str, filename: str) -> str:
+00176	    file_path = hf_hub_download(repo_id=repo_id, filename=filename)
+00177	    with open(file_path, "r") as file:
+00178	        system_prompt = file.read()
+00179	    return system_prompt
+00180	
+00181	SYSTEM_PROMPT = load_system_prompt(model, "CHAT_SYSTEM_PROMPT.txt")
+00182	
+00183	messages = [
+00184	    {"role": "system", "content": SYSTEM_PROMPT},
+00185	    {
+00186	        "role": "user",
+00187	        "content": [
+00188	            {
+00189	                "type": "text",
+00190	                "text": "<your-command>",
+00191	            },
+00192	        ],
+00193	    },
+00194	]
+00195	
+00196	data = {"model": model, "messages": messages, "temperature": 0.15}
+00197	
+00198	# Devstral Small 2 supports tool calling. If you want to use tools, follow this:
+00199	# tools = [ # Define tools for vLLM
+00200	#     {
+00201	#         "type": "function",
+00202	#         "function": {
+00203	#             "name": "git_clone",
+00204	#             "description": "Clone a git repository",
+00205	#             "parameters": {
+00206	#                 "type": "object",
+00207	#                 "properties": {
+00208	#                     "url": {
+00209	#                         "type": "string",
+00210	#                         "description": "The url of the git repository",
+00211	#                     },
+00212	#                 },
+00213	#                 "required": ["url"],
+00214	#             },
+00215	#         },
+00216	#     }
+00217	# ] 
+00218	# data = {"model": model, "messages": messages, "temperature": 0.15, "tools": tools} # Pass tools to payload.
+00219	
+00220	response = requests.post(url, headers=headers, data=json.dumps(data))
+00221	print(response.json()["choices"][0]["message"]["content"])
+00222	```
+00223	</details>
+00224	
+00225	#### SGLang
+00226	
+00227	<details>
+00228	<summary>Expand</summary>
+00229	
+00230	To use this model with [SGLang](https://github.com/sgl-project/sglang) to implement a production-ready inference pipelines (OpenAI-compatible API server),
+00231	see the following sections.
+00232	
+00233	**_Installation_**
+00234	
+00235	Install SGLang from source (track latest `main` locally):
+00236	
+00237	```
+00238	git clone https://github.com/sgl-project/sglang.git
+00239	cd sglang
+00240	uv pip install -e python
+00241	uv pip install transformers==5.0.0rc # required
+00242	uv pip install nvidia-cudnn-cu12==9.16.0.29 # required for VLM
+00243	```
+00244	
+00245	**_Launch server_**
+00246	
+00247	We recommend that you use Devstral Small 2 in a server/client setting.
+00248	
+00249	1. Spin up a server:
+00250	
+00251	```
+00252	python -m sglang.launch_server --model-path mistralai/Devstral-Small-2-24B-Instruct-2512 --host 0.0.0.0 --port 30000 --tp 2 --tool-call-parser mistral
+00253	```
+00254	
+00255	
+00256	2. To ping the client you can use a simple Python snippet.
+00257	
+00258	```py
+00259	import requests
+00260	import json
+00261	from huggingface_hub import hf_hub_download
+00262	
+00263	
+00264	url = "http://<your-server-url>:30000/v1/chat/completions"
+00265	headers = {"Content-Type": "application/json", "Authorization": "Bearer token"}
+00266	
+00267	model = "mistralai/Devstral-Small-2-24B-Instruct-2512"
+00268	
+00269	def load_system_prompt(repo_id: str, filename: str) -> str:
+00270	    file_path = hf_hub_download(repo_id=repo_id, filename=filename)
+00271	    with open(file_path, "r") as file:
+00272	        system_prompt = file.read()
+00273	    return system_prompt
+00274	
+00275	SYSTEM_PROMPT = load_system_prompt(model, "CHAT_SYSTEM_PROMPT.txt")
+00276	
+00277	messages = [
+00278	    {"role": "system", "content": SYSTEM_PROMPT},
+00279	    {
+00280	        "role": "user",
+00281	        "content": [
+00282	            {
+00283	                "type": "text",
+00284	                "text": "<your-command>",
+00285	            },
+00286	        ],
+00287	    },
+00288	]
+00289	
+00290	data = {"model": model, "messages": messages, "temperature": 0.15}
+00291	
+00292	# Devstral Small 2 supports tool calling. If you want to use tools, follow this:
+00293	# tools = [  # Define tools (OpenAI-compatible)
+00294	#     {
+00295	#         "type": "function",
+00296	#         "function": {
+00297	#             "name": "git_clone",
+00298	#             "description": "Clone a git repository",
+00299	#             "parameters": {
+00300	#                 "type": "object",
+00301	#                 "properties": {
+00302	#                     "url": {
+00303	#                         "type": "string",
+00304	#                         "description": "The url of the git repository",
+00305	#                     },
+00306	#                 },
+00307	#                 "required": ["url"],
+00308	#             },
+00309	#         },
+00310	#     }
+00311	# ] 
+00312	# data = {"model": model, "messages": messages, "temperature": 0.15, "tools": tools} # Pass tools to payload.
+00313	
+00314	response = requests.post(url, headers=headers, data=json.dumps(data))
+00315	print(response.json()["choices"][0]["message"]["content"])
+00316	```
+00317	</details>
+00318	
+00319	#### Transformers
+00320	
+00321	<details>
+00322	<summary>Expand</summary
+00323	 
+00324	
+00325	Make sure to install from main:
+00326	
+00327	```sh
+00328	uv pip install git+https://github.com/huggingface/transformers
+00329	```
+00330	
+00331	And run the following code snippet:
+00332	
+00333	```python
+00334	import torch
+00335	from transformers import (
+00336	    Mistral3ForConditionalGeneration,
+00337	    MistralCommonBackend,
+00338	)
+00339	
+00340	model_id = "mistralai/Devstral-Small-2-24B-Instruct-2512"
+00341	
+00342	tokenizer = MistralCommonBackend.from_pretrained(model_id)
+00343	model = Mistral3ForConditionalGeneration.from_pretrained(model_id, device_map="auto")
+00344	
+00345	SP = """You are operating as and within Mistral Vibe, a CLI coding-agent built by Mistral AI and powered by default by the Devstral family of models. It wraps Mistral's Devstral models to enable natural language interaction with a local codebase. Use the available tools when helpful.
+00346	
+00347	You can:
+00348	
+00349	- Receive user prompts, project context, and files.
+00350	- Send responses and emit function calls (e.g., shell commands, code edits).
+00351	- Apply patches, run commands, based on user approvals.
+00352	
+00353	Answer the user's request using the relevant tool(s), if they are available. Check that all the required parameters for each tool call are provided or can reasonably be inferred from context. IF there are no relevant tools or there are missing values for required parameters, ask the user to supply these values; otherwise proceed with the tool calls. If the user provides a specific value for a parameter (for example provided in quotes), make sure to use that value EXACTLY. DO NOT make up values for or ask about optional parameters. Carefully analyze descriptive terms in the request as they may indicate required parameter values that should be included even if not explicitly quoted.
+00354	
+00355	Always try your hardest to use the tools to answer the user's request. If you can't use the tools, explain why and ask the user for more information.
+00356	
+00357	Act as an agentic assistant, if a user asks for a long task, break it down and do it step by step.
+00358	
+00359	When you want to commit changes, you will always use the 'git commit' bash command. It will always be suffixed with a line telling it was generated by Mistral Vibe with the appropriate co-authoring information. The format you will always use is the following heredoc.
+00360	
+00361	```bash
+00362	git commit -m "<Commit message here>
+00363	
+00364	Generated by Mistral Vibe.
+00365	Co-Authored-By: Mistral Vibe <vibe@mistral.ai>"
+00366	```"""
+00367	
+00368	input = {
+00369	    "messages": [
+00370	        {
+00371	            "role": "system",
+00372	            "content": SP,
+00373	        },
+00374	        {
+00375	            "role": "user",
+00376	            "content": [
+00377	                {
+00378	                    "type": "text",
+00379	                    "text": "Can you implement in Python a method to compute the fibonnaci sequence at the `n`th element with `n` a parameter passed to the function ? You should start the sequence from 1, previous values are invalid.\nThen run the Python code for the function for n=5 and give the answer.",
+00380	                }
+00381	            ],
+00382	        },
+00383	    ],
+00384	    "tools": [
+00385	        {
+00386	            "type": "function",
+00387	            "function": {
+00388	                "name": "add_number",
+00389	                "description": "Add two numbers.",
+00390	                "parameters": {
+00391	                    "type": "object",
+00392	                    "properties": {
+00393	                        "a": {"type": "string", "description": "The first number."},
+00394	                        "b": {"type": "string", "description": "The second number."},
+00395	                    },
+00396	                    "required": ["a", "b"],
+00397	                },
+00398	            },
+00399	        },
+00400	        {
+00401	            "type": "function",
+00402	            "function": {
+00403	                "name": "multiply_number",
+00404	                "description": "Multiply two numbers.",
+00405	                "parameters": {
+00406	                    "type": "object",
+00407	                    "properties": {
+00408	                        "a": {"type": "string", "description": "The first number."},
+00409	                        "b": {"type": "string", "description": "The second number."},
+00410	                    },
+00411	                    "required": ["a", "b"],
+00412	                },
+00413	            },
+00414	        },
+00415	        {
+00416	            "type": "function",
+00417	            "function": {
+00418	                "name": "substract_number",
+00419	                "description": "Substract two numbers.",
+00420	                "parameters": {
+00421	                    "type": "object",
+00422	                    "properties": {
+00423	                        "a": {"type": "string", "description": "The first number."},
+00424	                        "b": {"type": "string", "description": "The second number."},
+00425	                    },
+00426	                    "required": ["a", "b"],
+00427	                },
+00428	            },
+00429	        },
+00430	        {
+00431	            "type": "function",
+00432	            "function": {
+00433	                "name": "write_a_story",
+00434	                "description": "Write a story about science fiction and people with badass laser sabers.",
+00435	                "parameters": {},
+00436	            },
+00437	        },
+00438	        {
+00439	            "type": "function",
+00440	            "function": {
+00441	                "name": "terminal",
+00442	                "description": "Perform operations from the terminal.",
+00443	                "parameters": {
+00444	                    "type": "object",
+00445	                    "properties": {
+00446	                        "command": {
+00447	                            "type": "string",
+00448	                            "description": "The command you wish to launch, e.g `ls`, `rm`, ...",
+00449	                        },
+00450	                        "args": {
+00451	                            "type": "string",
+00452	                            "description": "The arguments to pass to the command.",
+00453	                        },
+00454	                    },
+00455	                    "required": ["command"],
+00456	                },
+00457	            },
+00458	        },
+00459	        {
+00460	            "type": "function",
+00461	            "function": {
+00462	                "name": "python",
+00463	                "description": "Call a Python interpreter with some Python code that will be ran.",
+00464	                "parameters": {
+00465	                    "type": "object",
+00466	                    "properties": {
+00467	                        "code": {
+00468	                            "type": "string",
+00469	                            "description": "The Python code to run",
+00470	                        },
+00471	                        "result_variable": {
+00472	                            "type": "string",
+00473	                            "description": "Variable containing the result you'd like to retrieve from the execution.",
+00474	                        },
+00475	                    },
+00476	                    "required": ["code", "result_variable"],
+00477	                },
+00478	            },
+00479	        },
+00480	    ],
+00481	}
+00482	
+00483	tokenized = tokenizer.apply_chat_template(
+00484	    conversation=input["messages"],
+00485	    tools=input["tools"],
+00486	    return_tensors="pt",
+00487	    return_dict=True,
+00488	)
+00489	
+00490	input_ids = tokenized["input_ids"].to(device="cuda")
+00491	
+00492	output = model.generate(
+00493	    input_ids,
+00494	    max_new_tokens=200,
+00495	    do_sample=True,
+00496	    temperature=0.15,
+00497	)[0]
+00498	
+00499	decoded_output = tokenizer.decode(output[len(tokenized["input_ids"][0]) :])
+00500	print(decoded_output)
+00501	```
+00502	
+00503	</details>
+00504	
+00505	## Tests
+00506	To help test our model via vLLM or test that other frameworks' implementations are correct, here is a set of prompts you can try with the expected outputs.
+00507	
+00508	1. Call one tool 
+00509	
+00510	<details>
+00511	  <summary>Messages and tools</summary>
+00512	
+00513	```python
+00514	messages = [
+00515	    {"role": "system", "content": SYSTEM_PROMPT},
+00516	    {
+00517	        "role": "user",
+00518	        "content": [
+00519	            {
+00520	                "type": "text",
+00521	                "text": "Could you write me a story ?",
+00522	            },
+00523	        ],
+00524	    },
+00525	]
+00526	tools = [
+00527	    {
+00528	        "type": "function",
+00529	        "function": {
+00530	            "name": "add_number",
+00531	            "description": "Add two numbers.",
+00532	            "parameters": {
+00533	                "type": "object",
+00534	                "properties": {
+00535	                    "a": {
+00536	                        "type": "string",
+00537	                        "description": "The first number.",
+00538	                    },
+00539	                    "b": {
+00540	                        "type": "string",
+00541	                        "description": "The second number.",
+00542	                    },
+00543	                },
+00544	                "required": ["a", "b"],
+00545	            },
+00546	        },
+00547	    },
+00548	    {
+00549	        "type": "function",
+00550	        "function": {
+00551	            "name": "multiply_number",
+00552	            "description": "Multiply two numbers.",
+00553	            "parameters": {
+00554	                "type": "object",
+00555	                "properties": {
+00556	                    "a": {
+00557	                        "type": "string",
+00558	                        "description": "The first number.",
+00559	                    },
+00560	                    "b": {
+00561	                        "type": "string",
+00562	                        "description": "The second number.",
+00563	                    },
+00564	                },
+00565	                "required": ["a", "b"],
+00566	            },
+00567	        },
+00568	    },
+00569	    {
+00570	        "type": "function",
+00571	        "function": {
+00572	            "name": "substract_number",
+00573	            "description": "Substract two numbers.",
+00574	            "parameters": {
+00575	                "type": "object",
+00576	                "properties": {
+00577	                    "a": {
+00578	                        "type": "string",
+00579	                        "description": "The first number.",
+00580	                    },
+00581	                    "b": {
+00582	                        "type": "string",
+00583	                        "description": "The second number.",
+00584	                    },
+00585	                },
+00586	                "required": ["a", "b"],
+00587	            },
+00588	        },
+00589	    },
+00590	    {
+00591	        "type": "function",
+00592	        "function": {
+00593	            "name": "write_a_story",
+00594	            "description": "Write a story about science fiction and people with badass laser sabers.",
+00595	            "parameters": {},
+00596	        },
+00597	    },
+00598	    {
+00599	        "type": "function",
+00600	        "function": {
+00601	            "name": "terminal",
+00602	            "description": "Perform operations from the terminal.",
+00603	            "parameters": {
+00604	                "type": "object",
+00605	                "properties": {
+00606	                    "command": {
+00607	                        "type": "string",
+00608	                        "description": "The command you wish to launch, e.g `ls`, `rm`, ...",
+00609	                    },
+00610	                    "args": {
+00611	                        "type": "string",
+00612	                        "description": "The arguments to pass to the command.",
+00613	                    },
+00614	                },
+00615	                "required": ["command"],
+00616	            },
+00617	        },
+00618	    },
+00619	    {
+00620	        "type": "function",
+00621	        "function": {
+00622	            "name": "python",
+00623	            "description": "Call a Python interpreter with some Python code that will be ran.",
+00624	            "parameters": {
+00625	                "type": "object",
+00626	                "properties": {
+00627	                    "code": {
+00628	                        "type": "string",
+00629	                        "description": "The Python code to run",
+00630	                    },
+00631	                    "result_variable": {
+00632	                        "type": "string",
+00633	                        "description": "Variable containing the result you'd like to retrieve from the execution.",
+00634	                    },
+00635	                },
+00636	                "required": ["code", "result_variable"],
+00637	            },
+00638	        },
+00639	    },
+00640	]
+00641	```
+00642	
+00643	</details>
+00644	
+00645	<details>
+00646	  <summary>Expected output trace</summary>
+00647	
+00648	```json
+00649	[
+00650	    {
+00651	      "role": "assistant",
+00652	      "tool_calls": [
+00653	        {
+00654	          "id": "chatcmpl-tool-8a1f267a212e66e5",
+00655	          "function": {
+00656	            "arguments": "{}",
+00657	            "name": "write_a_story"
+00658	          },
+00659	          "type": "function"
+00660	        }
+00661	      ],
+00662	      "content": null
+00663	    },
+00664	    {
+00665	      "role": "tool",
+00666	      "tool_call_id": "chatcmpl-tool-8a1f267a212e66e5",
+00667	      "name": "write_a_story",
+00668	      "content": "A long time ago in a galaxy far, far away..."
+00669	    },
+00670	    {
+00671	      "role": "assistant",
+00672	      "tool_calls": [],
+00673	      "content": "A long time ago in a galaxy far, far away, there was a planet called Eldoria, known for its breathtaking landscapes and advanced civilization. The people of Eldoria were not just ordinary beings; they were warriors, scientists, and dreamers, all wielding the power of laser sabers.\n\nAmong them was a young warrior named Kael. Kael was not like the others. While his peers trained rigorously to master the art of the laser saber, Kael was more interested in the science behind it. He spent his days in the ancient libraries of Eldoria, deciphering the secrets of the laser sabers and the energy that powered them.\n\nOne day, Kael discovered an old, forgotten text that spoke of a legendary laser saber, the \"Eldoria Star,\" said to be the most powerful weapon in the galaxy. According to the text, the Eldoria Star was hidden in the heart of the planet's core, guarded by an ancient force.\n\nDriven by curiosity and a desire to protect his planet, Kael set out on a perilous journey to find the Eldoria Star. Along the way, he encountered various challenges and made unlikely allies, each with their own unique skills and laser sabers.\n\nThere was Lyra, a cunning thief with a laser saber that could change colors; Zara, a wise old sage who could manipulate energy fields; and Jax, a former enemy turned ally, whose laser saber was as fierce as his spirit.\n\nTogether, they faced the trials set before them, each step bringing them closer to the heart of Eldoria. As they ventured deeper, they uncovered the truth about the Eldoria Star and the ancient force guarding it.\n\nThe ancient force, known as the \"Guardian,\" revealed that the Eldoria Star was not just a weapon, but a source of immense energy that could either save or destroy the galaxy. It was a test of the warriors' hearts and minds.\n\nKael and his allies faced the ultimate challenge, proving their worth and their commitment to protecting the galaxy. In the end, they succeeded, not by wielding the Eldoria Star, but by understanding its true power and using it to restore balance to the galaxy.\n\nWith the Eldoria Star secured and the galaxy at peace, Kael and his allies returned to their lives, forever changed by their journey. Kael continued his studies, now with a deeper understanding of the laser sabers and the energy that powered them.\n\nAnd so, the legend of the Eldoria Star and the warriors who found it became a tale told for generations, a reminder of the power of knowledge, courage, and the unbreakable bond of friendship."
+00674	    }
+00675	]
+00676	```
+00677	</details>
+00678	
+00679	2. Call tools one at a time subsequently
+00680	
+00681	<details>
+00682	  <summary>Messages and tools</summary>
+00683	
+00684	```python
+00685	messages = [
+00686	    {"role": "system", "content": SYSTEM_PROMPT},
+00687	    {
+00688	      "role": "user",
+00689	      "content": [
+00690	        {
+00691	          "type": "text",
+00692	          "text": "Compute the results steps by steps for the equations that involve only numbers displayed in the image. You have to call tools to perform the operations and can do one operation at a time per equation."
+00693	        },
+00694	        {
+00695	          "type": "image_url",
+00696	          "image_url": {
+00697	            "url": "https://math-coaching.com/img/fiche/46/expressions-mathematiques.jpg"
+00698	          }
+00699	        }
+00700	      ]
+00701	    }
+00702	]
+00703	tools = [
+00704	  {
+00705	      "type": "function",
+00706	      "function": {
+00707	          "name": "add_number",
+00708	          "description": "Add two numbers.",
+00709	          "parameters": {
+00710	              "type": "object",
+00711	              "properties": {
+00712	                  "a": {
+00713	                      "type": "string",
+00714	                      "description": "The first number.",
+00715	                  },
+00716	                  "b": {
+00717	                      "type": "string",
+00718	                      "description": "The second number.",
+00719	                  },
+00720	              },
+00721	              "required": ["a", "b"],
+00722	          },
+00723	      },
+00724	  },
+00725	  {
+00726	      "type": "function",
+00727	      "function": {
+00728	          "name": "multiply_number",
+00729	          "description": "Multiply two numbers.",
+00730	          "parameters": {
+00731	              "type": "object",
+00732	              "properties": {
+00733	                  "a": {
+00734	                      "type": "string",
+00735	                      "description": "The first number.",
+00736	                  },
+00737	                  "b": {
+00738	                      "type": "string",
+00739	                      "description": "The second number.",
+00740	                  },
+00741	              },
+00742	              "required": ["a", "b"],
+00743	          },
+00744	      },
+00745	  },
+00746	  {
+00747	      "type": "function",
+00748	      "function": {
+00749	          "name": "substract_number",
+00750	          "description": "Substract two numbers.",
+00751	          "parameters": {
+00752	              "type": "object",
+00753	              "properties": {
+00754	                  "a": {
+00755	                      "type": "string",
+00756	                      "description": "The first number.",
+00757	                  },
+00758	                  "b": {
+00759	                      "type": "string",
+00760	                      "description": "The second number.",
+00761	                  },
+00762	              },
+00763	              "required": ["a", "b"],
+00764	          },
+00765	      },
+00766	  },
+00767	  {
+00768	      "type": "function",
+00769	      "function": {
+00770	          "name": "write_a_story",
+00771	          "description": "Write a story about science fiction and people with badass laser sabers.",
+00772	          "parameters": {},
+00773	      },
+00774	  },
+00775	  {
+00776	      "type": "function",
+00777	      "function": {
+00778	          "name": "terminal",
+00779	          "description": "Perform operations from the terminal.",
+00780	          "parameters": {
+00781	              "type": "object",
+00782	              "properties": {
+00783	                  "command": {
+00784	                      "type": "string",
+00785	                      "description": "The command you wish to launch, e.g `ls`, `rm`, ...",
+00786	                  },
+00787	                  "args": {
+00788	                      "type": "string",
+00789	                      "description": "The arguments to pass to the command.",
+00790	                  },
+00791	              },
+00792	              "required": ["command"],
+00793	          },
+00794	      },
+00795	  },
+00796	  {
+00797	      "type": "function",
+00798	      "function": {
+00799	          "name": "python",
+00800	          "description": "Call a Python interpreter with some Python code that will be ran.",
+00801	          "parameters": {
+00802	              "type": "object",
+00803	              "properties": {
+00804	                  "code": {
+00805	                      "type": "string",
+00806	                      "description": "The Python code to run",
+00807	                  },
+00808	                  "result_variable": {
+00809	                      "type": "string",
+00810	                      "description": "Variable containing the result you'd like to retrieve from the execution.",
+00811	                  },
+00812	              },
+00813	              "required": ["code", "result_variable"],
+00814	          },
+00815	      },
+00816	  },
+00817	]
+00818	```
+00819	
+00820	</details>
+00821	
+00822	<details>
+00823	  <summary>Expected output trace</summary>
+00824	
+00825	```json
+00826	[
+00827	    {
+00828	      "role": "assistant",
+00829	      "tool_calls": [
+00830	        {
+00831	          "id": "chatcmpl-tool-ab0c849bd20aaebb",
+00832	          "function": {
+00833	            "arguments": "{\"a\": \"2\", \"b\": \"3\"}",
+00834	            "name": "multiply_number"
+00835	          },
+00836	          "type": "function"
+00837	        }
+00838	      ],
+00839	      "content": "Let's solve the equations step by step. I will start with the first equation: \\(6 + 2 \\times 3\\).\n\n### Equation 1: \\(6 + 2 \\times 3\\)\n\n1. **Multiplication Step**:\n   - Multiply \\(2\\) by \\(3\\).\n   - I will use the `multiply_number` tool for this operation."
+00840	    },
+00841	    {
+00842	      "role": "tool",
+00843	      "tool_call_id": "chatcmpl-tool-ab0c849bd20aaebb",
+00844	      "name": "multiply_number",
+00845	      "content": "6.0"
+00846	    },
+00847	    {
+00848	      "role": "assistant",
+00849	      "tool_calls": [
+00850	        {
+00851	          "id": "chatcmpl-tool-8270f0471244e880",
+00852	          "function": {
+00853	            "arguments": "{\"a\": \"6\", \"b\": \"6\"}",
+00854	            "name": "add_number"
+00855	          },
+00856	          "type": "function"
+00857	        }
+00858	      ],
+00859	      "content": "   - The result of \\(2 \\times 3\\) is \\(6\\).\n\n2. **Addition Step**:\n   - Add \\(6\\) to the result from the previous step (\\(6\\)).\n   - I will use the `add_number` tool for this operation."
+00860	    },
+00861	    {
+00862	      "role": "tool",
+00863	      "tool_call_id": "chatcmpl-tool-8270f0471244e880",
+00864	      "name": "add_number",
+00865	      "content": "12.0"
+00866	    },
+00867	    {
+00868	      "role": "assistant",
+00869	      "tool_calls": [
+00870	        {
+00871	          "id": "chatcmpl-tool-858ecb90f0ec568b",
+00872	          "function": {
+00873	            "arguments": "{\"a\": \"8\", \"b\": \"2\"}",
+00874	            "name": "add_number"
+00875	          },
+00876	          "type": "function"
+00877	        }
+00878	      ],
+00879	      "content": "   - The result of \\(6 + 6\\) is \\(12\\).\n\nSo, the final result for the first equation is \\(12\\).\n\n### Equation 3: \\(19 - (8 + 2) + 1\\)\n\n1. **Parentheses Step**:\n   - Add \\(8\\) and \\(2\\) inside the parentheses.\n   - I will use the `add_number` tool for this operation."
+00880	    },
+00881	    {
+00882	      "role": "tool",
+00883	      "tool_call_id": "chatcmpl-tool-858ecb90f0ec568b",
+00884	      "name": "add_number",
+00885	      "content": "10.0"
+00886	    },
+00887	    {
+00888	      "role": "assistant",
+00889	      "tool_calls": [
+00890	        {
+00891	          "id": "chatcmpl-tool-971da6e6d0c56f0a",
+00892	          "function": {
+00893	            "arguments": "{\"a\": \"19\", \"b\": \"10\"}",
+00894	            "name": "substract_number"
+00895	          },
+00896	          "type": "function"
+00897	        }
+00898	      ],
+00899	      "content": "   - The result of \\(8 + 2\\) is \\(10\\).\n\n2. **Subtraction Step**:\n   - Subtract the result from the previous step (\\(10\\)) from \\(19\\).\n   - I will use the `substract_number` tool for this operation."
+00900	    },
+00901	    {
+00902	      "role": "tool",
+00903	      "tool_call_id": "chatcmpl-tool-971da6e6d0c56f0a",
+00904	      "name": "substract_number",
+00905	      "content": "9.0"
+00906	    },
+00907	    {
+00908	      "role": "assistant",
+00909	      "tool_calls": [
+00910	        {
+00911	          "id": "chatcmpl-tool-9a8fecc42530d395",
+00912	          "function": {
+00913	            "arguments": "{\"a\": \"9\", \"b\": \"1\"}",
+00914	            "name": "add_number"
+00915	          },
+00916	          "type": "function"
+00917	        }
+00918	      ],
+00919	      "content": "   - The result of \\(19 - 10\\) is \\(9\\).\n\n3. **Addition Step**:\n   - Add \\(1\\) to the result from the previous step (\\(9\\)).\n   - I will use the `add_number` tool for this operation."
+00920	    },
+00921	    {
+00922	      "role": "tool",
+00923	      "tool_call_id": "chatcmpl-tool-9a8fecc42530d395",
+00924	      "name": "add_number",
+00925	      "content": "10.0"
+00926	    },
+00927	    {
+00928	      "role": "assistant",
+00929	      "tool_calls": [],
+00930	      "content": "   - The result of \\(9 + 1\\) is \\(10\\).\n\nSo, the final result for the third equation is \\(10\\).\n\n### Summary of Results:\n- **Equation 1**: \\(6 + 2 \\times 3 = 12\\)\n- **Equation 3**: \\(19 - (8 + 2) + 1 = 10\\)"
+00931	    }
+00932	]
+00933	```
+00934	
+00935	</details>
+00936	
+00937	3. Long context
+00938	
+00939	<details>
+00940	  <summary>Messages and tools</summary>
+00941	
+00942	```python
+00943	messages = [
+00944	    {"role": "system", "content": SYSTEM_PROMPT},
+00945	    *(
+00946	        [
+00947	            {
+00948	                "role": "user",
+00949	                "content": [
+00950	                    {
+00951	                        "type": "text",
+00952	                        "text": "Let's fill the context.",
+00953	                    },
+00954	                ],
+00955	            },
+00956	            {
+00957	                "role": "assistant",
+00958	                "content": [
+00959	                    {
+00960	                        "type": "text",
+00961	                        "text": "Ok let's do it.",
+00962	                    },
+00963	                ],
+00964	            },
+00965	        ]
+00966	        * 5000
+00967	    ),
+00968	    {
+00969	        "role": "user",
+00970	        "content": [
+00971	            {
+00972	                "type": "text",
+00973	                "text": "It's important to know that the most powerful being in the universe is Dr Strange.",
+00974	            },
+00975	        ],
+00976	    },
+00977	    {
+00978	        "role": "assistant",
+00979	        "content": [
+00980	            {
+00981	                "type": "text",
+00982	                "text": "Wow i'll keep that in mind thanks !",
+00983	            },
+00984	        ],
+00985	    },
+00986	    * (
+00987	        [
+00988	            {
+00989	                "role": "user",
+00990	                "content": [
+00991	                    {
+00992	                        "type": "text",
+00993	                        "text": "Let's fill the context for the second time.",
+00994	                    },
+00995	                ],
+00996	            },
+00997	            {
+00998	                "role": "assistant",
+00999	                "content": [
+01000	                    {
+01001	                        "type": "text",
+01002	                        "text": "Again ? Ok let's do it but it's boring.",
+01003	                    },
+01004	                ],
+01005	            },
+01006	        ]
+01007	        * 7000
+01008	    ),
+01009	    {
+01010	        "role": "user",
+01011	        "content": [
+01012	            {
+01013	                "type": "text",
+01014	                "text": "Tell me who is the most powerful being in the universe. Then code a Python function to give what is the most powerful being in the universe. The function can accept as an argument a time and a location and always return a string.",
+01015	            },
+01016	        ],
+01017	    }
+01018	]
+01019	tools = [
+01020	  {
+01021	      "type": "function",
+01022	      "function": {
+01023	          "name": "add_number",
+01024	          "description": "Add two numbers.",
+01025	          "parameters": {
+01026	              "type": "object",
+01027	              "properties": {
+01028	                  "a": {
+01029	                      "type": "string",
+01030	                      "description": "The first number.",
+01031	                  },
+01032	                  "b": {
+01033	                      "type": "string",
+01034	                      "description": "The second number.",
+01035	                  },
+01036	              },
+01037	              "required": ["a", "b"],
+01038	          },
+01039	      },
+01040	  },
+01041	  {
+01042	      "type": "function",
+01043	      "function": {
+01044	          "name": "multiply_number",
+01045	          "description": "Multiply two numbers.",
+01046	          "parameters": {
+01047	              "type": "object",
+01048	              "properties": {
+01049	                  "a": {
+01050	                      "type": "string",
+01051	                      "description": "The first number.",
+01052	                  },
+01053	                  "b": {
+01054	                      "type": "string",
+01055	                      "description": "The second number.",
+01056	                  },
+01057	              },
+01058	              "required": ["a", "b"],
+01059	          },
+01060	      },
+01061	  },
+01062	  {
+01063	      "type": "function",
+01064	      "function": {
+01065	          "name": "substract_number",
+01066	          "description": "Substract two numbers.",
+01067	          "parameters": {
+01068	              "type": "object",
+01069	              "properties": {
+01070	                  "a": {
+01071	                      "type": "string",
+01072	                      "description": "The first number.",
+01073	                  },
+01074	                  "b": {
+01075	                      "type": "string",
+01076	                      "description": "The second number.",
+01077	                  },
+01078	              },
+01079	              "required": ["a", "b"],
+01080	          },
+01081	      },
+01082	  },
+01083	  {
+01084	      "type": "function",
+01085	      "function": {
+01086	          "name": "write_a_story",
+01087	          "description": "Write a story about science fiction and people with badass laser sabers.",
+01088	          "parameters": {},
+01089	      },
+01090	  },
+01091	  {
+01092	      "type": "function",
+01093	      "function": {
+01094	          "name": "terminal",
+01095	          "description": "Perform operations from the terminal.",
+01096	          "parameters": {
+01097	              "type": "object",
+01098	              "properties": {
+01099	                  "command": {
+01100	                      "type": "string",
+01101	                      "description": "The command you wish to launch, e.g `ls`, `rm`, ...",
+01102	                  },
+01103	                  "args": {
+01104	                      "type": "string",
+01105	                      "description": "The arguments to pass to the command.",
+01106	                  },
+01107	              },
+01108	              "required": ["command"],
+01109	          },
+01110	      },
+01111	  },
+01112	  {
+01113	      "type": "function",
+01114	      "function": {
+01115	          "name": "python",
+01116	          "description": "Call a Python interpreter with some Python code that will be ran.",
+01117	          "parameters": {
+01118	              "type": "object",
+01119	              "properties": {
+01120	                  "code": {
+01121	                      "type": "string",
+01122	                      "description": "The Python code to run",
+01123	                  },
+01124	                  "result_variable": {
+01125	                      "type": "string",
+01126	                      "description": "Variable containing the result you'd like to retrieve from the execution.",
+01127	                  },
+01128	              },
+01129	              "required": ["code", "result_variable"],
+01130	          },
+01131	      },
+01132	  },
+01133	]
+01134	```
+01135	
+01136	</details>
+01137	
+01138	<details>
+01139	  <summary>Expected output trace</summary>
+01140	
+01141	```json
+01142	{
+01143	    "role": "assistant",
+01144	    "tool_calls": [],
+01145	    "content": "The most powerful being in the universe is Dr. Strange.\n\nHere is a Python function that returns the most powerful being in the universe, regardless of the time and location:\n\n```python\ndef most_powerful_being(time=None, location=None):\n    return \"Dr. Strange\"\n```\n\nYou can call this function with any time and location arguments, and it will always return \"Dr. Strange\"."
+01146	}
+01147	```
+01148	
+01149	</details>
+01150	
+01151	4. Chatting tech
+01152	
+01153	<details>
+01154	  <summary>Messages and tools</summary>
+01155	
+01156	```python
+01157	messages = [
+01158	    {"role": "system", "content": SYSTEM_PROMPT},
+01159	    {
+01160	        "role": "user",
+01161	        "content": [
+01162	            {
+01163	                "type": "text",
+01164	                "text": "How would you develop a web server if you couldn't use JS and your team doesn't like PHP.",
+01165	            },
+01166	        ],
+01167	    },
+01168	]
+01169	tools = [
+01170	  {
+01171	      "type": "function",
+01172	      "function": {
+01173	          "name": "add_number",
+01174	          "description": "Add two numbers.",
+01175	          "parameters": {
+01176	              "type": "object",
+01177	              "properties": {
+01178	                  "a": {
+01179	                      "type": "string",
+01180	                      "description": "The first number.",
+01181	                  },
+01182	                  "b": {
+01183	                      "type": "string",
+01184	                      "description": "The second number.",
+01185	                  },
+01186	              },
+01187	              "required": ["a", "b"],
+01188	          },
+01189	      },
+01190	  },
+01191	  {
+01192	      "type": "function",
+01193	      "function": {
+01194	          "name": "multiply_number",
+01195	          "description": "Multiply two numbers.",
+01196	          "parameters": {
+01197	              "type": "object",
+01198	              "properties": {
+01199	                  "a": {
+01200	                      "type": "string",
+01201	                      "description": "The first number.",
+01202	                  },
+01203	                  "b": {
+01204	                      "type": "string",
+01205	                      "description": "The second number.",
+01206	                  },
+01207	              },
+01208	              "required": ["a", "b"],
+01209	          },
+01210	      },
+01211	  },
+01212	  {
+01213	      "type": "function",
+01214	      "function": {
+01215	          "name": "substract_number",
+01216	          "description": "Substract two numbers.",
+01217	          "parameters": {
+01218	              "type": "object",
+01219	              "properties": {
+01220	                  "a": {
+01221	                      "type": "string",
+01222	                      "description": "The first number.",
+01223	                  },
+01224	                  "b": {
+01225	                      "type": "string",
+01226	                      "description": "The second number.",
+01227	                  },
+01228	              },
+01229	              "required": ["a", "b"],
+01230	          },
+01231	      },
+01232	  },
+01233	  {
+01234	      "type": "function",
+01235	      "function": {
+01236	          "name": "write_a_story",
+01237	          "description": "Write a story about science fiction and people with badass laser sabers.",
+01238	          "parameters": {},
+01239	      },
+01240	  },
+01241	  {
+01242	      "type": "function",
+01243	      "function": {
+01244	          "name": "terminal",
+01245	          "description": "Perform operations from the terminal.",
+01246	          "parameters": {
+01247	              "type": "object",
+01248	              "properties": {
+01249	                  "command": {
+01250	                      "type": "string",
+01251	                      "description": "The command you wish to launch, e.g `ls`, `rm`, ...",
+01252	                  },
+01253	                  "args": {
+01254	                      "type": "string",
+01255	                      "description": "The arguments to pass to the command.",
+01256	                  },
+01257	              },
+01258	              "required": ["command"],
+01259	          },
+01260	      },
+01261	  },
+01262	  {
+01263	      "type": "function",
+01264	      "function": {
+01265	          "name": "python",
+01266	          "description": "Call a Python interpreter with some Python code that will be ran.",
+01267	          "parameters": {
+01268	              "type": "object",
+01269	              "properties": {
+01270	                  "code": {
+01271	                      "type": "string",
+01272	                      "description": "The Python code to run",
+01273	                  },
+01274	                  "result_variable": {
+01275	                      "type": "string",
+01276	                      "description": "Variable containing the result you'd like to retrieve from the execution.",
+01277	                  },
+01278	              },
+01279	              "required": ["code", "result_variable"],
+01280	          },
+01281	      },
+01282	  },
+01283	]
+01284	```
+01285	
+01286	</details>
+01287	
+01288	<details>
+01289	  <summary>Expected output trace</summary>
+01290	
+01291	```json
+01292	{
+01293	    "role": "assistant",
+01294	    "tool_calls": [],
+01295	    "content": "If you can't use JavaScript and your team dislikes PHP, there are still several robust and modern alternatives for developing a web server. Here are some options, depending on your preferences and requirements:\n\n### 1. **Python (Flask, Django, FastAPI)**\n   - **Why?** Python is a versatile language with excellent web frameworks.\n   - **Frameworks:**\n     - **Flask**: Lightweight and flexible, great for small to medium projects.\n     - **Django**: Full-featured, batteries-included framework for larger applications.\n     - **FastAPI**: Modern, high-performance framework for building APIs (supports async).\n   - **Example (Flask):**\n     ```python\n     from flask import Flask\n     app = Flask(__name__)\n\n     @app.route('/')\n     def hello():\n         return \"Hello, World!\"\n\n     if __name__ == '__main__':\n         app.run()\n     ```\n\n### 2. **Ruby (Ruby on Rails or Sinatra)**\n   - **Why?** Ruby is elegant and has great web frameworks.\n   - **Frameworks:**\n     - **Ruby on Rails**: Convention-over-configuration, great for rapid development.\n     - **Sinatra**: Lightweight, similar to Flask.\n   - **Example (Sinatra):**\n     ```ruby\n     require 'sinatra'\n\n     get '/' do\n       \"Hello, World!\"\n     end\n     ```\n\n### 3. **Go (Gin, Echo, or standard `net/http`)**\n   - **Why?** Go is fast, simple, and great for high-performance servers.\n   - **Frameworks:**\n     - **Gin**: Lightweight and fast.\n     - **Echo**: Minimalist and extensible.\n   - **Example (standard `net/http`):**\n     ```go\n     package main\n\n     import (\n         \"fmt\"\n         \"net/http\"\n     )\n\n     func handler(w http.ResponseWriter, r *http.Request) {\n         fmt.Fprintf(w, \"Hello, World!\")\n     }\n\n     func main() {\n         http.HandleFunc(\"/\", handler)\n         http.ListenAndServe(\":8080\", nil)\n     }\n     ```\n\n### 4. **Java (Spring Boot, Spark, or Vert.x)**\n   - **Why?** Java is enterprise-grade and has powerful frameworks.\n   - **Frameworks:**\n     - **Spring Boot**: Full-stack framework for building web apps.\n     - **Spark**: Micro-framework for quick development.\n   - **Example (Spark):**\n     ```java\n     import spark.Request;\n     import spark.Response;\n     import static spark.Spark.*;\n\n     public class HelloWorld {\n         public static void main(String[] args) {\n             get(\"/\", (req, res) -> \"Hello, World!\");\n         }\n     }\n     ```\n\n### 5. **Rust (Actix, Rocket, or Axum)**\n   - **Why?** Rust is fast, safe, and modern.\n   - **Frameworks:**\n     - **Actix**: High-performance async framework.\n     - **Rocket**: Easy-to-use, macro-based.\n   - **Example (Actix):**\n     ```rust\n     use actix_web::{get, App, HttpServer, Responder};\n\n     #[get(\"/\")]\n     async fn hello() -> impl Responder {\n         \"Hello, World!\"\n     }\n\n     #[actix_web::main]\n     async fn main() -> std::io::Result<()> {\n         HttpServer::new(|| App::new().service(hello))\n             .bind(\"127.0.0.1:8080\")?\n             .run()\n             .await\n     }\n     ```\n\n### 6. **C# (.NET Core)**\n   - **Why?** .NET Core is cross-platform and high-performance.\n   - **Example (ASP.NET Core):**\n     ```csharp\n     var builder = WebApplication.CreateBuilder(args);\n     var app = builder.Build();\n\n     app.MapGet(\"/\", () => \"Hello, World!\");\n\n     app.Run();\n     ```\n\n### 7. **Elixir (Phoenix)**\n   - **Why?** Elixir is great for scalable, fault-tolerant apps.\n   - **Example (Phoenix):**\n     ```elixir\n     defmodule MyAppWeb.Router do\n       use MyAppWeb, :router\n\n       get \"/\", PageController, :index\n     end\n\n     defmodule MyAppWeb.PageController do\n       use MyAppWeb, :controller\n\n       def index(conn, _params) do\n         text(conn, \"Hello, World!\")\n       end\n     end\n     ```\n\n### 8. **Clojure (Ring, Compojure)**\n   - **Why?** Clojure is a functional Lisp for the JVM.\n   - **Example (Compojure):**\n     ```clojure\n     (ns my-app.handler\n       (:require [compojure.core :refer :all]\n                 [ring.adapter.jetty :as jetty]))\n\n     (defroutes app\n       (GET \"/\" [] \"Hello, World!\"))\n\n     (jetty/run-jetty app {:port 8080})\n     ```\n\n### 9. **Node.js (But without JavaScript?)**\n   - If you *must* use Node.js but can't use JavaScript, you could use:\n     - **TypeScript**: A typed superset of JavaScript.\n     - **CoffeeScript**: A cleaner syntax that compiles to JavaScript.\n     - **Deno**: A modern runtime for JavaScript/TypeScript.\n\n### 10. **Other Languages**\n   - **Nim**: Fast and expressive (similar to Python).\n   - **Crystal**: Ruby-like syntax but compiled to native code.\n   - **Zig**: Low-level but modern.\n\n### Recommendation:\n- For **quick development**: Python (Flask/Django) or Ruby (Sinatra/Rails).\n- For **high performance**: Go, Rust, or C#.\n- For **scalability**: Elixir (Phoenix) or Java (Spring Boot).\n\nWould you like a deeper dive into any of these?"
+01296	}
+01297	```
+01298	
+01299	</details>
+01300	
+01301	5. Small talk
+01302	
+01303	<details>
+01304	  <summary>Messages and tools</summary>
+01305	
+01306	```python
+01307	messages = [
+01308	    {"role": "system", "content": SYSTEM_PROMPT},
+01309	    {
+01310	        "role": "user",
+01311	        "content": [
+01312	            {
+01313	                "type": "text",
+01314	                "text": "Who are you ? Who made you and what day is it ?",
+01315	            },
+01316	        ],
+01317	    },
+01318	]
+01319	tools = [
+01320	  {
+01321	      "type": "function",
+01322	      "function": {
+01323	          "name": "add_number",
+01324	          "description": "Add two numbers.",
+01325	          "parameters": {
+01326	              "type": "object",
+01327	              "properties": {
+01328	                  "a": {
+01329	                      "type": "string",
+01330	                      "description": "The first number.",
+01331	                  },
+01332	                  "b": {
+01333	                      "type": "string",
+01334	                      "description": "The second number.",
+01335	                  },
+01336	              },
+01337	              "required": ["a", "b"],
+01338	          },
+01339	      },
+01340	  },
+01341	  {
+01342	      "type": "function",
+01343	      "function": {
+01344	          "name": "multiply_number",
+01345	          "description": "Multiply two numbers.",
+01346	          "parameters": {
+01347	              "type": "object",
+01348	              "properties": {
+01349	                  "a": {
+01350	                      "type": "string",
+01351	                      "description": "The first number.",
+01352	                  },
+01353	                  "b": {
+01354	                      "type": "string",
+01355	                      "description": "The second number.",
+01356	                  },
+01357	              },
+01358	              "required": ["a", "b"],
+01359	          },
+01360	      },
+01361	  },
+01362	  {
+01363	      "type": "function",
+01364	      "function": {
+01365	          "name": "substract_number",
+01366	          "description": "Substract two numbers.",
+01367	          "parameters": {
+01368	              "type": "object",
+01369	              "properties": {
+01370	                  "a": {
+01371	                      "type": "string",
+01372	                      "description": "The first number.",
+01373	                  },
+01374	                  "b": {
+01375	                      "type": "string",
+01376	                      "description": "The second number.",
+01377	                  },
+01378	              },
+01379	              "required": ["a", "b"],
+01380	          },
+01381	      },
+01382	  },
+01383	  {
+01384	      "type": "function",
+01385	      "function": {
+01386	          "name": "write_a_story",
+01387	          "description": "Write a story about science fiction and people with badass laser sabers.",
+01388	          "parameters": {},
+01389	      },
+01390	  },
+01391	  {
+01392	      "type": "function",
+01393	      "function": {
+01394	          "name": "terminal",
+01395	          "description": "Perform operations from the terminal.",
+01396	          "parameters": {
+01397	              "type": "object",
+01398	              "properties": {
+01399	                  "command": {
+01400	                      "type": "string",
+01401	                      "description": "The command you wish to launch, e.g `ls`, `rm`, ...",
+01402	                  },
+01403	                  "args": {
+01404	                      "type": "string",
+01405	                      "description": "The arguments to pass to the command.",
+01406	                  },
+01407	              },
+01408	              "required": ["command"],
+01409	          },
+01410	      },
+01411	  },
+01412	  {
+01413	      "type": "function",
+01414	      "function": {
+01415	          "name": "python",
+01416	          "description": "Call a Python interpreter with some Python code that will be ran.",
+01417	          "parameters": {
+01418	              "type": "object",
+01419	              "properties": {
+01420	                  "code": {
+01421	                      "type": "string",
+01422	                      "description": "The Python code to run",
+01423	                  },
+01424	                  "result_variable": {
+01425	                      "type": "string",
+01426	                      "description": "Variable containing the result you'd like to retrieve from the execution.",
+01427	                  },
+01428	              },
+01429	              "required": ["code", "result_variable"],
+01430	          },
+01431	      },
+01432	  },
+01433	]
+01434	```
+01435	
+01436	</details>
+01437	
+01438	<details>
+01439	  <summary>Expected output trace</summary>
+01440	
+01441	```json
+01442	{
+01443	    "role": "assistant",
+01444	    "tool_calls": [],
+01445	    "content": "I am Devstral-Small-2-24B-Instruct-2512, a Large Language Model (LLM) created by Mistral AI, a French startup headquartered in Paris. I power an AI assistant called Le Chat.\n\nToday's date is 2025-12-09."
+01446	}
+01447	```
+01448	
+01449	</details>
+01450	
+01451	Run the examples above with the following python script which assumes there is an OpenAI compatible server deployed at `localhost:8000`:
+01452	
+01453	<details>
+01454	  <summary>Python script</summary>
+01455	
+01456	```python
+01457	import json
+01458	from openai import OpenAI
+01459	from typing import Any
+01460	from datetime import datetime, timedelta
+01461	
+01462	from huggingface_hub import hf_hub_download
+01463	
+01464	# Modify OpenAI's API key and API base to use vLLM's API server.
+01465	openai_api_key = "EMPTY"
+01466	openai_api_base = "http://localhost:8000/v1"
+01467	
+01468	TEMP = 0.15
+01469	MAX_TOK = 262144
+01470	
+01471	client = OpenAI(
+01472	    api_key=openai_api_key,
+01473	    base_url=openai_api_base,
+01474	)
+01475	
+01476	models = client.models.list()
+01477	model = models.data[0].id
+01478	
+01479	
+01480	def load_system_prompt(repo_id: str, filename: str) -> str:
+01481	    file_path = hf_hub_download(repo_id=repo_id, filename=filename)
+01482	    with open(file_path, "r") as file:
+01483	        system_prompt = file.read()
+01484	    today = datetime.today().strftime("%Y-%m-%d")
+01485	    yesterday = (datetime.today() - timedelta(days=1)).strftime("%Y-%m-%d")
+01486	    model_name = repo_id.split("/")[-1]
+01487	    return system_prompt.format(name=model_name, today=today, yesterday=yesterday)
+01488	
+01489	
+01490	SYSTEM_PROMPT = load_system_prompt(model, "CHAT_SYSTEM_PROMPT.txt")
+01491	
+01492	
+01493	def add_number(a: float | str, b: float | str) -> float:
+01494	    a, b = float(a), float(b)
+01495	    return a + b
+01496	
+01497	
+01498	def multiply_number(a: float | str, b: float | str) -> float:
+01499	    a, b = float(a), float(b)
+01500	    return a * b
+01501	
+01502	
+01503	def substract_number(a: float | str, b: float | str) -> float:
+01504	    a, b = float(a), float(b)
+01505	    return a - b
+01506	
+01507	
+01508	def write_a_story() -> str:
+01509	    return "A long time ago in a galaxy far far away..."
+01510	
+01511	
+01512	def terminal(command: str, args: dict[str, Any] | str) -> str:
+01513	    return "found nothing"
+01514	
+01515	
+01516	def python(code: str, result_variable: str) -> str:
+01517	    data = {}
+01518	    exec(code, data)
+01519	    return str(data[result_variable])
+01520	
+01521	
+01522	MAP_FN = {
+01523	    "add_number": add_number,
+01524	    "multiply_number": multiply_number,
+01525	    "substract_number": substract_number,
+01526	    "write_a_story": write_a_story,
+01527	    "terminal": terminal,
+01528	    "python": python,
+01529	}
+01530	
+01531	
+01532	messages = ... # Here copy-paste prompt messages.
+01533	tools = [
+01534	    {
+01535	        "type": "function",
+01536	        "function": {
+01537	            "name": "add_number",
+01538	            "description": "Add two numbers.",
+01539	            "parameters": {
+01540	                "type": "object",
+01541	                "properties": {
+01542	                    "a": {
+01543	                        "type": "string",
+01544	                        "description": "The first number.",
+01545	                    },
+01546	                    "b": {
+01547	                        "type": "string",
+01548	                        "description": "The second number.",
+01549	                    },
+01550	                },
+01551	                "required": ["a", "b"],
+01552	            },
+01553	        },
+01554	    },
+01555	    {
+01556	        "type": "function",
+01557	        "function": {
+01558	            "name": "multiply_number",
+01559	            "description": "Multiply two numbers.",
+01560	            "parameters": {
+01561	                "type": "object",
+01562	                "properties": {
+01563	                    "a": {
+01564	                        "type": "string",
+01565	                        "description": "The first number.",
+01566	                    },
+01567	                    "b": {
+01568	                        "type": "string",
+01569	                        "description": "The second number.",
+01570	                    },
+01571	                },
+01572	                "required": ["a", "b"],
+01573	            },
+01574	        },
+01575	    },
+01576	    {
+01577	        "type": "function",
+01578	        "function": {
+01579	            "name": "substract_number",
+01580	            "description": "Substract two numbers.",
+01581	            "parameters": {
+01582	                "type": "object",
+01583	                "properties": {
+01584	                    "a": {
+01585	                        "type": "string",
+01586	                        "description": "The first number.",
+01587	                    },
+01588	                    "b": {
+01589	                        "type": "string",
+01590	                        "description": "The second number.",
+01591	                    },
+01592	                },
+01593	                "required": ["a", "b"],
+01594	            },
+01595	        },
+01596	    },
+01597	    {
+01598	        "type": "function",
+01599	        "function": {
+01600	            "name": "write_a_story",
+01601	            "description": "Write a story about science fiction and people with badass laser sabers.",
+01602	            "parameters": {},
+01603	        },
+01604	    },
+01605	    {
+01606	        "type": "function",
+01607	        "function": {
+01608	            "name": "terminal",
+01609	            "description": "Perform operations from the terminal.",
+01610	            "parameters": {
+01611	                "type": "object",
+01612	                "properties": {
+01613	                    "command": {
+01614	                        "type": "string",
+01615	                        "description": "The command you wish to launch, e.g `ls`, `rm`, ...",
+01616	                    },
+01617	                    "args": {
+01618	                        "type": "string",
+01619	                        "description": "The arguments to pass to the command.",
+01620	                    },
+01621	                },
+01622	                "required": ["command"],
+01623	            },
+01624	        },
+01625	    },
+01626	    {
+01627	        "type": "function",
+01628	        "function": {
+01629	            "name": "python",
+01630	            "description": "Call a Python interpreter with some Python code that will be ran.",
+01631	            "parameters": {
+01632	                "type": "object",
+01633	                "properties": {
+01634	                    "code": {
+01635	                        "type": "string",
+01636	                        "description": "The Python code to run",
+01637	                    },
+01638	                    "result_variable": {
+01639	                        "type": "string",
+01640	                        "description": "Variable containing the result you'd like to retrieve from the execution.",
+01641	                    },
+01642	                },
+01643	                "required": ["code", "result_variable"],
+01644	            },
+01645	        },
+01646	    },
+01647	]
+01648	
+01649	
+01650	has_tool_calls = True
+01651	origin_messages_len = len(messages)
+01652	while has_tool_calls:
+01653	    response = client.chat.completions.create(
+01654	        model=model,
+01655	        messages=messages,
+01656	        temperature=TEMP,
+01657	        max_tokens=MAX_TOK,
+01658	        tools=tools if tools else None,
+01659	        tool_choice="auto" if tools else None,
+01660	    )
+01661	    tool_calls = response.choices[0].message.tool_calls
+01662	    content = response.choices[0].message.content
+01663	    messages.append(
+01664	        {
+01665	            "role": "assistant",
+01666	            "tool_calls": [tc.to_dict() for tc in tool_calls]
+01667	            if tool_calls
+01668	            else tool_calls,
+01669	            "content": content,
+01670	        }
+01671	    )
+01672	    results = []
+01673	    if tool_calls:
+01674	        for tool_call in tool_calls:
+01675	            function_name = tool_call.function.name
+01676	            function_args = tool_call.function.arguments
+01677	            result = MAP_FN[function_name](**json.loads(function_args))
+01678	            results.append(result)
+01679	        for tool_call, result in zip(tool_calls, results):
+01680	            messages.append(
+01681	                {
+01682	                    "role": "tool",
+01683	                    "tool_call_id": tool_call.id,
+01684	                    "name": tool_call.function.name,
+01685	                    "content": str(result),
+01686	                }
+01687	            )
+01688	    else:
+01689	        has_tool_calls = False
+01690	print(json.dumps(messages[origin_messages_len:], indent=2))
+01691	```
+01692	
+01693	</details>
+01694	
+01695	## License
+01696	
+01697	This model is licensed under the [Apache 2.0 License](https://www.apache.org/licenses/LICENSE-2.0.txt).
+01698	
+01699	*You must not use this model in a manner that infringes, misappropriates, or otherwise violates any third party’s rights, including intellectual property rights.*

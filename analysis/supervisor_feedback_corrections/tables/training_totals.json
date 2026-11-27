@@ -1,0 +1,9 @@
+{
+  "databases": 3,
+  "studies": 4,
+  "trials": 54,
+  "complete": 41,
+  "pruned": 9,
+  "failed": 1,
+  "running": 3
+}

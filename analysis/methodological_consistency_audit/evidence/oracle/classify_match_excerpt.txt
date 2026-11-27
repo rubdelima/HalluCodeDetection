@@ -1,0 +1,26 @@
+            # An integer with thousands of digits cannot become a float. It is
+            # still comparable exactly, and crashing here used to record a
+            # harness bug as a runtime error of the model.
+            return a == b
+        except (TypeError, ValueError):
+            return False
+    return a == b
+
+
+def _match(out, exp, inp, atol, entry_point, dataset):
+    exact_match = out == exp
+    if dataset == "mbpp":
+        if entry_point == "are_equivalent":
+            exact_match = True
+        elif entry_point == "sum_div":
+            exact_match = exact_match or out == 0
+    if dataset == "humaneval" and entry_point == "find_zero":
+        try:
+            exact_match = _poly(*inp, out) <= atol
+        except Exception:
+            exact_match = False
+    effective_atol = atol
+    if atol == 0 and _is_floats(exp):
+        effective_atol = 1e-6
+    if not exact_match and effective_atol != 0:
+        exact_match = _allclose(out, exp, effective_atol)

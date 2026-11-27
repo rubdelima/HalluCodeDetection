@@ -1,0 +1,4 @@
+protocol,evaluated,failing_to_correct,correct_to_failing,net,net_rate
+direct,5962,472,255,217,0.036397
+agentic,5957,533,145,388,0.065133
+hosted,1084,67,4,63,0.058118

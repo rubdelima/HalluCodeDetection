@@ -1,0 +1,2233 @@
+00001	                                                                                                                               2025-05-15
+00002	
+00003	
+00004	                                                                  Qwen3 Technical Report
+00005	                                                                               Qwen Team
+00006	
+00007	                                                                https://huggingface.co/Qwen
+00008	                                                                https://modelscope.cn/organization/qwen
+00009	                                                                https://github.com/QwenLM/Qwen3
+00010	
+00011	                                                                                Abstract
+00012	
+00013	                                         In this work, we present Qwen3, the latest version of the Qwen model family. Qwen3
+00014	                                         comprises a series of large language models (LLMs) designed to advance performance,
+00015	                                         efficiency, and multilingual capabilities. The Qwen3 series includes models of both dense
+00016	                                         and Mixture-of-Expert (MoE) architectures, with parameter scales ranging from 0.6 to
+00017	                                         235 billion. A key innovation in Qwen3 is the integration of thinking mode (for complex,
+00018	                                         multi-step reasoning) and non-thinking mode (for rapid, context-driven responses) into a
+00019	arXiv:2505.09388v1 [cs.CL] 14 May 2025
+00020	
+00021	
+00022	
+00023	
+00024	                                         unified framework. This eliminates the need to switch between different models—–such
+00025	                                         as chat-optimized models (e.g., GPT-4o) and dedicated reasoning models (e.g., QwQ-
+00026	                                         32B)—–and enables dynamic mode switching based on user queries or chat templates.
+00027	                                         Meanwhile, Qwen3 introduces a thinking budget mechanism, allowing users to allocate
+00028	                                         computational resources adaptively during inference, thereby balancing latency and
+00029	                                         performance based on task complexity. Moreover, by leveraging the knowledge from the
+00030	                                         flagship models, we significantly reduce the computational resources required to build
+00031	                                         smaller-scale models, while ensuring their highly competitive performance. Empirical
+00032	                                         evaluations demonstrate that Qwen3 achieves state-of-the-art results across diverse
+00033	                                         benchmarks, including tasks in code generation, mathematical reasoning, agent tasks,
+00034	                                         etc., competitive against larger MoE models and proprietary models. Compared to its
+00035	                                         predecessor Qwen2.5, Qwen3 expands multilingual support from 29 to 119 languages
+00036	                                         and dialects, enhancing global accessibility through improved cross-lingual understand-
+00037	                                         ing and generation capabilities. To facilitate reproducibility and community-driven
+00038	                                         research and development, all Qwen3 models are publicly accessible under Apache 2.0.
+00039	
+00040	
+00041	
+00042	
+00043	                                                                                    1
+00044	
+00045	1   Introduction
+00046	
+00047	The pursuit of artificial general intelligence (AGI) or artificial super intelligence (ASI) has long been a goal
+00048	for humanity. Recent advancements in large foundation models, e.g., GPT-4o (OpenAI, 2024), Claude
+00049	3.7 (Anthropic, 2025), Gemini 2.5 (DeepMind, 2025), DeepSeek-V3 (Liu et al., 2024a), Llama-4 (Meta-AI,
+00050	2025), and Qwen2.5 (Yang et al., 2024b), have demonstrated significant progress toward this objective.
+00051	These models are trained on vast datasets spanning trillions of tokens across diverse domains and tasks,
+00052	effectively distilling human knowledge and capabilities into their parameters. Furthermore, recent
+00053	developments in reasoning models, optimized through reinforcement learning, highlight the potential
+00054	for foundation models to enhance inference-time scaling and achieve higher levels of intelligence, e.g.,
+00055	o3 (OpenAI, 2025), DeepSeek-R1 (Guo et al., 2025). While most state-of-the-art models remain proprietary,
+00056	the rapid growth of open-source communities has substantially reduced the performance gap between
+00057	open-weight and closed-source models. Notably, an increasing number of top-tier models (Meta-AI, 2025;
+00058	Liu et al., 2024a; Guo et al., 2025; Yang et al., 2024b) are now being released as open-source, fostering
+00059	broader research and innovation in artificial intelligence.
+00060	In this work, we introduce Qwen3, the latest series in our foundation model family, Qwen. Qwen3 is
+00061	a collection of open-weight large language models (LLMs) that achieve state-of-the-art performance
+00062	across a wide variety of tasks and domains. We release both dense and Mixture-of-Experts (MoE) models,
+00063	with the number of parameters ranging from 0.6 billion to 235 billion, to meet the needs of different
+00064	downstream applications. Notably, the flagship model, Qwen3-235B-A22B, is an MoE model with a
+00065	total of 235 billion parameters and 22 billion activated ones per token. This design ensures both high
+00066	performance and efficient inference.
+00067	Qwen3 introduces several key advancements to enhance its functionality and usability. First, it integrates
+00068	two distinct operating modes, thinking mode and non-thinking mode, into a single model. This allows
+00069	users to switch between these modes without alternating between different models, e.g., switching from
+00070	Qwen2.5 to QwQ (Qwen Team, 2024). This flexibility ensures that developers and users can adapt the
+00071	model’s behavior to suit specific tasks efficiently. Additionally, Qwen3 incorporates thinking budgets, pro-
+00072	viding users with fine-grained control over the level of reasoning effort applied by the model during task
+00073	execution. This capability is crucial to the optimization of computational resources and performance, tai-
+00074	loring the model’s thinking behavior to meet varying complexity in real-world applications. Furthermore,
+00075	Qwen3 has been pre-trained on 36 trillion tokens covering up to 119 languages and dialects, effectively
+00076	enhancing its multilingual capabilities. This broadened language support amplifies its potential for
+00077	deployment in global use cases and international applications. These advancements together establish
+00078	Qwen3 as a cutting-edge open-source large language model family, capable of effectively addressing
+00079	complex tasks across various domains and languages.
+00080	The pre-training process for Qwen3 utilizes a large-scale dataset consisting of approximately 36 trillion
+00081	tokens, curated to ensure linguistic and domain diversity. To efficiently expand the training data, we
+00082	employ a multi-modal approach: Qwen2.5-VL (Bai et al., 2025) is finetuned to extract text from extensive
+00083	PDF documents. We also generate synthetic data using domain-specific models: Qwen2.5-Math (Yang
+00084	et al., 2024c) for mathematical content and Qwen2.5-Coder (Hui et al., 2024) for code-related data. The
+00085	pre-training process follows a three-stage strategy. In the first stage, the model is trained on about 30
+00086	trillion tokens to build a strong foundation of general knowledge. In the second stage, it is further trained
+00087	on knowledge-intensive data to enhance reasoning abilities in areas like science, technology, engineering,
+00088	and mathematics (STEM) and coding. Finally, in the third stage, the model is trained on long-context
+00089	data to increase its maximum context length from 4,096 to 32,768 tokens.
+00090	To better align foundation models with human preferences and downstream applications, we employ a
+00091	multi-stage post-training approach that empowers both thinking (reasoning) and non-thinking modes. In
+00092	the first two stages, we focus on developing strong reasoning abilities through long chain-of-thought
+00093	(CoT) cold-start finetuning and reinforcement learning focusing on mathematics and coding tasks. In the
+00094	final two stages, we combine data with and without reasoning paths into a unified dataset for further
+00095	fine-tuning, enabling the model to handle both types of input effectively, and we then apply general-
+00096	domain reinforcement learning to improve performance across a wide range of downstream tasks. For
+00097	smaller models, we use strong-to-weak distillation, leveraging both off-policy and on-policy knowledge
+00098	transfer from larger models to enhance their capabilities. Distillation from advanced teacher models
+00099	significantly outperforms reinforcement learning in performance and training efficiency.
+00100	We evaluate both pre-trained and post-trained versions of our models across a comprehensive set of
+00101	benchmarks spanning multiple tasks and domains. Experimental results show that our base pre-trained
+00102	models achieve state-of-the-art performance. The post-trained models, whether in thinking or non-
+00103	thinking mode, perform competitively against leading proprietary models and large mixture-of-experts
+00104	(MoE) models such as o1, o3-mini, and DeepSeek-V3. Notably, our models excel in coding, mathematics,
+00105	and agent-related tasks. For example, the flagship model Qwen3-235B-A22B achieves 85.7 on AIME’24
+00106	
+00107	
+00108	                                                       2
+00109	
+00110	and 81.5 on AIME’25 (AIME, 2025), 70.7 on LiveCodeBench v5 (Jain et al., 2024), 2,056 on CodeForces,
+00111	and 70.8 on BFCL v3 (Yan et al., 2024). In addition, other models in the Qwen3 series also show strong
+00112	performance relative to their size. Furthermore, we observe that increasing the thinking budget for
+00113	thinking tokens leads to a consistent improvement in the model’s performance across various tasks.
+00114	In the following sections, we describe the design of the model architecture, provide details on its training
+00115	procedures, present the experimental results of pre-trained and post-trained models, and finally, conclude
+00116	this technical report by summarizing the key findings and outlining potential directions for future
+00117	research.
+00118	
+00119	2     Architecture
+00120	The Qwen3 series includes 6 dense models, namely Qwen3-0.6B, Qwen3-1.7B, Qwen3-4B, Qwen3-8B,
+00121	Qwen3-14B, and Qwen3-32B, and 2 MoE models, Qwen3-30B-A3B and Qwen3-235B-A22B. The flagship
+00122	model, Qwen3-235B-A22B, has a total of 235B parameters with 22B activated ones. Below, we elaborate
+00123	on the architecture of the Qwen3 models.
+00124	The architecture of the Qwen3 dense models is similar to Qwen2.5 (Yang et al., 2024b), including using
+00125	Grouped Query Attention (GQA, Ainslie et al., 2023), SwiGLU (Dauphin et al., 2017), Rotary Positional
+00126	Embeddings (RoPE, Su et al., 2024), and RMSNorm (Jiang et al., 2023) with pre-normalization. Besides,
+00127	we remove QKV-bias used in Qwen2 (Yang et al., 2024a) and introduce QK-Norm (Dehghani et al., 2023)
+00128	to the attention mechanism to ensure stable training for Qwen3. Key information on model architecture
+00129	is provided in Table 1.
+00130	The Qwen3 MoE models share the same fundamental architecture as the Qwen3 dense models. Key
+00131	information on model architecture is provided in Table 2. We follow Qwen2.5-MoE (Yang et al., 2024b)
+00132	and implement fine-grained expert segmentation (Dai et al., 2024). The Qwen3 MoE models have 128 total
+00133	experts with 8 activated experts per token. Unlike Qwen2.5-MoE, the Qwen3-MoE design excludes shared
+00134	experts. Furthermore, we adopt the global-batch load balancing loss (Qiu et al., 2025) to encourage expert
+00135	specialization. These architectural and training innovations have yielded substantial improvements in
+00136	model performance across downstream tasks.
+00137	Qwen3 models utilize Qwen’s tokenizer (Bai et al., 2023), which implements byte-level byte-pair encoding
+00138	(BBPE, Brown et al., 2020; Wang et al., 2020; Sennrich et al., 2016) with a vocabulary size of 151,669.
+00139	
+00140	                          Table 1: Model architecture of Qwen3 dense models.
+00141	
+00142	                 Models        Layers     Heads (Q / KV)        Tie Embedding     Context Length
+00143	                 Qwen3-0.6B        28          16 / 8                 Yes               32K
+00144	                 Qwen3-1.7B        28          16 / 8                 Yes               32K
+00145	                 Qwen3-4B          36          32 / 8                 Yes               128K
+00146	                 Qwen3-8B          36          32 / 8                 No                128K
+00147	                 Qwen3-14B         40          40 / 8                 No                128K
+00148	                 Qwen3-32B         64          64 / 8                 No                128K
+00149	
+00150	
+00151	                           Table 2: Model architecture of Qwen3 MoE models.
+00152	
+00153	        Models              Layers      Heads (Q / KV)       # Experts (Total / Activated)   Context Length
+00154	        Qwen3-30B-A3B         48            32 / 4                     128 / 8                   128K
+00155	        Qwen3-235B-A22B       94            64 / 4                     128 / 8                   128K
+00156	
+00157	
+00158	
+00159	3     Pre-training
+00160	In this section, we describe the construction of our pretraining data, the details of our pretraining
+00161	approach, and present experimental results from evaluating the base models on standard benchmarks.
+00162	
+00163	3.1   Pre-training Data
+00164	
+00165	Compared with Qwen2.5 (Yang et al., 2024b), we have significantly expanded the scale and diversity of
+00166	our training data. Specifically, we collected twice as many pre-training tokens—covering three times
+00167	more languages. All Qwen3 models are trained on a large and diverse dataset consisting of 119 languages
+00168	and dialects, with a total of 36 trillion tokens. This dataset includes high-quality content in various
+00169	
+00170	
+00171	                                                         3
+00172	
+00173	domains such as coding, STEM (Science, Technology, Engineering, and Mathematics), reasoning tasks,
+00174	books, multilingual texts, and synthetic data.
+00175	To further expand the pre-training data corpus, we first employ the Qwen2.5-VL model (Bai et al., 2025)
+00176	to perform text recognition on a large volume of PDF-like documents. The recognized text is then refined
+00177	using the Qwen2.5 model (Yang et al., 2024b), which helps improve its quality. Through this two-step
+00178	process, we are able to obtain an additional set of high-quality text tokens, amounting to trillions in total.
+00179	Besides, we employ Qwen2.5 (Yang et al., 2024b), Qwen2.5-Math (Yang et al., 2024c), and Qwen2.5-Coder
+00180	(Hui et al., 2024) models to synthesize trillions of text tokens in different formats, including textbooks,
+00181	question-answering, instructions, and code snippets, covering dozens of domains. Finally, we further
+00182	expand the pre-training corpus by incorporating additional multilingual data and introducing more
+00183	languages. Compared to the pre-training data used in Qwen2.5, the number of supported languages has
+00184	been significantly increased from 29 to 119, enhancing the model’s linguistic coverage and cross-lingual
+00185	capabilities.
+00186	We have developed a multilingual data annotation system designed to enhance both the quality and
+00187	diversity of training data. This system has been applied to our large-scale pre-training datasets, annotating
+00188	over 30 trillion tokens across multiple dimensions such as educational value, fields, domains, and safety.
+00189	These detailed annotations support more effective data filtering and combination. Unlike previous
+00190	studies (Xie et al., 2023; Fan et al., 2023; Liu et al., 2024b) that optimize the data mixture at the data source
+00191	or domain level, our method optimizes the data mixture at the instance-level through extensive ablation
+00192	experiments on small proxy models with the fine-grained data labels.
+00193	
+00194	3.2   Pre-training Stage
+00195	
+00196	The Qwen3 models are pre-trained through a three-stage process:
+00197	
+00198	      (1) General Stage (S1): At the first pre-training stage, all Qwen3 models are trained on over 30
+00199	          trillion tokens using a sequence length of 4,096 tokens. At this stage, the models have been fully
+00200	          pre-trained on language proficiency and general world knowledge, with training data covering
+00201	          119 languages and dialects.
+00202	      (2) Reasoning Stage (S2): To further improve the reasoning ability, we optimize the pre-training
+00203	          corpus of this stage by increasing the proportion of STEM, coding, reasoning, and synthetic data.
+00204	          The models are further pre-trained with about 5T higher-quality tokens at a sequence length of
+00205	          4,096 tokens. We also accelerate the learning rate decay during this stage.
+00206	      (3) Long Context Stage: In the final pre-training stage, we collect high-quality long context corpora
+00207	          to extend the context length of Qwen3 models. All models are pre-trained on hundreds of billions
+00208	          of tokens with a sequence length of 32,768 tokens. The long context corpus includes 75% of text
+00209	          between 16,384 to 32,768 tokens in length, and 25% of text between 4,096 to 16,384 in length.
+00210	          Following Qwen2.5 (Yang et al., 2024b), we increase the base frequency of RoPE from 10,000 to
+00211	          1,000,000 using the ABF technique (Xiong et al., 2023). Meanwhile, we introduce YARN (Peng
+00212	          et al., 2023) and Dual Chunk Attention (DCA, An et al., 2024) to achieve a four-fold increase in
+00213	          sequence length capacity during inference.
+00214	
+00215	Similar to Qwen2.5 (Yang et al., 2024b), we develop scaling laws for optimal hyper-parameters (e.g.,
+00216	learning rate scheduler, and batch size) predictions based on three pre-training stages mentioned above.
+00217	Through extensive experiments, we systematically study the relationship between model architecture,
+00218	training data, training stage, and optimal training hyper-parameters. Finally, we set the predicted optimal
+00219	learning rate and batch size strategy for each dense or MoE model.
+00220	
+00221	3.3   Pre-training Evaluation
+00222	
+00223	We conduct comprehensive evaluations of the base language models of the Qwen3 series. The evaluation
+00224	of base models mainly focuses on their performance in general knowledge, reasoning, mathematics,
+00225	scientific knowledge, coding, and multilingual capabilities. The evaluation datasets for pre-trained base
+00226	models include 15 benchmarks:
+00227	
+00228	       • General Tasks: MMLU (Hendrycks et al., 2021a) (5-shot), MMLU-Pro (Wang et al., 2024) (5-
+00229	         shot, CoT), MMLU-redux (Gema et al., 2024) (5-shot), BBH (Suzgun et al., 2023) (3-shot, CoT),
+00230	         SuperGPQA (Du et al., 2025)(5-shot, CoT).
+00231	       • Math & STEM Tasks: GPQA (Rein et al., 2023) (5-shot, CoT), GSM8K (Cobbe et al., 2021) (4-shot,
+00232	         CoT), MATH (Hendrycks et al., 2021b) (4-shot, CoT).
+00233	
+00234	
+00235	
+00236	                                                       4
+00237	
+00238	     • Coding Tasks: EvalPlus (Liu et al., 2023a) (0-shot) (Average of HumanEval (Chen et al., 2021),
+00239	       MBPP (Austin et al., 2021), Humaneval+, MBPP+) (Liu et al., 2023a), MultiPL-E (Cassano et al.,
+00240	       2023) (0-shot) (Python, C++, JAVA, PHP, TypeScript, C#, Bash, JavaScript), MBPP-3shot (Austin
+00241	       et al., 2021), CRUX-O of CRUXEval (1-shot) (Gu et al., 2024).
+00242	     • Multilingual Tasks: MGSM (Shi et al., 2023) (8-shot, CoT), MMMLU (OpenAI, 2024) (5-shot),
+00243	       INCLUDE (Romanou et al., 2024) (5-shot).
+00244	
+00245	For the base model baselines, we compare the Qwen3 series base models with the Qwen2.5 base models
+00246	(Yang et al., 2024b) and other leading open-source base models, including DeepSeek-V3 Base (Liu et al.,
+00247	2024a), Gemma-3 (Team et al., 2025), Llama-3 (Dubey et al., 2024), and Llama-4 (Meta-AI, 2025) series
+00248	base models, in terms of scale of parameters. All models are evaluated using the same evaluation pipeline
+00249	and the widely-used evaluation settings to ensure fair comparison.
+00250	
+00251	Summary of Evaluation Results Based on the overall evaluation results, we highlight some key
+00252	conclusions of Qwen3 base models.
+00253	
+00254	    (1) Compared with the previously open-source SOTA dense and MoE base models (such as DeepSeek-
+00255	        V3 Base, Llama-4-Maverick Base, and Qwen2.5-72B-Base), Qwen3-235B-A22B-Base outperforms
+00256	        these models in most tasks with significantly fewer total parameters or activated parameters.
+00257	    (2) For the Qwen3 MoE base models, our experimental results indicate that: (a) Using the same
+00258	        pre-training data, Qwen3 MoE base models can achieve similar performance to Qwen3 dense
+00259	        base models with only 1/5 activated parameters. (b) Due to the improvements of the Qwen3
+00260	        MoE architecture, the scale-up of the training tokens, and more advanced training strategies,
+00261	        the Qwen3 MoE base models can outperform the Qwen2.5 MoE base models with less than 1/2
+00262	        activated parameters and fewer total parameters. (c) Even with 1/10 of the activated parameters of
+00263	        the Qwen2.5 dense base model, the Qwen3 MoE base model can achieve comparable performance,
+00264	        which brings us significant advantages in inference and training costs.
+00265	    (3) The overall performance of the Qwen3 dense base models is comparable to the Qwen2.5 base
+00266	        models at higher parameter scales. For example, Qwen3-1.7B/4B/8B/14B/32B-Base achieve
+00267	        comparable performance to Qwen2.5-3B/7B/14B/32B/72B-Base, respectively. Especially in
+00268	        STEM, coding, and reasoning benchmarks, the performance of Qwen3 dense base models even
+00269	        surpasses Qwen2.5 base models at higher parameter scales.
+00270	
+00271	The detailed results are as follows.
+00272	
+00273	Qwen3-235B-A22B-Base We compare Qwen3-235B-A22B-Base to our previous similar-sized MoE
+00274	Qwen2.5-Plus-Base (Yang et al., 2024b) and other leading open-source base models: Llama-4-Maverick
+00275	(Meta-AI, 2025), Qwen2.5-72B-Base (Yang et al., 2024b), DeepSeek-V3 Base (Liu et al., 2024a). From
+00276	the results in Table 3, the Qwen3-235B-A22B-Base model attains the highest performance scores across
+00277	most of the evaluated benchmarks. We further compare Qwen3-235B-A22B-Base with other baselines
+00278	separately for the detailed analysis.
+00279	
+00280	    (1) Compared with the recently open-source model Llama-4-Maverick-Base, which has about twice
+00281	        the number of parameters, Qwen3-235B-A22B-Base still performs better on most benchmarks.
+00282	    (2) Compared with the previously state-of-the-art open-source model DeepSeek-V3-Base, Qwen3-
+00283	        235B-A22B-Base outperforms DeepSeek-V3-Base on 14 out of 15 evaluation benchmarks with
+00284	        only about 1/3 the total number of parameters and 2/3 activated parameters, demonstrating the
+00285	        powerful and cost-effectiveness of our models.
+00286	    (3) Compared with our previous MoE Qwen2.5-Plus of similar size, Qwen3-235B-A22B-Base sig-
+00287	        nificantly outperforms it with fewer parameters and activated parameters, which shows the
+00288	        remarkable advantages of Qwen3 in pre-training data, training strategy, and model architecture.
+00289	    (4) Compared with our previous flagship open-source dense model Qwen2.5-72B-Base, Qwen3-
+00290	        235B-A22B-Base surpasses the latter in all benchmarks and uses fewer than 1/3 of the activated
+00291	        parameters. Meanwhile, due to the advantage of the model architecture, the inference costs and
+00292	        training costs on each trillion tokens of Qwen3-235B-A22B-Base are much cheaper than those of
+00293	        Qwen2.5-72B-Base.
+00294	
+00295	Qwen3-32B-Base Qwen3-32B-Base is our largest dense model among the Qwen3 series. We compare
+00296	it to the baselines of similar sizes, including Gemma-3-27B (Team et al., 2025) and Qwen2.5-32B (Yang
+00297	et al., 2024b). In addition, we introduce two strong baselines: the recently open-source MoE model Llama-
+00298	4-Scout, which has three times the parameters of Qwen3-32B-Base but half the activated parameters;
+00299	
+00300	
+00301	                                                    5
+00302	
+00303	Table 3: Comparison among Qwen3-235B-A22B-Base and other representative strong open-source
+00304	baselines. The highest, the second-best scores are shown in bold and underlined, respectively.
+00305	
+00306	                       Qwen2.5-72B Qwen2.5-Plus Llama-4-Maverick DeepSeek-V3 Qwen3-235B-A22B
+00307	                          Base        Base            Base          Base          Base
+00308	  Architecture           Dense         MoE                 MoE           MoE             MoE
+00309	  # Total Params          72B          271B                402B          671B            235B
+00310	  # Activated Params      72B           37B                 17B           37B             22B
+00311	                                               General Tasks
+00312	  MMLU                    86.06        85.02              85.16          87.19           87.81
+00313	  MMLU-Redux              83.91        82.69              84.05          86.14           87.40
+00314	  MMLU-Pro                58.07        63.52              63.91          59.84           68.18
+00315	  SuperGPQA               36.20        37.18              40.85          41.53           44.06
+00316	  BBH                     86.30        85.60              83.62          86.22           88.87
+00317	                                          Math & STEM Tasks
+00318	  GPQA                    45.88        41.92              43.94          41.92           47.47
+00319	  GSM8K                   91.50        91.89              87.72          87.57           94.39
+00320	  MATH                    62.12        62.78              63.32          62.62           71.84
+00321	                                               Coding Tasks
+00322	  EvalPlus                65.93        61.43              68.38          63.75           77.60
+00323	  MultiPL-E               58.70        62.16              57.28          62.26           65.94
+00324	  MBPP                    76.00        74.60              75.40          74.20           81.40
+00325	  CRUX-O                  66.20        68.50              77.00          76.60           79.00
+00326	                                           Multilingual Tasks
+00327	  MGSM                    82.40        82.21              79.69          82.68           83.53
+00328	  MMMLU                   84.40        83.49              83.09          85.88           86.70
+00329	  INCLUDE                 69.05        66.97              73.47          75.17           73.46
+00330	
+00331	
+00332	
+00333	
+00334	Table 4: Comparison among Qwen3-32B-Base and other strong open-source baselines. The highest
+00335	and second-best scores are shown in bold and underlined, respectively.
+00336	
+00337	                         Qwen2.5-32B   Qwen2.5-72B       Gemma-3-27B    Llama-4-Scout   Qwen3-32B
+00338	                            Base          Base              Base            Base          Base
+00339	    Architecture             Dense         Dense               Dense        MoE           Dense
+00340	    # Total Params            32B           72B                 27B         109B           32B
+00341	    # Activated Params        32B           72B                 27B          17B           32B
+00342	                                               General Tasks
+00343	    MMLU                     83.32         86.06                78.69       78.27         83.61
+00344	    MMLU-Redux               81.97         83.91                76.53       71.09         83.41
+00345	    MMLU-Pro                 55.10         58.07                52.88       56.13         65.54
+00346	    SuperGPQA                33.55         36.20                29.87       26.51         39.78
+00347	    BBH                      84.48         86.30                79.95       82.40         87.38
+00348	                                          Math & STEM Tasks
+00349	    GPQA                     47.97         45.88                26.26       40.40         49.49
+00350	    GSM8K                    92.87         91.50                81.20       85.37         93.40
+00351	    MATH                     57.70         62.12                51.78       51.66         61.62
+00352	                                               Coding Tasks
+00353	    EvalPlus                 66.25         65.93                55.78       59.90         72.05
+00354	    MultiPL-E                58.30         58.70                45.03       47.38         67.06
+00355	    MBPP                     73.60         76.00                68.40       68.60         78.20
+00356	    CRUX-O                   67.80         66.20                60.00       61.90         72.50
+00357	                                           Multilingual Tasks
+00358	    MGSM                     78.12         82.40                73.74       79.93         83.06
+00359	    MMMLU                    82.40         84.40                77.62       74.83         83.83
+00360	    INCLUDE                  64.35         69.05                68.94       68.09         67.87
+00361	
+00362	
+00363	
+00364	
+00365	                                                    6
+00366	
+00367	Table 5: Comparison among Qwen3-14B-Base, Qwen3-30B-A3B-Base, and other strong open-source
+00368	baselines. The highest and second-best scores are shown in bold and underlined, respectively.
+00369	
+00370	                     Gemma-3-12B Qwen2.5-14B Qwen2.5-32B Qwen2.5-Turbo Qwen3-14B Qwen3-30B-A3B
+00371	                        Base        Base        Base         Base        Base        Base
+00372	Architecture            Dense       Dense            Dense           MoE         Dense      MoE
+00373	# Total Params           12B         14B              32B            42B          14B       30B
+00374	# Activated Params       12B         14B              32B             6B          14B        3B
+00375	                                                General Tasks
+00376	MMLU                    73.87        79.66            83.32          79.50        81.05     81.38
+00377	MMLU-Redux              70.70        76.64            81.97          77.11        79.88     81.17
+00378	MMLU-Pro                44.91        51.16            55.10          55.60        61.03     61.49
+00379	SuperGPQA               24.61        30.68            33.55          31.19        34.27     35.72
+00380	BBH                     74.28        78.18            84.48          76.10        81.07     81.54
+00381	                                             Math & STEM Tasks
+00382	GPQA                    31.31        32.83            47.97          41.41        39.90     43.94
+00383	GSM8K                   78.01        90.22            92.87          88.32        92.49     91.81
+00384	MATH                    44.43        55.64            57.70          55.60        62.02     59.04
+00385	                                                 Coding Tasks
+00386	EvalPlus                52.65        60.70            66.25          61.23        72.23     71.45
+00387	MultiPL-E               43.03        54.79            58.30          53.24        61.69     66.53
+00388	MBPP                    60.60        69.00            73.60          67.60        73.40     74.40
+00389	CRUX-O                  52.00        61.10            67.80          60.20        68.60     67.20
+00390	                                              Multilingual Tasks
+00391	MGSM                    64.35        74.68            78.12          70.45        79.20     79.11
+00392	MMMLU                   72.50        78.34            82.40          79.76        79.69     81.46
+00393	INCLUDE                 63.34        60.26            64.35          59.25        64.55     67.00
+00394	
+00395	
+00396	
+00397	
+00398	Table 6: Comparison among Qwen8B-Base and other strong open-source baselines. The highest and
+00399	second-best scores are shown in bold and underlined, respectively.
+00400	
+00401	                                    Llama-3-8B      Qwen2.5-7B     Qwen2.5-14B   Qwen3-8B
+00402	                                       Base           Base            Base         Base
+00403	               Architecture           Dense            Dense         Dense        Dense
+00404	               # Total Params          8B               7B            14B          8B
+00405	               # Activated Params      8B               7B            14B          8B
+00406	                                                General Tasks
+00407	               MMLU                   66.60               74.16       79.66        76.89
+00408	               MMLU-Redux             61.59               71.06       76.64        76.17
+00409	               MMLU-Pro               35.36               45.00       51.16        56.73
+00410	               SuperGPQA              20.54               26.34       30.68        31.64
+00411	               BBH                    57.70               70.40       78.18        78.40
+00412	                                             Math & STEM Tasks
+00413	               GPQA                   25.80               36.36       32.83        44.44
+00414	               GSM8K                  55.30               85.36       90.22        89.84
+00415	               MATH                   20.50               49.80       55.64        60.80
+00416	                                                Coding Tasks
+00417	               EvalPlus               44.13               62.18       60.70        67.65
+00418	               MultiPL-E              31.45               50.73       54.79        58.75
+00419	               MBPP                   48.40               63.40       69.00        69.80
+00420	               CRUX-O                 36.80               48.50       61.10        62.00
+00421	                                              Multilingual Tasks
+00422	               MGSM                   38.92               63.60       74.68        76.02
+00423	               MMMLU                  59.65               71.34       78.34        75.72
+00424	               IINCLUDE               44.94               53.98       60.26        59.40
+00425	
+00426	
+00427	
+00428	
+00429	                                                      7
+00430	
+00431	Table 7: Comparison among Qwen3-4B-Base and other strong open-source baselines. The highest and
+00432	second-best scores are shown in bold and underlined, respectively.
+00433	
+00434	                                     Gemma-3-4B          Qwen2.5-3B          Qwen2.5-7B   Qwen3-4B
+00435	                                        Base               Base                Base         Base
+00436	              Architecture             Dense                 Dense             Dense           Dense
+00437	              # Total Params            4B                    3B                7B              4B
+00438	              # Activated Params        4B                    3B                7B              4B
+00439	                                                  General Tasks
+00440	              MMLU                       59.51               65.62             74.16           72.99
+00441	              MMLU-Redux                 56.91               63.68             71.06           72.79
+00442	              MMLU-Pro                   29.23               34.61             45.00           50.58
+00443	              SuperGPQA                  17.68               20.31             26.34           28.43
+00444	              BBH                        51.70               56.30             70.40           72.59
+00445	                                            Math & STEM Tasks
+00446	              GPQA                       24.24               26.26             36.36           36.87
+00447	              GSM8K                      43.97               79.08             85.36           87.79
+00448	              MATH                       26.10               42.64             49.80           54.10
+00449	                                                  Coding Tasks
+00450	              EvalPlus                   43.23               46.28             62.18           63.53
+00451	              MultiPL-E                  28.06               39.65             50.73           53.13
+00452	              MBPP                       46.40               54.60             63.40           67.00
+00453	              CRUX-O                     34.00               36.50             48.50           55.00
+00454	                                             Multilingual Tasks
+00455	              MGSM                       33.11               47.53             63.60           67.74
+00456	              MMMLU                      59.62               65.55             71.34           71.42
+00457	              INCLUDE                    49.06               45.90             53.98           56.29
+00458	
+00459	
+00460	
+00461	
+00462	Table 8: Comparison among Qwen3-1.7B-Base, Qwen3-0.6B-Base, and other strong open-source base-
+00463	lines. The highest and second-best scores are shown in bold and underlined, respectively.
+00464	
+00465	                          Qwen2.5-0.5B     Qwen3-0.6B          Gemma-3-1B         Qwen2.5-1.5B         Qwen3-1.7B
+00466	                             Base            Base                 Base               Base                Base
+00467	     Architecture            Dense               Dense               Dense             Dense             Dense
+00468	     # Total Params           0.5B                0.6B                1B                1.5B              1.7B
+00469	     # Activated Params       0.5B                0.6B                1B                1.5B              1.7B
+00470	                                                  General Tasks
+00471	     MMLU                    47.50               52.81               26.26             60.90             62.63
+00472	     MMLU-Redux              45.10               51.26               25.99             58.46             61.66
+00473	     MMLU-Pro                15.69               24.74                9.72             28.53             36.76
+00474	     SuperGPQA               11.30               15.03                7.19             17.64             20.92
+00475	     BBH                     20.30               41.47               28.13             45.10             54.47
+00476	                                            Math & STEM Tasks
+00477	     GPQA                    24.75               26.77               24.75             24.24             28.28
+00478	     GSM8K                   41.62               59.59                2.20             68.54             75.44
+00479	     MATH                    19.48               32.44                3.66             35.00             43.50
+00480	                                                  Coding Tasks
+00481	     EvalPlus                31.85               36.23               8.98              44.80             52.70
+00482	     MultiPL-E               18.70               24.58               5.15              33.10             42.71
+00483	     MBPP                    29.80               36.60               9.20              43.60             55.40
+00484	     CRUX-O                  12.10               27.00               3.80              29.60             36.40
+00485	                                             Multilingual Tasks
+00486	     MGSM                    12.07               30.99                1.74             32.82             50.71
+00487	     MMMLU                   31.53               50.16               26.57             60.27             63.27
+00488	     INCLUDE                 24.74               34.26               25.62             39.55             45.57
+00489	
+00490	
+00491	
+00492	
+00493	                                                         8
+00494	
+00495	and our previous flagship open-source dense model Qwen2.5-72B-Base, which has more than twice the
+00496	number of parameters compared to Qwen3-32B-Base. The results are shown in Table 4, which support
+00497	three key conclusions:
+00498	
+00499	     (1) Compared with the similar-sized models, Qwen3-32B-Base outperforms Qwen2.5-32B-Base and
+00500	         Gemma-3-27B Base on most benchmarks. Notably, Qwen3-32B-Base achieves 65.54 on MMLU-
+00501	         Pro and 39.78 on SuperGPQA, significantly outperforming its predecessor Qwen2.5-32B-Base.
+00502	         In addition, Qwen3-32B-Base achieves significantly higher encoding benchmark scores than all
+00503	         baseline models.
+00504	     (2) Surprisingly, we find that Qwen3-32B-Base achieves competitive results compared to Qwen2.5-
+00505	         72B-Base. Although Qwen3-32B-Base has less than half the number of parameters of Qwen2.5-
+00506	         72B-Base, it outperforms Qwen2.5-72B-Base in 10 of the 15 evaluation benchmarks. On coding,
+00507	         mathematics, and reasoning benchmarks, Qwen3-32B-Base has remarkable advantages.
+00508	     (3) Compared to Llama-4-Scout-Base, Qwen3-32B-Base significantly outperforms it on all 15 bench-
+00509	         marks, with only one-third of the number of parameters of Llama-4-Scout-Base, but twice the
+00510	         number of activated parameters.
+00511	
+00512	Qwen3-14B-Base & Qwen3-30B-A3B-Base The evaluation of the Qwen3-14B-Base and Qwen3-30B-
+00513	A3B-Base is compared against baselines of similar sizes, including Gemma-3-12B Base, Qwen2.5-14B
+00514	Base. Similarly, we also introduce two strong baselines: (1) Qwen2.5-Turbo (Yang et al., 2024b), which
+00515	has 42B parameters and 6B activated parameters. Note that its activated parameters are twice those of
+00516	Qwen3-30B-A3B-Base. (2) Qwen2.5-32B-Base, which has 11 times the activated parameters of Qwen3-
+00517	30B-A3B and more than twice that of Qwen3-14B. The results are shown in Table 5, where we can draw
+00518	the following conclusions.
+00519	
+00520	     (1) Compared with the similar-sized models, Qwen3-14B-Base significantly performs better than
+00521	         Qwen2.5-14B-Base and Gemma-3-12B-Base on all 15 benchmarks.
+00522	     (2) Similarly, Qwen3-14B-Base also achieves very competitive results compared to Qwen2.5-32B-Base
+00523	         with less than half of the parameters.
+00524	     (3) With only 1/5 activated non-embedding parameters, Qwen3-30B-A3B significantly outperforms
+00525	         Qwen2.5-14B-Base on all tasks, and achieves comparable performance to Qwen3-14B-Base and
+00526	         Qwen2.5-32B-Base, which brings us significant advantages in inference and training costs.
+00527	
+00528	Qwen3-8B / 4B / 1.7B / 0.6B-Base For edge-side models, we take similar-sized Qwen2.5, Llama-3, and
+00529	Gemma-3 base models as the baselines. The results can be seen in Table 6, Table 7, and Table 8. All Qwen3
+00530	8B / 4B / 1.7B / 0.6B-Base models continue to maintain strong performance across nearly all benchmarks.
+00531	Notably, Qwen3-8B / 4B / 1.7B-Base models even outperform larger size Qwen2.5-14B / 7B / 3B Base
+00532	models on over half of the benchmarks, especially on STEM-related and coding benchmarks, reflecting
+00533	the significant improvement of the Qwen3 models.
+00534	
+00535	4    Post-training
+00536	
+00537	
+00538	
+00539	                                  Stage 1                         Stage 2
+00540	       Base Models
+00541	                            Long-CoT Cold Start                Reasoning RL
+00542	
+00543	
+00544	
+00545	
+00546	                                  Stage 3                        Stage 4              Qwen3-235B-A22B
+00547	                           Thinking Mode Fusion                 General RL              Qwen3-32B
+00548	     Flagship Models
+00549	    Lightweight Models
+00550	
+00551	                                                                                    Qwen3-30B-A3B
+00552	       Base Models                      Strong-to-Weak Distillation
+00553	                                                                                 14B/8B/4B/1.7B/0.6B
+00554	
+00555	
+00556	
+00557	                       Figure 1: Post-training pipeline of the Qwen3 series models.
+00558	
+00559	
+00560	                                                        9
+00561	
+00562	The post-training pipeline of Qwen3 is strategically designed with two core objectives:
+00563	
+00564	      (1) Thinking Control: This involves the integration of two distinct modes, namely the “non-thinking”
+00565	          and “thinking” modes, providing users with the flexibility to choose whether the model should
+00566	          engage in reasoning or not, and to control the depth of thinking by specifying a token budget for
+00567	          the thinking process.
+00568	      (2) Strong-to-Weak Distillation: This aims to streamline and optimize the post-training process
+00569	          for lightweight models. By leveraging the knowledge from large-scale models, we substantially
+00570	          reduce both the computational costs and the development efforts required for building smaller-
+00571	          scale models.
+00572	
+00573	As illustrated in Figure 1, the flagship models in the Qwen3 series follow a sophisticated four-stage
+00574	training process. The first two stages focus on developing the models’ “thinking” abilities. The next two
+00575	stages aim to integrate strong “non-thinking” functionalities into the models.
+00576	Preliminary experiments suggest that directly distilling the output logits from teacher models into
+00577	lightweight student models can effectively enhance their performance while maintaining fine-grained
+00578	control over their reasoning processes. This approach eliminates the necessity of performing an exhaustive
+00579	four-stage training process individually for every small-scale model. It leads to better immediate
+00580	performance, as indicated by higher Pass@1 scores, and also improves the model’s ability of exploration,
+00581	as reflected in improved Pass@64 results. In addition, it achieves these gains with much greater training
+00582	efficiency, requiring only 1/10 of the GPU hours compared to the four-stage training method.
+00583	In the following sections, we present the four-stage training process and provide a detailed explanation
+00584	of the Strong-to-Weak Distillation approach.
+00585	
+00586	4.1   Long-CoT Cold Start
+00587	
+00588	We begin by curating a comprehensive dataset that spans a wide range of categories, including math,
+00589	code, logical reasoning, and general STEM problems. Each problem in the dataset is paired with verified
+00590	reference answers or code-based test cases. This dataset serves as the foundation for the “cold start”
+00591	phase of long Chain-of-Thought (long-CoT) training.
+00592	The dataset construction involves a rigorous two-phase filtering process: query filtering and response
+00593	filtering. In the query filtering phase, we use Qwen2.5-72B-Instruct to identify and remove queries that
+00594	are not easily verifiable. This includes queries containing multiple sub-questions or those asking for
+00595	general text generation. Furthermore, we exclude queries that Qwen2.5-72B-Instruct can answer correctly
+00596	without using CoT reasoning. This helps prevent the model from relying on superficial guessing and
+00597	ensures that only complex problems requiring deeper reasoning are included. Additionally, we annotate
+00598	each query’s domain using Qwen2.5-72B-Instruct to maintain balanced domain representation across the
+00599	dataset.
+00600	After reserving a validation query set, we generate N candidate responses for each remaining query
+00601	using QwQ-32B (Qwen Team, 2025). When QwQ-32B consistently fails to generate correct solutions,
+00602	human annotators manually assess the accuracy of the responses. For queries with positive Pass@N,
+00603	further stringent filtering criteria are applied to remove responses that (1) yield incorrect final answers,
+00604	(2) contain substantial repetition, (3) clearly indicate guesswork without adequate reasoning, (4) exhibit
+00605	inconsistencies between the thinking and summary contents, (5) involve inappropriate language mixing or
+00606	stylistic shifts, or (6) are suspected of being overly similar to potential validation set items. Subsequently,
+00607	a carefully selected subset of the refined dataset is used for the initial cold-start training of the reasoning
+00608	patterns. The objective at this stage is to instill foundational reasoning patterns in the model without
+00609	overly emphasizing immediate reasoning performance. This approach ensures that the model’s potential
+00610	is not limited, allowing for greater flexibility and improvement during the subsequent reinforcement
+00611	learning (RL) phase. To achieve this objective effectively, it is preferable to minimize both the number of
+00612	training samples and the training steps during this preparatory phase.
+00613	
+00614	4.2   Reasoning RL
+00615	
+00616	The query-verifier pairs used in the Reasoning RL stage must satisfy the following four criteria: (1) They
+00617	were not used during the cold-start phase. (2) They are learnable for the cold-start model. (3) They are
+00618	as challenging as possible. (4) They cover a broad range of sub-domains. We ultimately collect a total
+00619	of 3,995 query-verifier pairs, and employed GRPO (Shao et al., 2024) to update the model parameters.
+00620	We observe that using a large batch size and a high number of rollouts per query, along with off-policy
+00621	training to improve sample efficiency, is beneficial to the training process. We have also addressed how
+00622	to balance exploration and exploitation by controlling the model’s entropy to increase steadily or remain
+00623	
+00624	
+00625	                                                      10
+00626	
+00627	Table 9: Examples of SFT data for thinking and non-thinking modes during the thinking mode fusion
+00628	stage. For the thinking mode, the /think flag can be omitted since it represents the default behavior. This
+00629	feature has been implemented in the chat template1 supported by the Hugging Face’s tokenizer, where
+00630	the thinking mode can be disabled using an additional parameter enable thinking=False.
+00631	
+00632	                        Thinking Mode                Non-Thinking Mode
+00633	                        <|im start|>user             <|im start|>user
+00634	                        {query} /think<|im end|>     {query} /no think<|im end|>
+00635	                        <|im start|>assistant        <|im start|>assistant
+00636	                        <think>                      <think>
+00637	                        {thinking content}
+00638	                        </think>                     </think>
+00639	
+00640	                        {response}<|im end|>         {response}<|im end|>
+00641	
+00642	
+00643	stable, which is crucial for maintaining stable training. As a result, we achieve consistent improvements
+00644	in both training reward and validation performance over the course of a single RL run, without any
+00645	manual intervention on hyperparameters. For instance, the AIME’24 score of the Qwen3-235B-A22B
+00646	model increases from 70.1 to 85.1 over a total of 170 RL training steps.
+00647	
+00648	4.3   Thinking Mode Fusion
+00649	
+00650	The goal of the Thinking Mode Fusion stage is to integrate the “non-thinking” capabilities into the
+00651	previously developed “thinking” model. This approach allows developers to manage and control
+00652	reasoning behaviors, while also reducing the cost and complexity of deploying separate models for
+00653	thinking and non-thinking tasks. To achieve this, we conduct continual supervised fine-tuning (SFT)
+00654	on the Reasoning RL model and design a chat template to fuse the two modes. Moreover, we find that
+00655	models capable of handling both modes proficiently perform consistently well under different thinking
+00656	budgets.
+00657	
+00658	Construction of SFT data. The SFT dataset combines both the “thinking” and “non-thinking” data.
+00659	To ensure that the performance of the Stage 2 model is not compromised by the additional SFT, the
+00660	“thinking” data is generated via rejection sampling on Stage 1 queries using the Stage 2 model itself. The
+00661	“non-thinking” data, on the other hand, is carefully curated to cover a diverse range of tasks, including
+00662	coding, mathematics, instruction-following, multilingual tasks, creative writing, question answering,
+00663	and role-playing. Additionally, we employ automatically generated checklists for assessing the response
+00664	quality of “non-thinking” data. To enhance the performance on tasks with low-resource languages, we
+00665	particularly increase the proportion of translation tasks.
+00666	
+00667	Chat Template Design. To better integrate the two modes and enable users to dynamically switch the
+00668	model’s thinking process, we design chat templates for Qwen3, as shown in Table 9. Specifically, for
+00669	samples in thinking mode and non-thinking mode, we introduce /think and /no think flags in the user
+00670	query or system message, respectively. This allows the model to follow the user’s input and select the
+00671	appropriate thinking mode accordingly. For non-thinking mode samples, we retain an empty thinking
+00672	block in the assistant’s response. This design ensures internal format consistency within the model and
+00673	allows developers to prevent the model from engaging in thinking behavior by concatenating an empty
+00674	think block in the chat template. By default, the model operates in thinking mode; therefore, we add
+00675	some thinking mode training samples where the user queries do not include /think flags. For more
+00676	complex multi-turn dialogs, we randomly insert multiple /think and /no think flags into users’ queries,
+00677	with the model response adhering to the last flag encountered.
+00678	
+00679	Thinking Budget. An additional advantage of Thinking Mode Fusion is that, once the model learns to
+00680	respond in both non-thinking and thinking modes, it naturally develops the ability to handle intermediate
+00681	cases—generating responses based on incomplete thinking. This capability lays the foundation for
+00682	implementing budget control over the model’s thinking process. Specifically, when the length of the
+00683	model’s thinking reaches a user-defined threshold, we manually halt the thinking process and insert
+00684	the stop-thinking instruction: “Considering the limited time by the user, I have to give the
+00685	solution based on the thinking directly now.\n</think>.\n\n”. After this instruction is inserted,
+00686	the model proceeds to generate a final response based on its accumulated reasoning up to that point. It
+00687	is worth noting that this ability is not explicitly trained but emerges naturally as a result of applying
+00688	Thinking Mode Fusion.
+00689	
+00690	
+00691	
+00692	                                                    11
+00693	
+00694	4.4   General RL
+00695	
+00696	The General RL stage aims to broadly enhance the models’ capabilities and stability across diverse
+00697	scenarios. To facilitate this, we have established a sophisticated reward system covering over 20 distinct
+00698	tasks, each with customized scoring criteria. These tasks specifically target enhancements in the following
+00699	core capabilities:
+00700	
+00701	       • Instruction Following: This capability ensures that models accurately interpret and follow user
+00702	         instructions, including requirements related to content, format, length, and the use of structured
+00703	         output, delivering responses that align with user expectations.
+00704	       • Format Following: In addition to explicit instructions, we expect the model to adhere to specific
+00705	         formatting conventions. For instance, it should respond appropriately to the /think and /
+00706	         no think flags by switching between thinking and non-thinking modes, and consistently use
+00707	         designated tokens (e.g., <think> and </think>) to separate the thinking and response parts in
+00708	         the final output.
+00709	       • Preference Alignment: For open-ended queries, preference alignment focuses on improving the
+00710	         model’s helpfulness, engagement, and style, ultimately delivering a more natural and satisfying
+00711	         user experience.
+00712	       • Agent Ability: This involves training the model to correctly invoke tools via designated interfaces.
+00713	         During the RL rollout, the model is allowed to perform complete multi-turn interaction cycles
+00714	         with real environment execution feedback, thereby improving its performance and stability in
+00715	         long-horizon decision-making tasks.
+00716	       • Abilities for Specialized Scenarios: In more specialized scenarios, we design tasks tailored to the
+00717	         specific context. For example, in Retrieval-Augmented Generation (RAG) tasks, we incorporate
+00718	         reward signals to guide the model toward generating accurate and contextually appropriate
+00719	         responses, thereby minimizing the risk of hallucination.
+00720	
+00721	To provide feedback for the aforementioned tasks, we utilized three distinct types of rewards:
+00722	
+00723	      (1) Rule-based Reward: The rule-based reward has been widely used in the reasoning RL stage,
+00724	          and is also useful for general tasks such as instruction following (Lambert et al., 2024) and format
+00725	          adherence. Well-designed rule-based rewards can assess the correctness of model outputs with
+00726	          high precision, preventing issues like reward hacking.
+00727	      (2) Model-based Reward with Reference Answer: In this approach, we provide a reference answer
+00728	          for each query and prompt Qwen2.5-72B-Instruct to score the model’s response based on this
+00729	          reference. This method allows for more flexible handling of diverse tasks without requiring strict
+00730	          formatting, avoiding false negatives that can occur with purely rule-based rewards.
+00731	      (3) Model-based Reward without Reference Answer: Leveraging human preference data, we train
+00732	          a reward model to assign scalar scores to model responses. This approach, which does not
+00733	          depend on a reference answer, can handle a broader range of queries while effectively enhancing
+00734	          the model’s engagement and helpfulness.
+00735	
+00736	4.5   Strong-to-Weak Distillation
+00737	
+00738	The Strong-to-Weak Distillation pipeline is specifically designed to optimize lightweight models, encom-
+00739	passing 5 dense models (Qwen3-0.6B, 1.7B, 4B, 8B, and 14B) and one MoE model (Qwen3-30B-A3B). This
+00740	approach enhances model performance while effectively imparting robust mode-switching capabilities.
+00741	The distillation process is divided into two primary phases:
+00742	
+00743	      (1) Off-policy Distillation: At this initial phase, we combine the outputs of teacher models generated
+00744	          with both /think and /no think modes for response distillation. This helps lightweight student
+00745	          models develop basic reasoning skills and the ability to switch between different modes of
+00746	          thinking, laying a solid foundation for the next on-policy training phase.
+00747	      (2) On-policy Distillation: In this phase, the student model generates on-policy sequences for
+00748	          fine-tuning. Specifically, prompts are sampled, and the student model produces responses in
+00749	          either /think or /no think mode. The student model is then fine-tuned by aligning its logits
+00750	          with those of a teacher model (Qwen3-32B or Qwen3-235B-A22B) to minimize the KL divergence.
+00751	
+00752	4.6   Post-training Evaluation
+00753	
+00754	To comprehensively evaluate the quality of instruction-tuned models, we adopted automatic benchmarks
+00755	to assess model performance under both thinking and non-thinking modes. These benchmarks are
+00756	
+00757	
+00758	                                                      12
+00759	
+00760	Table 10: Multilingual benchmarks and the included languages. The languages are identified in IETF
+00761	language tags.
+00762	
+00763	 Benchmark        # Langs    Languages
+00764	 Multi-IF             8      en, es, fr, hi, it, pt, ru, zh
+00765	 INCLUDE             44      ar, az, be, bg, bn, de, el, es, et, eu, fa, fi, fr, he, hi, hr, hu, hy, id, it, ja, ka,
+00766	                             kk, ko, lt, mk, ml, ms, ne, nl, pl, pt, ru, sq, sr, ta, te, tl, tr, uk, ur, uz, vi, zh
+00767	 MMMLU               14      ar, bn, de, en, es, fr, hi, id, it, ja, ko, pt, sw, zh
+00768	 MT-AIME2024         55      af, ar, bg, bn, ca, cs, cy, da, de, el, en, es, et, fa, fi, fr, gu, he, hi, hr, hu, id,
+00769	                             it, ja, kn, ko, lt, lv, mk, ml, mr, ne, nl, no, pa, pl, pt, ro, ru, sk, sl, so, sq, sv,
+00770	                             sw, ta, te, th, tl, tr, uk, ur, vi, zh-Hans, zh-Hant
+00771	 PolyMath            18      ar, bn, de, en, es, fr, id, it, ja, ko, ms, pt, ru, sw, te, th, vi, zh
+00772	 MLogiQA             10      ar, en, es, fr, ja, ko, pt, th, vi, zh
+00773	
+00774	
+00775	categorized into several dimensions:
+00776	
+00777	     • General Tasks: We utilize benchmarks including MMLU-Redux (Gema et al., 2024), GPQA-
+00778	       Diamond (Rein et al., 2023), C-Eval (Huang et al., 2023), and LiveBench (2024-11-25) (White et al.,
+00779	       2024). For GPQA-Diamond, we sample 10 times for each query and report the averaged accuracy.
+00780	     • Alignment Tasks: To evaluate how well the model aligns with human preferences, we employ
+00781	       a suite of specialized benchmarks. For instruction-following performance, we report the strict-
+00782	       prompt accuracy of IFEval (Zhou et al., 2023). To assess alignment with human preferences on
+00783	       general topics, we utilize Arena-Hard (Li et al., 2024) and AlignBench v1.1 (Liu et al., 2023b). For
+00784	       writing tasks, we rely on Creative Writing V3 (Paech, 2024) and WritingBench (Wu et al., 2025) to
+00785	       evaluate the model’s proficiency and creativity.
+00786	     • Math & Text Reasoning: For evaluating mathematical and logical reasoning skills, we employ
+00787	       high-level math benchmarks including MATH-500 (Lightman et al., 2023), AIME’24 and AIME’25
+00788	       (AIME, 2025), and text reasoning tasks including ZebraLogic (Lin et al., 2025) and AutoLogi
+00789	       (Zhu et al., 2025). For AIME problems, each year’s questions include Part I and Part II, totaling
+00790	       30 questions. For each question, we sample 64 times and take the average accuracy as the final
+00791	       score.
+00792	     • Agent & Coding: To test the model’s proficiency in coding and agent-based tasks, we use BFCL
+00793	       v3 (Yan et al., 2024), LiveCodeBench (v5, 2024.10-2025.02) (Jain et al., 2024), and Codeforces
+00794	       Ratings from CodeElo (Quan et al., 2025). For BFCL, all Qwen3 models are evaluated using the
+00795	       FC format, and yarn was used to deploy the models to a context length of 64k for Multi-Turn
+00796	       evaluation. Some baselines are derived from the BFCL leaderboard, taking the higher scores
+00797	       between FC and Prompt formats. For models not reported on the leaderboard, the Prompt
+00798	       formats are evaluated. For LiveCodeBench, for the non-thinking mode, we use the officially
+00799	       recommended prompt, while for the thinking mode, we adjust the prompt template to allow
+00800	       the model to think more freely, by removing the restriction You will not return anything
+00801	       except for the program. To evaluate the performance gap between models and competitive
+00802	       programming experts, we use CodeForces to calculate Elo ratings. In our benchmark, each
+00803	       problem is solved by generating up to eight independent reasoning attempts.
+00804	     • Multilingual Tasks: For multilingual capabilities, we evaluate four kinds of tasks: instruction
+00805	       following, knowledge, mathematics, and logical reasoning. Instruction following is assessed
+00806	       using Multi-IF (He et al., 2024), which focuses on 8 key languages. Knowledge assessment
+00807	       consisted of two types: regional knowledge evaluated through INCLUDE (Romanou et al.,
+00808	       2024), covering 44 languages, and general knowledge assessed with MMMLU (OpenAI, 2024)
+00809	       across 14 languages, excluding the unoptimized Yoruba language; for these two benchmarks,
+00810	       we sample only 10% of the original data to improve evaluation efficiency. The mathematics task
+00811	       employ MT-AIME2024 (Son et al., 2025), encompassing 55 languages, and PolyMath (Wang et al.,
+00812	       2025), which includes 18 languages. Logical reasoning is evaluated using MlogiQA, covering 10
+00813	       languages, sourced from Zhang et al. (2024).
+00814	
+00815	For all Qwen3 models in the thinking mode, we utilize a sampling temperature of 0.6, a top-p value
+00816	of 0.95, and a top-k value of 20. Additionally, for Creative Writing v3 and WritingBench, we apply a
+00817	presence penalty of 1.5 to encourage the generation of more diverse content. For Qwen3 models in the
+00818	non-thinking mode, we configure the sampling hyperparameters with temperature = 0.7, top-p = 0.8,
+00819	top-k = 20, and presence penalty = 1.5. For both the thinking and non-thinking modes, we set the max
+00820	output length to 32,768 tokens, except AIME’24 and AIME’25 where we extend this length to 38,912
+00821	tokens to provide sufficient thinking space.
+00822	
+00823	
+00824	                                                      13
+00825	
+00826	  Table 11: Comparison among Qwen3-235B-A22B (Thinking) and other reasoning baselines. The
+00827	  highest and second-best scores are shown in bold and underlined, respectively.
+00828	
+00829	                                                                           Grok-3-Beta
+00830	                                           OpenAI-o1 DeepSeek-R1                       Gemini2.5-Pro Qwen3-235B-A22B
+00831	                                                                             (Think)
+00832	              Architecture                       -            MoE               -              -              MoE
+00833	              # Activated Params                 -             37B              -              -              22B
+00834	              # Total Params                     -            671B              -              -              235B
+00835	              MMLU-Redux                       92.8            92.9            -              93.7            92.7
+00836	  General     GPQA-Diamond                     78.0            71.5           80.2            84.0            71.1
+00837	   Tasks      C-Eval                           85.5            91.8            -              82.9            89.6
+00838	              LiveBench 2024-11-25             75.7            71.6            -              82.4            77.1
+00839	              IFEval strict prompt             92.6            83.3             -             89.5            83.4
+00840	              Arena-Hard                       92.1            92.3             -             96.4            95.6
+00841	Alignment
+00842	              AlignBench v1.1                  8.86            8.76             -             9.03            8.94
+00843	  Tasks
+00844	              Creative Writing v3              81.7            85.5             -             86.0            84.6
+00845	              WritingBench                     7.69            7.71             -             8.09            8.03
+00846	            MATH-500                           96.4            97.3                           98.8            98.0
+00847	            AIME’24                            74.3            79.8           83.9            92.0            85.7
+00848	Math & Text
+00849	            AIME’25                            79.2            70.0           77.3            86.7            81.5
+00850	 Reasoning
+00851	            ZebraLogic                         81.0            78.7            -              87.4            80.3
+00852	            AutoLogi                           79.8            86.1            -              85.4            89.0
+00853	              BFCL v3                              67.8         56.9           -              62.9            70.8
+00854	 Agent &
+00855	              LiveCodeBench v5                     63.9         64.3          70.6            70.4            70.7
+00856	 Coding
+00857	              CodeForces (Rating / Percentile) 1891 / 96.7% 2029 / 98.1%       -          2001 / 97.9%    2056 / 98.2%
+00858	             Multi-IF                          48.8            67.7             -             77.8            71.9
+00859	             INCLUDE                           84.6            82.7             -             85.1            78.7
+00860	Multilingual MMMLU 14 languages                88.4            86.4             -             86.9            84.3
+00861	  Tasks      MT-AIME2024                       67.4            73.5             -             76.9            80.8
+00862	             PolyMath                          38.9            47.1             -             52.2            54.7
+00863	             MLogiQA                           75.5            73.8             -             75.6            77.1
+00864	
+00865	  Table 12: Comparison among Qwen3-235B-A22B (Non-thinking) and other non-reasoning baselines.
+00866	  The highest and second-best scores are shown in bold and underlined, respectively.
+00867	
+00868	                                              GPT-4o                Qwen2.5-72B LLaMA-4
+00869	                                                        DeepSeek-V3                       Qwen3-235B-A22B
+00870	                                            -2024-11-20              -Instruct  -Maverick
+00871	               Architecture                          -         MoE            Dense          MoE            MoE
+00872	               # Activated Params                    -         37B             72B           17B            22B
+00873	               # Total Params                        -         671B            72B           402B           235B
+00874	               MMLU-Redux                       87.0           89.1            86.8           91.8           89.2
+00875	   General     GPQA-Diamond                     46.0           59.1            49.0           69.8           62.9
+00876	    Tasks      C-Eval                           75.5           86.5            84.7           83.5           86.1
+00877	               LiveBench 2024-11-25             52.2           60.5            51.4           59.5           62.5
+00878	               IFEval strict prompt             86.5           86.1            84.1           86.7           83.2
+00879	               Arena-Hard                       85.3           85.5            81.2           82.7           96.1
+00880	  Alignment
+00881	               AlignBench v1.1                  8.42           8.64            7.89           7.97           8.91
+00882	    Tasks
+00883	               Creative Writing v3              81.1           74.0            61.8           61.3           80.4
+00884	               WritingBench                     7.11           6.49            7.06           5.46           7.70
+00885	             MATH-500                           77.2           90.2            83.6           90.6           91.2
+00886	             AIME’24                            11.1           39.2            18.9           38.5           40.1
+00887	 Math & Text
+00888	             AIME’25                             7.6           28.8            15.0           15.9           24.7
+00889	  Reasoning
+00890	             ZebraLogic                         27.4           42.1            26.6           40.0           37.7
+00891	             AutoLogi                           65.9           76.1            66.1           75.2           83.3
+00892	               BFCL v3                              72.5        57.6            63.4          52.9           68.0
+00893	   Agent &
+00894	               LiveCodeBench v5                     32.7        33.1            30.7          37.2           35.3
+00895	   Coding
+00896	               CodeForces (Rating / Percentile) 864 / 35.4% 1134 / 54.1%    859 / 35.0%   712 / 24.3%    1387 / 75.7%
+00897	              Multi-IF                          65.6           55.6            65.3           75.5           70.2
+00898	              INCLUDE                           78.8           76.7            69.6           80.9           75.6
+00899	 Multilingual MMMLU 14 languages                80.3           81.1            76.9           82.5           79.8
+00900	   Tasks      MT-AIME2024                        9.2           20.9            12.7           27.0           32.4
+00901	              PolyMath                          13.7           20.4            16.9           26.1           27.0
+00902	              MLogiQA                           57.4           58.9            59.3           59.9           67.6
+00903	
+00904	
+00905	
+00906	                                                             14
+00907	
+00908	Summary of Evaluation Results From the evaluation results, we summarize several key conclusions of
+00909	the finalized Qwen3 models as follows:
+00910	    (1) Our flagship model, Qwen3-235B-A22B, demonstrates the state-of-the-art overall performance
+00911	        among open-source models in both the thinking and non-thinking modes, surpassing strong
+00912	        baselines such as DeepSeek-R1 and DeepSeek-V3. Qwen3-235B-A22B is also highly competitive
+00913	        to closed-source leading models, such as OpenAI-o1, Gemini2.5-Pro, and GPT-4o, showcasing its
+00914	        profound reasoning capabilities and comprehensive general abilities.
+00915	    (2) Our flagship dense model, Qwen3-32B, outperforms our previous strongest reasoning model,
+00916	        QwQ-32B, in most of the benchmarks, and performs comparably to the closed-source OpenAI-o3-
+00917	        mini, indicating its compelling reasoning capabilities. Qwen3-32B is also remarkably performant
+00918	        in the non-thinking mode and surpasses our previous flagship non-reasoning dense model,
+00919	        Qwen2.5-72B-Instruct.
+00920	    (3) Our lightweight models, including Qwen3-30B-A3B, Qwen3-14B, and other smaller dense ones,
+00921	        possess consistently superior performance to the open-source models with a close or larger
+00922	        amount of parameters, proving the success of our Strong-to-Weak Distillation approach.
+00923	The detailed results are as follows.
+00924	
+00925	Qwen3-235B-A22B For our flagship model Qwen3-235B-A22B, we compare it with the leading reason-
+00926	ing and non-reasoning models. For the thinking mode, we take OpenAI-o1 (OpenAI, 2024), DeepSeek-R1
+00927	(Guo et al., 2025), Grok-3-Beta (Think) (xAI, 2025), and Gemini2.5-Pro (DeepMind, 2025) as the reasoning
+00928	baselines. For the non-thinking mode, we take GPT-4o-2024-11-20 (OpenAI, 2024), DeepSeek-V3 (Liu
+00929	et al., 2024a), Qwen2.5-72B-Instruct (Yang et al., 2024b), and LLaMA-4-Maverick (Meta-AI, 2025) as the
+00930	non-reasoning baselines. We present the evaluation results in Table 11 and 12.
+00931	
+00932	    (1) From Table 11, with only 60% activated and 35% total parameters, Qwen3-235B-A22B (Thinking)
+00933	        outperforms DeepSeek-R1 on 17/23 the benchmarks, particularly on the reasoning-demanded
+00934	        tasks (e.g., mathematics, agent, and coding), demonstrating the state-of-the-art reasoning capabil-
+00935	        ities of Qwen3-235B-A22B among open-source models. Moreover, Qwen3-235B-A22B (Thinking)
+00936	        is also highly competitive to the closed-source OpenAI-o1, Grok-3-Beta (Think), and Gemini2.5-
+00937	        Pro, substantially narrowing the gap in the reasoning capabilities between open-source and
+00938	        close-source models.
+00939	    (2) From Table 12, Qwen3-235B-A22B (Non-thinking) exceeds the other leading open-source models,
+00940	        including DeepSeek-V3, LLaMA-4-Maverick, and our previous flagship model Qwen2.5-72B-
+00941	        Instruct, and also surpasses the closed-source GPT-4o-2024-11-20 in 18/23 the benchmarks,
+00942	        indicating its inherent strong capabilities even when not enhanced with the deliberate thinking
+00943	        process.
+00944	
+00945	Qwen3-32B For our flagship dense model, Qwen3-32B, we take DeepSeek-R1-Distill-Llama-70B, OpenAI-
+00946	o3-mini (medium), and our previous strongest reasoning model, QwQ-32B (Qwen Team, 2025), as the
+00947	baselines in the thinking mode. We also take GPT-4o-mini-2024-07-18, LLaMA-4-Scout, and our previ-
+00948	ous flagship model, Qwen2.5-72B-Instruct, as the baselines in the non-thinking mode. We present the
+00949	evaluation results in Table 13 and 14.
+00950	
+00951	    (1) From Table 13, Qwen3-32B (Thinking) outperforms QwQ-32B on 17/23 the benchmarks, making
+00952	        it the new state-of-the-art reasoning model at the sweet size of 32B. Moreover, Qwen3-32B (Think-
+00953	        ing) also competes with the closed-source OpenAI-o3-mini (medium) with better alignment and
+00954	        multilingual performance.
+00955	    (2) From Table 14, Qwen3-32B (Non-thinking) exhibits superior performance to all the baselines
+00956	        on almost all the benchmarks. Particularly, Qwen3-32B (Non-thinking) performs on par with
+00957	        Qwen2.5-72B-Instruct on the general tasks with significant advantages on the alignment, multi-
+00958	        lingual, and reasoning-related tasks, again proving the fundamental improvements of Qwen3
+00959	        over our previous Qwen2.5 series models.
+00960	
+00961	Qwen3-30B-A3B & Qwen3-14B For Qwen3-30B-A3B and Qwen3-14B, we compare them with DeepSeek-
+00962	R1-Distill-Qwen-32B and QwQ-32B in the thinking mode, and Phi-4 (Abdin et al., 2024), Gemma-3-27B-IT
+00963	(Team et al., 2025), and Qwen2.5-32B-Instruct in the non-thinking mode, respectively. We present the
+00964	evaluation results in Table 15 and 16.
+00965	
+00966	    (1) From Table 15, Qwen3-30B-A3B and Qwen3-14B (Thinking) are both highly competitive to
+00967	        QwQ-32B, especially on the reasoning-related benchmarks. It is noteworthy that Qwen3-30B-
+00968	        A3B achieves comparable performance to QwQ-32B with a smaller model size and less than
+00969	
+00970	
+00971	                                                   15
+00972	
+00973	Table 13: Comparison among Qwen3-32B (Thinking) and other reasoning baselines. The highest and
+00974	second-best scores are shown in bold and underlined, respectively.
+00975	
+00976	                                                    DeepSeek-R1                          OpenAI-o3-mini
+00977	                                                                          QwQ-32B                              Qwen3-32B
+00978	                                                  -Distill-Llama-70B                       (medium)
+00979	               Architecture                                Dense            Dense                  -                 Dense
+00980	               # Activated Params                           70B              32B                   -                  32B
+00981	               # Total Params                               70B              32B                   -                  32B
+00982	               MMLU-Redux                                   89.3             90.0              90.0                  90.9
+00983	  General      GPQA-Diamond                                 65.2             65.6              76.8                  68.4
+00984	   Tasks       C-Eval                                       71.8             88.4              75.1                  87.3
+00985	               LiveBench 2024-11-25                         54.5             72.0              70.0                  74.9
+00986	               IFEval strict prompt                         79.3             83.9              91.5                  85.0
+00987	               Arena-Hard                                   60.6             89.5              89.0                  93.8
+00988	 Alignment
+00989	               AlignBench v1.1                              6.74             8.70              8.38                  8.72
+00990	   Tasks
+00991	               Creative Writing v3                          62.1             82.4              74.8                  81.0
+00992	               WritingBench                                 6.08             7.86              7.52                  7.90
+00993	               MATH-500                                     94.5             98.0              98.0                  97.2
+00994	               AIME’24                                      70.0             79.5              79.6                  81.4
+00995	Math & Text
+00996	               AIME’25                                      56.3             69.5              74.8                  72.9
+00997	 Reasoning
+00998	               ZebraLogic                                   71.3             76.8              88.9                  88.8
+00999	               AutoLogi                                     83.5             88.1              86.3                  87.3
+01000	               BFCL v3                                      49.3             66.4              64.6               70.3
+01001	 Agent &
+01002	               LiveCodeBench v5                             54.5             62.7              66.3               65.7
+01003	 Coding
+01004	               CodeForces (Rating / Percentile)         1633 / 91.4%     1982 / 97.7%      2036 / 98.1%       1977 / 97.7%
+01005	               Multi-IF                                     57.6             68.3              48.4                  73.0
+01006	               INCLUDE                                      62.1             69.7              73.1                  73.7
+01007	Multilingual   MMMLU 14 languages                           69.6             80.9              79.3                  80.6
+01008	  Tasks        MT-AIME2024                                  29.3             68.0              73.9                  75.0
+01009	               PolyMath                                     29.4             45.9              38.6                  47.4
+01010	               MLogiQA                                      60.3             75.5              71.1                  76.3
+01011	
+01012	Table 14: Comparison among Qwen3-32B (Non-thinking) and other non-reasoning baselines. The
+01013	highest and second-best scores are shown in bold and underlined, respectively.
+01014	
+01015	                                                          GPT-4o-mini    LLaMA-4        Qwen2.5-72B
+01016	                                                                                                          Qwen3-32B
+01017	                                                           -2024-07-18    -Scout         -Instruct
+01018	                     Architecture                                  -        MoE            Dense            Dense
+01019	                     # Activated Params                            -        17B             72B              32B
+01020	                     # Total Params                                -        109B            72B              32B
+01021	                     MMLU-Redux                               81.5          86.3            86.8              85.7
+01022	       General       GPQA-Diamond                             40.2          57.2            49.0              54.6
+01023	        Tasks        C-Eval                                   66.3          78.2            84.7              83.3
+01024	                     LiveBench 2024-11-25                     41.3          47.6            51.4              59.8
+01025	                     IFEval strict prompt                     80.4          84.7            84.1              83.2
+01026	                     Arena-Hard                               74.9          70.5            81.2              92.8
+01027	      Alignment
+01028	                     AlignBench v1.1                          7.81          7.49            7.89              8.58
+01029	        Tasks
+01030	                     Creative Writing v3                      70.3          55.0            61.8              78.3
+01031	                     WritingBench                             5.98          5.49            7.06              7.54
+01032	                     MATH-500                                 78.2          82.6            83.6              88.6
+01033	                     AIME’24                                  8.1           28.6            18.9              31.0
+01034	     Math & Text
+01035	                     AIME’25                                  8.8           10.0            15.0              20.2
+01036	      Reasoning
+01037	                     ZebraLogic                               20.1          24.2            26.6              29.2
+01038	                     AutoLogi                                 52.6          56.8            66.1              78.5
+01039	                     BFCL v3                                  64.0           45.4           63.4              63.0
+01040	       Agent &
+01041	                     LiveCodeBench v5                         27.9           29.8           30.7              31.3
+01042	       Coding
+01043	                     CodeForces (Rating / Percentile)     1113 / 52.6%   981 / 43.7%    859 / 35.0%       1353 / 71.0%
+01044	                     Multi-IF                                 62.4          64.2            65.3              70.7
+01045	                     INCLUDE                                  66.0          74.1            69.6              70.9
+01046	     Multilingual    MMMLU 14 languages                       72.1          77.5            76.9              76.5
+01047	       Tasks         MT-AIME2024                               6.0          19.1            12.7              24.1
+01048	                     PolyMath                                 12.0          20.9            16.9              22.5
+01049	                     MLogiQA                                  42.6          53.9            59.3              62.9
+01050	
+01051	
+01052	                                                                   16
+01053	
+01054	Table 15: Comparison among Qwen3-30B-A3B / Qwen3-14B (Thinking) and other reasoning baselines.
+01055	The highest and second-best scores are shown in bold and underlined, respectively.
+01056	
+01057	                                                      DeepSeek-R1
+01058	                                                                                QwQ-32B         Qwen3-14B       Qwen3-30B-A3B
+01059	                                                    -Distill-Qwen-32B
+01060	                 Architecture                               Dense                Dense            Dense             MoE
+01061	                 # Activated Params                          32B                  32B              14B               3B
+01062	                 # Total Params                              32B                  32B              14B              30B
+01063	                 MMLU-Redux                                 88.2                   90.0            88.6              89.5
+01064	  General        GPQA-Diamond                               62.1                   65.6            64.0              65.8
+01065	   Tasks         C-Eval                                     82.2                   88.4            86.2              86.6
+01066	                 LiveBench 2024-11-25                       45.6                   72.0            71.3              74.3
+01067	                 IFEval strict prompt                       72.5                   83.9            85.4              86.5
+01068	                 Arena-Hard                                 60.8                   89.5            91.7              91.0
+01069	 Alignment
+01070	                 AlignBench v1.1                            7.25                   8.70            8.56              8.70
+01071	   Tasks
+01072	                 Creative Writing v3                        55.0                   82.4            80.3              79.1
+01073	                 WritingBench                               6.13                   7.86            7.80              7.70
+01074	                 MATH-500                                   94.3                   98.0            96.8              98.0
+01075	                 AIME’24                                    72.6                   79.5            79.3              80.4
+01076	Math & Text
+01077	                 AIME’25                                    49.6                   69.5            70.4              70.9
+01078	 Reasoning
+01079	                 ZebraLogic                                 69.6                   76.8            88.5              89.5
+01080	                 AutoLogi                                   74.6                   88.1            89.2              88.7
+01081	                 BFCL v3                                  53.5                     66.4           70.4               69.1
+01082	  Agent &
+01083	                 LiveCodeBench v5                         54.5                     62.7           63.5               62.6
+01084	  Coding
+01085	                 CodeForces (Rating / Percentile)     1691 / 93.4%             1982 / 97.7%   1766 / 95.3%       1974 / 97.7%
+01086	                 Multi-IF                                   31.3                   68.3            74.8              72.2
+01087	                 INCLUDE                                    68.0                   69.7            71.7              71.9
+01088	Multilingual     MMMLU 14 languages                         78.6                   80.9            77.9              78.4
+01089	  Tasks          MT-AIME2024                                44.6                   68.0            73.3              73.9
+01090	                 PolyMath                                   35.1                   45.9            45.8              46.1
+01091	                 MLogiQA                                    63.3                   75.5            71.1              70.1
+01092	
+01093	Table 16: Comparison among Qwen3-30B-A3B / Qwen3-14B (Non-thinking) and other non-reasoning
+01094	baselines. The highest and second-best scores are shown in bold and underlined, respectively.
+01095	
+01096	                                                                   Gemma-3       Qwen2.5-32B
+01097	                                                    Phi-4                                    Qwen3-14B Qwen3-30B-A3B
+01098	                                                                    -27B-IT       -Instruct
+01099	               Architecture                         Dense           Dense            Dense          Dense            MoE
+01100	               # Activated Params                    14B             27B              32B            14B              3B
+01101	               # Total Params                        14B             27B              32B            14B             30B
+01102	               MMLU-Redux                           85.3                82.6          83.9           82.0             84.1
+01103	  General      GPQA-Diamond                         56.1                42.4          49.5           54.8             54.8
+01104	   Tasks       C-Eval                               66.9                66.6          80.6           81.0             82.9
+01105	               LiveBench 2024-11-25                 41.6                49.2          50.0           59.6             59.4
+01106	               IFEval strict prompt                 62.1                80.6          79.5           84.8             83.7
+01107	               Arena-Hard                           75.4                86.8          74.5           86.3             88.0
+01108	Alignment
+01109	               AlignBench v1.1                      7.61                7.80          7.71           8.52             8.55
+01110	  Tasks
+01111	               Creative Writing v3                  51.2                82.0          54.6           73.1             68.1
+01112	               WritingBench                         5.73                7.22          5.90           7.24             7.22
+01113	            MATH-500                                80.8                90.0          84.6           90.0             89.8
+01114	            AIME’24                                 22.9                32.6          18.8           31.7             32.8
+01115	Math & Text
+01116	            AIME’25                                 17.3                24.0          12.8           23.3             21.6
+01117	 Reasoning
+01118	            ZebraLogic                              32.3                24.6          26.1           33.0             33.2
+01119	            AutoLogi                                66.2                64.2          65.5           82.0             81.5
+01120	               BFCL v3                              47.0         59.1                 62.8           61.5             58.6
+01121	 Agent &
+01122	               LiveCodeBench v5                     25.2         26.9                 26.4           29.0             29.8
+01123	 Coding
+01124	               CodeForces (Rating / Percentile) 1280 / 65.3% 1063 / 49.3%         903 / 38.2%    1200 / 58.6%     1267 / 64.1%
+01125	             Multi-IF                               49.5                69.8          63.2           72.9             70.8
+01126	             INCLUDE                                65.3                71.4          67.5           67.8             67.8
+01127	Multilingual MMMLU 14 languages                     74.7                76.1          74.2           72.6             73.8
+01128	  Tasks      MT-AIME2024                            13.1                23.0          15.3           23.2             24.6
+01129	             PolyMath                               17.4                20.3          18.3           22.0             23.3
+01130	             MLogiQA                                53.1                58.5          58.0           58.9             53.3
+01131	
+01132	
+01133	                                                                   17
+01134	
+01135	    Table 17: Comparison among Qwen3-8B / Qwen3-4B (Thinking) and other reasoning baselines. The
+01136	    highest and second-best scores are shown in bold and underlined, respectively.
+01137	
+01138	                                                           DeepSeek-R1             DeepSeek-R1
+01139	                                                                                                        Qwen3-4B            Qwen3-8B
+01140	                                                         -Distill-Qwen-14B       -Distill-Qwen-32B
+01141	                    Architecture                                 Dense                Dense                 Dense            Dense
+01142	                    # Activated Params                            14B                  32B                   4B               8B
+01143	                    # Total Params                                14B                  32B                   4B               8B
+01144	                    MMLU-Redux                                    84.1                 88.2                 83.7               87.5
+01145	      General       GPQA-Diamond                                  59.1                 62.1                 55.9               62.0
+01146	       Tasks        C-Eval                                        78.1                 82.2                 77.5               83.4
+01147	                    LiveBench 2024-11-25                          52.3                 45.6                 63.6               67.1
+01148	                    IFEval strict prompt                          72.6                 72.5                 81.9               85.0
+01149	                    Arena-Hard                                    48.0                 60.8                 76.6               85.8
+01150	     Alignment
+01151	                    AlignBench v1.1                               7.43                 7.25                 8.30               8.46
+01152	       Tasks
+01153	                    Creative Writing v3                           54.2                 55.0                 61.1               75.0
+01154	                    WritingBench                                  6.03                 6.13                 7.35               7.59
+01155	                    MATH-500                                      93.9                 94.3                 97.0               97.4
+01156	                    AIME’24                                       69.7                 72.6                 73.8               76.0
+01157	    Math & Text
+01158	                    AIME’25                                       44.5                 49.6                 65.6               67.3
+01159	     Reasoning
+01160	                    ZebraLogic                                    59.1                 69.6                 81.0               84.8
+01161	                    AutoLogi                                      78.6                 74.6                 87.9               89.1
+01162	                    BFCL v3                                       49.5                 53.5                65.9                68.1
+01163	      Agent &
+01164	                    LiveCodeBench v5                              45.5                 54.5                54.2                57.5
+01165	      Coding
+01166	                    CodeForces (Rating / Percentile)          1574 / 89.1%         1691 / 93.4%        1671 / 92.8%        1785 / 95.6%
+01167	                    Multi-IF                                      29.8                 31.3                 66.3               71.2
+01168	                    INCLUDE                                       59.7                 68.0                 61.8               67.8
+01169	    Multilingual    MMMLU 14 languages                            73.8                 78.6                 69.8               74.4
+01170	      Tasks         MT-AIME2024                                   33.7                 44.6                 60.7               65.4
+01171	                    PolyMath                                      28.6                 35.1                 40.0               42.7
+01172	                    MLogiQA                                       53.6                 63.3                 65.9               69.0
+01173	
+01174	    Table 18: Comparison among Qwen3-8B / Qwen3-4B (Non-thinking) and other non-reasoning baselines.
+01175	    The highest and second-best scores are shown in bold and underlined, respectively.
+01176	
+01177	                                                LLaMA-3.1-8B        Gemma-3      Qwen2.5-7B Qwen2.5-14B
+01178	                                                                                                        Qwen3-4B                Qwen3-8B
+01179	                                                  -Instruct          -12B-IT      -Instruct  -Instruct
+01180	             Architecture                              Dense             Dense      Dense         Dense             Dense         Dense
+01181	             # Activated Params                         8B                12B        7B            14B               4B            8B
+01182	             # Total Params                             8B                12B        7B            14B               4B            8B
+01183	             MMLU-Redux                                61.7              77.8        75.4            80.0           77.3              79.5
+01184	  General    GPQA-Diamond                              32.8              40.9        36.4            45.5           41.7              39.3
+01185	   Tasks     C-Eval                                    52.0              61.1        76.2            78.0           72.2              77.9
+01186	             LiveBench 2024-11-25                      26.0              43.7        34.9            42.2           48.4              53.5
+01187	             IFEval strict prompt                      75.0              80.2        71.2            81.0           81.2              83.0
+01188	             Arena-Hard                                30.1              82.6        52.0            68.3           66.2              79.6
+01189	Alignment
+01190	             AlignBench v1.1                           6.01              7.77        7.27            7.67           8.10              8.38
+01191	  Tasks
+01192	             Creative Writing v3                       52.8              79.9        49.8            55.8           53.6              64.5
+01193	             WritingBench                              4.57              7.05        5.82            5.93           6.85              7.15
+01194	            MATH-500                                   54.8              85.6        77.6            83.4           84.8              87.4
+01195	            AIME’24                                     6.3              22.4         9.1            15.2           25.0              29.1
+01196	Math & Text
+01197	            AIME’25                                    2.7               18.8        12.1            13.6           19.1              20.9
+01198	 Reasoning
+01199	            ZebraLogic                                 12.8              17.8        12.0            19.7           35.2              26.7
+01200	            AutoLogi                                   30.9              58.9        42.9            57.4           76.3              76.5
+01201	             BFCL v3                                 49.6              50.6          55.8          58.7            57.6        60.2
+01202	 Agent &
+01203	             LiveCodeBench v5                        10.8              25.7          14.4          21.9            21.3        22.8
+01204	 Coding
+01205	             CodeForces (Rating / Percentile)    473 / 14.9%       462 / 14.7%    191 / 0.0%   904 / 38.3%     842 / 33.7% 1110 / 52.4%
+01206	             Multi-IF                                  52.1              65.6        47.7            55.5           61.3              69.2
+01207	             INCLUDE                                   34.0              65.3        53.6            63.5           53.8              62.5
+01208	Multilingual MMMLU 14 languages                        44.4              70.0        61.4            70.3           61.7              66.9
+01209	  Tasks      MT-AIME2024                                0.4              16.7        5.5              8.5           13.9              16.6
+01210	             PolyMath                                   5.8              17.6        11.9            15.0           16.6              18.8
+01211	             MLogiQA                                   41.9              54.5        49.5            51.3           49.9              51.4
+01212	
+01213	
+01214	                                                                         18
+01215	
+01216	Table 19: Comparison among Qwen3-1.7B / Qwen3-0.6B (Thinking) and other reasoning baselines.
+01217	The highest and second-best scores are shown in bold and underlined, respectively.
+01218	
+01219	                                               DeepSeek-R1          DeepSeek-R1
+01220	                                                                                          Qwen3-0.6B       Qwen3-1.7B
+01221	                                             -Distill-Qwen-1.5B   -Distill-Llama-8B
+01222	                   Architecture                    Dense                  Dense             Dense            Dense
+01223	                   # Activated Params               1.5B                   8B                0.6B             1.7B
+01224	                   # Total Params                   1.5B                   8B                0.6B             1.7B
+01225	                   MMLU-Redux                       45.4                  66.4               55.6             73.9
+01226	     General       GPQA-Diamond                     33.8                  49.0               27.9             40.1
+01227	      Tasks        C-Eval                           27.1                  50.4               50.4             68.1
+01228	                   LiveBench 2024-11-25             24.9                  40.6               30.3             51.1
+01229	                   IFEval strict prompt             39.9                  59.0               59.2             72.5
+01230	                   Arena-Hard                        4.5                  17.6                8.5             43.1
+01231	   Alignment
+01232	                   AlignBench v1.1                  5.00                  6.24               6.10             7.60
+01233	     Tasks
+01234	                   Creative Writing v3              16.4                  51.1               30.6             48.0
+01235	                   WritingBench                     4.03                  5.42               5.61             7.02
+01236	                   MATH-500                         83.9                  89.1               77.6             93.4
+01237	                   AIME’24                          28.9                  50.4               10.7             48.3
+01238	  Math & Text
+01239	                   AIME’25                          22.8                  27.8               15.1             36.8
+01240	   Reasoning
+01241	                   ZebraLogic                        4.9                  37.1               30.3             63.2
+01242	                   AutoLogi                         19.1                  63.4               61.6             83.2
+01243	    Agent &        BFCL v3                          14.0                  21.5               46.4             56.6
+01244	    Coding         LiveCodeBench v5                 13.2                  42.5               12.3             33.2
+01245	                   Multi-IF                         13.3                  27.0               36.1             51.2
+01246	                   INCLUDE                          21.9                  34.5               35.9             51.8
+01247	  Multilingual     MMMLU 14 languages               27.3                  40.1               43.1             59.1
+01248	    Tasks          MT-AIME2024                      12.4                  13.2                7.8             36.1
+01249	                   PolyMath                         14.5                  10.8               11.4             25.2
+01250	                   MLogiQA                          29.0                  32.8               40.9             56.0
+01251	
+01252	
+01253	Table 20: Comparison among Qwen3-1.7B / Qwen3-0.6B (Non-thinking) and other non-reasoning
+01254	baselines. The highest and second-best scores are shown in bold and underlined, respectively.
+01255	
+01256	                                      Gemma-3            Qwen2.5-1.5B Qwen2.5-3B
+01257	                                              Phi-4-mini                         Qwen3-0.6B Qwen3-1.7B
+01258	                                       -1B-IT             -Instruct    -Instruct
+01259	               Architecture               Dense     Dense         Dense           Dense         Dense          Dense
+01260	               # Activated Params          1.0B      3.8B          1.5B            3.1B          0.6B           1.7B
+01261	               # Total Params              1.0B      3.8B          1.5B            3.1B          0.6B           1.7B
+01262	               MMLU-Redux                 33.3       67.9         50.7            64.4              44.6        64.4
+01263	  General      GPQA-Diamond               19.2       25.2         29.8            30.3              22.9        28.6
+01264	   Tasks       C-Eval                     28.5       40.0         53.3            68.2              42.6        61.0
+01265	               LiveBench 2024-11-25       14.4       25.3         18.0            23.8              21.8        35.6
+01266	               IFEval strict prompt       54.5       68.6         42.5            58.2              54.5        68.2
+01267	               Arena-Hard                 17.8       32.8          9.0            23.7               6.5        36.9
+01268	Alignment
+01269	               AlignBench v1.1             5.3       6.00         5.60            6.49              5.60        7.20
+01270	  Tasks
+01271	               Creative Writing v3        52.8       10.3         31.5            42.8              28.4        43.6
+01272	               WritingBench               5.18       4.05         4.67            5.55              5.13        6.54
+01273	            MATH-500                      46.4       67.6         55.0            67.2              55.2        73.0
+01274	            AIME’24                        0.9        8.1          0.9             6.7               3.4        13.4
+01275	Math & Text
+01276	            AIME’25                        0.8        5.3          0.4             4.2               2.6         9.8
+01277	 Reasoning
+01278	            ZebraLogic                     1.9        2.7          3.4             4.8               4.2        12.8
+01279	            AutoLogi                      16.4       28.8         22.5            29.9              37.4        59.8
+01280	 Agent &       BFCL v3                    16.3       31.3         47.8            50.4              44.1        52.2
+01281	 Coding        LiveCodeBench v5            1.8       10.4          5.3             9.2              3.6         11.6
+01282	             Multi-IF                     32.8       40.5         20.2            32.3              33.3        44.7
+01283	             INCLUDE                      32.7       43.8         33.1            43.8              34.4        42.6
+01284	Multilingual MMMLU 14 languages           32.5       51.4         40.4            51.8              37.1        48.3
+01285	  Tasks      MT-AIME2024                   0.2        0.9         0.7              1.6               1.5         4.9
+01286	             PolyMath                      3.5        6.7          5.0             7.3               4.6        10.3
+01287	             MLogiQA                      31.8       39.5         40.9            39.5              37.3        41.1
+01288	
+01289	
+01290	
+01291	                                                            19
+01292	
+01293	          1/10 activated parameters, demonstrating the effectiveness of our Strong-to-Weak Distillation
+01294	          approach in endowing lightweight models with profound reasoning capabilities.
+01295	      (2) From Table 16, Qwen3-30B-A3B and Qwen3-14B (Non-thinking) surpass the non-reasoning
+01296	          baselines in most of the benchmarks. They exceed our previous Qwen2.5-32B-Instruct model
+01297	          with significantly fewer activated and total parameters, allowing for more efficient and cost-
+01298	          effective performance.
+01299	
+01300	Qwen3-8B / 4B / 1.7B / 0.6B For Qwen3-8B and Qwen3-4B, we compare them with DeepSeek-R1-Distill-
+01301	Qwen-14B and DeepSeek-R1-Distill-Qwen-32B in the thinking mode, and LLaMA-3.1-8B-Instruct (Dubey
+01302	et al., 2024), Gemma-3-12B-IT (Team et al., 2025), Qwen2.5-7B-Instruct, and Qwen2.5-14B-Instruct in the
+01303	non-thinking mode, respectively. For Qwen3-1.7B and Qwen3-0.6B, we compare them with DeepSeek-
+01304	R1-Distill-Qwen-1.5B and DeepSeek-R1-Distill-Llama-8B in the thinking mode, and Gemma-3-1B-IT,
+01305	Phi-4-mini, Qwen2.5-1.5B-Instruct, and Qwen2.5-3B-Instruct in the non-thinking mode, respectively. We
+01306	present the evaluation results of Qwen3-8B and Qwen3-4B in Table 17 and 18 and those of Qwen3-1.7B
+01307	and Qwen3-0.6B in Table 19 and 20, respectively. Overall, these edge-side models exhibit impressive
+01308	performance and outperform baselines even with more parameters, including our previous Qwen2.5
+01309	models, in either the thinking or the non-thinking mode. These results, once again, demonstrate the
+01310	efficacy of our Strong-to-Weak Distillation approach, making it possible for us to build the lightweight
+01311	Qwen3 models with remarkably reduced costs and efforts.
+01312	
+01313	4.7   Discussion
+01314	
+01315	The Effectiveness of Thinking Budget To verify that Qwen3 can enhance its intelligence level by
+01316	leveraging an increased thinking budget, we adjust the allocated thinking budget on four benchmarks
+01317	across Mathematics, Coding, and STEM domains. The resulting scaling curves are presented in Figure 2,
+01318	Qwen3 demonstrates scalable and smooth performance improvements correlated to the allocated thinking
+01319	budget. Moreover, we observe that if we further extend the output length beyond 32K, the model’s
+01320	performance is expected to improve further in the future. We leave this exploration as future work.
+01321	
+01322	
+01323	
+01324	
+01325	            Figure 2: Performance of Qwen3-235B-A22B with respect to the thinking budget.
+01326	
+01327	The Effectiveness and Efficiency of On-Policy Distillation We evaluate the effectiveness and efficiency
+01328	of on-policy distillation by comparing the performance and computational cost—measured in GPU
+01329	hours—after undergoing distillation versus direct reinforcement learning, both starting from the same
+01330	off-policy distilled 8B checkpoint. For simplicity, we focus solely on math and code-related queries in
+01331	
+01332	
+01333	                                                   20
+01334	
+01335	this comparison. The results, summarized in Table 21, show that distillation achieves significantly better
+01336	performance than reinforcement learning while requiring approximately only 1/10 of the GPU hours.
+01337	Furthermore, distillation from teacher logits enables the student model to expand its exploration space
+01338	and enhance its reasoning potential, as evidenced by the improved pass@64 scores on the AIME’24
+01339	and AIME’25 benchmarks after distillation, compared to the initial checkpoint. In contrast, reinforce-
+01340	ment learning does not lead to any improvement in pass@64 scores. These observations highlight the
+01341	advantages of leveraging a stronger teacher model in guiding student model learning.
+01342	
+01343	Table 21: Comparison of reinforcement learning and on-policy distillation on Qwen3-8B. Numbers in
+01344	parentheses indicate pass@64 scores.
+01345	
+01346	                                                                       LiveCodeBench MMLU GPQA       GPU
+01347	   Method                       AIME’24     AIME’25 MATH500
+01348	                                                                             v5      -Redux -Diamond Hours
+01349	   Off-policy Distillation  55.0 (90.0) 42.8 (83.3)        92.4               42.0            86.4         55.6         -
+01350	   + Reinforcement Learning 67.6 (90.0) 55.5 (83.3)        94.8               52.9            86.9         61.3      17,920
+01351	   + On-policy Distillation 74.4 (93.3) 65.5 (86.7)        97.0               60.3            88.3         63.3      1,800
+01352	
+01353	
+01354	The Effects of Thinking Mode Fusion and General RL To evaluate the effectiveness of Thinking Mode
+01355	Fusion and General Reinforcement Learning (RL) during the post-training, we conduct evaluations on
+01356	various stages of the Qwen-32B model. In addition to the datasets mentioned earlier, we introduce several
+01357	in-house benchmarks to monitor other capabilities. These benchmarks include:
+01358	
+01359	     • CounterFactQA: Contains counterfactual questions where the model needs to identify that the
+01360	       questions are not factual and avoid generating hallucinatory answers.
+01361	     • LengthCtrl: Includes creative writing tasks with length requirements; the final score is based on
+01362	       the difference between the generated content length and the target length.
+01363	     • ThinkFollow: Involves multi-turn dialogues with randomly inserted /think and /no think
+01364	       flags to test whether the model can correctly switch thinking modes based on user queries.
+01365	     • ToolUse: Evaluates the stability of the model in single-turn, multi-turn, and multi-step tool calling
+01366	       processes. The score includes accuracy in intent recognition, format accuracy, and parameter
+01367	       accuracy during the tool calling process.
+01368	
+01369	Table 22: Performance of Qwen3-32B after Reasoning RL (Stage 2), Thinking Mode Fusion (Stage 3), and
+01370	General RL (Stage 4). Benchmarks with * are in-house datasets.
+01371	
+01372	                                               Stage 2                Stage 3                         Stage 4
+01373	                                            Reasoning RL       Thinking Mode Fusion                  General RL
+01374	                     Benchmark                 Thinking           Thinking     Non-Thinking     Thinking     Non-Thinking
+01375	
+01376	                     LiveBench 2024-11-25       68.6           70.9+2.3             57.1        74.9+4.0      59.8+2.8
+01377	        General
+01378	                     Arena-Hard                 86.8           89.4+2.6             88.5        93.8+4.4      92.8+4.3
+01379	         Tasks
+01380	                     CounterFactQA*             50.4           61.3+10.9            64.3        68.1+6.8      66.4+2.1
+01381	                     IFEval strict prompt       73.0              78.4+5.4          78.4        85.0+6.6    83.2+4.8
+01382	       Instruction
+01383	                     Multi-IF                   61.4              64.6+3.2          65.2        73.0+8.4    70.7+5.5
+01384	        & Format
+01385	                     LengthCtrl*                62.6              70.6+8.0          84.9        73.5+2.9    87.3+2.4
+01386	        Following
+01387	                     ThinkFollow*                -                           88.7                    98.9+10.2
+01388	                     BFCL v3                    69.0              68.4-0.6          61.5       70.3+1.9       63.0+1.5
+01389	         Agent
+01390	                     ToolUse*                   63.3              70.4+7.1          73.2       85.5+15.1      86.5+13.3
+01391	      Knowledge &    MMLU-Redux                 91.4              91.0-0.4          86.7        90.9-0.1      85.7-1.0
+01392	        STEM         GPQA-Diamond               68.8              69.0+0.2          50.4        68.4-0.6      54.6+4.3
+01393	        Math &       AIME’24                    83.8              81.9-1.9          28.5        81.4-0.5      31.0+2.5
+01394	        Coding       LiveCodeBench v5           68.4              67.2-1.2          31.1        65.7-1.5      31.3+0.2
+01395	
+01396	
+01397	The results are shown in Table 22, where we can draw the following conclusions:
+01398	
+01399	    (1) Stage 3 integrates the non-thinking mode into the model, which already possesses thinking
+01400	        capabilities after the first two stages of training. The ThinkFollow benchmark score of 88.7
+01401	        indicates that the model has developed an initial ability to switch between modes, though it still
+01402	        occasionally makes errors. Stage 3 also enhances the model’s general and instruction-following
+01403	        capabilities in thinking mode, with CounterFactQA improving by 10.9 points and LengthCtrl by
+01404	        8.0 points.
+01405	
+01406	
+01407	                                                          21
+01408	
+01409	    (2) Stage 4 further strengthens the model’s general, instruction-following, and agent capabilities
+01410	        in both thinking and non-thinking modes. Notably, the ThinkFollow score improves to 98.9,
+01411	        ensuring accurate mode switching.
+01412	    (3) For Knowledge, STEM, Math, and Coding tasks, Thinking Mode Fusion and General RL do
+01413	        not bring significant improvements. In contrast, for challenging tasks like AIME’24 and Live-
+01414	        CodeBench, the performance in thinking mode actually decreases after these two training stages.
+01415	        We conjecture this degradation is due to the model being trained on a broader range of general
+01416	        tasks, which may compromise its specialized capabilities in handling complex problems. During
+01417	        the development of Qwen3, we choose to accept this performance trade-off to enhance the
+01418	        model’s overall versatility.
+01419	
+01420	5   Conclusion
+01421	
+01422	In this technical report, we introduce Qwen3, the latest version of the Qwen series. Qwen3 features
+01423	both thinking mode and non-thinking mode, allowing users to dynamically manage the number of
+01424	tokens used for complex thinking tasks. The model was pre-trained on an extensive dataset containing
+01425	36 trillion tokens, enabling it to understand and generate text in 119 languages and dialects. Through a
+01426	series of comprehensive evaluations, Qwen3 has shown strong performance across a range of standard
+01427	benchmarks for both pre-trained and post-trained models, including tasks related to code generation,
+01428	mathematics, reasoning, and agents.
+01429	In the near future, our research will focus on several key areas. We will continue to scale up pretraining by
+01430	using data that is both higher in quality and more diverse in content. At the same time, we will work on
+01431	improving model architecture and training methods for the purposes of effective compression, scaling to
+01432	extremely long contexts, etc. In addition, we plan to increase computational resources for reinforcement
+01433	learning, with a particular emphasis on agent-based RL systems that learn from environmental feedback.
+01434	This will allow us to build agents capable of tackling complex tasks that require inference time scaling.
+01435	
+01436	6   Authors
+01437	
+01438	Core Contributors: An Yang, Anfeng Li, Baosong Yang, Beichen Zhang, Binyuan Hui, Bo Zheng, Bowen
+01439	Yu, Chang Gao, Chengen Huang, Chenxu Lv, Chujie Zheng, Dayiheng Liu, Fan Zhou, Fei Huang, Feng
+01440	Hu, Hao Ge, Haoran Wei, Huan Lin, Jialong Tang, Jian Yang, Jianhong Tu, Jianwei Zhang, Jianxin Yang,
+01441	Jiaxi Yang, Jing Zhou, Jingren Zhou, Junyang Lin, Kai Dang, Keqin Bao, Kexin Yang, Le Yu, Lianghao
+01442	Deng, Mei Li, Mingfeng Xue, Mingze Li, Pei Zhang, Peng Wang, Qin Zhu, Rui Men, Ruize Gao, Shixuan
+01443	Liu, Shuang Luo, Tianhao Li, Tianyi Tang, Wenbiao Yin, Xingzhang Ren, Xinyu Wang, Xinyu Zhang,
+01444	Xuancheng Ren, Yang Fan, Yang Su, Yichang Zhang, Yinger Zhang, Yu Wan, Yuqiong Liu, Zekun Wang,
+01445	Zeyu Cui, Zhenru Zhang, Zhipeng Zhou, Zihan Qiu
+01446	Contributors: Bei Chen, Biao Sun, Bin Luo, Bin Zhang, Binghai Wang, Bowen Ping, Boyi Deng, Chang
+01447	Si, Chaojie Yang, Chen Cheng, Chenfei Wu, Chengpeng Li, Chengyuan Li, Fan Hong, Guobin Zhao,
+01448	Hang Zhang, Hangrui Hu, Hanyu Zhao, Hao Lin, Hao Xiang, Haoyan Huang, Hongkun Hao, Humen
+01449	Zhong, Jialin Wang, Jiandong Jiang, Jianqiang Wan, Jianyuan Zeng, Jiawei Chen, Jie Zhang, Jin Xu, Jinkai
+01450	Wang, Jinyang Zhang, Jinzheng He, Jun Tang, Kai Zhang, Ke Yi, Keming Lu, Keqin Chen, Langshi Chen,
+01451	Le Jiang, Lei Zhang, Linjuan Wu, Man Yuan, Mingkun Yang, Minmin Sun, Mouxiang Chen, Na Ni,
+01452	Nuo Chen, Peng Liu, Peng Wang, Peng Zhu, Pengcheng Zhang, Pengfei Wang, Qiaoyu Tang, Qing Fu,
+01453	Qiuyue Wang, Rong Zhang, Rui Hu, Runji Lin, Shen Huang, Shuai Bai, Shutong Jiang, Sibo Song, Siqi
+01454	Zhang, Song Chen, Tao He, Ting He, Tingfeng Hui, Wei Ding, Wei Liao, Wei Lin, Wei Zhang, Weijia
+01455	Xu, Wenbin Ge, Wenmeng Zhou, Wenyuan Yu, Xianyan Jia, Xianzhong Shi, Xiaodong Deng, Xiaoming
+01456	Huang, Xiaoyuan Li, Ximing Zhou, Xinyao Niu, Xipin Wei, Xuejing Liu, Yang Liu, Yang Yao, Yang Zhang,
+01457	Yanpeng Li, Yantao Liu, Yidan Zhang, Yikai Zhu, Yiming Wang, Yiwen Hu, Yong Jiang, Yong Li, Yongan
+01458	Yue, Yu Guan, Yuanzhi Zhu, Yunfei Chu, Yunlong Feng, Yuxin Zhou, Yuxuan Cai, Zeyao Ma, Zhaohai Li,
+01459	Zheng Li, Zhengyang Tang, Zheren Fu, Zhi Li, Zhibo Yang, Zhifang Guo, Zhipeng Zhang, Zhiying Xu,
+01460	Zhiyu Yin, Zhongshen Zeng, Zile Qiao, Ziye Meng, Zongmeng Zhang
+01461	
+01462	
+01463	
+01464	
+01465	                                                     22
+01466	
+01467	A     Appendix
+01468	
+01469	A.1     Additional Evaluation Results
+01470	
+01471	A.1.1     Long-Context Ability
+01472	
+01473	                   Table 23: Performance of Qwen3 Models on the RULER benchmark.
+01474	
+01475	                                                                   RULER
+01476	                             Model
+01477	                                                    Avg.   4K     8K     16K    32K    64K    128K
+01478	                             Qwen2.5-7B-Instruct    85.4   96.7   95.1   93.7   89.4   82.3   55.1
+01479	                             Qwen2.5-14B-Instruct   91.4   97.7   96.8   95.9   93.4   86.7   78.1
+01480	                             Qwen2.5-32B-Instruct   92.9   96.9   97.1   95.5   95.5   90.3   82.0
+01481	                             Qwen2.5-72B-Instruct   95.1   97.7   97.2   97.7   96.5   93.0   88.4
+01482	                             Qwen3-4B               85.2   95.1   93.6   91.0   87.8   77.8   66.0
+01483	                             Qwen3-8B               89.1   96.3   96.0   91.8   91.2   82.1   77.4
+01484	              Non-thinking   Qwen3-14B              94.6   98.0   97.8   96.4   96.1   94.0   85.1
+01485	                 Mode        Qwen3-32B              93.7   98.4   96.0   96.2   94.4   91.8   85.6
+01486	                             Qwen3-30B-A3B          91.6   96.5   97.0   95.3   92.4   89.1   79.2
+01487	                             Qwen3-235B-A22B        95.0   97.7   97.2   96.4   95.1   93.3   90.6
+01488	                             Qwen3-4B               83.5   92.7   88.7   86.5   83.2   83.0   67.2
+01489	                             Qwen3-8B               84.4   94.7   94.4   86.1   80.8   78.3   72.0
+01490	                Thinking     Qwen3-14B              90.1   95.4   93.6   89.8   91.9   90.6   79.0
+01491	                 Mode        Qwen3-32B              91.0   94.7   93.7   91.6   92.5   90.0   83.5
+01492	                             Qwen3-30B-A3B          86.6   94.1   92.7   89.0   86.6   82.1   75.0
+01493	                             Qwen3-235B-A22B        92.2   95.1   94.8   93.0   92.3   92.0   86.0
+01494	
+01495	For evaluating long-context processing capabilities, we report the results on the RULER benchmark (Hsieh
+01496	et al., 2024) in Table 23. To enable length extrapolation, we utilize YARN (Peng et al., 2023) with a
+01497	scaling factor=4. In thinking mode, we set the thinking budget to 8192 tokens to mitigate overly
+01498	verbose reasoning on the extremely long inputs.
+01499	The results show that:
+01500	
+01501	        1. In non-thinking mode, Qwen3 outperforms Qwen2.5 models of a similar size in long-context
+01502	           processing tasks.
+01503	        2. In thinking mode, the model’s performance slightly degrades. We hypothesize that the thinking
+01504	           content does not provide significant benefits for these retrieval tasks, which do not rely on
+01505	           reasoning and may instead interfere with the retrieval process. We are committed to enhancing
+01506	           the long-context capability in the thinking mode in future versions.
+01507	
+01508	A.1.2     Multilingual Ability
+01509	Table 24-35 presents the detailed benchmark scores across various languages, including Spanish, French,
+01510	Portuguese, Italian, Arabic, Japanese, Korean, Indonesian, Russian, Vietnamese, German, and Thai. The
+01511	results of these tables demonstrate that the Qwen3 series models achieve competitive performance across
+01512	all evaluated benchmarks, showcasing their strong multilingual capabilities.
+01513	To evaluate the performance of Qwen3 across a broader range of languages, we utilize Belebele (Bandarkar
+01514	et al., 2023), a benchmark for natural language understanding. We conduct evaluations on 80 supported
+01515	languages from the benchmark, excluding 42 unoptimized languages, as shown in Table 36 (organized
+01516	by language family). The performance comparison between Qwen3 and other baseline models on
+01517	the Belebele benchmark is presented in Table 37. The results show that Qwen3 achieves comparable
+01518	performance to similarly-sized Gemma models while outperforming Qwen2.5 significantly.
+01519	
+01520	
+01521	
+01522	
+01523	                                                      23
+01524	
+01525	Table 24: Benchmark scores for language: Spanish (es). The highest and second-best scores are shown
+01526	in bold and underlined, respectively.
+01527	
+01528	             Model                  Multi-IF MLogiQA INCLUDE MMMLU MT-AIME24 PolyMath Average
+01529	             Gemini2.5-Pro           80.1    70.0        96.4   88.7       90.0       54.4     79.9
+01530	             QwQ-32B                 70.0    75.0        81.8   84.5       76.7       52.2     73.4
+01531	             Qwen3-235B-A22B         74.2    76.2        89.1   86.7       86.7       57.3     78.4
+01532	             Qwen3-32B               74.7    68.8        90.9   82.8       76.7       51.8     74.3
+01533	  Thinking   Qwen3-30B-A3B           74.9    71.2        80.0   81.9       76.7       48.5     72.2
+01534	   Mode      Qwen3-14B               76.2    67.5        83.6   81.1       73.3       50.3     72.0
+01535	             Qwen3-8B                74.1    70.0        78.2   79.2       70.0       43.7     69.2
+01536	             Qwen3-4B                69.1    68.8        72.7   75.7       66.7       42.3     65.9
+01537	             Qwen3-1.7B              56.0    55.0        72.7   64.5       46.7       30.2     54.2
+01538	             Qwen3-0.6B              39.2    42.5        54.5   48.8       13.3       14.3     35.4
+01539	             GPT-4o-2024-1120        67.5    52.5        89.1   80.6       10.0       15.5     52.5
+01540	             Gemma-3-27b-IT          73.5    57.5        89.1   77.7       30.0       22.4     58.4
+01541	             Qwen2.5-72B-Instruct    66.7    61.3        80.0   80.1       20.0       18.8     54.5
+01542	             Qwen3-235B-A22B         71.7    66.2        83.6   83.7       33.3       29.5     61.3
+01543	             Qwen3-32B               72.1    65.0        83.6   80.4       26.7       24.7     58.8
+01544	Non-thinking
+01545	             Qwen3-30B-A3B           72.1    53.8        85.5   78.3       33.3       25.0     58.0
+01546	   Mode
+01547	             Qwen3-14B               76.2    63.7        78.2   77.4       40.0       25.0     60.1
+01548	             Qwen3-8B                73.1    50.0        80.0   73.7       16.7       21.3     52.5
+01549	             Qwen3-4B                65.8    50.0        60.0   68.3       13.3       17.3     45.8
+01550	             Qwen3-1.7B              47.9    43.8        50.9   54.3       10.0       11.6     36.4
+01551	             Qwen3-0.6B              35.5    37.5        43.6   39.5        3.3        5.8     27.5
+01552	
+01553	
+01554	
+01555	
+01556	Table 25: Benchmark scores for language: French (fr). The highest and second-best scores are shown in
+01557	bold and underlined, respectively.
+01558	
+01559	             Model                  Multi-IF MLogiQA INCLUDE MMMLU MT-AIME24 PolyMath Average
+01560	             Gemini2.5-Pro           80.5    73.8        85.7   88.3       80.0       52.8     76.8
+01561	             QwQ-32B                 72.4    78.8        76.2   84.0       80.0       49.4     73.5
+01562	             Qwen3-235B-A22B         77.3    78.8        85.7   86.6       86.7       57.4     78.8
+01563	             Qwen3-32B               76.7    81.2        76.2   82.1       83.3       47.1     74.4
+01564	  Thinking   Qwen3-30B-A3B           75.2    67.5        83.3   81.0       76.7       46.9     71.8
+01565	   Mode      Qwen3-14B               77.6    71.2        73.8   80.4       73.3       44.2     70.1
+01566	             Qwen3-8B                73.8    66.2        85.7   77.9       70.0       45.3     69.8
+01567	             Qwen3-4B                71.3    63.7        71.4   74.5       66.7       40.2     64.6
+01568	             Qwen3-1.7B              52.6    56.2        54.8   64.8       60.0       28.7     52.8
+01569	             Qwen3-0.6B              36.1    48.8        47.6   48.4        6.7       14.0     33.6
+01570	             GPT-4o-2024-1120        67.8    56.2        85.7   81.8       10.0       15.3     52.8
+01571	             Gemma-3-27b-IT          73.9    57.5        73.8   78.3       23.3       21.5     54.7
+01572	             Qwen2.5-72B-Instruct    72.1    55.0        81.0   80.2       26.7       15.7     55.1
+01573	             Qwen3-235B-A22B         73.2    65.0        88.1   81.1       36.7       28.1     62.0
+01574	             Qwen3-32B               75.8    60.0        73.8   79.5       30.0       23.0     57.0
+01575	Non-thinking
+01576	             Qwen3-30B-A3B           75.6    52.5        69.0   77.9       26.7       27.3     54.8
+01577	   Mode
+01578	             Qwen3-14B               78.4    63.7        73.8   75.1       33.3       24.4     58.1
+01579	             Qwen3-8B                71.9    52.5        71.4   71.7       20.0       21.4     51.5
+01580	             Qwen3-4B                64.2    47.5        61.9   67.6       20.0       19.2     46.7
+01581	             Qwen3-1.7B              46.1    43.8        64.3   53.2       3.3        11.6     37.0
+01582	             Qwen3-0.6B              32.8    35.0        38.1   39.4       6.7         4.6     26.1
+01583	
+01584	
+01585	
+01586	
+01587	                                                    24
+01588	
+01589	Table 26: Benchmark scores for language: Portuguese (pt). The highest and second-best scores are
+01590	shown in bold and underlined, respectively.
+01591	
+01592	             Model                  Multi-IF MLogiQA INCLUDE MMMLU MT-AIME24 PolyMath Average
+01593	             Gemini2.5-Pro           80.5          73.8           83.9          88.9          73.3          52.2          75.4
+01594	             QwQ-32B                 70.5          70.0           80.4          84.0          80.0          48.7          72.3
+01595	             Qwen3-235B-A22B         73.6          78.8           78.6          86.2          86.7          58.3          77.0
+01596	             Qwen3-32B               74.1          76.2           76.8          82.6          80.0          52.4          73.7
+01597	  Thinking   Qwen3-30B-A3B           76.1          71.2           71.4          81.0          76.7          49.3          71.0
+01598	   Mode      Qwen3-14B               77.3          68.8           75.0          81.6          83.3          46.7          72.1
+01599	             Qwen3-8B                73.9          67.5           75.0          78.6          56.7          44.8          66.1
+01600	             Qwen3-4B                70.6          62.5           71.4          75.1          73.3          44.2          66.2
+01601	             Qwen3-1.7B              55.6          60.0           53.6          64.6          46.7          28.2          51.4
+01602	             Qwen3-0.6B              38.7          33.8           42.9          47.5          10.0          12.7          30.9
+01603	             GPT-4o-2024-1120        66.8          57.5           78.6          80.7          10.0          15.0          51.4
+01604	             Gemma-3-27b-IT          72.9          55.0           75.0          77.1          33.3          20.9          55.7
+01605	             Qwen2.5-72B-Instruct    68.8          55.0           71.4          82.2          23.3          11.3          52.0
+01606	             Qwen3-235B-A22B         72.5          67.5           82.1          83.5          33.3          28.3          61.2
+01607	             Qwen3-32B               71.1          61.3           73.2          80.6          30.0          23.9          56.7
+01608	Non-thinking
+01609	             Qwen3-30B-A3B           72.3          47.5           67.9          77.8          26.7          24.0          52.7
+01610	   Mode
+01611	             Qwen3-14B               75.5          58.8           75.0          76.5          26.7          25.8          56.4
+01612	             Qwen3-8B                71.9          56.2           71.4          72.9          20.0          19.7          52.0
+01613	             Qwen3-4B                66.1          50.0           73.2          66.7          10.0          18.1          47.4
+01614	             Qwen3-1.7B              49.5          33.8           39.3          52.9           6.7          12.8          32.5
+01615	             Qwen3-0.6B              36.6          37.5           42.9          37.5           3.3           5.7          27.2
+01616	
+01617	
+01618	
+01619	
+01620	Table 27: Benchmark scores for language: Italian (it). The highest and second-best scores are shown in
+01621	bold and underlined, respectively.
+01622	
+01623	                  Model                  Multi-IF INCLUDE MMMLU MT-AIME24 PolyMath Average
+01624	                  Gemini2.5-Pro             80.9          100.0          87.2          90.0          54.1          82.4
+01625	                  QwQ-32B                   71.2           96.4          84.9          76.7          49.3          75.7
+01626	                  Qwen3-235B-A22B           73.7          96.4           85.7          80.0          57.4          78.6
+01627	                  Qwen3-32B                 76.6           90.9          81.6          80.0          49.7          75.8
+01628	       Thinking   Qwen3-30B-A3B             75.9           94.5          81.9          80.0          48.1          76.1
+01629	        Mode      Qwen3-14B                 79.0           94.5          80.2          70.0          47.0          74.1
+01630	                  Qwen3-8B                  74.6          89.1           77.5          76.7          46.1          72.8
+01631	                  Qwen3-4B                  69.8          83.6           74.4          76.7          44.5          69.8
+01632	                  Qwen3-1.7B                54.6          74.5           64.2          53.3          29.6          55.2
+01633	                  Qwen3-0.6B                37.8          45.5           45.9          6.7           13.3          29.8
+01634	                  GPT-4o-2024-1120          67.6          98.2           80.7          13.3          15.2          55.0
+01635	                  Gemma-3-27b-IT            74.6          90.9           78.4          23.3          20.5          57.5
+01636	                  Qwen2.5-72B-Instruct      67.2          94.5           80.7          16.7          16.7          55.2
+01637	                  Qwen3-235B-A22B           72.9          92.7           82.6          33.3          28.6          62.0
+01638	                  Qwen3-32B                 71.4          92.7           79.5          30.0          23.0          59.3
+01639	     Non-thinking
+01640	                  Qwen3-30B-A3B             73.9          87.3           77.7          33.3          24.8          59.4
+01641	        Mode
+01642	                  Qwen3-14B                 75.8          89.1           75.7          26.7          27.6          59.0
+01643	                  Qwen3-8B                  72.1          85.5           72.9          13.3          23.8          53.5
+01644	                  Qwen3-4B                  63.0          78.2           67.8          23.3          19.3          50.3
+01645	                  Qwen3-1.7B                46.1          70.9           53.4           6.7          11.9          37.8
+01646	                  Qwen3-0.6B                35.1          43.6           39.0           0.0           4.5          24.4
+01647	
+01648	
+01649	
+01650	
+01651	                                                          25
+01652	
+01653	Table 28: Benchmark scores for language: Arabic (ar). The highest and second-best scores are shown in
+01654	bold and underlined, respectively.
+01655	
+01656	                 Model                  MLogiQA INCLUDE MMMLU MT-AIME24 PolyMath Average
+01657	                 Gemini2.5-Pro            75.0    89.3      87.8       76.7      52.6      76.3
+01658	                 QwQ-32B                  75.0    67.9      81.8       80.0      41.3      69.2
+01659	                 Qwen3-235B-A22B          80.0    71.4      83.6       76.7      53.7      73.1
+01660	                 Qwen3-32B                66.2    73.2      80.1       86.7      47.0      70.6
+01661	      Thinking   Qwen3-30B-A3B            66.2    66.1      77.2       83.3      47.3      68.0
+01662	       Mode      Qwen3-14B                71.2    67.9      77.4       83.3      46.6      69.3
+01663	                 Qwen3-8B                 65.0    67.9      74.4       76.7      44.9      65.8
+01664	                 Qwen3-4B                 62.5    55.4      67.7       66.7      41.2      58.7
+01665	                 Qwen3-1.7B               55.0    44.6      53.2       36.7      25.8      43.1
+01666	                 Qwen3-0.6B               40.0    41.1      38.9       10.0      11.7      28.3
+01667	                 GPT-4o-2024-1120         51.2    78.6      80.9       13.3      12.9      47.4
+01668	                 Gemma-3-27b-IT           56.2    62.5      74.4       26.7      22.8      48.5
+01669	                 Qwen2.5-72B-Instruct     56.2    66.1      77.2        6.7      14.7      44.2
+01670	                 Qwen3-235B-A22B          66.2    67.9      79.5       40.0      28.2      56.4
+01671	                 Qwen3-32B                55.0    69.6      75.7       23.3      25.4      49.8
+01672	    Non-thinking
+01673	                 Qwen3-30B-A3B            48.8    64.3      71.6       30.0      22.6      47.5
+01674	       Mode
+01675	                 Qwen3-14B                52.5    60.7      69.5       23.3      23.5      45.9
+01676	                 Qwen3-8B                 45.0    58.9      64.6       13.3      16.4      39.6
+01677	                 Qwen3-4B                 52.5    42.9      56.7       13.3      15.3      36.1
+01678	                 Qwen3-1.7B               31.2    37.5      43.6        3.3       9.4      25.0
+01679	                 Qwen3-0.6B               40.0    39.3      35.4        0.0       3.8      23.7
+01680	
+01681	
+01682	
+01683	
+01684	Table 29: Benchmark scores for language: Japanese (ja). The highest and second-best scores are shown
+01685	in bold and underlined, respectively.
+01686	
+01687	                 Model                  MLogiQA INCLUDE MMMLU MT-AIME24 PolyMath Average
+01688	                 Gemini2.5-Pro            72.5    74.5      83.8       83.3      55.4      73.9
+01689	                 QwQ-32B                  73.8    86.3      82.3       53.3      39.9      67.1
+01690	                 Qwen3-235B-A22B          75.0    94.1      84.8       73.3      52.7      76.0
+01691	                 Qwen3-32B                70.0    90.2      80.2       76.7      47.7      73.0
+01692	      Thinking   Qwen3-30B-A3B            66.2    88.2      79.9       73.3      47.4      71.0
+01693	       Mode      Qwen3-14B                68.8    88.2      79.4       66.7      45.7      69.8
+01694	                 Qwen3-8B                 71.2    86.3      74.9       73.3      44.7      70.1
+01695	                 Qwen3-4B                 63.7    80.4      72.5       53.3      40.7      62.1
+01696	                 Qwen3-1.7B               53.8    74.5      61.8       36.7      28.5      51.1
+01697	                 Qwen3-0.6B               47.5    47.1      45.1       13.3      14.5      33.5
+01698	                 GPT-4o-2024-1120         60.0    92.2      81.9       10.0      12.5      51.3
+01699	                 Gemma-3-27b-IT           66.2    86.3      76.5       20.0      17.3      53.3
+01700	                 Qwen2.5-72B-Instruct     55.0    94.1      77.7       16.7      17.7      52.2
+01701	                 Qwen3-235B-A22B          67.5    92.2      80.9       26.7      26.9      58.8
+01702	                 Qwen3-32B                58.8    92.2      78.0       20.0      20.5      53.9
+01703	    Non-thinking
+01704	                 Qwen3-30B-A3B            51.2    82.4      74.9       30.0      20.6      51.8
+01705	       Mode
+01706	                 Qwen3-14B                55.0    84.3      73.8       33.3      19.8      53.2
+01707	                 Qwen3-8B                 47.5    82.4      69.9       20.0      18.5      47.7
+01708	                 Qwen3-4B                 46.2    76.5      64.8       13.3      15.1      43.2
+01709	                 Qwen3-1.7B               40.0    68.6      46.3        3.3      11.6      34.0
+01710	                 Qwen3-0.6B               37.5    37.3      37.9        3.3       3.7      23.9
+01711	
+01712	
+01713	
+01714	
+01715	                                                 26
+01716	
+01717	Table 30: Benchmark scores for language: Korean (ko). The highest and second-best scores are shown in
+01718	bold and underlined, respectively.
+01719	
+01720	                 Model                  MLogiQA INCLUDE MMMLU MT-AIME24 PolyMath Average
+01721	                 Gemini2.5-Pro            75.0          88.0          85.9          76.7          50.0          75.1
+01722	                 QwQ-32B                  76.2          72.0          81.8          60.0          40.0          66.0
+01723	                 Qwen3-235B-A22B          71.2          80.0          84.7          80.0          55.7          74.3
+01724	                 Qwen3-32B                71.2          74.0          79.2          80.0          48.5          70.6
+01725	      Thinking   Qwen3-30B-A3B            68.8          72.0          78.6          76.7          46.6          68.5
+01726	       Mode      Qwen3-14B                67.5          74.0          79.6          76.7          46.0          68.8
+01727	                 Qwen3-8B                 60.0          80.0          74.7          76.7          42.3          66.7
+01728	                 Qwen3-4B                 66.2          74.0          68.8          70.0          40.6          63.9
+01729	                 Qwen3-1.7B               53.8          66.0          57.8          43.3          25.2          49.2
+01730	                 Qwen3-0.6B               33.8          52.0          41.5          13.3          11.8          30.5
+01731	                 GPT-4o-2024-1120         63.7          80.0          80.5          13.3          12.9          50.1
+01732	                 Gemma-3-27b-IT           58.8          76.0          75.9          20.0          18.3          49.8
+01733	                 Qwen2.5-72B-Instruct     58.8          68.0          76.7           6.7          17.7          45.6
+01734	                 Qwen3-235B-A22B          63.7          76.0          79.8          33.3          27.9          56.1
+01735	                 Qwen3-32B                60.0          74.0          77.2          26.7          21.2          51.8
+01736	    Non-thinking
+01737	                 Qwen3-30B-A3B            52.5          72.0          72.5          16.7          20.7          46.9
+01738	       Mode
+01739	                 Qwen3-14B                52.5          68.0          73.3          20.0          18.7          46.5
+01740	                 Qwen3-8B                 52.5          76.0          66.5          23.3          16.3          46.9
+01741	                 Qwen3-4B                 46.2          74.0          59.9          13.3          16.6          42.0
+01742	                 Qwen3-1.7B               48.8          58.0          46.0           6.7           9.0          33.7
+01743	                 Qwen3-0.6B               40.0          52.0          36.9           0.0           5.5          26.9
+01744	
+01745	
+01746	
+01747	
+01748	Table 31: Benchmark scores for language: Indonesian (id). The highest and second-best scores are
+01749	shown in bold and underlined, respectively.
+01750	
+01751	                      Model                  INCLUDE MMMLU MT-AIME24 PolyMath Average
+01752	                      Gemini2.5-Pro              80.0          86.3          83.3          51.3          75.2
+01753	                      QwQ-32B                    76.4          83.7          73.3          47.3          70.2
+01754	                      Qwen3-235B-A22B            80.0          87.2          80.0          53.5          75.2
+01755	                      Qwen3-32B                  80.0          82.0          76.7          45.6          71.1
+01756	           Thinking   Qwen3-30B-A3B              81.8          80.4          80.0          44.9          71.8
+01757	            Mode      Qwen3-14B                  78.2          79.6          70.0          45.3          68.3
+01758	                      Qwen3-8B                   72.7          77.7          70.0          43.8          66.0
+01759	                      Qwen3-4B                   70.9          72.3          66.7          41.2          62.8
+01760	                      Qwen3-1.7B                 63.6          61.2          36.7          26.8          47.1
+01761	                      Qwen3-0.6B                 36.4          46.6          10.0          12.6          26.4
+01762	                      GPT-4o-2024-1120           80.0          81.1          10.0          14.7          46.4
+01763	                      Gemma-3-27b-IT             76.4          75.9          13.3          22.6          47.0
+01764	                      Qwen2.5-72B-Instruct       74.5          78.8          10.0          16.6          45.0
+01765	                      Qwen3-235B-A22B            81.8          81.9          33.3          27.5          56.1
+01766	                      Qwen3-32B                  81.8          77.2          23.3          24.3          51.6
+01767	         Non-thinking
+01768	                      Qwen3-30B-A3B              70.9          76.4          30.0          25.9          50.8
+01769	            Mode
+01770	                      Qwen3-14B                  70.9          74.1          26.7          24.6          49.1
+01771	                      Qwen3-8B                   78.2          69.6          20.0          21.6          47.4
+01772	                      Qwen3-4B                   67.3          66.5          13.3          19.0          41.5
+01773	                      Qwen3-1.7B                 52.7          49.0          3.3           10.8          29.0
+01774	                      Qwen3-0.6B                 52.7          40.0          3.3            5.1          25.3
+01775	
+01776	
+01777	
+01778	
+01779	                                                        27
+01780	
+01781	Table 32: Benchmark scores for language: Russian (ru). The highest and second-best scores are shown
+01782	in bold and underlined, respectively.
+01783	
+01784	                      Model                   Multi-IF INCLUDE MT-AIME24 PolyMath Average
+01785	                      Gemini2.5-Pro             68.1        80.4   70.0     52.3    67.7
+01786	                      QwQ-32B                   61.2        73.2   76.7     43.6    63.7
+01787	                      Qwen3-235B-A22B           62.2        80.4   80.0     53.1    68.9
+01788	                      Qwen3-32B                 62.5        73.2   63.3     46.5    61.4
+01789	           Thinking   Qwen3-30B-A3B             60.7        76.8   73.3     45.4    64.0
+01790	            Mode      Qwen3-14B                 63.6        80.4   66.7     46.4    64.3
+01791	                      Qwen3-8B                  62.9        69.6   63.3     37.7    58.4
+01792	                      Qwen3-4B                  52.8        69.6   56.7     36.6    53.9
+01793	                      Qwen3-1.7B                37.8        46.4   20.0     22.8    31.8
+01794	                      Qwen3-0.6B                26.4        46.4    3.3      7.0    20.8
+01795	                       GPT-4o-2024-1120         52.0        80.4   20.0     13.7    41.5
+01796	                       Gemma-3-27b-IT           57.3        71.4   23.3     21.6    43.4
+01797	                       Qwen2.5-72B-Instruct     54.1        67.9   20.0     13.3    38.8
+01798	                       Qwen3-235B-A22B          56.7        75.0   40.0     26.1    49.4
+01799	                       Qwen3-32B                58.6        71.4   30.0     23.3    45.8
+01800	          Non-thinking
+01801	                       Qwen3-30B-A3B            58.0        73.2   30.0     21.1    45.6
+01802	             Mode
+01803	                       Qwen3-14B                60.3        71.4   26.7     24.2    45.6
+01804	                       Qwen3-8B                 59.3        58.9   20.0     22.8    40.2
+01805	                       Qwen3-4B                 46.1        58.9   13.3     17.8    34.0
+01806	                       Qwen3-1.7B               34.8        41.1    3.3     13.2    23.1
+01807	                       Qwen3-0.6B               25.5        46.4    0.0      5.8    19.4
+01808	
+01809	
+01810	
+01811	
+01812	Table 33: Benchmark scores for language: Vietnamese (vi). The highest and second-best scores are
+01813	shown in bold and underlined, respectively.
+01814	
+01815	                      Model                   MLogiQA INCLUDE MT-AIME24 PolyMath Average
+01816	                      Gemini2.5-Pro             72.5        89.1   70.0     52.1    70.9
+01817	                      QwQ-32B                   71.2        69.1   70.0     49.2    64.9
+01818	                      Qwen3-235B-A22B           75.0        87.3   83.3     55.1    75.2
+01819	                      Qwen3-32B                 67.5        81.8   83.3     44.0    69.2
+01820	           Thinking   Qwen3-30B-A3B             68.8        78.2   76.7     46.1    67.4
+01821	            Mode      Qwen3-14B                 72.5        72.7   73.3     45.8    66.1
+01822	                      Qwen3-8B                  65.0        72.7   73.3     42.9    63.5
+01823	                      Qwen3-4B                  68.8        63.6   60.0     42.2    58.6
+01824	                      Qwen3-1.7B                52.5        61.8   30.0     26.9    42.8
+01825	                      Qwen3-0.6B                33.8        38.2    6.7      9.8    22.1
+01826	                      GPT-4o-2024-1120          57.5        81.8   10.0     13.0    40.6
+01827	                      Gemma-3-27b-IT            52.5        74.5   33.3     20.6    45.2
+01828	                      Qwen2.5-72B-Instruct      61.3        72.7   26.7     18.6    44.8
+01829	                      Qwen3-235B-A22B           70.0        83.6   36.7     27.1    54.4
+01830	                      Qwen3-32B                 60.0        81.8   23.3     21.8    46.7
+01831	         Non-thinking
+01832	                      Qwen3-30B-A3B             52.5        81.8   20.0     24.7    44.8
+01833	            Mode
+01834	                      Qwen3-14B                 63.7        67.3   20.0     21.6    43.2
+01835	                      Qwen3-8B                  48.8        65.5   20.0     19.1    38.4
+01836	                      Qwen3-4B                  48.8        65.5   20.0     19.0    38.3
+01837	                      Qwen3-1.7B                36.2        60.0    3.3     10.9    27.6
+01838	                      Qwen3-0.6B                30.0        36.4    3.3      3.9    18.4
+01839	
+01840	
+01841	
+01842	
+01843	                                                       28
+01844	
+01845	Table 34: Benchmark scores for language: German (de). The highest and second-best scores are shown
+01846	in bold and underlined, respectively.
+01847	
+01848	                      Model                  INCLUDE MMMLU MT-AIME24 PolyMath Average
+01849	                      Gemini2.5-Pro            50.0          85.6          86.7          53.8          69.0
+01850	                      QwQ-32B                  57.1          83.8          76.7          51.0          67.2
+01851	                      Qwen3-235B-A22B          71.4          86.0          83.3          55.4          74.0
+01852	                      Qwen3-32B                64.3          81.9          86.7          48.1          70.2
+01853	           Thinking   Qwen3-30B-A3B            64.3          81.9          80.0          46.6          68.2
+01854	            Mode      Qwen3-14B                57.1          80.9          70.0          48.1          64.0
+01855	                      Qwen3-8B                 64.3          78.1          66.7          43.6          63.2
+01856	                      Qwen3-4B                 57.1          74.0          73.3          43.1          61.9
+01857	                      Qwen3-1.7B               64.3          63.4          36.7          26.8          47.8
+01858	                      Qwen3-0.6B               57.1          47.6          10.0          13.7          32.1
+01859	                      GPT-4o-2024-1120         57.1          80.4          10.0          13.5          40.2
+01860	                      Gemma-3-27b-IT           57.1          76.1          26.7          20.2          45.0
+01861	                      Qwen2.5-72B-Instruct     64.3          79.9          16.7          19.3          45.0
+01862	                      Qwen3-235B-A22B          71.4          81.7          40.0          25.9          54.8
+01863	                      Qwen3-32B                57.1          77.2          30.0          21.9          46.6
+01864	         Non-thinking
+01865	                      Qwen3-30B-A3B            57.1          77.7          23.3          25.2          45.8
+01866	            Mode
+01867	                      Qwen3-14B                57.1          76.0          30.0          24.5          46.9
+01868	                      Qwen3-8B                 64.3          70.8          20.0          19.9          43.8
+01869	                      Qwen3-4B                 64.3          66.0          26.7          16.4          43.4
+01870	                      Qwen3-1.7B               42.9          53.2          10.0          10.6          29.2
+01871	                      Qwen3-0.6B               42.9          37.8          3.3            5.7          22.4
+01872	
+01873	
+01874	
+01875	
+01876	Table 35: Benchmark scores for language: Thai (th). The highest and second-best scores are shown in
+01877	bold and underlined, respectively.
+01878	
+01879	                           Model                  MLogiQA MT-AIME24 PolyMath Average
+01880	                           Gemini2.5-Pro              73.8          80.0          50.7          68.2
+01881	                           QwQ-32B                    75.0          60.0          41.3          58.8
+01882	                           Qwen3-235B-A22B            73.8          86.7          53.6          71.4
+01883	                           Qwen3-32B                  73.8          76.7          46.9          65.8
+01884	                Thinking   Qwen3-30B-A3B              63.7          80.0          45.2          63.0
+01885	                 Mode      Qwen3-14B                  65.0          76.7          44.4          62.0
+01886	                           Qwen3-8B                   68.8          70.0          41.3          60.0
+01887	                           Qwen3-4B                   60.0          60.0          39.4          53.1
+01888	                           Qwen3-1.7B                 48.8          33.3          23.7          35.3
+01889	                           Qwen3-0.6B                 33.8          13.3          11.4          19.5
+01890	                           GPT-4o-2024-1120           52.5          10.0          11.9          24.8
+01891	                           Gemma-3-27b-IT             50.0          16.7          19.0          28.6
+01892	                           Qwen2.5-72B-Instruct       58.8           6.7          17.4          27.6
+01893	                           Qwen3-235B-A22B            61.3          23.3          27.6          37.4
+01894	                           Qwen3-32B                  61.3          13.3          22.2          32.3
+01895	              Non-thinking
+01896	                           Qwen3-30B-A3B              50.0          30.0          22.3          34.1
+01897	                 Mode
+01898	                           Qwen3-14B                  47.5          23.3          22.1          31.0
+01899	                           Qwen3-8B                   42.5          10.0          17.2          23.2
+01900	                           Qwen3-4B                   43.8          13.3          16.1          24.4
+01901	                           Qwen3-1.7B                 42.5           6.7           9.5          19.6
+01902	                           Qwen3-0.6B                 37.5           0.0           3.6          13.7
+01903	
+01904	
+01905	
+01906	
+01907	                                                      29
+01908	
+01909	        Table 36: Language families and language codes supported by Qwen3 in Belebele Benchmark
+01910	
+01911	   Language family # Langs Language code (ISO 639-3 ISO 15924)
+01912	                                  por Latn, deu Latn, tgk Cyrl, ces Latn, nob Latn, dan Latn, snd Arab, spa Latn,
+01913	                                  isl Latn, slv Latn, eng Latn, ory Orya, hrv Latn, ell Grek, ukr Cyrl, pan Guru,
+01914	   Indo-European          40      srp Cyrl, npi Deva, mkd Cyrl, guj Gujr, nld Latn, swe Latn, hin Deva, rus Cyrl,
+01915	                                  asm Beng, cat Latn, als Latn, sin Sinh, urd Arab, mar Deva, lit Latn, slk Latn,
+01916	                                  ita Latn, pol Latn, bul Cyrl, afr Latn, ron Latn, fra Latn, ben Beng, hye Armn
+01917	   Sino-Tibetan           3       zho Hans, mya Mymr, zho Hant
+01918	   Afro-Asiatic           8       heb Hebr, apc Arab, acm Arab, ary Arab, ars Arab, arb Arab, mlt Latn, erz Arab
+01919	   Austronesian           7       ilo Latn, ceb Latn, tgl Latn, sun Latn, jav Latn, war Latn, ind Latn
+01920	   Dravidian              4       mal Mlym, kan Knda, tel Telu, tam Taml
+01921	   Turkic                 4       kaz Cyrl, azj Latn, tur Latn, uzn Latn
+01922	   Tai-Kadai              2       tha Thai, lao Laoo
+01923	   Uralic                 3       fin Latn, hun Latn, est Latn
+01924	   Austroasiatic          2       vie Latn, khm Khmr
+01925	   Other                  7       eus Latn, kor Hang, hat Latn, swh Latn, kea Latn, jpn Jpan, kat Geor
+01926	
+01927	
+01928	
+01929	
+01930	Table 37: Comparison of Belebele Benchmark performance between Qwen3 and other baseline models.
+01931	Scores are highlighted with the highest in bold and the second-best underlined.
+01932	                                 Indo-   Sino- Afro-                                   Tai-
+01933	Model                                                   Austronesian Dravidian Turkic       Uralic Austroasiatic Other
+01934	                               European Tibetan Asiatic                               Kadai
+01935	Gemma-3-27B-IT                   89.2     86.3    85.9      84.1        83.5    86.8   81.0   91.0     86.5      87.0
+01936	Qwen2.5-32B-Instruct             85.5     82.3    80.4      70.6        67.8    80.8   74.5   87.0     79.0      72.6
+01937	QwQ-32B                          86.1     83.7    81.9      71.3        69.3    80.3   77.0   88.0     83.0      74.0
+01938	Qwen3-32B (Thinking)             90.7     89.7    84.8      86.7        84.5    89.3   83.5   91.3     88.0      83.1
+01939	Qwen3-32B (Non-thinking)         89.1     88.0    82.3      83.7        84.0    85.0   85.0   88.7     88.0      81.3
+01940	Gemma-3-12B-IT                   85.8     83.3    83.4      79.3        79.0    82.8   77.5   89.0     83.0      81.6
+01941	Qwen2.5-14B-Instruct             82.7     78.9    80.4      69.1        66.2    74.2   72.2   83.9     77.9      70.4
+01942	Qwen3-14B (Thinking)             88.6     87.3    82.4      82.4        81.0    83.8   83.5   91.0     82.5      81.7
+01943	Qwen3-14B (Non-thinking)         87.4     82.7    80.1      80.7        78.0    81.8   80.5   87.7     81.5      77.0
+01944	Gemma-3-4B-IT                    71.8     72.0    63.5      61.7        64.8    64.0   61.5   70.7     71.0      62.6
+01945	Qwen2.5-3B-Instruct              58.0     62.3    57.2      47.9        36.9    45.1   49.8   50.6     56.8      48.4
+01946	Qwen3-4B (Thinking)              82.2     77.7    74.1      73.0        74.3    76.3   68.5   83.0     74.5      67.9
+01947	Qwen3-4B (Non-thinking)          76.0     77.0    65.6      65.6        65.5    64.0   60.5   74.0     74.0      61.0
+01948	Gemma-3-1B-IT                    36.5     36.0    30.0      29.1        28.8    27.3   28.0   32.7     33.0      30.9
+01949	Qwen2.5-1.5B-Instruct            41.5     43.0    39.6      34.8        28.6    29.7   39.4   33.8     42.0      36.0
+01950	Qwen3-1.7B (Thinking)            69.7     66.0    59.4      58.6        52.8    57.8   53.5   70.3     63.5      53.4
+01951	Qwen3-1.7B (Non-thinking)        58.8     62.7    50.8      53.0        43.3    48.0   46.0   54.3     54.0      43.9
+01952	
+01953	
+01954	
+01955	
+01956	                                                           30
+01957	
+01958	References
+01959	Marah Abdin, Jyoti Aneja, Harkirat Behl, Sébastien Bubeck, Ronen Eldan, Suriya Gunasekar, Michael
+01960	 Harrison, Russell J Hewett, Mojan Javaheripi, Piero Kauffmann, et al. Phi-4 technical report. arXiv
+01961	 preprint arXiv:2412.08905, 2024.
+01962	AIME. AIME problems and solutions, 2025. URL https://artofproblemsolving.com/wiki/index.p
+01963	  hp/AIME Problems and Solutions.
+01964	Joshua Ainslie, James Lee-Thorp, Michiel de Jong, Yury Zemlyanskiy, Federico Lebrón, and Sumit
+01965	  Sanghai. GQA: Training generalized multi-query Transformer models from multi-head checkpoints. In
+01966	  EMNLP, pp. 4895–4901. Association for Computational Linguistics, 2023.
+01967	Chenxin An, Fei Huang, Jun Zhang, Shansan Gong, Xipeng Qiu, Chang Zhou, and Lingpeng Kong.
+01968	 Training-free long-context scaling of large language models. CoRR, abs/2402.17463, 2024.
+01969	Anthropic. Claude 3.7 Sonnet, 2025. URL https://www.anthropic.com/news/claude-3-7-sonnet.
+01970	Jacob Austin, Augustus Odena, Maxwell I. Nye, Maarten Bosma, Henryk Michalewski, David Dohan,
+01971	  Ellen Jiang, Carrie J. Cai, Michael Terry, Quoc V. Le, and Charles Sutton. Program synthesis with large
+01972	  language models. CoRR, abs/2108.07732, 2021.
+01973	Jinze Bai, Shuai Bai, Yunfei Chu, Zeyu Cui, Kai Dang, Xiaodong Deng, Yang Fan, Wenbin Ge, Yu Han, Fei
+01974	   Huang, Binyuan Hui, Luo Ji, Mei Li, Junyang Lin, Runji Lin, Dayiheng Liu, Gao Liu, Chengqiang Lu,
+01975	   Keming Lu, Jianxin Ma, Rui Men, Xingzhang Ren, Xuancheng Ren, Chuanqi Tan, Sinan Tan, Jianhong
+01976	   Tu, Peng Wang, Shijie Wang, Wei Wang, Shengguang Wu, Benfeng Xu, Jin Xu, An Yang, Hao Yang,
+01977	   Jian Yang, Shusheng Yang, Yang Yao, Bowen Yu, Hongyi Yuan, Zheng Yuan, Jianwei Zhang, Xingxuan
+01978	   Zhang, Yichang Zhang, Zhenru Zhang, Chang Zhou, Jingren Zhou, Xiaohuan Zhou, and Tianhang
+01979	   Zhu. Qwen technical report. CoRR, abs/2309.16609, 2023.
+01980	Shuai Bai, Keqin Chen, Xuejing Liu, Jialin Wang, Wenbin Ge, Sibo Song, Kai Dang, Peng Wang, Shijie
+01981	  Wang, Jun Tang, et al. Qwen2.5-VL technical report. arXiv preprint arXiv:2502.13923, 2025.
+01982	Lucas Bandarkar, Davis Liang, Benjamin Muller, Mikel Artetxe, Satya Narayan Shukla, Donald Husa,
+01983	  Naman Goyal, Abhinandan Krishnan, Luke Zettlemoyer, and Madian Khabsa. The Belebele benchmark:
+01984	  A parallel reading comprehension dataset in 122 language variants. CoRR, abs/2308.16884, 2023.
+01985	Tom B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla Dhariwal, Arvind
+01986	  Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell, Sandhini Agarwal, Ariel Herbert-Voss,
+01987	  Gretchen Krueger, Tom Henighan, Rewon Child, Aditya Ramesh, Daniel M. Ziegler, Jeffrey Wu,
+01988	  Clemens Winter, Christopher Hesse, Mark Chen, Eric Sigler, Mateusz Litwin, Scott Gray, Benjamin
+01989	  Chess, Jack Clark, Christopher Berner, Sam McCandlish, Alec Radford, Ilya Sutskever, and Dario
+01990	  Amodei. Language models are few-shot learners. In NeurIPS, 2020.
+01991	Federico Cassano, John Gouwar, Daniel Nguyen, Sydney Nguyen, Luna Phipps-Costin, Donald Pinckney,
+01992	  Ming-Ho Yee, Yangtian Zi, Carolyn Jane Anderson, Molly Q. Feldman, Arjun Guha, Michael Greenberg,
+01993	  and Abhinav Jangda. MultiPL-E: A scalable and polyglot approach to benchmarking neural code
+01994	  generation. IEEE Trans. Software Eng., 49(7):3675–3691, 2023.
+01995	Mark Chen, Jerry Tworek, Heewoo Jun, Qiming Yuan, Henrique Pondé de Oliveira Pinto, Jared Kaplan,
+01996	 Harrison Edwards, Yuri Burda, Nicholas Joseph, Greg Brockman, Alex Ray, Raul Puri, Gretchen
+01997	 Krueger, Michael Petrov, Heidy Khlaaf, Girish Sastry, Pamela Mishkin, Brooke Chan, Scott Gray, Nick
+01998	 Ryder, Mikhail Pavlov, Alethea Power, Lukasz Kaiser, Mohammad Bavarian, Clemens Winter, Philippe
+01999	 Tillet, Felipe Petroski Such, Dave Cummings, Matthias Plappert, Fotios Chantzis, Elizabeth Barnes,
+02000	 Ariel Herbert-Voss, William Hebgen Guss, Alex Nichol, Alex Paino, Nikolas Tezak, Jie Tang, Igor
+02001	 Babuschkin, Suchir Balaji, Shantanu Jain, William Saunders, Christopher Hesse, Andrew N. Carr,
+02002	 Jan Leike, Joshua Achiam, Vedant Misra, Evan Morikawa, Alec Radford, Matthew Knight, Miles
+02003	 Brundage, Mira Murati, Katie Mayer, Peter Welinder, Bob McGrew, Dario Amodei, Sam McCandlish,
+02004	 Ilya Sutskever, and Wojciech Zaremba. Evaluating large language models trained on code. CoRR,
+02005	 abs/2107.03374, 2021.
+02006	Karl Cobbe, Vineet Kosaraju, Mohammad Bavarian, Mark Chen, Heewoo Jun, Lukasz Kaiser, Matthias
+02007	  Plappert, Jerry Tworek, Jacob Hilton, Reiichiro Nakano, Christopher Hesse, and John Schulman.
+02008	 Training verifiers to solve math word problems. CoRR, abs/2110.14168, 2021.
+02009	Damai Dai, Chengqi Deng, Chenggang Zhao, R. X. Xu, Huazuo Gao, Deli Chen, Jiashi Li, Wangding
+02010	 Zeng, Xingkai Yu, Y. Wu, Zhenda Xie, Y. K. Li, Panpan Huang, Fuli Luo, Chong Ruan, Zhifang Sui, and
+02011	 Wenfeng Liang. DeepSeekMoE: Towards ultimate expert specialization in mixture-of-experts language
+02012	 models. CoRR, abs/2401.06066, 2024.
+02013	
+02014	
+02015	                                                   31
+02016	
+02017	Yann N. Dauphin, Angela Fan, Michael Auli, and David Grangier. Language modeling with gated
+02018	  convolutional networks. In ICML, volume 70 of Proceedings of Machine Learning Research, pp. 933–941.
+02019	  PMLR, 2017.
+02020	Google DeepMind. Gemini 2.5, 2025. URL https://blog.google/technology/google-deepmind/gemi
+02021	 ni-model-thinking-updates-march-2025/.
+02022	Mostafa Dehghani, Josip Djolonga, Basil Mustafa, Piotr Padlewski, Jonathan Heek, Justin Gilmer, An-
+02023	 dreas Peter Steiner, Mathilde Caron, Robert Geirhos, Ibrahim Alabdulmohsin, Rodolphe Jenatton,
+02024	 Lucas Beyer, Michael Tschannen, Anurag Arnab, Xiao Wang, Carlos Riquelme Ruiz, Matthias Minderer,
+02025	 Joan Puigcerver, Utku Evci, Manoj Kumar, Sjoerd van Steenkiste, Gamaleldin Fathy Elsayed, Aravindh
+02026	 Mahendran, Fisher Yu, Avital Oliver, Fantine Huot, Jasmijn Bastings, Mark Collier, Alexey A. Gritsenko,
+02027	 Vighnesh Birodkar, Cristina Nader Vasconcelos, Yi Tay, Thomas Mensink, Alexander Kolesnikov, Filip
+02028	 Pavetic, Dustin Tran, Thomas Kipf, Mario Lucic, Xiaohua Zhai, Daniel Keysers, Jeremiah J. Harmsen,
+02029	 and Neil Houlsby. Scaling vision transformers to 22 billion parameters. In ICML, volume 202 of
+02030	 Proceedings of Machine Learning Research, pp. 7480–7512. PMLR, 2023.
+02031	Xinrun Du, Yifan Yao, Kaijing Ma, Bingli Wang, Tianyu Zheng, King Zhu, Minghao Liu, Yiming Liang,
+02032	  Xiaolong Jin, Zhenlin Wei, et al. SuperGPQA: Scaling LLM evaluation across 285 graduate disciplines.
+02033	  arXiv preprint arXiv:2502.14739, 2025.
+02034	Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek Kadian, Ahmad Al-Dahle, Aiesha
+02035	 Letman, Akhil Mathur, Alan Schelten, Amy Yang, Angela Fan, Anirudh Goyal, Anthony Hartshorn,
+02036	 Aobo Yang, Archi Mitra, Archie Sravankumar, Artem Korenev, Arthur Hinsvark, Arun Rao, Aston
+02037	 Zhang, Aurélien Rodriguez, Austen Gregerson, Ava Spataru, Baptiste Rozière, Bethany Biron, Binh
+02038	 Tang, Bobbie Chern, Charlotte Caucheteux, Chaya Nayak, Chloe Bi, Chris Marra, Chris McConnell,
+02039	 Christian Keller, Christophe Touret, Chunyang Wu, Corinne Wong, Cristian Canton Ferrer, Cyrus
+02040	 Nikolaidis, Damien Allonsius, Daniel Song, Danielle Pintz, Danny Livshits, David Esiobu, Dhruv
+02041	 Choudhary, Dhruv Mahajan, Diego Garcia-Olano, Diego Perino, Dieuwke Hupkes, Egor Lakomkin,
+02042	 Ehab AlBadawy, Elina Lobanova, Emily Dinan, Eric Michael Smith, Filip Radenovic, Frank Zhang,
+02043	 Gabriel Synnaeve, Gabrielle Lee, Georgia Lewis Anderson, Graeme Nail, Grégoire Mialon, Guan
+02044	 Pang, Guillem Cucurell, Hailey Nguyen, Hannah Korevaar, Hu Xu, Hugo Touvron, Iliyan Zarov,
+02045	 Imanol Arrieta Ibarra, Isabel M. Kloumann, Ishan Misra, Ivan Evtimov, Jade Copet, Jaewon Lee, Jan
+02046	 Geffert, Jana Vranes, Jason Park, Jay Mahadeokar, Jeet Shah, Jelmer van der Linde, Jennifer Billock,
+02047	 Jenny Hong, Jenya Lee, Jeremy Fu, Jianfeng Chi, Jianyu Huang, Jiawen Liu, Jie Wang, Jiecao Yu,
+02048	 Joanna Bitton, Joe Spisak, Jongsoo Park, Joseph Rocca, Joshua Johnstun, Joshua Saxe, Junteng Jia,
+02049	 Kalyan Vasuden Alwala, Kartikeya Upasani, Kate Plawiak, Ke Li, Kenneth Heafield, Kevin Stone, and
+02050	 et al. The Llama 3 herd of models. CoRR, abs/2407.21783, 2024.
+02051	Simin Fan, Matteo Pagliardini, and Martin Jaggi. DoGE: Domain reweighting with generalization
+02052	  estimation. arXiv preprint arXiv:2310.15393, 2023.
+02053	Aryo Pradipta Gema, Joshua Ong Jun Leang, Giwon Hong, Alessio Devoto, Alberto Carlo Maria Mancino,
+02054	  Rohit Saxena, Xuanli He, Yu Zhao, Xiaotang Du, Mohammad Reza Ghasemi Madani, et al. Are we
+02055	  done with MMLU? CoRR, abs/2406.04127, 2024.
+02056	Alex Gu, Baptiste Rozière, Hugh Leather, Armando Solar-Lezama, Gabriel Synnaeve, and Sida I.
+02057	  Wang. CRUXEval: A benchmark for code reasoning, understanding and execution. arXiv preprint
+02058	  arXiv:2401.03065, 2024.
+02059	Daya Guo, Dejian Yang, Haowei Zhang, Junxiao Song, Ruoyu Zhang, Runxin Xu, Qihao Zhu, Shirong Ma,
+02060	 Peiyi Wang, Xiao Bi, et al. DeepSeek-R1: Incentivizing reasoning capability in LLMs via reinforcement
+02061	 learning. arXiv preprint arXiv:2501.12948, 2025.
+02062	Yun He, Di Jin, Chaoqi Wang, Chloe Bi, Karishma Mandyam, Hejia Zhang, Chen Zhu, Ning Li, Tengyu
+02063	  Xu, Hongjiang Lv, et al. Multi-IF: Benchmarking LLMs on multi-turn and multilingual instructions
+02064	  following. arXiv preprint arXiv:2410.15553, 2024.
+02065	Dan Hendrycks, Collin Burns, Steven Basart, Andy Zou, Mantas Mazeika, Dawn Song, and Jacob
+02066	 Steinhardt. Measuring massive multitask language understanding. In ICLR. OpenReview.net, 2021a.
+02067	Dan Hendrycks, Collin Burns, Saurav Kadavath, Akul Arora, Steven Basart, Eric Tang, Dawn Song,
+02068	 and Jacob Steinhardt. Measuring mathematical problem solving with the MATH dataset. In NeurIPS
+02069	 Datasets and Benchmarks, 2021b.
+02070	Cheng-Ping Hsieh, Simeng Sun, Samuel Kriman, Shantanu Acharya, Dima Rekesh, Fei Jia, Yang Zhang,
+02071	  and Boris Ginsburg. RULER: What’s the real context size of your long-context language models? CoRR,
+02072	  abs/2404.06654, 2024.
+02073	
+02074	
+02075	                                                  32
+02076	
+02077	Yuzhen Huang, Yuzhuo Bai, Zhihao Zhu, Junlei Zhang, Jinghan Zhang, Tangjun Su, Junteng Liu,
+02078	  Chuancheng Lv, Yikai Zhang, Jiayi Lei, Yao Fu, Maosong Sun, and Junxian He. C-Eval: A multi-
+02079	  level multi-discipline chinese evaluation suite for foundation models. In NeurIPS, 2023.
+02080	Binyuan Hui, Jian Yang, Zeyu Cui, Jiaxi Yang, Dayiheng Liu, Lei Zhang, Tianyu Liu, Jiajun Zhang, Bowen
+02081	  Yu, Keming Lu, et al. Qwen2.5-Coder technical report. CoRR, abs/2409.12186, 2024.
+02082	Naman Jain, King Han, Alex Gu, Wen-Ding Li, Fanjia Yan, Tianjun Zhang, Sida Wang, Armando Solar-
+02083	 Lezama, Koushik Sen, and Ion Stoica. LiveCodeBench: Holistic and contamination free evaluation of
+02084	 large language models for code. CoRR, abs/2403.07974, 2024.
+02085	Zixuan Jiang, Jiaqi Gu, Hanqing Zhu, and David Z. Pan. Pre-RMSNorm and Pre-CRMSNorm Transform-
+02086	  ers: Equivalent and efficient pre-LN Transformers. CoRR, abs/2305.14858, 2023.
+02087	Nathan Lambert, Jacob Morrison, Valentina Pyatkin, Shengyi Huang, Hamish Ivison, Faeze Brahman,
+02088	 Lester James V. Miranda, Alisa Liu, Nouha Dziri, Shane Lyu, Yuling Gu, Saumya Malik, Victoria Graf,
+02089	 Jena D. Hwang, Jiangjiang Yang, Ronan Le Bras, Oyvind Tafjord, Chris Wilhelm, Luca Soldaini, Noah A.
+02090	 Smith, Yizhong Wang, Pradeep Dasigi, and Hannaneh Hajishirzi. Tülu 3: Pushing frontiers in open
+02091	 language model post-training. CoRR, abs/2411.15124, 2024.
+02092	Tianle Li, Wei-Lin Chiang, Evan Frick, Lisa Dunlap, Tianhao Wu, Banghua Zhu, Joseph E. Gonzalez,
+02093	  and Ion Stoica. From crowdsourced data to high-quality benchmarks: Arena-Hard and BenchBuilder
+02094	  pipeline. CoRR, abs/2406.11939, 2024.
+02095	Hunter Lightman, Vineet Kosaraju, Yura Burda, Harri Edwards, Bowen Baker, Teddy Lee, Jan Leike, John
+02096	 Schulman, Ilya Sutskever, and Karl Cobbe. Let’s verify step by step. CoRR, abs/2305.20050, 2023.
+02097	Bill Yuchen Lin, Ronan Le Bras, Kyle Richardson, Ashish Sabharwal, Radha Poovendran, Peter Clark,
+02098	  and Yejin Choi. ZebraLogic: On the scaling limits of LLMs for logical reasoning. CoRR, abs/2502.01100,
+02099	  2025.
+02100	Aixin Liu, Bei Feng, Bing Xue, Bingxuan Wang, Bochao Wu, Chengda Lu, Chenggang Zhao, Chengqi
+02101	  Deng, Chenyu Zhang, Chong Ruan, et al. DeepSeek-V3 technical report. arXiv preprint arXiv:2412.19437,
+02102	  2024a.
+02103	Jiawei Liu, Chunqiu Steven Xia, Yuyao Wang, and Lingming Zhang. Is your code generated by ChatGPT
+02104	   really correct? Rigorous evaluation of large language models for code generation. In NeurIPS, 2023a.
+02105	Qian Liu, Xiaosen Zheng, Niklas Muennighoff, Guangtao Zeng, Longxu Dou, Tianyu Pang, Jing Jiang,
+02106	  and Min Lin. RegMix: Data mixture as regression for language model pre-training. arXiv preprint
+02107	  arXiv:2407.01492, 2024b.
+02108	Xiao Liu, Xuanyu Lei, Shengyuan Wang, Yue Huang, Zhuoer Feng, Bosi Wen, Jiale Cheng, Pei Ke, Yifan
+02109	  Xu, Weng Lam Tam, Xiaohan Zhang, Lichao Sun, Hongning Wang, Jing Zhang, Minlie Huang, Yuxiao
+02110	  Dong, and Jie Tang. AlignBench: Benchmarking Chinese alignment of large language models. CoRR,
+02111	  abs/2311.18743, 2023b.
+02112	Meta-AI. The Llama 4 herd: The beginning of a new era of natively multimodal AI innovation, 2025.
+02113	 URL https://ai.meta.com/blog/llama-4-multimodal-intelligence/.
+02114	OpenAI. Hello GPT-4o, 2024. URL https://openai.com/index/hello-gpt-4o/.
+02115	OpenAI. Multilingual massive multitask language understanding, 2024. URL https://huggingface.co
+02116	 /datasets/openai/MMMLU.
+02117	OpenAI. Learning to reason with LLMs, 2024. URL https://openai.com/index/learning-to-reaso
+02118	 n-with-llms/.
+02119	OpenAI. Introducing openai o3 and o4-mini, 2025. URL https://openai.com/index/introducing-o
+02120	 3-and-o4-mini/.
+02121	Samuel J. Paech. Creative writing v3, 2024. URL https://eqbench.com/creative writing.html.
+02122	Bowen Peng, Jeffrey Quesnelle, Honglu Fan, and Enrico Shippole. YaRN: Efficient context window
+02123	  extension of large language models. CoRR, abs/2309.00071, 2023.
+02124	Zihan Qiu, Zeyu Huang, Bo Zheng, Kaiyue Wen, Zekun Wang, Rui Men, Ivan Titov, Dayiheng Liu,
+02125	  Jingren Zhou, and Junyang Lin. Demons in the detail: On implementing load balancing loss for
+02126	  training specialized mixture-of-expert models. CoRR, abs/2501.11873, 2025.
+02127	
+02128	
+02129	                                                  33
+02130	
+02131	Shanghaoran Quan, Jiaxi Yang, Bowen Yu, Bo Zheng, Dayiheng Liu, An Yang, Xuancheng Ren, Bofei
+02132	  Gao, Yibo Miao, Yunlong Feng, Zekun Wang, Jian Yang, Zeyu Cui, Yang Fan, Yichang Zhang, Binyuan
+02133	  Hui, and Junyang Lin. CodeElo: Benchmarking competition-level code generation of LLMs with
+02134	  human-comparable Elo ratings. CoRR, abs/2501.01257, 2025.
+02135	Qwen Team. QwQ: Reflect deeply on the boundaries of the unknown, November 2024. URL https:
+02136	 //qwenlm.github.io/blog/qwq-32b-preview/.
+02137	Qwen Team. QwQ-32B: Embracing the power of reinforcement learning, March 2025. URL https:
+02138	 //qwenlm.github.io/blog/qwq-32b/.
+02139	David Rein, Betty Li Hou, Asa Cooper Stickland, Jackson Petty, Richard Yuanzhe Pang, Julien Dirani,
+02140	 Julian Michael, and Samuel R. Bowman. GPQA: A graduate-level Google-proof Q&A benchmark.
+02141	 CoRR, abs/2311.12022, 2023.
+02142	Angelika Romanou, Negar Foroutan, Anna Sotnikova, Zeming Chen, Sree Harsha Nelaturu, Shivalika
+02143	 Singh, Rishabh Maheshwary, Micol Altomare, Mohamed A. Haggag, Snegha A, Alfonso Amayuelas,
+02144	 Azril Hafizi Amirudin, Viraat Aryabumi, Danylo Boiko, Michael Chang, Jenny Chim, Gal Cohen,
+02145	 Aditya Kumar Dalmia, Abraham Diress, Sharad Duwal, Daniil Dzenhaliou, Daniel Fernando Erazo Flo-
+02146	 rez, Fabian Farestam, Joseph Marvin Imperial, Shayekh Bin Islam, Perttu Isotalo, Maral Jabbarishiviari,
+02147	 Börje F. Karlsson, Eldar Khalilov, Christopher Klamm, Fajri Koto, Dominik Krzeminski, Gabriel Adri-
+02148	 ano de Melo, Syrielle Montariol, Yiyang Nan, Joel Niklaus, Jekaterina Novikova, Johan Samir Obando
+02149	 Ceron, Debjit Paul, Esther Ploeger, Jebish Purbey, Swati Rajwal, Selvan Sunitha Ravi, Sara Rydell,
+02150	 Roshan Santhosh, Drishti Sharma, Marjana Prifti Skenduli, Arshia Soltani Moakhar, Bardia Soltani
+02151	 Moakhar, Ran Tamir, Ayush Kumar Tarun, Azmine Toushik Wasi, Thenuka Ovin Weerasinghe, Serhan
+02152	 Yilmaz, Mike Zhang, Imanol Schlag, Marzieh Fadaee, Sara Hooker, and Antoine Bosselut. INCLUDE:
+02153	 evaluating multilingual language understanding with regional knowledge. CoRR, abs/2411.19799,
+02154	 2024.
+02155	Rico Sennrich, Barry Haddow, and Alexandra Birch. Neural machine translation of rare words with
+02156	  subword units. In ACL (1). The Association for Computer Linguistics, 2016.
+02157	Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Mingchuan Zhang, Y. K. Li, Y. Wu, and
+02158	  Daya Guo. DeepSeekMath: Pushing the limits of mathematical reasoning in open language models.
+02159	  CoRR, abs/2402.03300, 2024.
+02160	Freda Shi, Mirac Suzgun, Markus Freitag, Xuezhi Wang, Suraj Srivats, Soroush Vosoughi, Hyung Won
+02161	  Chung, Yi Tay, Sebastian Ruder, Denny Zhou, Dipanjan Das, and Jason Wei. Language models are
+02162	  multilingual chain-of-thought reasoners. In ICLR. OpenReview.net, 2023.
+02163	Guijin Son, Jiwoo Hong, Hyunwoo Ko, and James Thorne. Linguistic generalizability of test-time scaling
+02164	 in mathematical reasoning. CoRR, abs/2502.17407, 2025.
+02165	Jianlin Su, Murtadha H. M. Ahmed, Yu Lu, Shengfeng Pan, Wen Bo, and Yunfeng Liu. Roformer:
+02166	   Enhanced Transformer with rotary position embedding. Neurocomputing, 568:127063, 2024.
+02167	Mirac Suzgun, Nathan Scales, Nathanael Schärli, Sebastian Gehrmann, Yi Tay, Hyung Won Chung,
+02168	 Aakanksha Chowdhery, Quoc V. Le, Ed H. Chi, Denny Zhou, and Jason Wei. Challenging BIG-Bench
+02169	 tasks and whether chain-of-thought can solve them. In ACL (Findings), pp. 13003–13051. Association
+02170	 for Computational Linguistics, 2023.
+02171	Gemma Team, Aishwarya Kamath, Johan Ferret, Shreya Pathak, Nino Vieillard, Ramona Merhej, Sarah
+02172	 Perrin, Tatiana Matejovicova, Alexandre Ramé, Morgane Rivière, et al. Gemma 3 technical report.
+02173	 arXiv preprint arXiv:2503.19786, 2025.
+02174	Changhan Wang, Kyunghyun Cho, and Jiatao Gu. Neural machine translation with byte-level subwords.
+02175	  In AAAI, pp. 9154–9160. AAAI Press, 2020.
+02176	Yiming Wang, Pei Zhang, Jialong Tang, Haoran Wei, Baosong Yang, Rui Wang, Chenshu Sun, Feitong
+02177	  Sun, Jiran Zhang, Junxuan Wu, Qiqian Cang, Yichang Zhang, Fei Huang, Junyang Lin, Fei Huang, and
+02178	  Jingren Zhou. PolyMath: Evaluating mathematical reasoning in multilingual contexts, 2025.
+02179	Yubo Wang, Xueguang Ma, Ge Zhang, Yuansheng Ni, Abhranil Chandra, Shiguang Guo, Weiming Ren,
+02180	  Aaran Arulraj, Xuan He, Ziyan Jiang, Tianle Li, Max Ku, Kai Wang, Alex Zhuang, Rongqi Fan, Xiang
+02181	  Yue, and Wenhu Chen. MMLU-Pro: A more robust and challenging multi-task language understanding
+02182	  benchmark. CoRR, abs/2406.01574, 2024.
+02183	
+02184	
+02185	
+02186	                                                  34
+02187	
+02188	Colin White, Samuel Dooley, Manley Roberts, Arka Pal, Benjamin Feuer, Siddhartha Jain, Ravid Shwartz-
+02189	  Ziv, Neel Jain, Khalid Saifullah, Siddartha Naidu, Chinmay Hegde, Yann LeCun, Tom Goldstein, Willie
+02190	  Neiswanger, and Micah Goldblum. LiveBench: A challenging, contamination-free LLM benchmark.
+02191	  CoRR, abs/2406.19314, 2024.
+02192	Yuning Wu, Jiahao Mei, Ming Yan, Chenliang Li, Shaopeng Lai, Yuran Ren, Zijia Wang, Ji Zhang, Mengyue
+02193	  Wu, Qin Jin, and Fei Huang. WritingBench: A comprehensive benchmark for generative writing. CoRR,
+02194	  abs/2503.05244, 2025.
+02195	xAI. Grok 3 beta — the age of reasoning agents, 2025. URL https://x.ai/news/grok-3.
+02196	Sang Michael Xie, Hieu Pham, Xuanyi Dong, Nan Du, Hanxiao Liu, Yifeng Lu, Percy S Liang, Quoc V
+02197	  Le, Tengyu Ma, and Adams Wei Yu. Doremi: Optimizing data mixtures speeds up language model
+02198	  pretraining. Advances in Neural Information Processing Systems, 36:69798–69818, 2023.
+02199	Wenhan Xiong, Jingyu Liu, Igor Molybog, Hejia Zhang, Prajjwal Bhargava, Rui Hou, Louis Martin, Rashi
+02200	 Rungta, Karthik Abinav Sankararaman, Barlas Oguz, Madian Khabsa, Han Fang, Yashar Mehdad,
+02201	 Sharan Narang, Kshitiz Malik, Angela Fan, Shruti Bhosale, Sergey Edunov, Mike Lewis, Sinong Wang,
+02202	 and Hao Ma. Effective long-context scaling of foundation models. CoRR, abs/2309.16039, 2023.
+02203	Fanjia Yan, Huanzhi Mao, Charlie Cheng-Jie Ji, Tianjun Zhang, Shishir G. Patil, Ion Stoica, and Joseph E.
+02204	  Gonzalez. Berkeley function calling leaderboard. https://gorilla.cs.berkeley.edu/blogs/8 ber
+02205	  keley function calling leaderboard.html, 2024.
+02206	An Yang, Baosong Yang, Binyuan Hui, Bo Zheng, Bowen Yu, Chang Zhou, Chengpeng Li, Chengyuan Li,
+02207	 Dayiheng Liu, Fei Huang, Guanting Dong, Haoran Wei, Huan Lin, Jialong Tang, Jialin Wang, Jian Yang,
+02208	 Jianhong Tu, Jianwei Zhang, Jianxin Ma, Jianxin Yang, Jin Xu, Jingren Zhou, Jinze Bai, Jinzheng He,
+02209	 Junyang Lin, Kai Dang, Keming Lu, Keqin Chen, Kexin Yang, Mei Li, Mingfeng Xue, Na Ni, Pei Zhang,
+02210	 Peng Wang, Ru Peng, Rui Men, Ruize Gao, Runji Lin, Shijie Wang, Shuai Bai, Sinan Tan, Tianhang Zhu,
+02211	 Tianhao Li, Tianyu Liu, Wenbin Ge, Xiaodong Deng, Xiaohuan Zhou, Xingzhang Ren, Xinyu Zhang,
+02212	 Xipin Wei, Xuancheng Ren, Xuejing Liu, Yang Fan, Yang Yao, Yichang Zhang, Yu Wan, Yunfei Chu,
+02213	 Yuqiong Liu, Zeyu Cui, Zhenru Zhang, Zhifang Guo, and Zhihao Fan. Qwen2 technical report. CoRR,
+02214	 abs/2407.10671, 2024a.
+02215	An Yang, Baosong Yang, Beichen Zhang, Binyuan Hui, Bo Zheng, Bowen Yu, Chengyuan Li, Dayiheng
+02216	 Liu, Fei Huang, Haoran Wei, et al. Qwen2.5 technical report. arXiv preprint arXiv:2412.15115, 2024b.
+02217	An Yang, Beichen Zhang, Binyuan Hui, Bofei Gao, Bowen Yu, Chengpeng Li, Dayiheng Liu, Jianhong Tu,
+02218	 Jingren Zhou, Junyang Lin, et al. Qwen2.5-Math technical report: Toward mathematical expert model
+02219	 via self-improvement. CoRR, abs/2409.12122, 2024c.
+02220	Yidan Zhang, Boyi Deng, Yu Wan, Baosong Yang, Haoran Wei, Fei Huang, Bowen Yu, Junyang Lin, and
+02221	  Jingren Zhou. P-MMEval: A parallel multilingual multitask benchmark for consistent evaluation of
+02222	  LLMs. CoRR, abs/2411.09116, 2024.
+02223	Jeffrey Zhou, Tianjian Lu, Swaroop Mishra, Siddhartha Brahma, Sujoy Basu, Yi Luan, Denny Zhou, and
+02224	   Le Hou. Instruction-following evaluation for large language models. CoRR, abs/2311.07911, 2023.
+02225	Qin Zhu, Fei Huang, Runyu Peng, Keming Lu, Bowen Yu, Qinyuan Cheng, Xipeng Qiu, Xuanjing Huang,
+02226	  and Junyang Lin. AutoLogi: Automated generation of logic puzzles for evaluating reasoning abilities
+02227	  of large language models. CoRR, abs/2502.16906, 2025.
+02228	
+02229	
+02230	
+02231	
+02232	                                                   35
+02233	

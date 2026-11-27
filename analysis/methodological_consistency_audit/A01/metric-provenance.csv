@@ -1,0 +1,10 @@
+metric,direct,agentic,hosted,source,derivation,status
+attempted runs,6193,6193,1126,row count,raw records,verified
+evaluable runs,5962,5957,1084,task availability + non-empty final_code,attempted minus missing task minus missing final plus overlap,verified
+mean cycles,1.854029,1.534313,1.142984,len(rounds),arithmetic mean over attempted rows,verified
+five-cycle cap,985,405,10,len(rounds)==5,count,verified
+failing to correct,472,533,67,RQ3-revision-effects.csv,derived initial labels vs stored final labels,derived initial side
+correct to failing,255,145,4,RQ3-revision-effects.csv,derived initial labels vs stored final labels,derived initial side
+net rate pp,3.6397,6.5133,5.8118,(f2c-c2f)/evaluable,arithmetic,verified arithmetic; labels mixed provenance
+95% CI,2.55-4.81,5.24-7.94,4.06-7.56,RQ3-revision-bootstrap.csv,task-clustered bootstrap 542 tasks 2000 draws,stored artifact
+tasks,542,542,542,task_id set,113x? no: 563-21,verified

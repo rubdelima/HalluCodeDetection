@@ -1,0 +1,186 @@
+% ============================================================================
+% 02_methodology.tex -- Methodology
+%
+% Written from sqj/guia/04-methodology-guide.md. Binding taxonomy: three error
+% labels plus Correct. Delivery-contract mismatch is a Syntax subtype and
+% timeout-based performance failure is a Runtime subtype; neither is a separate
+% detector output.
+%
+% Style contract: sqj/guia/03-writing-contract.md. No em dash, no monospaced
+% markup, no repository paths. Implementation details belong in
+% 03_experimental_setup.tex.
+% ============================================================================
+
+\section{Methodology}\label{sec:methodology}
+
+This study evaluates whether small language models (SLMs) provide usable
+evidence for automated validation of generated code. The object of measurement
+is the judgment of a candidate program, not the ability of a generator to
+produce it. The study reports three complementary comparisons: general-purpose
+SLMs as failure detectors, specialized detectors against their base model, and
+static-analysis tools, which are evaluated alone, combined with detector
+judgments, and as feedback. Section~\ref{sec:setup} gives the concrete
+configurations; this section defines the design, the reference outcomes, the
+measures, and the analysis.
+
+\subsection{Research Design and Benchmark}\label{sec:design-benchmark}
+
+The empirical material comes from EvalPlus \citep{liu2023evalplus}, 563 Python
+tasks from HumanEval+ and MBPP+, each with a natural-language specification and
+an executable reference test suite. The evaluated generator configurations
+produced one candidate per task, yielding 6,193 candidate programs, and three
+teacher models produced one rationale for each candidate, yielding 18,579
+rationale records. The task-level split keeps a task and all its candidates in
+one partition, so candidates for the same task never cross partitions;
+Table~\ref{tab:split} reports the split sizes.
+
+Three units remain distinct. A \emph{task} is one benchmark problem; it groups
+candidates for splitting and for uncertainty estimation. A \emph{candidate} is
+one generated program for one task by one generator configuration; it is the
+unit of prediction. A \emph{rationale record} pairs a candidate and its
+reference label with a teacher explanation; it is a training example, not an
+independent candidate, so repeated rationales vary the supervision text for a
+fixed label without multiplying the evaluated programs.
+
+Execution supplies the reference. Passing the available tests is evidence of
+correctness on covered inputs, not a proof for all inputs, and the benchmark
+contains function-level tasks rather than repository-scale code.
+
+\subsection{Reference Outcomes and Failure Taxonomy}\label{sec:design-taxonomy}
+
+Each candidate receives a set of top-level labels: Syntax Error, Runtime Error,
+Functional Error, or Correct. Delivery-contract mismatch is reported as an archived
+Syntax subtype and timeout-based performance failure as a Runtime subtype. The
+subtypes describe the corpus and are not additional classifier keys;
+Table~\ref{tab:outcomes} states the operational definitions.
+
+Extraction and normalization recover code that the model delivered. The parser
+may take code from a fenced block, discard a recoverable preamble, accept a
+complete function, or adapt a returned function to the requested signature. It
+does not add indentation, close strings, insert statements, or rewrite logic. In the archived corpus, a response that violates the delivery contract receives
+the Syntax parent label with the mismatch subtype, even when the parser recovers
+valid Python. A response that cannot be recovered as compilable code also falls
+under the composite Syntax label, but the archived label does not establish that
+every such response is a Python grammar error; it may reflect delivery or
+extraction failure.
+
+Syntax prevents execution-based classification, and labeling stops for that
+candidate. For compilable candidates, outcomes aggregate over the available
+tests: Runtime and Functional errors can co-occur when different tests produce
+them, a candidate counts once per top-level label, and Correct requires that no
+error was recorded and every available test passed, which makes it mutually
+exclusive with the error labels.
+
+\begin{table}[htbp]
+\centering
+\caption{Operational outcome labels. Subtypes describe the corpus; detectors
+predict the four labels.}
+\label{tab:outcomes}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\columnwidth}>{\raggedright\arraybackslash}p{0.43\columnwidth}>{\raggedright\arraybackslash}p{0.26\columnwidth}@{}}
+\toprule
+\textbf{Label} & \textbf{Operational definition} & \textbf{Reported subtype} \\
+\midrule
+Syntax Error &
+Archived composite label for grammar failures or certain
+delivery or extraction failures. &
+Grammar; delivery or extraction failure. \\
+\midrule
+Runtime Error &
+Compilable code raises an exception or exceeds the 30-second limit for
+each execution process the harness starts. &
+Execution exception; timeout-based performance failure. \\
+\midrule
+Functional Error &
+A completed test returns an output that differs from the expected result. &
+None. \\
+\midrule
+Correct &
+The candidate compiles and passes every available test, with no observed error. &
+Not an error label; mutually exclusive. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation Protocol and Measures}\label{sec:design-measures}
+
+The detector receives the task specification, the raw stored candidate
+response, and the detection instructions. The execution oracle evaluates a
+candidate recovered by the documented extraction and normalization
+procedure; extraction improves format compatibility and does not repair
+program logic. The detector does not receive reference labels, expected
+outputs, or test results, and the detector returns a set of the four labels. A response
+that cannot be parsed into that set is treated as an empty prediction and
+remains in the evaluated population, so malformed judgments stay in the
+denominator and produce false negatives for the labels that the candidate
+carries.
+
+Measures are computed per candidate. Exact-set accuracy requires the predicted
+set to equal the reference set. A binary alert is any predicted set containing
+Syntax, Runtime or Functional; Correct alone is no alert. RQ1 and RQ2 reduce
+three responses per label by majority. The RQ3 no-feedback condition reduces
+three responses by whole-set majority, whereas the feedback condition uses one
+response, so that comparison also differs in aggregation. For each label, the
+counts of true positives,
+false positives, true negatives, and false negatives define precision, recall,
+F1, and, where reported, the false-positive rate. Macro averages are unweighted
+means over the four labels, and Correct is a positive label rather than an
+omitted negative. Every percentage is reported with its support or denominator.
+
+Self-detection is a model-matched subset in which a detector is evaluated on the
+erroneous candidates produced by its own generator. The subsets differ in size
+and difficulty, so self-detection is descriptive and is not used to rank
+detectors.
+
+\subsection{Specialized Detector Study Design}\label{sec:design-specialization}
+
+Training records pair a candidate and its task specification with the
+execution-derived label and a teacher-generated rationale. The three rationales
+vary the supervision text for a fixed label, and the explanations are
+model-generated and are not treated as verified ground truth. Validation selects
+the configuration, and the test partition is used once for evaluation. The
+specialized detector predicts the same four labels as an untrained detector, and
+the subtypes are not training targets.
+
+The design follows the rationale-augmented distillation precedent of
+\citet{hsieh2023distilling}. No matched label-only arm was run, so the comparison
+between a specialized detector and its base measures the combined training
+procedure, and no difference is attributed to the rationales alone.
+
+\subsection{Static-Tool Comparison and Assisted Validation Protocols}\label{sec:design-tools}
+
+Three conditions are evaluated separately. First, standalone tools and SLM
+judgments are compared on the same candidates. Python compilation is
+deterministic for the candidate representation it receives, and Pyright contributes five fixed diagnostic groups: name and binding, call and
+argument, type consistency, attribute and index, and optional-value misuse. Second, the same detector
+classifies the same candidate with and without compiler and Pyright diagnostics
+in its input. The feedback changes the evidence available to one judgment
+without adding a test oracle, and the diagnostics may be incomplete or wrong.
+Third, two tool-assisted revision protocols, single-agent and dual-agent,
+let a model submit or revise its candidate for up to five static-analysis
+rounds with compiler and Pyright feedback (Section~\ref{sec:tool-experiments}).
+Both allow four applied revision steps and differ in their stopping rule at the
+fifth round. Offline combinations require a complete record with both a tool
+output and a detector judgment.
+
+\subsection{Statistical Analysis}\label{sec:design-statistics}
+
+Uncertainty is estimated at the task level. The comparison between a specialized
+detector and its base uses a paired bootstrap that resamples tasks and keeps all
+candidates of a task in the same resample; the same clustering applies to
+conditions evaluated on matched candidates, and a comparison that lacks matched
+candidates is reported with its actual counts and pairing rule rather than
+assumed complete. Revision outcomes are reported as initial-to-final transitions with
+task-clustered percentile bootstrap intervals over the matched tasks. The
+absence of a detectable difference is not interpreted as evidence that two
+conditions are equivalent.
+
+\subsection{Use of Language Models in the Study}\label{sec:design-llm-use}
+
+Language models served three roles: generation of candidate code, production of
+rationale records for training, and failure detection. All are research
+instruments, and their identities and configurations appear in
+Section~\ref{sec:setup}. Teachers received reference-derived evidence when
+producing rationales; detectors did not receive reference results at inference.
+Writing assistance, if any, is declared in the Statements and Declarations.

@@ -1,0 +1,13 @@
+pages 25
+   981 sections/00_introduction.tex
+  1563 sections/01_background_related_work.tex
+  1655 sections/02_methodology.tex
+  1966 sections/03_experimental_setup.tex
+  2911 sections/04_results_rq1.tex
+  1844 sections/05_results_rq2.tex
+  1777 sections/06_results_rq3.tex
+   177 sections/07_discussion.tex
+   352 sections/08_threats_to_validity.tex
+  1165 sections/09_conclusion.tex
+   137 sections/10_statements_declarations.tex
+ 14528 total

@@ -1,0 +1,25 @@
+model_id,field,value,status,source
+trained/gemma-4-e4b-best,study/trial,hallucination_detection trial 14,directly verified,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-best,validation accuracy,0.6664788732394367,directly verified,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-best,validation macro-F1,,not available,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-best,key hyperparameters,see RQ2-training-trials.csv,directly verified,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-best,checkpoint / merged model,under /mnt/ssd,not available locally,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-best,public id to artifact,8a59793f,verified via run_path hash,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-weighted-macro-f1-best,study/trial,hallucination_detection_macro_f1_weighted trial 6,directly verified,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-weighted-macro-f1-best,validation accuracy,0.6315492957746479,directly verified,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-weighted-macro-f1-best,validation macro-F1,0.5238706001644249,directly verified,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-weighted-macro-f1-best,key hyperparameters,see RQ2-training-trials.csv,directly verified,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-weighted-macro-f1-best,checkpoint / merged model,under /mnt/ssd,not available locally,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-weighted-macro-f1-best,public id to artifact,1c41671b,verified via run_path hash,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-balanced-macro-f1-best,study/trial, trial ,not available,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-balanced-macro-f1-best,validation accuracy,,not available,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-balanced-macro-f1-best,validation macro-F1,,not available,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-balanced-macro-f1-best,key hyperparameters,see RQ2-training-trials.csv,documented only,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-balanced-macro-f1-best,checkpoint / merged model,under /mnt/ssd,not available locally,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-balanced-macro-f1-best,public id to artifact,8e34f894,documented only,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-balanced-accuracy-retrained,study/trial, trial ,not available,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-balanced-accuracy-retrained,validation accuracy,,not available,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-balanced-accuracy-retrained,validation macro-F1,,not available,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-balanced-accuracy-retrained,key hyperparameters,see RQ2-training-trials.csv,documented only,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-balanced-accuracy-retrained,checkpoint / merged model,under /mnt/ssd,not available locally,Optuna DB / trained_models.jsonl / AGENTS.md
+trained/gemma-4-e4b-balanced-accuracy-retrained,public id to artifact,c0c9e44c,documented only,Optuna DB / trained_models.jsonl / AGENTS.md

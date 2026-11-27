@@ -1,0 +1,240 @@
+\section{Evaluation}
+\label{sec:evaluation}
+% \subsection{Experiment Setup}
+By default, the experiments are conducted in an edge server with an Intel Xeon Platinum 8336C CPU with 128 cores,  8 * NVIDIA A100-SXM GPUs, and a total memory capacity of 2.0TiB. We set the timeout for each code execution as 10 (s). The main goal of our work is to provide a benchmark that evaluates the efficiency of LLM-generated code within an identical environment, and we do expect that with different environments, the absolute values of the efficiency metrics would be different. We report results with different environments in \cref{tab:machine}, where our evaluation results demonstrate that despite the differences in absolute values, the ranking of LLMs is rather stable (p-value$>>0.05$ based on Kruskal-Wallis H tests). Besides, to provide a more reliable evaluation framework, we have also provided a server in the Hugging Face Space, where users can directly upload the code generation JSON file and then the server will execute the code locally and report the efficiency results with the same environment in the future.
+
+\input{tables/comparison}
+
+\label{sec:models}
+\paragraph{Models:} 
+We evaluate both open- and closed-source LLMs in code generation. For open-source models, we evaluate \xxx with CodeLlama-hf family (i.e., 7B, 13b, 34b, and 70B), CodeLlama-Instruct-hf family (i.e., 7B, 13b, 34b, and 70B), deepseek-coder-instruct (i.e., 1.3B and 6.7B) and base models (i.e., 6.7B and 33B), Phind-CodeLlama-34B (i.e., v1 and v2), starcoder, starcoderbase, and starcoder2 (i.e., 3B, 7B, and 15B), WizardCoder (i.e., 13B and 15B), XwinCoder (i.e., 13B and 34B), Yi models (34B, 34B-Chat, and 200K version), and five widely proposed SOTA models, i.e., Magicoder-6.7B, Mistral-7B, octocoder, Artigenz-6.7B, CodeFuse-33B, and codegemma-7b\footnote{The model names are extracted from Hugging Face model card.} 
+since these open-source models have obtained SOTA pass@1 in the HumanEval and MBPP datasets. For closed-source models, we evaluated \xxx with GPT-3.5, GPT-4~\cite{GPT4}, and claude-3, since we observe that these models obtain high pass@1 in code generation datasets (e.g., HumanEval \cite{chen2021evaluating}, MBPP \cite{Austin2021ProgramSW}). For GPT-3.5 models, we experiment with GPT-3.5-turbo-0301, GPT-3.5-turbo-0613, and GPT-3.5-turbo-1106 which represent three different versions of the GPT-3.5. For GPT-4 models, we experiment with GPT-4-turbo and GPT-4~(GPT-4-0613). For the claude-3 model, we evaluate the sonnet and haiku versions.
+For each LLM, we first collect the code that is correctly generated for each coding problem (i.e., they can pass all test cases provided by the dataset), then execute these correct code and calculate the efficiency metrics (See~\cref{sec:efficiency_metric}).
+
+
+
+\paragraph{Prompt:}Our prompt follows the MBPP code generation prompt, where the prompt first provides the task description and then provides a few examples with input and output pairs. Each example has an explanation of the rationality of the output. The prompt also has the assertion part, which intends to constrain the function signature with the input and output format.
+
+\input{tables/main}
+
+\subsection{End2End Results}
+
+\paragraph{Open-source models} The evaluation results of open-source models are illustrated in \cref{tab:end2end}. Our evaluation results demonstrate that \textbf{all open-source models' generated code requires more overhead than the human-written canonical solutions}. 
+For example, StarCoder2-15B, the most efficient open-source model in terms of NET, NMU, and NTMU, on average still needs 2.59x execution time, 1.71x max memory usage (i.e., memory peak), and 4.83x total memory usage during the code execution compared with the canonical solutions. 
+We suspect that this is because human-written canonical solutions, while optimal, are in the minority within the training data of these LLMs. Consequently, the LLMs tend to learn non-optimal solutions, which are more frequently distributed in the training data. In addition, our results demonstrate that open-source LLMs with lower pass@1 tend to have better efficiency. The key reason is that these LLMs can only generate correct code on relatively simple problems, which makes it easier to achieve efficiency compared to more complex and challenging problems (see \cref{tab:easy}-\ref{tab:hard}).
+
+\input{tables/filter}
+
+\paragraph{Closed-source models}
+The evaluation results of closed-source models are demonstrated in the bottom part of \cref{tab:end2end}. Our results illustrate that similar to open-source models, all closed-source models generated code still need more overhead than the canonical solution on average. Despite GPT-4 generated code obtaining the most efficient results for closed-source models, its generated code still needs on average 3.12x execution time and 6.36x total memory usage during the code execution compared with the canonical solution. In the worst case, the execution time is almost 14x that of the canonical solution. In addition, \textbf{although consistent training can improve the correctness of LLM-generated code, the efficiency of LLM-generated code may not improve}. For example, the pass@1 for GPT-3.5-turbo increases from 42.3\% to 49.3\% when the model version is updated from 0301 to the 1106 version, the execution time of the code generated by GPT-3.5-turbo increases from 3.18x to 3.40x.
+
+\noindent\textbf{Consistency of different metrics}: When we compare the
+benchmarking results from different efficiency metrics, we can observe that the rankings of different LLMs from the basic metrics (highlighted in bold in the head row) maintain a general consistency. For example, in closed-source models, GPT-4 obtains the most efficient results in the majority of metrics. Yet, for other metrics where GPT-4 does not get the highest efficiency, the code generated by GPT-4 is also close to the most efficient LLM-generated ones. This consistency across metrics reinforces their credibility in assessing a model’s capability to generate efficient code.
+
+\noindent\textbf{Correctness}: Although \xxx is designed to focus on benchmarking efficiency of LLM-generated code, it can also be adapted to
+benchmark code correctness, as shown by pass@1 in the
+last column of \cref{tab:end2end}. For open-sourced LLMs, our results demonstrate that they have low pass@1: many of their pass@1
+are lower than 10\% (i.e., 23 out of 35 models), which indicates that open-source models still need to put a lot of effort into improving code generation correctness. For closed-sourced LLMs, GPT-4-turbo-preview has the highest pass@1 of 65.4\%.
+
+
+\subsection{Results with Identical Coding Problems}
+
+In \cref{tab:end2end}, we directly calculate the efficiency of the correct code for each model. However, different LLMs may have different correctness for the same coding problem. As a result, the results for different LLMs in \cref{tab:end2end} are based on different coding problems. In this section, we mitigate such threats by by analyzing the efficiency results with identical coding problems. In other words, we focus on analyzing problems correctly addressed by all LLMs. Since open-source LLMs do not have overlap for the tasks that are correctly generated, we only report results on closed-source LLMs only. The evaluation results are shown in \cref{tab:filter_problems}, which contains 210 problems that have been correctly addressed by all closed-source LLMs. The evaluation results demonstrate that the results of each metric are slightly different from those shown in \cref{tab:end2end}. Overall, \textbf{GPT models outperform Claude models in code efficiency, with GPT-4 achieving the highest efficiency as measured by most efficiency metrics}. 
+
+
+% \begin{table*}[t]
+%     \centering
+%     \caption{Efficiency results for different algorithm subsets with closed-source LLMs. }
+%     \label{tab:0301_algorithm_subset}
+%      \resizebox{0.99\textwidth}{!}{
+%     \begin{tabular}{l|rrrr|rrrr|rrrr|r}
+%         \toprule
+%         Model&max NET&NET&NET$>$5&ET (s)&max NMU&NMU&NMU$>$5&MU (Mb)&max NTMU&NTMU&NTMU$>$5&TMU (Mb*s)&Pass@1\\
+%         \midrule
+% GPT-3.5-turbo-0301\\
+% \midrule
+% greedy&3.63&3.02&0.0&0.35&2.03&1.92&0.0&59.42&7.51&6.14&90.7&16.75&39.9\\
+% dynamic\_programming&27.70&3.64&4.5&0.46&2.05&1.93&0.0&55.25&70.62&7.73&89.3&21.44&40.4\\
+% backtracking&14.99&3.44&4.5&0.56&2.03&1.82&0.0&83.45&34.36&6.90&72.7&38.40&45.8\\
+% divide\_and\_conquer&3.53&3.00&0.0&0.34&2.02&1.89&0.0&53.42&7.00&5.96&87.5&11.41&38.1\\
+% dfs&3.47&2.91&0.0&0.35&2.05&1.81&0.0&59.62&6.82&5.68&85.2&13.60&25.0\\
+% bfs&6.35&3.17&4.2&0.41&2.05&1.90&0.0&55.10&13.56&6.43&91.7&15.99&27.9\\
+% binary\_search&3.61&2.92&0.0&0.38&2.05&1.87&0.0&79.97&7.39&5.83&85.7&27.09&42.6\\
+% two\_pointers&3.61&3.04&0.0&0.36&2.04&1.94&0.0&70.22&7.37&6.24&94.2&25.77&49.5\\
+% sliding\_window&3.87&3.04&0.0&0.36&2.05&1.94&0.0&67.21&8.22&6.20&91.4&23.55&50.0\\
+% bit\_manipulation&3.59&3.03&0.0&0.35&2.02&1.94&0.0&62.42&7.61&6.15&89.6&19.40&47.1\\
+% sorting&3.76&2.99&0.0&0.36&2.05&1.88&0.0&67.09&8.05&6.01&87.9&21.95&41.6\\
+% \midrule
+% GPT-3.5-turbo-0613\\
+% \midrule
+% greedy&3.62&3.05&0.0&0.35&2.04&1.93&0.0&58.44&7.82&6.23&92.0&16.97&41.2\\
+% dynamic\_programming&27.10&3.40&2.3&0.42&2.64&1.94&0.0&54.25&68.94&7.10&90.6&19.63&46.2\\
+% backtracking&16.27&3.61&4.2&0.57&2.04&1.85&0.0&78.83&37.56&7.38&79.2&38.25&50.0\\
+% divide\_and\_conquer&3.59&3.21&0.0&0.35&2.03&1.95&0.0&49.39&7.67&6.64&100.0&11.61&52.4\\
+% dfs&3.52&2.96&0.0&0.37&2.06&1.84&0.0&66.01&7.31&5.88&86.7&16.26&27.8\\
+% bfs&3.41&2.92&0.0&0.36&2.06&1.84&0.0&63.07&7.04&5.75&81.2&14.98&37.2\\
+% binary\_search&3.54&2.92&0.0&0.38&2.04&1.87&0.0&79.10&7.62&5.83&87.5&27.21&43.2\\
+% two\_pointers&3.58&3.08&0.0&0.37&2.04&1.94&0.0&68.99&7.52&6.33&92.9&25.72&53.3\\
+% sliding\_window&3.60&3.07&0.0&0.35&2.05&1.95&0.0&64.08&7.71&6.29&95.2&21.68&60.0\\
+% bit\_manipulation&46.70&3.97&2.0&0.46&2.18&1.96&0.0&60.87&161.12&9.42&94.1&25.09&50.0\\
+% sorting&5.58&3.03&0.9&0.36&2.04&1.89&0.0&65.15&13.79&6.12&88.3&21.50&46.6\\
+% \midrule
+% GPT-3.5-turbo-1106\\
+% \midrule
+% greedy&6.12&3.10&0.9&0.35&2.04&1.94&0.0&57.27&15.53&6.37&91.4&15.98&47.7\\
+% dynamic\_programming&68.71&3.95&3.0&0.48&9.12&1.99&0.7&55.24&182.63&8.68&91.8&21.89&48.4\\
+% backtracking&5.38&3.19&4.8&0.46&9.12&2.27&4.8&86.95&29.17&7.34&90.5&37.27&43.8\\
+% divide\_and\_conquer&3.99&3.08&0.0&0.35&2.02&1.91&0.0&51.97&8.68&6.21&92.3&11.69&61.9\\
+% dfs&3.47&2.86&0.0&0.35&2.06&1.83&0.0&63.32&7.09&5.63&85.7&14.98&32.4\\
+% bfs&6.82&3.02&3.2&0.41&2.06&1.87&0.0&62.10&14.60&6.01&83.9&17.41&36.0\\
+% binary\_search&6.13&3.02&1.4&0.38&2.05&1.89&0.0&76.83&15.97&6.13&91.3&26.15&46.6\\
+% two\_pointers&3.58&3.11&0.0&0.37&2.04&1.94&0.0&67.87&7.51&6.38&93.2&24.76&56.2\\
+% sliding\_window&3.60&3.09&0.0&0.36&2.05&1.95&0.0&65.28&7.58&6.33&92.3&22.81&55.7\\
+% bit\_manipulation&47.10&4.01&2.0&0.46&2.20&1.95&0.0&61.25&163.96&9.59&92.0&25.37&49.0\\
+% sorting&6.12&3.06&0.8&0.36&2.04&1.90&0.0&63.49&15.53&6.21&88.8&20.10&52.5\\
+% \midrule
+% GPT-4\\
+% \midrule
+% greedy&5.83&3.08&0.8&0.35&2.04&1.93&0.0&57.15&15.28&6.32&92.7&15.74&50.6\\
+% dynamic\_programming&4.53&3.11&0.0&0.36&2.25&1.94&0.0&53.97&10.16&6.31&91.3&15.44&49.8\\
+% backtracking&4.53&3.01&0.0&0.44&2.03&1.84&0.0&81.67&10.16&5.89&77.3&32.23&45.8\\
+% divide\_and\_conquer&3.68&3.04&0.0&0.34&2.02&1.90&0.0&53.16&7.94&6.15&87.5&11.72&38.1\\
+% dfs&3.82&3.05&0.0&0.35&2.06&1.88&0.0&57.57&7.72&6.09&93.9&13.32&30.6\\
+% bfs&11.22&3.38&5.6&0.45&2.06&1.87&0.0&55.58&25.19&6.85&91.7&19.23&41.9\\
+% binary\_search&3.69&2.96&0.0&0.38&2.04&1.88&0.0&75.09&7.78&5.92&89.3&25.24&50.7\\
+% two\_pointers&3.94&3.09&0.0&0.36&2.04&1.94&0.0&66.90&8.90&6.36&95.2&23.65&59.0\\
+% sliding\_window&8.46&3.23&2.5&0.39&2.06&1.92&0.0&66.36&17.85&6.60&95.0&25.41&57.1\\
+% bit\_manipulation&4.53&3.12&0.0&0.36&2.03&1.95&0.0&60.22&10.16&6.39&92.6&18.60&52.9\\
+% sorting&13.89&3.11&1.5&0.38&2.25&1.89&0.0&63.62&43.92&6.40&90.0&21.09&54.6\\
+% \midrule
+% GPT-4-turbo-preview\\
+% \midrule
+% greedy&3.94&3.06&0.0&0.34&2.03&1.94&0.0&55.02&8.92&6.29&92.1&14.27&67.5\\
+% dynamic\_programming&27.00&3.42&2.6&0.41&9.13&1.98&0.5&53.49&68.48&7.26&92.6&17.01&68.2\\
+% backtracking&5.03&3.17&3.7&0.47&9.13&2.15&3.7&79.98&27.42&6.98&81.5&33.79&56.2\\
+% divide\_and\_conquer&3.52&3.06&0.0&0.36&2.03&1.89&0.0&52.62&7.63&6.16&87.5&12.52&76.2\\
+% dfs&4.09&3.05&0.0&0.36&2.05&1.85&0.0&56.57&8.89&6.04&90.0&13.26&37.0\\
+% bfs&6.42&3.09&2.6&0.41&2.05&1.86&0.0&57.33&13.66&6.15&84.6&15.53&45.3\\
+% binary\_search&3.77&3.00&0.0&0.37&2.04&1.90&0.0&69.90&8.01&6.06&90.4&22.14&63.5\\
+% two\_pointers&3.74&3.10&0.0&0.36&2.04&1.95&0.0&65.53&8.30&6.37&94.0&22.56&63.8\\
+% sliding\_window&8.54&3.20&1.8&0.38&2.05&1.93&0.0&61.46&17.89&6.56&92.7&21.28&78.6\\
+% bit\_manipulation&19.79&3.39&1.5&0.43&2.03&1.95&0.0&58.06&44.72&7.02&93.9&20.90&64.7\\
+% sorting&10.40&3.07&0.6&0.37&2.04&1.89&0.0&61.40&19.63&6.20&88.1&19.34&66.8\\
+% \midrule
+% Claude-3-haiku\\
+% \midrule
+% greedy&4.09&3.22&0.0&0.36&2.03&1.94&0.0&53.85&8.71&6.62&91.8&13.99&40.3\\
+% dynamic\_programming&28.75&3.47&0.9&0.40&2.02&1.94&0.0&52.55&72.87&7.23&92.2&15.82&41.9\\
+% backtracking&4.65&3.06&0.0&0.46&2.03&1.84&0.0&90.79&10.07&6.04&75.0&39.13&33.3\\
+% divide\_and\_conquer&3.90&3.31&0.0&0.35&2.03&1.94&0.0&49.75&7.78&6.77&100.0&11.71&42.9\\
+% dfs&4.22&3.02&0.0&0.39&2.05&1.77&0.0&69.36&8.36&5.84&80.0&18.01&23.1\\
+% bfs&6.69&3.12&3.6&0.46&2.05&1.81&0.0&67.97&14.20&6.14&78.6&20.31&32.6\\
+% binary\_search&4.27&3.12&0.0&0.40&2.04&1.87&0.0&78.61&9.30&6.28&87.7&29.13&43.9\\
+% two\_pointers&4.27&3.26&0.0&0.38&2.04&1.94&0.0&62.44&9.30&6.69&92.0&22.39&47.6\\
+% sliding\_window&3.90&3.20&0.0&0.38&2.05&1.94&0.0&66.27&7.89&6.57&91.9&25.85&52.9\\
+% bit\_manipulation&4.60&3.21&0.0&0.37&2.03&1.95&0.0&62.77&10.08&6.54&90.7&20.82&42.2\\
+% sorting&11.06&3.25&0.9&0.38&2.04&1.90&0.0&60.54&29.68&6.68&90.3&19.93&47.5\\
+% \midrule
+% Claude-3-sonnet\\
+% \midrule
+% greedy&3.75&3.13&0.0&0.36&2.03&1.93&0.0&58.47&7.90&6.39&90.3&16.68&42.4\\
+% dynamic\_programming&16.34&3.42&1.8&0.47&2.04&1.94&0.0&54.95&37.83&6.96&92.0&35.81&40.8\\
+% backtracking&17.43&4.92&13.3&0.75&2.04&1.89&0.0&89.79&50.78&11.28&86.7&53.91&31.2\\
+% divide\_and\_conquer&3.56&3.03&0.0&0.36&2.02&1.88&0.0&53.44&7.18&6.01&75.0&12.62&57.1\\
+% dfs&3.61&3.03&0.0&0.36&2.05&1.81&0.0&59.20&7.53&5.94&86.2&13.98&26.9\\
+% bfs&6.24&3.08&3.4&0.42&2.05&1.84&0.0&59.57&13.17&6.06&86.2&16.36&33.7\\
+% binary\_search&3.61&2.99&0.0&0.40&2.04&1.87&0.0&80.89&7.60&5.98&83.6&28.93&41.2\\
+% two\_pointers&3.61&3.18&0.0&0.38&2.05&1.94&0.0&70.62&7.53&6.54&94.1&27.10&48.6\\
+% sliding\_window&3.69&3.13&0.0&0.36&2.06&1.95&0.0&64.09&7.77&6.41&95.2&22.12&60.0\\
+% bit\_manipulation&17.43&3.51&2.4&0.40&2.02&1.95&0.0&63.19&50.78&7.56&92.9&22.32&41.2\\
+% sorting&4.98&3.10&0.0&0.37&2.04&1.89&0.0&64.34&11.81&6.27&89.2&20.90&50.4\\
+%         \bottomrule
+%     \end{tabular}}
+% \end{table*}
+
+\begin{table*}[t]
+    \centering
+    \caption{Efficiency results for different algorithm subsets with closed-source LLMs. }
+    \label{tab:0301_algorithm_subset}
+     \resizebox{0.99\textwidth}{!}{
+    \begin{tabular}{l|rrrr|rrrr|rrrr|r}
+        \toprule
+        Model&max NET&NET&NET$>$5&ET (s)&max NMU&NMU&NMU$>$5&MU (Mb)&max NTMU&NTMU&NTMU$>$5&TMU (Mb*s)&Pass@1\\
+        \midrule
+GPT-3.5-turbo-0301\\
+\midrule
+greedy&3.63&3.02&0.0&0.35&2.03&1.92&0.0&59.42&7.51&6.14&90.7&16.75&39.9\\
+dynamic\_programming&27.70&3.64&4.5&0.46&2.05&1.93&0.0&55.25&70.62&7.73&89.3&21.44&40.4\\
+backtracking&14.99&3.44&4.5&0.56&2.03&1.82&0.0&83.45&34.36&6.90&72.7&38.40&45.8\\
+divide\_and\_conquer&3.53&3.00&0.0&0.34&2.02&1.89&0.0&53.42&7.00&5.96&87.5&11.41&38.1\\
+dfs&3.47&2.91&0.0&0.35&2.05&1.81&0.0&59.62&6.82&5.68&85.2&13.60&25.0\\
+bfs&6.35&3.17&4.2&0.41&2.05&1.90&0.0&55.10&13.56&6.43&91.7&15.99&27.9\\
+binary\_search&3.61&2.92&0.0&0.38&2.05&1.87&0.0&79.97&7.39&5.83&85.7&27.09&42.6\\
+two\_pointers&3.61&3.04&0.0&0.36&2.04&1.94&0.0&70.22&7.37&6.24&94.2&25.77&49.5\\
+sliding\_window&3.87&3.04&0.0&0.36&2.05&1.94&0.0&67.21&8.22&6.20&91.4&23.55&50.0\\
+bit\_manipulation&3.59&3.03&0.0&0.35&2.02&1.94&0.0&62.42&7.61&6.15&89.6&19.40&47.1\\
+sorting&3.76&2.99&0.0&0.36&2.05&1.88&0.0&67.09&8.05&6.01&87.9&21.95&41.6\\
+\midrule
+GPT-4\\
+\midrule
+greedy&5.83&3.08&0.8&0.35&2.04&1.93&0.0&57.15&15.28&6.32&92.7&15.74&50.6\\
+dynamic\_programming&4.53&3.11&0.0&0.36&2.25&1.94&0.0&53.97&10.16&6.31&91.3&15.44&49.8\\
+backtracking&4.53&3.01&0.0&0.44&2.03&1.84&0.0&81.67&10.16&5.89&77.3&32.23&45.8\\
+divide\_and\_conquer&3.68&3.04&0.0&0.34&2.02&1.90&0.0&53.16&7.94&6.15&87.5&11.72&38.1\\
+dfs&3.82&3.05&0.0&0.35&2.06&1.88&0.0&57.57&7.72&6.09&93.9&13.32&30.6\\
+bfs&11.22&3.38&5.6&0.45&2.06&1.87&0.0&55.58&25.19&6.85&91.7&19.23&41.9\\
+binary\_search&3.69&2.96&0.0&0.38&2.04&1.88&0.0&75.09&7.78&5.92&89.3&25.24&50.7\\
+two\_pointers&3.94&3.09&0.0&0.36&2.04&1.94&0.0&66.90&8.90&6.36&95.2&23.65&59.0\\
+sliding\_window&8.46&3.23&2.5&0.39&2.06&1.92&0.0&66.36&17.85&6.60&95.0&25.41&57.1\\
+bit\_manipulation&4.53&3.12&0.0&0.36&2.03&1.95&0.0&60.22&10.16&6.39&92.6&18.60&52.9\\
+sorting&13.89&3.11&1.5&0.38&2.25&1.89&0.0&63.62&43.92&6.40&90.0&21.09&54.6\\
+\midrule
+Claude-3-sonnet\\
+\midrule
+greedy&3.75&3.13&0.0&0.36&2.03&1.93&0.0&58.47&7.90&6.39&90.3&16.68&42.4\\
+dynamic\_programming&16.34&3.42&1.8&0.47&2.04&1.94&0.0&54.95&37.83&6.96&92.0&35.81&40.8\\
+backtracking&17.43&4.92&13.3&0.75&2.04&1.89&0.0&89.79&50.78&11.28&86.7&53.91&31.2\\
+divide\_and\_conquer&3.56&3.03&0.0&0.36&2.02&1.88&0.0&53.44&7.18&6.01&75.0&12.62&57.1\\
+dfs&3.61&3.03&0.0&0.36&2.05&1.81&0.0&59.20&7.53&5.94&86.2&13.98&26.9\\
+bfs&6.24&3.08&3.4&0.42&2.05&1.84&0.0&59.57&13.17&6.06&86.2&16.36&33.7\\
+binary\_search&3.61&2.99&0.0&0.40&2.04&1.87&0.0&80.89&7.60&5.98&83.6&28.93&41.2\\
+two\_pointers&3.61&3.18&0.0&0.38&2.05&1.94&0.0&70.62&7.53&6.54&94.1&27.10&48.6\\
+sliding\_window&3.69&3.13&0.0&0.36&2.06&1.95&0.0&64.09&7.77&6.41&95.2&22.12&60.0\\
+bit\_manipulation&17.43&3.51&2.4&0.40&2.02&1.95&0.0&63.19&50.78&7.56&92.9&22.32&41.2\\
+sorting&4.98&3.10&0.0&0.37&2.04&1.89&0.0&64.34&11.81&6.27&89.2&20.90&50.4\\
+        \bottomrule
+    \end{tabular}}
+\end{table*}
+
+
+
+\subsection{Results for Different Algorithms}\label{sec:eval:subset}
+As shown in \cref{tab:dataset}, \xxx is constructed with 11 different algorithms\footnote{Note that the task is classified as a specific algorithm but the code generated by LLMs may consider addressing the task with other algorithms.}. In this section, we explore whether the LLMs have different code efficiency across different algorithm subsets. \cref{tab:0301_algorithm_subset} reports the results of three closed-source LLMs for different algorithm subsets. Our results demonstrate that LLMs have different code efficiency for different algorithm subsets. For example, GPT-3.5-turbo-0301 is less efficient for dynamic programming (DP), which requires 7.73x total memory usage during the code execution procedure. In contrast, GPT-3.5-turbo-0301 demonstrated higher efficiency in the DFS and binary search subset, which only requires 5.68x and 5.83x NTMU compared with the canonical solution. We indicate that the observed differences come from the availability of training data. Specifically, models tend to perform better on tasks for which their training corpus contains abundant and varied examples with efficient solutions.
+
+
+
+
+\subsection{Worst Case Analysis}
+In this section, we conduct a study to analyze the inefficient code generated by GPT-3.5-turbo-0301 (similar to the analysis in \cref{sec:eval:subset}). Specifically, we collect the 10 most inefficient pieces of code for NET, NMU, and NTMU metrics and then manually analyze the implementation algorithm used by each code. The evaluation results are demonstrated in \cref{tab:worst_case}. The evaluation results demonstrate that the majority of the inefficient pieces of code are associated with DP and backtracking algorithms, with these categories showing the highest occurrences across the metrics. In particular, DP and backtracking algorithms show the highest counts in NTMU, indicating that these algorithms tend to generate code with higher memory consumption inefficiency, which highlights the areas where GPT-3.5-turbo-0301 struggles the most, suggesting a need for further optimization in generating code for complex algorithmic tasks.
+
+
+To further understand the reasons for inefficiency in the LLM-generated code, we conduct a case comparison of GPT-3.5-turbo-0301 generated code and canonical solution in DP subset to analyze why LLM-generated code is inefficient. As shown in \cref{fig:gpt_dp}, we can observe that the key reason for GPT-3.5-turbo-0301 being less efficient than the \textit{canonical\_solution} is due to the code generated by GPT-3.5-turbo-0301 first generating a 2-dimensional matrix which requires large overhead for memory usage when the parameters \( n \) and \( k \) are very large. However, the \textit{canonical\_solution} generates two lists, which significantly reduces the memory usage for the code. GPT-3.5-Turbo-0301 implements a straightforward dynamic programming approach with a complete matrix to keep track of results for every possible pair of \( n \) and \( k \), while the canonical solution optimizes by maintaining a rolling sum, which helps to reduce the space complexity from \( O(n \times k) \) to \( O(k) \), leading to a more memory-efficient implementation. This optimization in the canonical solution results in a significant performance improvement. Specifically, GPT-3.5-turbo-0301 generated code has 70.62x memory usage during the code execution compared with \textit{canonical\_solution}.
+
+
+\begin{table*}
+    \centering
+    \caption{Evaluation results of Top-10 inefficient code generated by GPT-3.5-turbo-0301. We manually analyze the algorithm of each code.}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l|*{11}{c}}
+        \toprule
+        Metrics & Greedy & DP & Backtracking & Divide and Conquer & DFS & BFS & Binary Search & Two Pointers & Sliding Window & Bit Manipulation & Sorting\\
+        \midrule
+        NET & 0 & 1 & 2 & 0 & 0 & 1 & 0 & 1 & 2 & 3 & 0\\
+        NMU & 1 & 1 & 1 & 0 & 0 & 1 & 0 & 1 & 1 & 2 & 2\\
+        NTMU & 3 & 4 & 1 & 0 & 0 & 1 & 0 & 0 & 0 & 1 & 0\\
+        \bottomrule
+    \end{tabular}%
+    }
+    \label{tab:worst_case}
+\end{table*}
+

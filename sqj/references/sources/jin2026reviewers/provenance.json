@@ -1,0 +1,27 @@
+{
+  "key": "jin2026reviewers",
+  "doi": "10.1007/s10515-026-00638-5",
+  "artifacts": [
+    {
+      "requested_url": "https://link.springer.com/content/pdf/10.1007/s10515-026-00638-5.pdf",
+      "retrieved_utc": "2026-11-27T13:34:47.076399+00:00",
+      "final_url": "https://link.springer.com/content/pdf/10.1007/s10515-026-00638-5.pdf",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "error": "Response is not a PDF; retained for diagnosis only",
+      "file": "paper.response.html",
+      "bytes": 3038,
+      "sha256": "32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea"
+    },
+    {
+      "requested_url": "https://link.springer.com/article/10.1007/s10515-026-00638-5",
+      "retrieved_utc": "2026-11-27T13:34:47.320111+00:00",
+      "final_url": "https://link.springer.com/article/10.1007/s10515-026-00638-5",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "file": "landing.html",
+      "bytes": 3038,
+      "sha256": "32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea"
+    }
+  ]
+}

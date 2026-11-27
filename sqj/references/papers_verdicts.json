@@ -1,0 +1,285 @@
+{
+  "scope": "16 scientific literature references",
+  "pair_counts": {
+    "CONFIRMED": 17,
+    "PARTIAL": 10
+  },
+  "pairs": [
+    {
+      "occurrence": "C001",
+      "key": "tian2025codehalu",
+      "verdict": "CONFIRMED",
+      "note": "Afirmação sustentada dentro do escopo descrito na ficha da fonte."
+    },
+    {
+      "occurrence": "C001",
+      "key": "liu2023evalplus",
+      "verdict": "CONFIRMED",
+      "note": "Afirmação sustentada dentro do escopo descrito na ficha da fonte."
+    },
+    {
+      "occurrence": "C002",
+      "key": "tong2024codejudge",
+      "verdict": "CONFIRMED",
+      "note": "Afirmação sustentada dentro do escopo descrito na ficha da fonte."
+    },
+    {
+      "occurrence": "C003",
+      "key": "jin2026reviewers",
+      "verdict": "CONFIRMED",
+      "note": "Afirmação sustentada dentro do escopo descrito na ficha da fonte."
+    },
+    {
+      "occurrence": "C003",
+      "key": "zhan2026judge",
+      "verdict": "PARTIAL",
+      "note": "Sustenta mudança com evidência; sobrecorreção/rejeição de código correto é sustentada sobretudo por Jin."
+    },
+    {
+      "occurrence": "C004",
+      "key": "andriushchenko2026efficient",
+      "verdict": "CONFIRMED",
+      "note": "Afirmação sustentada dentro do escopo descrito na ficha da fonte."
+    },
+    {
+      "occurrence": "C005",
+      "key": "hsieh2023distilling",
+      "verdict": "CONFIRMED",
+      "note": "Afirmação sustentada dentro do escopo descrito na ficha da fonte."
+    },
+    {
+      "occurrence": "C006",
+      "key": "dolcetti2026feedback",
+      "verdict": "CONFIRMED",
+      "note": "Afirmação sustentada dentro do escopo descrito na ficha da fonte."
+    },
+    {
+      "occurrence": "C007",
+      "key": "chen2024selfdebug",
+      "verdict": "CONFIRMED",
+      "note": "Afirmação sustentada dentro do escopo descrito na ficha da fonte."
+    },
+    {
+      "occurrence": "C008",
+      "key": "liu2023evalplus",
+      "verdict": "PARTIAL",
+      "note": "O paper original não documenta MBPP+ nem a soma 563; requer versão histórica do dataset/software."
+    },
+    {
+      "occurrence": "C009",
+      "key": "liu2023evalplus",
+      "verdict": "PARTIAL",
+      "note": "HumanEval+ confirmado; extensão MBPP+ não está no artigo de 2023."
+    },
+    {
+      "occurrence": "C010",
+      "key": "tian2025codehalu",
+      "verdict": "PARTIAL",
+      "note": "Exemplo primário de execução confirmado; adoção como referência de toda a área não foi medida."
+    },
+    {
+      "occurrence": "C010",
+      "key": "dou2026wrongcode",
+      "verdict": "PARTIAL",
+      "note": "Estudo de código incorreto confirmado; inferência histórica sobre predominância não é resultado medido."
+    },
+    {
+      "occurrence": "C010",
+      "key": "lee2025hallucination",
+      "verdict": "PARTIAL",
+      "note": "Survey apoia contexto; enfatiza falta de padronização e não estabelece referência universal."
+    },
+    {
+      "occurrence": "C011",
+      "key": "liu2024evalperf",
+      "verdict": "CONFIRMED",
+      "note": "Afirmação sustentada dentro do escopo descrito na ficha da fonte."
+    },
+    {
+      "occurrence": "C011",
+      "key": "kowalczuk2027codetrans",
+      "verdict": "CONFIRMED",
+      "note": "Afirmação sustentada dentro do escopo descrito na ficha da fonte."
+    },
+    {
+      "occurrence": "C011",
+      "key": "patcas2026codequality",
+      "verdict": "CONFIRMED",
+      "note": "Afirmação sustentada dentro do escopo descrito na ficha da fonte."
+    },
+    {
+      "occurrence": "C011",
+      "key": "huang2024effibench",
+      "verdict": "CONFIRMED",
+      "note": "Afirmação sustentada dentro do escopo descrito na ficha da fonte."
+    },
+    {
+      "occurrence": "C012",
+      "key": "tong2024codejudge",
+      "verdict": "PARTIAL",
+      "note": "Sustenta análise estruturada; sobre-rejeição/sensibilidade dependem das outras fontes do grupo."
+    },
+    {
+      "occurrence": "C012",
+      "key": "jin2026reviewers",
+      "verdict": "CONFIRMED",
+      "note": "Afirmação sustentada dentro do escopo descrito na ficha da fonte."
+    },
+    {
+      "occurrence": "C012",
+      "key": "zhan2026judge",
+      "verdict": "PARTIAL",
+      "note": "Sustenta apresentação de evidência; seu FPR é aceitar patch incorreto, não sobre-rejeitar correto."
+    },
+    {
+      "occurrence": "C015",
+      "key": "andriushchenko2026efficient",
+      "verdict": "CONFIRMED",
+      "note": "Afirmação sustentada dentro do escopo descrito na ficha da fonte."
+    },
+    {
+      "occurrence": "C016",
+      "key": "hsieh2023distilling",
+      "verdict": "CONFIRMED",
+      "note": "Afirmação sustentada dentro do escopo descrito na ficha da fonte."
+    },
+    {
+      "occurrence": "C018",
+      "key": "dolcetti2026feedback",
+      "verdict": "PARTIAL",
+      "note": "Pipeline e reparo são confirmados; agentic é interpretação e feedback inclui testes além de análise estática."
+    },
+    {
+      "occurrence": "C019",
+      "key": "chen2024selfdebug",
+      "verdict": "CONFIRMED",
+      "note": "Afirmação sustentada dentro do escopo descrito na ficha da fonte."
+    },
+    {
+      "occurrence": "C020",
+      "key": "liu2023evalplus",
+      "verdict": "PARTIAL",
+      "note": "A referência cobre EvalPlus/HumanEval+; MBPP+ exige citação/versionamento suplementar."
+    },
+    {
+      "occurrence": "C032",
+      "key": "giagnorio2026quantization",
+      "verdict": "CONFIRMED",
+      "note": "Afirmação sustentada dentro do escopo descrito na ficha da fonte."
+    }
+  ],
+  "references": [
+    {
+      "key": "liu2023evalplus",
+      "existence": "REAL",
+      "metadata": "CORE_FIELDS_MATCH",
+      "version": "PDF arXiv 2305.01210v2, 2023, versão do mesmo trabalho; metadados da publicação confirmados nos anais e Crossref.",
+      "note": "Título, quatro autores, NeurIPS 36/2023 e DOI conferem. Crossref fornece páginas 21558–21572, ausentes no BibTeX; adição opcional."
+    },
+    {
+      "key": "tian2025codehalu",
+      "existence": "REAL",
+      "metadata": "CORE_FIELDS_MATCH",
+      "version": "PDF arXiv 2405.00253v4 de janeiro de 2025; página AAAI protege download por desafio. Metadados da publicação conferidos independentemente.",
+      "note": "Nove autores, título, AAAI 39(24), 25300–25308, 2025 e DOI correspondem ao registro Crossref."
+    },
+    {
+      "key": "dou2026wrongcode",
+      "existence": "REAL",
+      "metadata": "CORE_FIELDS_MATCH",
+      "version": "Texto completo: arXiv 2407.06153v2, 17/10/2025. Publicação: Science China Information Sciences, 04/01/2026; PDF editorial indisponível, resposta HTML preservada como falha.",
+      "note": "Os 17 autores, título, revista, volume 69, artigo 112107, ano 2026 e DOI conferem no Crossref e na página editorial. Não é uma referência fabricada."
+    },
+    {
+      "key": "lee2025hallucination",
+      "existence": "REAL",
+      "metadata": "CORE_FIELDS_MATCH",
+      "version": "PDF arXiv 2504.20799; o endpoint /src retornou PDF em vez de arquivo TeX. Essa limitação está registrada, sem tratar PDF como fonte editável.",
+      "note": "Título, seis autores, ano e identificador arXiv conferem. DOI 10.48550 é do DataCite/arXiv; retorno 404 no Crossref não prova inexistência."
+    },
+    {
+      "key": "liu2024evalperf",
+      "existence": "REAL",
+      "metadata": "CORE_FIELDS_MATCH",
+      "version": "PDF arXiv 2408.06450v1, identificado como paper COLM 2024. Download direto OpenReview respondeu 403; falha mantida no manifesto.",
+      "note": "Título, seis autores, COLM 2024 e ID OpenReview correspondem. O PDF de autores identifica explicitamente a publicação no COLM 2024."
+    },
+    {
+      "key": "kowalczuk2027codetrans",
+      "existence": "REAL",
+      "metadata": "CORE_FIELDS_MATCH",
+      "version": "PDF editorial completo, 53 páginas, publicado online em 2026 e alocado ao volume 2027. Preprint também preservado para distinguir versões.",
+      "note": "Quatro autores, título, volume 32, artigo 55 e DOI conferem. Ano 2027 está correto para o volume; publicação online ocorreu em 03/11/2026. Não é evidência de referência futura inventada."
+    },
+    {
+      "key": "tong2024codejudge",
+      "existence": "REAL",
+      "metadata": "CORE_FIELDS_MATCH",
+      "version": "PDF oficial ACL/EMNLP 2024, com metadados e HTML originais arquivados.",
+      "note": "Título, dois autores, EMNLP 2024, páginas 20032–20051 e DOI conferem na ACL Anthology e Crossref."
+    },
+    {
+      "key": "jin2026reviewers",
+      "existence": "REAL",
+      "metadata": "CORE_FIELDS_MATCH",
+      "version": "PDF editorial completo obtido com link oficial de download; preprint arXiv 2603.00539 também arquivado e identificado separadamente.",
+      "note": "Título, dois autores, Automated Software Engineering 33, artigo 90, 2026 e DOI conferem. Publicação online: 26/06/2026."
+    },
+    {
+      "key": "zhan2026judge",
+      "existence": "REAL",
+      "metadata": "CORE_FIELDS_MATCH",
+      "version": "PDF oficial Dagstuhl de 20 páginas; página editorial original e metadados BibTeX preservados no HTML.",
+      "note": "Título, quatro autores, ESEM 2026/LIPIcs 394, páginas 21:1–21:20, DOI e data 05/10/2026 conferem no editor. Crossref retornou 404; usar registro primário Dagstuhl, não declarar DOI inexistente."
+    },
+    {
+      "key": "andriushchenko2026efficient",
+      "existence": "REAL",
+      "metadata": "CORE_FIELDS_MATCH",
+      "version": "PDF oficial ACL 2026, com HTML original e Crossref; não é apenas um resultado de busca.",
+      "note": "Título, cinco autores, Findings ACL 2026, páginas 43197–43220 e DOI conferem. O V. consta nos metadados ACL/Crossref; PDF abrevia o nome do último autor."
+    },
+    {
+      "key": "hsieh2023distilling",
+      "existence": "REAL",
+      "metadata": "CORE_FIELDS_MATCH",
+      "version": "PDF e HTML oficiais ACL 2023. Método original multi-task: não presumir equivalência com a SFT causal concatenada utilizada aqui.",
+      "note": "Nove autores, título, Findings ACL 2023, páginas 8003–8017 e DOI conferem. Alex Ratner é a forma do nome registrada na ACL; BibTeX usa a mesma forma."
+    },
+    {
+      "key": "dolcetti2026feedback",
+      "existence": "REAL",
+      "metadata": "CORE_FIELDS_MATCH",
+      "version": "PDF editorial oficial de 47 páginas; preprint arXiv 2412.14841v2 de 2025 arquivado separadamente. Use o editorial para afirmações sobre iteração.",
+      "note": "Título, seis autores, Discover Artificial Intelligence 6, artigo 314, 2026 e DOI conferem. Publicação online: 05/03/2026."
+    },
+    {
+      "key": "chen2024selfdebug",
+      "existence": "REAL",
+      "metadata": "CORE_FIELDS_MATCH",
+      "version": "PDF oficial ICLR 2024 e página dos anais; fonte arXiv 2304.05128 também preservada como versão anterior.",
+      "note": "Título, quatro autores, ICLR 2024 e endereço dos anais conferem. Schärli/Schaerli é transliteração, não troca de autor."
+    },
+    {
+      "key": "patcas2026codequality",
+      "existence": "REAL",
+      "metadata": "CORE_FIELDS_MATCH",
+      "version": "PDF editorial oficial completo de 45 páginas obtido; não se inferiu protocolo apenas do resumo ou do título.",
+      "note": "Título, dois autores, Empirical Software Engineering 31, artigo 118, 2026 e DOI conferem. Editora/Crossref usa Rares Patcas; nome expandido no DBLP não torna a entrada incorreta."
+    },
+    {
+      "key": "huang2024effibench",
+      "existence": "REAL",
+      "metadata": "CORE_FIELDS_MATCH",
+      "version": "PDF arXiv 2402.02037v5, 2025, de trabalho publicado em NeurIPS 2024. Metadados do evento confirmados; não confundir data de revisão do preprint com ano do evento.",
+      "note": "Título, cinco autores, NeurIPS 37/2024 e DOI conferem no editor e Crossref. Páginas 11506–11544 são informação adicional opcional, ausente no BibTeX."
+    },
+    {
+      "key": "giagnorio2026quantization",
+      "existence": "REAL",
+      "metadata": "CORE_FIELDS_MATCH",
+      "version": "PDF arXiv 2503.07103v2, janeiro de 2026. Metadados publicados ACM verificados via Crossref; PDF final ACM não obtido.",
+      "note": "Cinco autores, título, ICPC 2026, páginas 195–206 e DOI conferem no registro Crossref da ACM. A lista de autores corresponde ao PDF arXiv."
+    }
+  ]
+}

@@ -1,0 +1,932 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" />
+  <meta name="readthedocs-addons-api-version" content="1"><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQ &mdash; Optuna 5.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=fd6457a4" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+      <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+      <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=d0d4e556" />
+
+  
+    <link rel="shortcut icon" href="_static/favicon.ico"/>
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=6168a10a"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=a56c686a"></script>
+      <script src="_static/sg-tags.js?v=d80f6fa4"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <script src="_static/js/versions.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="plot_timeline" href="reference/visualization/plot_timeline.html" /> 
+<script async type="text/javascript" src="/_/static/javascript/readthedocs-addons.js"></script><meta name="readthedocs-project-slug" content="optuna" /><meta name="readthedocs-version-slug" content="stable" /><meta name="readthedocs-resolver-filename" content="/faq.html" /><meta name="readthedocs-http-status" content="200" /></head>
+
+<body class="wy-body-for-nav">
+    <div class="navbar">
+        <div class="navbar ml-auto">
+            <ul class="navbar-nav">
+                <li>
+                    <a href="https://optuna.org/#key_features" class="header_link">Key Features</a>
+                </li>
+                <li>
+                    <a href="https://optuna.org/#code_examples" class="header_link">Code Examples</a>
+                </li>
+                <li>
+                    <a href="https://optuna.org/#installation" class="header_link">Installation</a>
+                </li>
+                <li>
+                    <a href="https://optuna.org/#dashboard" class="header_link">Dashboard</a>
+                </li>
+                <li>
+                    <a href="https://optuna.org/#hub" class="header_link">OptunaHub</a>
+                </li>
+                <li>
+                    <a href="https://optuna.org/#blog" class="header_link">Blog</a>
+                </li>
+                <li>
+                    <a href="https://optuna.org/#video" class="header_link">Videos</a>
+                </li>
+                <li>
+                    <a href="https://optuna.org/#paper" class="header_link">Paper</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+     
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html">
+            
+              <img src="_static/optuna-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tutorial/index.html">Tutorial</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/index.html">API Reference</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">FAQ</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#can-i-use-optuna-with-x-where-x-is-your-favorite-ml-library">Can I use Optuna with X? (where X is your favorite ML library)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-to-define-objective-functions-that-have-own-arguments">How to define objective functions that have own arguments?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#can-i-use-optuna-without-remote-rdb-servers">Can I use Optuna without remote RDB servers?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-can-i-save-and-resume-studies">How can I save and resume studies?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-to-suppress-log-messages-of-optuna">How to suppress log messages of Optuna?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-to-save-machine-learning-models-trained-in-objective-functions">How to save machine learning models trained in objective functions?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-can-i-obtain-reproducible-optimization-results">How can I obtain reproducible optimization results?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-are-exceptions-from-trials-handled">How are exceptions from trials handled?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-are-nans-returned-by-trials-handled">How are NaNs returned by trials handled?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#what-happens-when-i-dynamically-alter-a-search-space">What happens when I dynamically alter a search space?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-can-i-use-two-gpus-for-evaluating-two-trials-simultaneously">How can I use two GPUs for evaluating two trials simultaneously?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-can-i-test-my-objective-functions">How can I test my objective functions?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-do-i-avoid-running-out-of-memory-oom-when-optimizing-studies">How do I avoid running out of memory (OOM) when optimizing studies?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-can-i-output-a-log-only-when-the-best-value-is-updated">How can I output a log only when the best value is updated?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-do-i-suggest-variables-which-represent-the-proportion-that-is-are-in-accordance-with-dirichlet-distribution">How do I suggest variables which represent the proportion, that is, are in accordance with Dirichlet distribution?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-can-i-optimize-a-model-with-some-constraints">How can I optimize a model with some constraints?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-can-i-parallelize-optimization">How can I parallelize optimization?</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#multi-threading-parallelization-with-a-single-node">1. Multi-threading parallelization with a single node</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#multi-processing-parallelization-with-single-node">2. Multi-processing parallelization with single node</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#multi-processing-parallelization-with-multiple-nodes">3. Multi-processing parallelization with multiple nodes</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#how-can-i-solve-the-error-that-occurs-when-performing-parallel-optimization-with-sqlite3">How can I solve the error that occurs when performing parallel optimization with SQLite3?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#can-i-monitor-trials-and-make-them-failed-automatically-when-they-are-killed-unexpectedly">Can I monitor trials and make them failed automatically when they are killed unexpectedly?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-can-i-deal-with-permutation-as-a-parameter">How can I deal with permutation as a parameter?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-can-i-ignore-duplicated-samples">How can I ignore duplicated samples?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-can-i-delete-all-the-artifacts-uploaded-to-a-study">How can I delete all the artifacts uploaded to a study?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#can-i-specify-parameter-starting-points-before-optimization">Can I specify parameter starting points before optimization?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-can-i-resolve-case-sensitivity-issues-with-mysql">How can I resolve case sensitivity issues with MySQL?</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Optuna</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <!-- This file is necessary to remove "Edit on Github" button from readthedocs by following https://docs.readthedocs.io/en/stable/guides/remove-edit-buttons.html#remove-links-from-top-right-corner --><div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">FAQ</li>
+
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="faq">
+<h1>FAQ<a class="headerlink" href="#faq" title="Link to this heading"></a></h1>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#can-i-use-optuna-with-x-where-x-is-your-favorite-ml-library" id="id1">Can I use Optuna with X? (where X is your favorite ML library)</a></p></li>
+<li><p><a class="reference internal" href="#how-to-define-objective-functions-that-have-own-arguments" id="id2">How to define objective functions that have own arguments?</a></p></li>
+<li><p><a class="reference internal" href="#can-i-use-optuna-without-remote-rdb-servers" id="id3">Can I use Optuna without remote RDB servers?</a></p></li>
+<li><p><a class="reference internal" href="#how-can-i-save-and-resume-studies" id="id4">How can I save and resume studies?</a></p></li>
+<li><p><a class="reference internal" href="#how-to-suppress-log-messages-of-optuna" id="id5">How to suppress log messages of Optuna?</a></p></li>
+<li><p><a class="reference internal" href="#how-to-save-machine-learning-models-trained-in-objective-functions" id="id6">How to save machine learning models trained in objective functions?</a></p></li>
+<li><p><a class="reference internal" href="#how-can-i-obtain-reproducible-optimization-results" id="id7">How can I obtain reproducible optimization results?</a></p></li>
+<li><p><a class="reference internal" href="#how-are-exceptions-from-trials-handled" id="id8">How are exceptions from trials handled?</a></p></li>
+<li><p><a class="reference internal" href="#how-are-nans-returned-by-trials-handled" id="id9">How are NaNs returned by trials handled?</a></p></li>
+<li><p><a class="reference internal" href="#what-happens-when-i-dynamically-alter-a-search-space" id="id10">What happens when I dynamically alter a search space?</a></p></li>
+<li><p><a class="reference internal" href="#how-can-i-use-two-gpus-for-evaluating-two-trials-simultaneously" id="id11">How can I use two GPUs for evaluating two trials simultaneously?</a></p></li>
+<li><p><a class="reference internal" href="#how-can-i-test-my-objective-functions" id="id12">How can I test my objective functions?</a></p></li>
+<li><p><a class="reference internal" href="#how-do-i-avoid-running-out-of-memory-oom-when-optimizing-studies" id="id13">How do I avoid running out of memory (OOM) when optimizing studies?</a></p></li>
+<li><p><a class="reference internal" href="#how-can-i-output-a-log-only-when-the-best-value-is-updated" id="id14">How can I output a log only when the best value is updated?</a></p></li>
+<li><p><a class="reference internal" href="#how-do-i-suggest-variables-which-represent-the-proportion-that-is-are-in-accordance-with-dirichlet-distribution" id="id15">How do I suggest variables which represent the proportion, that is, are in accordance with Dirichlet distribution?</a></p></li>
+<li><p><a class="reference internal" href="#how-can-i-optimize-a-model-with-some-constraints" id="id16">How can I optimize a model with some constraints?</a></p></li>
+<li><p><a class="reference internal" href="#how-can-i-parallelize-optimization" id="id17">How can I parallelize optimization?</a></p>
+<ul>
+<li><p><a class="reference internal" href="#multi-threading-parallelization-with-a-single-node" id="id18">1. Multi-threading parallelization with a single node</a></p></li>
+<li><p><a class="reference internal" href="#multi-processing-parallelization-with-single-node" id="id19">2. Multi-processing parallelization with single node</a></p></li>
+<li><p><a class="reference internal" href="#multi-processing-parallelization-with-multiple-nodes" id="id20">3. Multi-processing parallelization with multiple nodes</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#how-can-i-solve-the-error-that-occurs-when-performing-parallel-optimization-with-sqlite3" id="id21">How can I solve the error that occurs when performing parallel optimization with SQLite3?</a></p></li>
+<li><p><a class="reference internal" href="#can-i-monitor-trials-and-make-them-failed-automatically-when-they-are-killed-unexpectedly" id="id22">Can I monitor trials and make them failed automatically when they are killed unexpectedly?</a></p></li>
+<li><p><a class="reference internal" href="#how-can-i-deal-with-permutation-as-a-parameter" id="id23">How can I deal with permutation as a parameter?</a></p></li>
+<li><p><a class="reference internal" href="#how-can-i-ignore-duplicated-samples" id="id24">How can I ignore duplicated samples?</a></p></li>
+<li><p><a class="reference internal" href="#how-can-i-delete-all-the-artifacts-uploaded-to-a-study" id="id25">How can I delete all the artifacts uploaded to a study?</a></p></li>
+<li><p><a class="reference internal" href="#can-i-specify-parameter-starting-points-before-optimization" id="id26">Can I specify parameter starting points before optimization?</a></p></li>
+<li><p><a class="reference internal" href="#how-can-i-resolve-case-sensitivity-issues-with-mysql" id="id27">How can I resolve case sensitivity issues with MySQL?</a></p></li>
+</ul>
+</nav>
+<section id="can-i-use-optuna-with-x-where-x-is-your-favorite-ml-library">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">Can I use Optuna with X? (where X is your favorite ML library)</a><a class="headerlink" href="#can-i-use-optuna-with-x-where-x-is-your-favorite-ml-library" title="Link to this heading"></a></h2>
+<p>Optuna is compatible with most ML libraries, and it’s easy to use Optuna with those.
+Please refer to <a class="reference external" href="https://github.com/optuna/optuna-examples/">examples</a>.</p>
+</section>
+<section id="how-to-define-objective-functions-that-have-own-arguments">
+<span id="objective-func-additional-args"></span><h2><a class="toc-backref" href="#id2" role="doc-backlink">How to define objective functions that have own arguments?</a><a class="headerlink" href="#how-to-define-objective-functions-that-have-own-arguments" title="Link to this heading"></a></h2>
+<p>There are two ways to realize it.</p>
+<p>First, callable classes can be used for that purpose as follows:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Objective</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">min_x</span><span class="p">,</span> <span class="n">max_x</span><span class="p">):</span>
+        <span class="c1"># Hold this implementation specific arguments as the fields of the class.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">min_x</span> <span class="o">=</span> <span class="n">min_x</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">max_x</span> <span class="o">=</span> <span class="n">max_x</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">trial</span><span class="p">):</span>
+        <span class="c1"># Calculate an objective value by using the extra arguments.</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_float</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">min_x</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_x</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+
+<span class="c1"># Execute an optimization by using an `Objective` instance.</span>
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">()</span>
+<span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">Objective</span><span class="p">(</span><span class="o">-</span><span class="mi">100</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Second, you can use <code class="docutils literal notranslate"><span class="pre">lambda</span></code> or <code class="docutils literal notranslate"><span class="pre">functools.partial</span></code> for creating functions (closures) that hold extra arguments.
+Below is an example that uses <code class="docutils literal notranslate"><span class="pre">lambda</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+
+<span class="c1"># Objective function that takes three arguments.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">trial</span><span class="p">,</span> <span class="n">min_x</span><span class="p">,</span> <span class="n">max_x</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_float</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">min_x</span><span class="p">,</span> <span class="n">max_x</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+
+<span class="c1"># Extra arguments.</span>
+<span class="n">min_x</span> <span class="o">=</span> <span class="o">-</span><span class="mi">100</span>
+<span class="n">max_x</span> <span class="o">=</span> <span class="mi">100</span>
+
+<span class="c1"># Execute an optimization by using the above objective function wrapped by `lambda`.</span>
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">()</span>
+<span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="k">lambda</span> <span class="n">trial</span><span class="p">:</span> <span class="n">objective</span><span class="p">(</span><span class="n">trial</span><span class="p">,</span> <span class="n">min_x</span><span class="p">,</span> <span class="n">max_x</span><span class="p">),</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Please also refer to <a class="reference external" href="https://github.com/optuna/optuna-examples/tree/main/sklearn/sklearn_additional_args.py">sklearn_additional_args.py</a> example,
+which reuses the dataset instead of loading it in each trial execution.</p>
+</section>
+<section id="can-i-use-optuna-without-remote-rdb-servers">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">Can I use Optuna without remote RDB servers?</a><a class="headerlink" href="#can-i-use-optuna-without-remote-rdb-servers" title="Link to this heading"></a></h2>
+<p>Yes, it’s possible.</p>
+<p>In the simplest form, Optuna works with <a class="reference internal" href="reference/generated/optuna.storages.InMemoryStorage.html#optuna.storages.InMemoryStorage" title="optuna.storages.InMemoryStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">InMemoryStorage</span></code></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">()</span>
+<span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>If you want to save and resume studies,  it’s handy to use SQLite as the local storage:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">(</span><span class="n">study_name</span><span class="o">=</span><span class="s2">"foo_study"</span><span class="p">,</span> <span class="n">storage</span><span class="o">=</span><span class="s2">"sqlite:///example.db"</span><span class="p">)</span>
+<span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">)</span>  <span class="c1"># The state of `study` will be persisted to the local SQLite file.</span>
+</pre></div>
+</div>
+<p>Please see <a class="reference internal" href="tutorial/20_recipes/001_rdb.html#rdb"><span class="std std-ref">Saving/Resuming Study with RDB Backend</span></a> for more details.</p>
+</section>
+<section id="how-can-i-save-and-resume-studies">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">How can I save and resume studies?</a><a class="headerlink" href="#how-can-i-save-and-resume-studies" title="Link to this heading"></a></h2>
+<p>There are two ways of persisting studies, which depend if you are using
+<a class="reference internal" href="reference/generated/optuna.storages.InMemoryStorage.html#optuna.storages.InMemoryStorage" title="optuna.storages.InMemoryStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">InMemoryStorage</span></code></a> (default) or remote databases (RDB). In-memory studies can be
+saved and loaded like usual Python objects using <code class="docutils literal notranslate"><span class="pre">pickle</span></code> or <code class="docutils literal notranslate"><span class="pre">joblib</span></code>. For
+example, using <code class="docutils literal notranslate"><span class="pre">joblib</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">()</span>
+<span class="n">joblib</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">study</span><span class="p">,</span> <span class="s2">"study.pkl"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>And to resume the study:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">study</span> <span class="o">=</span> <span class="n">joblib</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"study.pkl"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Best trial until now:"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">" Value: "</span><span class="p">,</span> <span class="n">study</span><span class="o">.</span><span class="n">best_trial</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">" Params: "</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">study</span><span class="o">.</span><span class="n">best_trial</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Note that Optuna does not support saving/reloading across different Optuna
+versions with <code class="docutils literal notranslate"><span class="pre">pickle</span></code>. To save/reload a study across different Optuna versions,
+please use RDBs and <a class="reference external" href="reference/cli.html#storage-upgrade">upgrade storage schema</a>
+if necessary. If you are using RDBs, see <a class="reference internal" href="tutorial/20_recipes/001_rdb.html#rdb"><span class="std std-ref">Saving/Resuming Study with RDB Backend</span></a> for more details.</p>
+</section>
+<section id="how-to-suppress-log-messages-of-optuna">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">How to suppress log messages of Optuna?</a><a class="headerlink" href="#how-to-suppress-log-messages-of-optuna" title="Link to this heading"></a></h2>
+<p>By default, Optuna shows log messages at the <code class="docutils literal notranslate"><span class="pre">optuna.logging.INFO</span></code> level.
+You can change logging levels by using  <a class="reference internal" href="reference/generated/optuna.logging.set_verbosity.html#optuna.logging.set_verbosity" title="optuna.logging.set_verbosity"><code class="xref py py-func docutils literal notranslate"><span class="pre">optuna.logging.set_verbosity()</span></code></a>.</p>
+<p>For instance, you can stop showing each trial result as follows:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">optuna</span><span class="o">.</span><span class="n">logging</span><span class="o">.</span><span class="n">set_verbosity</span><span class="p">(</span><span class="n">optuna</span><span class="o">.</span><span class="n">logging</span><span class="o">.</span><span class="n">WARNING</span><span class="p">)</span>
+
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">()</span>
+<span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">)</span>
+<span class="c1"># Logs like '[I 2020-07-21 13:41:45,627] Trial 0 finished with value:...' are disabled.</span>
+</pre></div>
+</div>
+<p>Please refer to <a class="reference internal" href="reference/logging.html#module-optuna.logging" title="optuna.logging"><code class="xref py py-mod docutils literal notranslate"><span class="pre">logging</span></code></a> for further details.</p>
+</section>
+<section id="how-to-save-machine-learning-models-trained-in-objective-functions">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">How to save machine learning models trained in objective functions?</a><a class="headerlink" href="#how-to-save-machine-learning-models-trained-in-objective-functions" title="Link to this heading"></a></h2>
+<p>Optuna saves hyperparameter values with their corresponding objective values to storage,
+but it discards intermediate objects such as machine learning models and neural network weights.</p>
+<p>To save models or weights, we recommend utilizing Optuna’s built-in <code class="docutils literal notranslate"><span class="pre">ArtifactStore</span></code>.
+For example, you can use the <a class="reference internal" href="reference/artifacts.html#optuna.artifacts.upload_artifact" title="optuna.artifacts.upload_artifact"><code class="xref py py-func docutils literal notranslate"><span class="pre">upload_artifact()</span></code></a> as follows:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">base_path</span> <span class="o">=</span> <span class="s2">"./artifacts"</span>
+<span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">base_path</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">artifact_store</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">artifacts</span><span class="o">.</span><span class="n">FileSystemArtifactStore</span><span class="p">(</span><span class="n">base_path</span><span class="o">=</span><span class="n">base_path</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">trial</span><span class="p">):</span>
+    <span class="n">svc_c</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_float</span><span class="p">(</span><span class="s2">"svc_c"</span><span class="p">,</span> <span class="mf">1e-10</span><span class="p">,</span> <span class="mf">1e10</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">clf</span> <span class="o">=</span> <span class="n">sklearn</span><span class="o">.</span><span class="n">svm</span><span class="o">.</span><span class="n">SVC</span><span class="p">(</span><span class="n">C</span><span class="o">=</span><span class="n">svc_c</span><span class="p">)</span>
+    <span class="n">clf</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+
+    <span class="c1"># Save the model using ArtifactStore</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"model.pickle"</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">fout</span><span class="p">:</span>
+        <span class="n">pickle</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">clf</span><span class="p">,</span> <span class="n">fout</span><span class="p">)</span>
+    <span class="n">artifact_id</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">artifacts</span><span class="o">.</span><span class="n">upload_artifact</span><span class="p">(</span>
+        <span class="n">artifact_store</span><span class="o">=</span><span class="n">artifact_store</span><span class="p">,</span>
+        <span class="n">file_path</span><span class="o">=</span><span class="s2">"model.pickle"</span><span class="p">,</span>
+        <span class="n">study_or_trial</span><span class="o">=</span><span class="n">trial</span><span class="o">.</span><span class="n">study</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">trial</span><span class="o">.</span><span class="n">set_user_attr</span><span class="p">(</span><span class="s2">"artifact_id"</span><span class="p">,</span> <span class="n">artifact_id</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">y_valid</span><span class="p">,</span> <span class="n">clf</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_valid</span><span class="p">))</span>
+
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">()</span>
+<span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>To retrieve models or weights, you can list and download them using <a class="reference internal" href="reference/artifacts.html#optuna.artifacts.get_all_artifact_meta" title="optuna.artifacts.get_all_artifact_meta"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_all_artifact_meta()</span></code></a> and <a class="reference internal" href="reference/artifacts.html#optuna.artifacts.download_artifact" title="optuna.artifacts.download_artifact"><code class="xref py py-func docutils literal notranslate"><span class="pre">download_artifact()</span></code></a> as shown below:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># List all models</span>
+<span class="k">for</span> <span class="n">artifact_meta</span> <span class="ow">in</span> <span class="n">optuna</span><span class="o">.</span><span class="n">artifacts</span><span class="o">.</span><span class="n">get_all_artifact_meta</span><span class="p">(</span><span class="n">study_or_trial</span><span class="o">=</span><span class="n">study</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">artifact_meta</span><span class="p">)</span>
+<span class="c1"># Download the best model</span>
+<span class="n">trial</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">best_trial</span>
+<span class="n">best_artifact_id</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">user_attrs</span><span class="p">[</span><span class="s2">"artifact_id"</span><span class="p">]</span>
+<span class="n">optuna</span><span class="o">.</span><span class="n">artifacts</span><span class="o">.</span><span class="n">download_artifact</span><span class="p">(</span>
+    <span class="n">artifact_store</span><span class="o">=</span><span class="n">artifact_store</span><span class="p">,</span>
+    <span class="n">file_path</span><span class="o">=</span><span class="s1">'best_model.pickle'</span><span class="p">,</span>
+    <span class="n">artifact_id</span><span class="o">=</span><span class="n">best_artifact_id</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>For a more comprehensive guide, refer to the <a class="reference external" href="https://optuna.readthedocs.io/en/stable/tutorial/20_recipes/012_artifact_tutorial.html">ArtifactStore tutorial</a>.</p>
+</section>
+<section id="how-can-i-obtain-reproducible-optimization-results">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">How can I obtain reproducible optimization results?</a><a class="headerlink" href="#how-can-i-obtain-reproducible-optimization-results" title="Link to this heading"></a></h2>
+<p>To make the parameters suggested by Optuna reproducible, you can specify a fixed random seed via <code class="docutils literal notranslate"><span class="pre">seed</span></code> argument of an instance of <a class="reference internal" href="reference/samplers/index.html#module-optuna.samplers" title="optuna.samplers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">samplers</span></code></a> as follows:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sampler</span> <span class="o">=</span> <span class="n">TPESampler</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>  <span class="c1"># Make the sampler behave in a deterministic way.</span>
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">(</span><span class="n">sampler</span><span class="o">=</span><span class="n">sampler</span><span class="p">)</span>
+<span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>To make the pruning by <a class="reference internal" href="reference/generated/optuna.pruners.HyperbandPruner.html#optuna.pruners.HyperbandPruner" title="optuna.pruners.HyperbandPruner"><code class="xref py py-class docutils literal notranslate"><span class="pre">HyperbandPruner</span></code></a> reproducible, please specify a fixed <code class="docutils literal notranslate"><span class="pre">study_name</span></code> of <a class="reference internal" href="reference/generated/optuna.study.Study.html#optuna.study.Study" title="optuna.study.Study"><code class="xref py py-class docutils literal notranslate"><span class="pre">Study</span></code></a> in addition to the <code class="docutils literal notranslate"><span class="pre">seed</span></code> argument.</p>
+<p>However, there are two caveats.</p>
+<p>First, when optimizing a study in distributed or parallel mode, there is inherent non-determinism.
+Thus it is very difficult to reproduce the same results in such condition.
+We recommend executing optimization of a study sequentially if you would like to reproduce the result.</p>
+<p>Second, if your objective function behaves in a non-deterministic way (i.e., it does not return the same value even if the same parameters were suggested), you cannot reproduce an optimization.
+To deal with this problem, please set an option (e.g., random seed) to make the behavior deterministic if your optimization target (e.g., an ML library) provides it.</p>
+</section>
+<section id="how-are-exceptions-from-trials-handled">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">How are exceptions from trials handled?</a><a class="headerlink" href="#how-are-exceptions-from-trials-handled" title="Link to this heading"></a></h2>
+<p>Trials that raise exceptions without catching them will be treated as failures, i.e. with the <a class="reference internal" href="reference/generated/optuna.trial.TrialState.html#optuna.trial.TrialState.FAIL" title="optuna.trial.TrialState.FAIL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FAIL</span></code></a> status.</p>
+<p>By default, all exceptions except <a class="reference internal" href="reference/generated/optuna.exceptions.TrialPruned.html#optuna.exceptions.TrialPruned" title="optuna.exceptions.TrialPruned"><code class="xref py py-class docutils literal notranslate"><span class="pre">TrialPruned</span></code></a> raised in objective functions are propagated to the caller of <a class="reference internal" href="reference/generated/optuna.study.Study.html#optuna.study.Study.optimize" title="optuna.study.Study.optimize"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize()</span></code></a>.
+In other words, studies are aborted when such exceptions are raised.
+It might be desirable to continue a study with the remaining trials.
+To do so, you can specify in <a class="reference internal" href="reference/generated/optuna.study.Study.html#optuna.study.Study.optimize" title="optuna.study.Study.optimize"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize()</span></code></a> which exception types to catch using the <code class="docutils literal notranslate"><span class="pre">catch</span></code> argument.
+Exceptions of these types are caught inside the study and will not propagate further.</p>
+<p>You can find the failed trials in log messages.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>W<span class="w"> </span><span class="m">2018</span>-12-07<span class="w"> </span><span class="m">16</span>:38:36,889<span class="o">]</span><span class="w"> </span>Trial<span class="w"> </span><span class="m">0</span><span class="w"> </span>failed<span class="w"> </span>with<span class="w"> </span>parameters:<span class="w"> </span><span class="o">{</span><span class="s1">'x'</span>:<span class="w"> </span><span class="m">7</span><span class="o">}</span><span class="w"> </span>because<span class="w"> </span>of<span class="w"> </span>the<span class="w"> </span>following<span class="w"> </span>error:<span class="w"> </span>ValueError<span class="o">(</span><span class="s1">'A sample error in objective.'</span><span class="o">)</span>.
+<span class="o">[</span>W<span class="w"> </span><span class="m">2018</span>-12-07<span class="w"> </span><span class="m">16</span>:38:36,889<span class="o">]</span><span class="w"> </span>Trial<span class="w"> </span><span class="m">0</span><span class="w"> </span>failed<span class="w"> </span>with<span class="w"> </span>value<span class="w"> </span>None.
+</pre></div>
+</div>
+<p>You can also find the failed trials by checking the trial states as follows:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">study</span><span class="o">.</span><span class="n">trials_dataframe</span><span class="p">()</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p>number</p></td>
+<td><p>value</p></td>
+<td><p>…</p></td>
+<td><p>params_x</p></td>
+<td><p>state</p></td>
+</tr>
+<tr class="row-even"><td><p>0</p></td>
+<td></td>
+<td><p>…</p></td>
+<td><p>7</p></td>
+<td><p>FAIL</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>1269.0</p></td>
+<td><p>…</p></td>
+<td><p>5</p></td>
+<td><p>COMPLETE</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">catch</span></code> argument in <a class="reference internal" href="reference/generated/optuna.study.Study.html#optuna.study.Study.optimize" title="optuna.study.Study.optimize"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize()</span></code></a>.</p>
+</div>
+</section>
+<section id="how-are-nans-returned-by-trials-handled">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">How are NaNs returned by trials handled?</a><a class="headerlink" href="#how-are-nans-returned-by-trials-handled" title="Link to this heading"></a></h2>
+<p>Trials that return NaN (<code class="docutils literal notranslate"><span class="pre">float('nan')</span></code>) are treated as failures, but they will not abort studies.</p>
+<p>Trials which return NaN are shown as follows:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>W<span class="w"> </span><span class="m">2018</span>-12-07<span class="w"> </span><span class="m">16</span>:41:59,000<span class="o">]</span><span class="w"> </span>Trial<span class="w"> </span><span class="m">2</span><span class="w"> </span>failed<span class="w"> </span>with<span class="w"> </span>parameters:<span class="w"> </span><span class="o">{</span><span class="s1">'x'</span>:<span class="w"> </span><span class="m">3</span><span class="o">}</span><span class="w"> </span>because<span class="w"> </span>of<span class="w"> </span>the<span class="w"> </span>following<span class="w"> </span>error:<span class="w"> </span>The<span class="w"> </span>value<span class="w"> </span>nan<span class="w"> </span>is<span class="w"> </span>not<span class="w"> </span>acceptable.
+<span class="o">[</span>W<span class="w"> </span><span class="m">2018</span>-12-07<span class="w"> </span><span class="m">16</span>:41:59,000<span class="o">]</span><span class="w"> </span>Trial<span class="w"> </span><span class="m">2</span><span class="w"> </span>failed<span class="w"> </span>with<span class="w"> </span>value<span class="w"> </span>nan.
+</pre></div>
+</div>
+</section>
+<section id="what-happens-when-i-dynamically-alter-a-search-space">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">What happens when I dynamically alter a search space?</a><a class="headerlink" href="#what-happens-when-i-dynamically-alter-a-search-space" title="Link to this heading"></a></h2>
+<p>Since parameters search spaces are specified in each call to the suggestion API, e.g.
+<a class="reference internal" href="reference/generated/optuna.trial.Trial.html#optuna.trial.Trial.suggest_float" title="optuna.trial.Trial.suggest_float"><code class="xref py py-func docutils literal notranslate"><span class="pre">suggest_float()</span></code></a> and <a class="reference internal" href="reference/generated/optuna.trial.Trial.html#optuna.trial.Trial.suggest_int" title="optuna.trial.Trial.suggest_int"><code class="xref py py-func docutils literal notranslate"><span class="pre">suggest_int()</span></code></a>,
+it is possible to, in a single study, alter the range by sampling parameters from different search
+spaces in different trials.
+The behavior when altered is defined by each sampler individually.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Discussion about the TPE sampler. <a class="reference external" href="https://github.com/optuna/optuna/issues/822">https://github.com/optuna/optuna/issues/822</a></p>
+</div>
+</section>
+<section id="how-can-i-use-two-gpus-for-evaluating-two-trials-simultaneously">
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">How can I use two GPUs for evaluating two trials simultaneously?</a><a class="headerlink" href="#how-can-i-use-two-gpus-for-evaluating-two-trials-simultaneously" title="Link to this heading"></a></h2>
+<p>If your optimization target supports GPU (CUDA) acceleration and you want to specify which GPU is used in your script,
+<code class="docutils literal notranslate"><span class="pre">main.py</span></code>, the easiest way is to set <code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code> environment variable:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># On a terminal.</span>
+<span class="c1">#</span>
+<span class="c1"># Specify to use the first GPU, and run an optimization.</span>
+$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="m">0</span>
+$<span class="w"> </span>python<span class="w"> </span>main.py
+
+<span class="c1"># On another terminal.</span>
+<span class="c1">#</span>
+<span class="c1"># Specify to use the second GPU, and run another optimization.</span>
+$<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="m">1</span>
+$<span class="w"> </span>python<span class="w"> </span>main.py
+</pre></div>
+</div>
+<p>Please refer to <a class="reference external" href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#env-vars">CUDA C Programming Guide</a> for further details.</p>
+</section>
+<section id="how-can-i-test-my-objective-functions">
+<h2><a class="toc-backref" href="#id12" role="doc-backlink">How can I test my objective functions?</a><a class="headerlink" href="#how-can-i-test-my-objective-functions" title="Link to this heading"></a></h2>
+<p>When you test objective functions, you may prefer fixed parameter values to sampled ones.
+In that case, you can use <a class="reference internal" href="reference/generated/optuna.trial.FixedTrial.html#optuna.trial.FixedTrial" title="optuna.trial.FixedTrial"><code class="xref py py-class docutils literal notranslate"><span class="pre">FixedTrial</span></code></a>, which suggests fixed parameter values based on a given dictionary of parameters.
+For instance, you can input arbitrary values of <span class="math notranslate nohighlight">\(x\)</span> and <span class="math notranslate nohighlight">\(y\)</span> to the objective function <span class="math notranslate nohighlight">\(x + y\)</span> as follows:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">trial</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_float</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_int</span><span class="p">(</span><span class="s2">"y"</span><span class="p">,</span> <span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span>
+
+
+<span class="n">objective</span><span class="p">(</span><span class="n">FixedTrial</span><span class="p">({</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">}))</span>  <span class="c1"># 0.0</span>
+<span class="n">objective</span><span class="p">(</span><span class="n">FixedTrial</span><span class="p">({</span><span class="s2">"x"</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="o">-</span><span class="mi">4</span><span class="p">}))</span>  <span class="c1"># -5.0</span>
+</pre></div>
+</div>
+<p>Using <a class="reference internal" href="reference/generated/optuna.trial.FixedTrial.html#optuna.trial.FixedTrial" title="optuna.trial.FixedTrial"><code class="xref py py-class docutils literal notranslate"><span class="pre">FixedTrial</span></code></a>, you can write unit tests as follows:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># A test function of pytest</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_objective</span><span class="p">():</span>
+    <span class="k">assert</span> <span class="mf">1.0</span> <span class="o">==</span> <span class="n">objective</span><span class="p">(</span><span class="n">FixedTrial</span><span class="p">({</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}))</span>
+    <span class="k">assert</span> <span class="o">-</span><span class="mf">1.0</span> <span class="o">==</span> <span class="n">objective</span><span class="p">(</span><span class="n">FixedTrial</span><span class="p">({</span><span class="s2">"x"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="o">-</span><span class="mi">1</span><span class="p">}))</span>
+    <span class="k">assert</span> <span class="mf">0.0</span> <span class="o">==</span> <span class="n">objective</span><span class="p">(</span><span class="n">FixedTrial</span><span class="p">({</span><span class="s2">"x"</span><span class="p">:</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}))</span>
+</pre></div>
+</div>
+</section>
+<section id="how-do-i-avoid-running-out-of-memory-oom-when-optimizing-studies">
+<span id="out-of-memory-gc-collect"></span><h2><a class="toc-backref" href="#id13" role="doc-backlink">How do I avoid running out of memory (OOM) when optimizing studies?</a><a class="headerlink" href="#how-do-i-avoid-running-out-of-memory-oom-when-optimizing-studies" title="Link to this heading"></a></h2>
+<p>If the memory footprint increases as you run more trials, try to periodically run the garbage collector.
+Specify <code class="docutils literal notranslate"><span class="pre">gc_after_trial</span></code> to <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#True" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">True</span></code></a> when calling <a class="reference internal" href="reference/generated/optuna.study.Study.html#optuna.study.Study.optimize" title="optuna.study.Study.optimize"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize()</span></code></a> or call <a class="reference external" href="https://docs.python.org/3/library/gc.html#gc.collect" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">gc.collect()</span></code></a> inside a callback.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">trial</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_float</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_int</span><span class="p">(</span><span class="s2">"y"</span><span class="p">,</span> <span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span>
+
+
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">()</span>
+<span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">gc_after_trial</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="c1"># `gc_after_trial=True` is more or less identical to the following.</span>
+<span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">callbacks</span><span class="o">=</span><span class="p">[</span><span class="k">lambda</span> <span class="n">study</span><span class="p">,</span> <span class="n">trial</span><span class="p">:</span> <span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()])</span>
+</pre></div>
+</div>
+<p>There is a performance trade-off for running the garbage collector, which could be non-negligible depending on how fast your objective function otherwise is. Therefore, <code class="docutils literal notranslate"><span class="pre">gc_after_trial</span></code> is <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">False</span></code></a> by default.
+Note that the above examples are similar to running the garbage collector inside the objective function, except for the fact that <a class="reference external" href="https://docs.python.org/3/library/gc.html#gc.collect" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">gc.collect()</span></code></a> is called even when errors, including <a class="reference internal" href="reference/generated/optuna.exceptions.TrialPruned.html#optuna.exceptions.TrialPruned" title="optuna.exceptions.TrialPruned"><code class="xref py py-class docutils literal notranslate"><span class="pre">TrialPruned</span></code></a> are raised.</p>
+</section>
+<section id="how-can-i-output-a-log-only-when-the-best-value-is-updated">
+<h2><a class="toc-backref" href="#id14" role="doc-backlink">How can I output a log only when the best value is updated?</a><a class="headerlink" href="#how-can-i-output-a-log-only-when-the-best-value-is-updated" title="Link to this heading"></a></h2>
+<p>Here’s how to replace the logging feature of optuna with your own logging callback function.
+The implemented callback can be passed to <a class="reference internal" href="reference/generated/optuna.study.Study.html#optuna.study.Study.optimize" title="optuna.study.Study.optimize"><code class="xref py py-func docutils literal notranslate"><span class="pre">optimize()</span></code></a>.
+Here’s an example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+
+
+<span class="c1"># Turn off optuna log notes.</span>
+<span class="n">optuna</span><span class="o">.</span><span class="n">logging</span><span class="o">.</span><span class="n">set_verbosity</span><span class="p">(</span><span class="n">optuna</span><span class="o">.</span><span class="n">logging</span><span class="o">.</span><span class="n">WARN</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">trial</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_float</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">x</span> <span class="o">**</span> <span class="mi">2</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">logging_callback</span><span class="p">(</span><span class="n">study</span><span class="p">,</span> <span class="n">frozen_trial</span><span class="p">):</span>
+    <span class="n">previous_best_value</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">user_attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"previous_best_value"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">previous_best_value</span> <span class="o">!=</span> <span class="n">study</span><span class="o">.</span><span class="n">best_value</span><span class="p">:</span>
+        <span class="n">study</span><span class="o">.</span><span class="n">set_user_attr</span><span class="p">(</span><span class="s2">"previous_best_value"</span><span class="p">,</span> <span class="n">study</span><span class="o">.</span><span class="n">best_value</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Trial </span><span class="si">{</span><span class="n">frozen_trial</span><span class="o">.</span><span class="n">number</span><span class="si">}</span><span class="s2"> finished with best value: </span><span class="si">{</span><span class="n">frozen_trial</span><span class="o">.</span><span class="n">value</span><span class="si">}</span><span class="s2"> and parameters: </span><span class="si">{</span><span class="n">frozen_trial</span><span class="o">.</span><span class="n">params</span><span class="si">}</span><span class="s2">. "</span>
+        <span class="p">)</span>
+
+
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">()</span>
+<span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">callbacks</span><span class="o">=</span><span class="p">[</span><span class="n">logging_callback</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>Note that this callback may show incorrect values when you try to optimize an objective function with <code class="docutils literal notranslate"><span class="pre">n_jobs!=1</span></code>
+(or other forms of distributed optimization) due to its reads and writes to storage that are prone to race conditions.</p>
+</section>
+<section id="how-do-i-suggest-variables-which-represent-the-proportion-that-is-are-in-accordance-with-dirichlet-distribution">
+<h2><a class="toc-backref" href="#id15" role="doc-backlink">How do I suggest variables which represent the proportion, that is, are in accordance with Dirichlet distribution?</a><a class="headerlink" href="#how-do-i-suggest-variables-which-represent-the-proportion-that-is-are-in-accordance-with-dirichlet-distribution" title="Link to this heading"></a></h2>
+<p>When you want to suggest <span class="math notranslate nohighlight">\(n\)</span> variables which represent the proportion, that is, <span class="math notranslate nohighlight">\(p[0], p[1], ..., p[n-1]\)</span> which satisfy <span class="math notranslate nohighlight">\(0 \le p[k] \le 1\)</span> for any <span class="math notranslate nohighlight">\(k\)</span> and <span class="math notranslate nohighlight">\(p[0] + p[1] + ... + p[n-1] = 1\)</span>, try the below.
+For example, these variables can be used as weights when interpolating the loss functions.
+These variables are in accordance with the flat <a class="reference external" href="https://en.wikipedia.org/wiki/Dirichlet_distribution">Dirichlet distribution</a>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">trial</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="mi">5</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="n">x</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">trial</span><span class="o">.</span><span class="n">suggest_float</span><span class="p">(</span><span class="sa">f</span><span class="s2">"x_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)))</span>
+
+    <span class="n">p</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">/</span> <span class="nb">sum</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="n">trial</span><span class="o">.</span><span class="n">set_user_attr</span><span class="p">(</span><span class="sa">f</span><span class="s2">"p_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">p</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+
+    <span class="k">return</span> <span class="mi">0</span>
+
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">(</span><span class="n">sampler</span><span class="o">=</span><span class="n">optuna</span><span class="o">.</span><span class="n">samplers</span><span class="o">.</span><span class="n">RandomSampler</span><span class="p">())</span>
+<span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+
+<span class="n">n</span> <span class="o">=</span> <span class="mi">5</span>
+<span class="n">p</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">trial</span><span class="o">.</span><span class="n">user_attrs</span><span class="p">[</span><span class="sa">f</span><span class="s2">"p_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="k">for</span> <span class="n">trial</span> <span class="ow">in</span> <span class="n">study</span><span class="o">.</span><span class="n">trials</span><span class="p">])</span>
+<span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">))[</span><span class="mi">1</span><span class="p">]</span>
+
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="n">axes</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"."</span><span class="p">)</span>
+        <span class="n">axes</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">axes</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">axes</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="sa">f</span><span class="s2">"p_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">axes</span><span class="p">[</span><span class="n">j</span><span class="p">][</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">f</span><span class="s2">"p_</span><span class="si">{</span><span class="n">j</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"sampled_ps.png"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>This method is justified in the following way:
+First, if we apply the transformation <span class="math notranslate nohighlight">\(x = - \log (u)\)</span> to the variable <span class="math notranslate nohighlight">\(u\)</span> sampled from the uniform distribution <span class="math notranslate nohighlight">\(Uni(0, 1)\)</span> in the interval <span class="math notranslate nohighlight">\([0, 1]\)</span>, the variable <span class="math notranslate nohighlight">\(x\)</span> will follow the exponential distribution <span class="math notranslate nohighlight">\(Exp(1)\)</span> with scale parameter <span class="math notranslate nohighlight">\(1\)</span>.
+Furthermore, for <span class="math notranslate nohighlight">\(n\)</span> variables <span class="math notranslate nohighlight">\(x[0], ..., x[n-1]\)</span> that follow the exponential distribution of scale parameter <span class="math notranslate nohighlight">\(1\)</span> independently, normalizing them with <span class="math notranslate nohighlight">\(p[i] = x[i] / \sum_i x[i]\)</span>, the vector <span class="math notranslate nohighlight">\(p\)</span> follows the Dirichlet distribution <span class="math notranslate nohighlight">\(Dir(\alpha)\)</span> of scale parameter <span class="math notranslate nohighlight">\(\alpha = (1, ..., 1)\)</span>.
+You can verify the transformation by calculating the elements of the Jacobian.</p>
+</section>
+<section id="how-can-i-optimize-a-model-with-some-constraints">
+<h2><a class="toc-backref" href="#id16" role="doc-backlink">How can I optimize a model with some constraints?</a><a class="headerlink" href="#how-can-i-optimize-a-model-with-some-constraints" title="Link to this heading"></a></h2>
+<p>When you want to optimize a model with constraints, you can use the following classes: <a class="reference internal" href="reference/samplers/generated/optuna.samplers.TPESampler.html#optuna.samplers.TPESampler" title="optuna.samplers.TPESampler"><code class="xref py py-class docutils literal notranslate"><span class="pre">TPESampler</span></code></a>, <a class="reference internal" href="reference/samplers/generated/optuna.samplers.NSGAIISampler.html#optuna.samplers.NSGAIISampler" title="optuna.samplers.NSGAIISampler"><code class="xref py py-class docutils literal notranslate"><span class="pre">NSGAIISampler</span></code></a>, <a class="reference internal" href="reference/samplers/generated/optuna.samplers.NSGAIIISampler.html#optuna.samplers.NSGAIIISampler" title="optuna.samplers.NSGAIIISampler"><code class="xref py py-class docutils literal notranslate"><span class="pre">NSGAIIISampler</span></code></a>,  <a class="reference internal" href="reference/samplers/generated/optuna.samplers.GPSampler.html#optuna.samplers.GPSampler" title="optuna.samplers.GPSampler"><code class="xref py py-class docutils literal notranslate"><span class="pre">GPSampler</span></code></a> or <a class="reference external" href="https://optuna-integration.readthedocs.io/en/stable/reference/generated/optuna_integration.BoTorchSampler.html">BoTorchSampler</a>.
+Note that <a class="reference external" href="https://hub.optuna.org/samplers/auto_sampler/">AutoSampler</a> can also handle constraints.
+The following example is a benchmark of Binh and Korn function, a multi-objective optimization, with constraints using <a class="reference internal" href="reference/samplers/generated/optuna.samplers.NSGAIISampler.html#optuna.samplers.NSGAIISampler" title="optuna.samplers.NSGAIISampler"><code class="xref py py-class docutils literal notranslate"><span class="pre">NSGAIISampler</span></code></a>. This one has two constraints <span class="math notranslate nohighlight">\(c_0 = (x-5)^2 + y^2 - 25 \le 0\)</span> and <span class="math notranslate nohighlight">\(c_1 = -(x - 8)^2 - (y + 3)^2 + 7.7 \le 0\)</span> and finds the optimal solution satisfying these constraints.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">trial</span><span class="p">):</span>
+    <span class="c1"># Binh and Korn function with constraints.</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_float</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="o">-</span><span class="mi">15</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_float</span><span class="p">(</span><span class="s2">"y"</span><span class="p">,</span> <span class="o">-</span><span class="mi">15</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+
+    <span class="c1"># Constraints which are considered feasible if less than or equal to zero.</span>
+    <span class="c1"># The feasible region is basically the intersection of a circle centered at (x=5, y=0)</span>
+    <span class="c1"># and the complement to a circle centered at (x=8, y=-3).</span>
+    <span class="n">c0</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="mi">5</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">y</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">-</span> <span class="mi">25</span>
+    <span class="n">c1</span> <span class="o">=</span> <span class="o">-</span><span class="p">((</span><span class="n">x</span> <span class="o">-</span> <span class="mi">8</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">-</span> <span class="p">(</span><span class="n">y</span> <span class="o">+</span> <span class="mi">3</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="mf">7.7</span>
+
+    <span class="c1"># Set constraints</span>
+    <span class="n">trial</span><span class="o">.</span><span class="n">set_constraint</span><span class="p">(</span><span class="s2">"c0"</span><span class="p">,</span> <span class="n">c0</span><span class="p">)</span>
+    <span class="n">trial</span><span class="o">.</span><span class="n">set_constraint</span><span class="p">(</span><span class="s2">"c1"</span><span class="p">,</span> <span class="n">c1</span><span class="p">)</span>
+
+    <span class="n">v0</span> <span class="o">=</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">x</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">y</span> <span class="o">**</span> <span class="mi">2</span>
+    <span class="n">v1</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="mi">5</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="p">(</span><span class="n">y</span> <span class="o">-</span> <span class="mi">5</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
+
+    <span class="k">return</span> <span class="n">v0</span><span class="p">,</span> <span class="n">v1</span>
+
+
+<span class="n">sampler</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">samplers</span><span class="o">.</span><span class="n">NSGAIISampler</span><span class="p">()</span>
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">(</span>
+    <span class="n">directions</span><span class="o">=</span><span class="p">[</span><span class="s2">"minimize"</span><span class="p">,</span> <span class="s2">"minimize"</span><span class="p">],</span>
+    <span class="n">sampler</span><span class="o">=</span><span class="n">sampler</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">600</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Number of finished trials: "</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">trials</span><span class="p">))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Pareto front:"</span><span class="p">)</span>
+
+<span class="n">trials</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">best_trials</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">trial</span> <span class="ow">in</span> <span class="n">trials</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Trial#</span><span class="si">{</span><span class="n">trial</span><span class="o">.</span><span class="n">number</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"    Values: Values=</span><span class="si">{</span><span class="n">trial</span><span class="o">.</span><span class="n">values</span><span class="si">}</span><span class="s2">, Constraint=</span><span class="si">{</span><span class="n">trial</span><span class="o">.</span><span class="n">constraints</span><span class="si">}</span><span class="s2">"</span>
+    <span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    Params: </span><span class="si">{</span><span class="n">trial</span><span class="o">.</span><span class="n">params</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>If you are interested in an example for <a class="reference external" href="https://optuna-integration.readthedocs.io/en/stable/reference/generated/optuna_integration.BoTorchSampler.html">BoTorchSampler</a>, please refer to <a class="reference external" href="https://github.com/optuna/optuna-examples/blob/main/multi_objective/botorch_simple.py">this sample code</a>.</p>
+<p>There are two kinds of constrained optimizations, one with soft constraints and the other with hard constraints.
+Soft constraints do not have to be satisfied, but an objective function is penalized if they are unsatisfied. On the other hand, hard constraints must be satisfied.</p>
+<p>Optuna is adopting the soft one and <strong>DOES NOT</strong> support the hard one. In other words, Optuna <strong>DOES NOT</strong> have built-in samplers for the hard constraints.</p>
+</section>
+<section id="how-can-i-parallelize-optimization">
+<h2><a class="toc-backref" href="#id17" role="doc-backlink">How can I parallelize optimization?</a><a class="headerlink" href="#how-can-i-parallelize-optimization" title="Link to this heading"></a></h2>
+<p>The variations of parallelization are in the following three cases.</p>
+<ol class="arabic simple">
+<li><p>Multi-threading parallelization with single node</p></li>
+<li><p>Multi-processing parallelization with single node</p></li>
+<li><p>Multi-processing parallelization with multiple nodes</p></li>
+</ol>
+<section id="multi-threading-parallelization-with-a-single-node">
+<h3><a class="toc-backref" href="#id18" role="doc-backlink">1. Multi-threading parallelization with a single node</a><a class="headerlink" href="#multi-threading-parallelization-with-a-single-node" title="Link to this heading"></a></h3>
+<p>Parallelization can be achieved by setting the argument <code class="docutils literal notranslate"><span class="pre">n_jobs</span></code> in <a class="reference internal" href="reference/generated/optuna.study.Study.html#optuna.study.Study.optimize" title="optuna.study.Study.optimize"><code class="xref py py-func docutils literal notranslate"><span class="pre">optuna.study.Study.optimize()</span></code></a>.
+However, the python code will not be faster due to GIL because <a class="reference internal" href="reference/generated/optuna.study.Study.html#optuna.study.Study.optimize" title="optuna.study.Study.optimize"><code class="xref py py-func docutils literal notranslate"><span class="pre">optuna.study.Study.optimize()</span></code></a> with <code class="docutils literal notranslate"><span class="pre">n_jobs!=1</span></code> uses multi-threading.</p>
+<p>While optimizing, it will be faster in limited situations, such as waiting for other server requests or C/C++ processing with numpy, etc., but it will not be faster in other cases.</p>
+<p>For more information about 1., see <a class="reference external" href="https://optuna.readthedocs.io/en/stable/reference/index.html">APIReference</a>.</p>
+</section>
+<section id="multi-processing-parallelization-with-single-node">
+<h3><a class="toc-backref" href="#id19" role="doc-backlink">2. Multi-processing parallelization with single node</a><a class="headerlink" href="#multi-processing-parallelization-with-single-node" title="Link to this heading"></a></h3>
+<p>This can be achieved by using <a class="reference internal" href="reference/generated/optuna.storages.journal.JournalFileBackend.html#optuna.storages.journal.JournalFileBackend" title="optuna.storages.journal.JournalFileBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">JournalFileBackend</span></code></a> or client/server RDBs (such as PostgreSQL and MySQL).</p>
+<p>For more information about 2., see <a class="reference external" href="https://optuna.readthedocs.io/en/stable/tutorial/10_key_features/004_distributed.html">TutorialEasyParallelization</a>.</p>
+</section>
+<section id="multi-processing-parallelization-with-multiple-nodes">
+<h3><a class="toc-backref" href="#id20" role="doc-backlink">3. Multi-processing parallelization with multiple nodes</a><a class="headerlink" href="#multi-processing-parallelization-with-multiple-nodes" title="Link to this heading"></a></h3>
+<p>This can be achieved by using client/server RDBs (such as PostgreSQL and MySQL).
+However, if you are in the environment where you can not install a client/server RDB, you can not run multi-processing parallelization with multiple nodes.</p>
+<p>For more information about 3., see <a class="reference external" href="https://optuna.readthedocs.io/en/stable/tutorial/10_key_features/004_distributed.html">TutorialEasyParallelization</a>.</p>
+</section>
+</section>
+<section id="how-can-i-solve-the-error-that-occurs-when-performing-parallel-optimization-with-sqlite3">
+<span id="sqlite-concurrency"></span><h2><a class="toc-backref" href="#id21" role="doc-backlink">How can I solve the error that occurs when performing parallel optimization with SQLite3?</a><a class="headerlink" href="#how-can-i-solve-the-error-that-occurs-when-performing-parallel-optimization-with-sqlite3" title="Link to this heading"></a></h2>
+<p>We would never recommend SQLite3 for parallel optimization in the following reasons.</p>
+<ul class="simple">
+<li><p>To concurrently evaluate trials enqueued by <a class="reference internal" href="reference/generated/optuna.study.Study.html#optuna.study.Study.enqueue_trial" title="optuna.study.Study.enqueue_trial"><code class="xref py py-func docutils literal notranslate"><span class="pre">enqueue_trial()</span></code></a>, <a class="reference internal" href="reference/generated/optuna.storages.RDBStorage.html#optuna.storages.RDBStorage" title="optuna.storages.RDBStorage"><code class="xref py py-class docutils literal notranslate"><span class="pre">RDBStorage</span></code></a> uses <cite>SELECT … FOR UPDATE</cite> syntax, which is unsupported in <a class="reference external" href="https://github.com/sqlalchemy/sqlalchemy/blob/rel_1_4_41/lib/sqlalchemy/dialects/sqlite/base.py#L1265-L1267">SQLite3</a>.</p></li>
+<li><p>As described in <a class="reference external" href="https://docs.sqlalchemy.org/en/14/dialects/sqlite.html#sqlite-concurrency">the SQLAlchemy’s documentation</a>,
+SQLite3 (and pysqlite driver) does not support a high level of concurrency.
+You may get a “database is locked” error, which occurs when one thread or process has an exclusive lock on a database connection (in reality a file handle) and another thread times out waiting for the lock to be released.
+You can increase the default <a class="reference external" href="https://docs.python.org/3/library/sqlite3.html#sqlite3.connect">timeout</a> value like <cite>optuna.storages.RDBStorage(“sqlite:///example.db”, engine_kwargs={“connect_args”: {“timeout”: 20.0}})</cite> though.</p></li>
+<li><p>For distributed optimization via NFS, SQLite3 does not work as described at <a class="reference external" href="https://www.sqlite.org/faq.html#q5">FAQ section of sqlite.org</a>.</p></li>
+</ul>
+<p>If you want to use a file-based Optuna storage for these scenarios, please consider using <a class="reference internal" href="reference/generated/optuna.storages.journal.JournalFileBackend.html#optuna.storages.journal.JournalFileBackend" title="optuna.storages.journal.JournalFileBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">JournalFileBackend</span></code></a> instead.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">optuna.storages</span><span class="w"> </span><span class="kn">import</span> <span class="n">JournalStorage</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">optuna.storages.journal</span><span class="w"> </span><span class="kn">import</span> <span class="n">JournalFileBackend</span>
+
+<span class="n">storage</span> <span class="o">=</span> <span class="n">JournalStorage</span><span class="p">(</span><span class="n">JournalFileBackend</span><span class="p">(</span><span class="s2">"optuna_journal_storage.log"</span><span class="p">))</span>
+
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">(</span><span class="n">storage</span><span class="o">=</span><span class="n">storage</span><span class="p">)</span>
+<span class="o">...</span>
+</pre></div>
+</div>
+<p>See <a class="reference external" href="https://medium.com/optuna/distributed-optimization-via-nfs-using-optunas-new-operation-based-logging-storage-9815f9c3f932">the Medium blog post</a> for details.</p>
+</section>
+<section id="can-i-monitor-trials-and-make-them-failed-automatically-when-they-are-killed-unexpectedly">
+<span id="heartbeat-monitoring"></span><h2><a class="toc-backref" href="#id22" role="doc-backlink">Can I monitor trials and make them failed automatically when they are killed unexpectedly?</a><a class="headerlink" href="#can-i-monitor-trials-and-make-them-failed-automatically-when-they-are-killed-unexpectedly" title="Link to this heading"></a></h2>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Heartbeat mechanism is experimental. API would change in the future.</p>
+</div>
+<p>A process running a trial could be killed unexpectedly, typically by a job scheduler in a cluster environment.
+If trials are killed unexpectedly, they will be left on the storage with their states <cite>RUNNING</cite> until we remove them or update their state manually.
+For such a case, Optuna supports monitoring trials using <a class="reference external" href="https://en.wikipedia.org/wiki/Heartbeat_(computing)">heartbeat</a> mechanism.
+Using heartbeat, if a process running a trial is killed unexpectedly,
+Optuna will automatically change the state of the trial that was running on that process to <a class="reference internal" href="reference/generated/optuna.trial.TrialState.html#optuna.trial.TrialState.FAIL" title="optuna.trial.TrialState.FAIL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FAIL</span></code></a>
+from <a class="reference internal" href="reference/generated/optuna.trial.TrialState.html#optuna.trial.TrialState.RUNNING" title="optuna.trial.TrialState.RUNNING"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RUNNING</span></code></a>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">trial</span><span class="p">):</span>
+    <span class="p">(</span><span class="n">Very</span> <span class="n">time</span><span class="o">-</span><span class="n">consuming</span> <span class="n">computation</span><span class="p">)</span>
+
+<span class="c1"># Recording heartbeats every 60 seconds.</span>
+<span class="c1"># Other processes' trials where more than 120 seconds have passed</span>
+<span class="c1"># since the last heartbeat was recorded will be automatically failed.</span>
+<span class="n">storage</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">storages</span><span class="o">.</span><span class="n">RDBStorage</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="s2">"sqlite:///:memory:"</span><span class="p">,</span> <span class="n">heartbeat_interval</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">grace_period</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">(</span><span class="n">storage</span><span class="o">=</span><span class="n">storage</span><span class="p">)</span>
+<span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The heartbeat is supposed to be used with <a class="reference internal" href="reference/generated/optuna.study.Study.html#optuna.study.Study.optimize" title="optuna.study.Study.optimize"><code class="xref py py-meth docutils literal notranslate"><span class="pre">optimize()</span></code></a>. If you use <a class="reference internal" href="reference/generated/optuna.study.Study.html#optuna.study.Study.ask" title="optuna.study.Study.ask"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ask()</span></code></a> and
+<a class="reference internal" href="reference/generated/optuna.study.Study.html#optuna.study.Study.tell" title="optuna.study.Study.tell"><code class="xref py py-meth docutils literal notranslate"><span class="pre">tell()</span></code></a>, please change the state of the killed trials by calling <a class="reference internal" href="reference/generated/optuna.study.Study.html#optuna.study.Study.tell" title="optuna.study.Study.tell"><code class="xref py py-meth docutils literal notranslate"><span class="pre">tell()</span></code></a>
+explicitly.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">(</span><span class="n">storage</span><span class="o">=...</span><span class="p">)</span>
+<span class="c1"># User needs to tweak here. For example, the case below assumes that if trial is running</span>
+<span class="c1"># for 1 day, this trial is probably a zombie.</span>
+<span class="n">grace_period</span> <span class="o">=</span> <span class="mi">3600</span><span class="o">*</span><span class="mi">24</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">study</span><span class="o">.</span><span class="n">get_trials</span><span class="p">(</span><span class="n">states</span><span class="o">=</span><span class="p">[</span><span class="n">optuna</span><span class="o">.</span><span class="n">trial</span><span class="o">.</span><span class="n">TrialState</span><span class="o">.</span><span class="n">RUNNING</span><span class="p">]):</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="n">t</span><span class="o">.</span><span class="n">datetime_start</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span> <span class="o">&gt;</span> <span class="n">grace_period</span><span class="p">:</span>
+        <span class="n">study</span><span class="o">.</span><span class="n">tell</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="n">optuna</span><span class="o">.</span><span class="n">trial</span><span class="o">.</span><span class="n">TrialState</span><span class="o">.</span><span class="n">FAIL</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<p>You can also execute a callback function to process heartbeat-stale trials.
+Optuna provides a callback to retry heartbeat-stale trials as
+<a class="reference internal" href="reference/generated/optuna.storages.RetryHeartbeatStaleTrialCallback.html#optuna.storages.RetryHeartbeatStaleTrialCallback" title="optuna.storages.RetryHeartbeatStaleTrialCallback"><code class="xref py py-class docutils literal notranslate"><span class="pre">RetryHeartbeatStaleTrialCallback</span></code></a>. Note that a callback is invoked at
+the beginning of each trial, which means
+<a class="reference internal" href="reference/generated/optuna.storages.RetryHeartbeatStaleTrialCallback.html#optuna.storages.RetryHeartbeatStaleTrialCallback" title="optuna.storages.RetryHeartbeatStaleTrialCallback"><code class="xref py py-class docutils literal notranslate"><span class="pre">RetryHeartbeatStaleTrialCallback</span></code></a> will retry heartbeat-stale trials when
+a new trial starts to evaluate.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">optuna.storages</span><span class="w"> </span><span class="kn">import</span> <span class="n">RetryHeartbeatStaleTrialCallback</span>
+
+<span class="n">storage</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">storages</span><span class="o">.</span><span class="n">RDBStorage</span><span class="p">(</span>
+    <span class="n">url</span><span class="o">=</span><span class="s2">"sqlite:///:memory:"</span><span class="p">,</span>
+    <span class="n">heartbeat_interval</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span>
+    <span class="n">grace_period</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span>
+    <span class="n">heartbeat_stale_trial_callback</span><span class="o">=</span><span class="n">RetryHeartbeatStaleTrialCallback</span><span class="p">(</span><span class="n">max_retry</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span>
+<span class="p">)</span>
+
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">(</span><span class="n">storage</span><span class="o">=</span><span class="n">storage</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="how-can-i-deal-with-permutation-as-a-parameter">
+<h2><a class="toc-backref" href="#id23" role="doc-backlink">How can I deal with permutation as a parameter?</a><a class="headerlink" href="#how-can-i-deal-with-permutation-as-a-parameter" title="Link to this heading"></a></h2>
+<p>Although it is not straightforward to deal with combinatorial search spaces like permutations with existing API, there exists a convenient technique for handling them.
+It involves re-parametrization of permutation search space of <span class="math notranslate nohighlight">\(n\)</span> items as an independent <span class="math notranslate nohighlight">\(n\)</span>-dimensional integer search space.
+This technique is based on the concept of <a class="reference external" href="https://en.wikipedia.org/wiki/Lehmer_code">Lehmer code</a>.</p>
+<p>A Lehmer code of a sequence is the sequence of integers in the same size, whose <span class="math notranslate nohighlight">\(i\)</span>-th entry denotes how many inversions the <span class="math notranslate nohighlight">\(i\)</span>-th entry of the permutation has after itself.
+In other words, the <span class="math notranslate nohighlight">\(i\)</span>-th entry of the Lehmer code represents the number of entries that are located after and are smaller than the <span class="math notranslate nohighlight">\(i\)</span>-th entry of the original sequence.
+For instance, the Lehmer code of the permutation <span class="math notranslate nohighlight">\((3, 1, 4, 2, 0)\)</span> is <span class="math notranslate nohighlight">\((3, 1, 2, 1, 0)\)</span>.</p>
+<p>Not only does the Lehmer code provide a unique encoding of permutations into an integer space, but it also has some desirable properties.
+For example, the sum of Lehmer code entries is equal to the minimum number of adjacent transpositions necessary to transform the corresponding permutation into the identity permutation.
+Additionally, the lexicographical order of the encodings of two permutations is the same as that of the original sequence.
+Therefore, Lehmer code preserves “closeness” among permutations in some sense, which is important for the optimization algorithm.
+An Optuna implementation example to solve Euclid TSP is as follows:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">decode</span><span class="p">(</span><span class="n">lehmer_code</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Decode Lehmer code to permutation.</span>
+
+<span class="sd">    This function decodes Lehmer code represented as a list of integers to a permutation.</span>
+<span class="sd">    """</span>
+    <span class="n">all_indices</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+    <span class="n">output</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">lehmer_code</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">all_indices</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+        <span class="n">output</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="n">all_indices</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">output</span>
+
+
+<span class="c1"># Euclidean coordinates of cities for TSP.</span>
+<span class="n">city_coordinates</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+    <span class="p">[[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">]]</span>
+<span class="p">)</span>
+<span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">city_coordinates</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">trial</span><span class="p">:</span> <span class="n">optuna</span><span class="o">.</span><span class="n">Trial</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+    <span class="c1"># Suggest a permutation in the Lehmer code representation.</span>
+    <span class="n">lehmer_code</span> <span class="o">=</span> <span class="p">[</span><span class="n">trial</span><span class="o">.</span><span class="n">suggest_int</span><span class="p">(</span><span class="sa">f</span><span class="s2">"x</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">n</span> <span class="o">-</span> <span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>
+    <span class="n">permutation</span> <span class="o">=</span> <span class="n">decode</span><span class="p">(</span><span class="n">lehmer_code</span><span class="p">)</span>
+
+    <span class="c1"># Calculate the total distance of the suggested path.</span>
+    <span class="n">total_distance</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="n">total_distance</span> <span class="o">+=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span>
+            <span class="n">city_coordinates</span><span class="p">[</span><span class="n">permutation</span><span class="p">[</span><span class="n">i</span><span class="p">]]</span> <span class="o">-</span> <span class="n">city_coordinates</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">roll</span><span class="p">(</span><span class="n">permutation</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="n">i</span><span class="p">]]</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">total_distance</span>
+
+
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">()</span>
+<span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">lehmer_code</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">best_params</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">decode</span><span class="p">(</span><span class="n">lehmer_code</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="how-can-i-ignore-duplicated-samples">
+<h2><a class="toc-backref" href="#id24" role="doc-backlink">How can I ignore duplicated samples?</a><a class="headerlink" href="#how-can-i-ignore-duplicated-samples" title="Link to this heading"></a></h2>
+<p>Optuna may sometimes suggest parameters evaluated in the past and if you would like to avoid this problem, you can try out the following workaround:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">optuna.trial</span><span class="w"> </span><span class="kn">import</span> <span class="n">TrialState</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">trial</span><span class="p">):</span>
+    <span class="c1"># Sample parameters.</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_int</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_int</span><span class="p">(</span><span class="s2">"y"</span><span class="p">,</span> <span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+    <span class="c1"># Fetch all the trials to consider.</span>
+    <span class="c1"># In this example, we use only completed trials, but users can specify other states</span>
+    <span class="c1"># such as TrialState.PRUNED and TrialState.FAIL.</span>
+    <span class="n">states_to_consider</span> <span class="o">=</span> <span class="p">(</span><span class="n">TrialState</span><span class="o">.</span><span class="n">COMPLETE</span><span class="p">,)</span>
+    <span class="n">trials_to_consider</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">study</span><span class="o">.</span><span class="n">get_trials</span><span class="p">(</span><span class="n">deepcopy</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">states</span><span class="o">=</span><span class="n">states_to_consider</span><span class="p">)</span>
+    <span class="c1"># Check whether we already evaluated the sampled `(x, y)`.</span>
+    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">trials_to_consider</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">trial</span><span class="o">.</span><span class="n">params</span> <span class="o">==</span> <span class="n">t</span><span class="o">.</span><span class="n">params</span><span class="p">:</span>
+            <span class="c1"># Use the existing value as trial duplicated the parameters.</span>
+            <span class="k">return</span> <span class="n">t</span><span class="o">.</span><span class="n">value</span>
+
+    <span class="c1"># Compute the objective function if the parameters are not duplicated.</span>
+    <span class="c1"># We use the 2D sphere function in this example.</span>
+    <span class="k">return</span> <span class="n">x</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">y</span> <span class="o">**</span> <span class="mi">2</span>
+
+
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">()</span>
+<span class="n">study</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="how-can-i-delete-all-the-artifacts-uploaded-to-a-study">
+<span id="remove-for-artifact-store"></span><h2><a class="toc-backref" href="#id25" role="doc-backlink">How can I delete all the artifacts uploaded to a study?</a><a class="headerlink" href="#how-can-i-delete-all-the-artifacts-uploaded-to-a-study" title="Link to this heading"></a></h2>
+<p>Optuna supports <a class="reference internal" href="reference/artifacts.html#module-optuna.artifacts" title="optuna.artifacts"><code class="xref py py-mod docutils literal notranslate"><span class="pre">artifacts</span></code></a> for large data storage during an optimization.
+After you conduct enormous amount of experiments, you may want to remove the artifacts stored during optimizations.</p>
+<p>We strongly recommend to create a new directory or bucket for each study so that all the artifacts linked to a study can be entirely removed by deleting the directory or the bucket.</p>
+<p>However, if it is necessary to remove artifacts from a Python script, users can use the following code:</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p><a class="reference internal" href="reference/generated/optuna.study.Study.html#optuna.study.Study.add_trial" title="optuna.study.Study.add_trial"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add_trial()</span></code></a> and <a class="reference internal" href="reference/generated/optuna.study.copy_study.html#optuna.study.copy_study" title="optuna.study.copy_study"><code class="xref py py-func docutils literal notranslate"><span class="pre">copy_study()</span></code></a> do not copy artifact files linked to <a class="reference internal" href="reference/generated/optuna.study.Study.html#optuna.study.Study" title="optuna.study.Study"><code class="xref py py-class docutils literal notranslate"><span class="pre">Study</span></code></a> or <a class="reference internal" href="reference/generated/optuna.trial.Trial.html#optuna.trial.Trial" title="optuna.trial.Trial"><code class="xref py py-class docutils literal notranslate"><span class="pre">Trial</span></code></a>.
+Please make sure <strong>NOT</strong> to delete the artifacts from the source study or trial.
+Failing to do so may lead to unexpected behaviors as Optuna does not guarantee expected behaviors when users call <code class="xref py py-meth docutils literal notranslate"><span class="pre">remove()</span></code> externally.
+Due to the Optuna software design, it is hard to officially support the delete feature and we are not planning to support this feature in the future either.</p>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">optuna.artifacts</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_all_artifact_meta</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">remove_artifacts</span><span class="p">(</span><span class="n">study</span><span class="p">,</span> <span class="n">artifact_store</span><span class="p">):</span>
+    <span class="c1"># NOTE: ``artifact_store.remove`` is discouraged to use because it is an internal feature.</span>
+    <span class="n">storage</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">_storage</span>
+    <span class="k">for</span> <span class="n">trial</span> <span class="ow">in</span> <span class="n">study</span><span class="o">.</span><span class="n">trials</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">artifact_meta</span> <span class="ow">in</span> <span class="n">get_all_artifact_meta</span><span class="p">(</span><span class="n">trial</span><span class="p">,</span> <span class="n">storage</span><span class="o">=</span><span class="n">storage</span><span class="p">):</span>
+            <span class="c1"># For each trial, remove the artifacts uploaded to ``base_path``.</span>
+            <span class="n">artifact_store</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">artifact_meta</span><span class="o">.</span><span class="n">artifact_id</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">artifact_meta</span> <span class="ow">in</span> <span class="n">get_all_artifact_meta</span><span class="p">(</span><span class="n">study</span><span class="p">):</span>
+        <span class="c1"># Remove the artifacts uploaded to ``base_path``.</span>
+        <span class="n">artifact_store</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">artifact_meta</span><span class="o">.</span><span class="n">artifact_id</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="can-i-specify-parameter-starting-points-before-optimization">
+<h2><a class="toc-backref" href="#id26" role="doc-backlink">Can I specify parameter starting points before optimization?</a><a class="headerlink" href="#can-i-specify-parameter-starting-points-before-optimization" title="Link to this heading"></a></h2>
+<p>Yes, it’s possible.</p>
+<p>For a more comprehensive guide, refer to the <a class="reference external" href="https://optuna.readthedocs.io/en/stable/tutorial/20_recipes/008_specify_params.html">Specify Hyperparameters Manually</a>.</p>
+</section>
+<section id="how-can-i-resolve-case-sensitivity-issues-with-mysql">
+<h2><a class="toc-backref" href="#id27" role="doc-backlink">How can I resolve case sensitivity issues with MySQL?</a><a class="headerlink" href="#how-can-i-resolve-case-sensitivity-issues-with-mysql" title="Link to this heading"></a></h2>
+<p>By default, MySQL performs case-insensitive string comparisons.
+However, Optuna treats strings in a case-sensitive manner, leading to conflicts in MySQL if parameter names differ only by case.</p>
+<p>For example,</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">trial</span><span class="p">):</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_int</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+    <span class="n">A</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_int</span><span class="p">(</span><span class="s2">"A"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">A</span>
+</pre></div>
+</div>
+<p>In this case, Optuna treats <cite>a</cite> and <cite>A</cite> distinctively while MySQL does not due to its default collation settings.
+As a result, only one of the parameters will be registered in MySQL.</p>
+<p>The following workarounds should be considered:</p>
+<ol class="arabic simple">
+<li><dl class="simple">
+<dt>Use a different storage backend.</dt><dd><p>Please consider using PostgreSQL or SQLite, which supports case-sensitive handling.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>Rename the parameters to avoid case conflicts.</dt><dd><p>For example, use <cite>a</cite> and <cite>b</cite> instead of <cite>a</cite> and <cite>A</cite>.</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>Change MySQL’s collation settings to be case-sensitive.</dt><dd><p>You can configure case sensitivity at the database, table, or column level.
+We defer to <a class="reference external" href="https://dev.mysql.com/doc/refman/9.3/en/charset-syntax.html">the MySQL documentation</a> for more details.</p>
+</dd>
+</dl>
+</li>
+</ol>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="reference/visualization/plot_timeline.html" class="btn btn-neutral float-left" title="plot_timeline" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2018, Optuna Contributors.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+  
+    <a href="privacy.html">Privacy Policy</a>.
+     
+
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

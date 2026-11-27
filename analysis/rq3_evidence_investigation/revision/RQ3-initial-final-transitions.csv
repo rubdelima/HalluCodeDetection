@@ -1,0 +1,4 @@
+protocol,rows,evaluated,unresolved,both_correct,both_failing,failing_to_correct,correct_to_failing
+direct,6193,5962,231,3912,1323,472,255
+agentic,6193,5957,236,3931,1348,533,145
+hosted,1126,1084,42,818,195,67,4

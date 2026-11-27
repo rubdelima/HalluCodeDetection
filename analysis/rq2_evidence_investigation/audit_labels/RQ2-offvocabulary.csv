@@ -1,0 +1,4 @@
+condition,candidate_key,replica,prediction,offending
+ft-balanced-acc,HumanEval/156:e6e46585fd1814125b5866ec561072f531aed2d1:gemma4:31b,1,range,range
+ft-balanced-acc,HumanEval/156:e6e46585fd1814125b5866ec561072f531aed2d1:gemma4:31b,2,range,range
+ft-balanced-acc,HumanEval/156:e6e46585fd1814125b5866ec561072f531aed2d1:gemma4:31b,3,range,range

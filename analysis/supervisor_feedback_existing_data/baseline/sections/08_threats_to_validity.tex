@@ -1,0 +1,43 @@
+% ============================================================================
+% 08_threats_to_validity.tex -- Threats to Validity
+%
+% Compact section per sqj/guia/14-threats-to-validity-writing-guide.md:
+% three labeled paragraphs under one section, about 250-300 words, no
+% subsections, no figures or tables, no restatement of RQ results.
+% Concised per sqj/guia/18: each threat stated once, with its consequence.
+% ============================================================================
+
+\section{Threats to Validity}\label{sec:threats}
+
+\textbf{Construct validity.} Fixed prompts and a common protocol keep
+conditions comparable, but they do not represent prompt optimization or the
+range of developer requests. Reference labels come from parsing, compilation,
+and the available tests, not from a proof of semantic correctness. Syntax
+combines grammar failures with output-contract violations, and Runtime
+combines exceptions with timeouts, so both are analysis labels rather than a
+defect taxonomy. A fault the tests do not expose can survive as Correct. The
+detector received the raw stored response while the oracle scored the recovered
+candidate, so part of the Syntax boundary reflects that representational
+difference.
+
+\textbf{Internal validity.} Conditions differ in quantization and backend
+configuration, with one sample per task and model, so detector reruns are
+identical calls, not replications. The feedback comparison also differs in
+response aggregation: the no-feedback baseline uses a whole-set majority of
+three responses, while the feedback condition uses one response. Specialization was studied on one model
+family with four retained checkpoints, and the teacher rationales were not
+verified as factual explanations. With no label-only or rationale-only ablation,
+fine-tuning differences are attributed to the bundled training procedure, not
+to rationales, weighting, or balancing. Pyright reports classes of possible
+failure and does not reproduce execution outcomes, so its feedback can be
+incomplete or misleading. Revision transitions combine retrospectively evaluated initial candidates
+with archived final outcomes from a different extraction version, and their
+sensitivity to that difference is unknown. With no matched iteration-only
+control, changes belong to the complete protocol, not to static analysis alone.
+
+\textbf{External validity.} The evidence comes from function-level Python in
+HumanEval+ and MBPP+, not from repositories, other languages, or deployed
+validation workflows. The task-disjoint split prevents overlap between
+partitions but cannot rule out benchmark exposure during pretraining.
+Specialized results concern the evaluated Gemma checkpoints, and parameter
+count does not determine behavior across model families.

@@ -1,0 +1,170 @@
+% ============================================================================
+% 06_results_rq3.tex -- Results, RQ3: Static Analysis and Tool Feedback
+%
+% Continues the Results section opened in 04_results_rq1.tex.
+%
+% Three settings stay separate: standalone tools and fixed combinations;
+% paired feedback on the same detector; iterative revision of code. No
+% iteration-only control exists, so revision gains belong to the protocol.
+% ============================================================================
+
+\subsection{RQ3: Static Analysis and Tool Feedback}\label{sec:rq3}
+
+RQ3 combines three questions with different units: standalone tools and fixed
+combinations are measured per candidate, feedback per detector-candidate pair,
+and revision per model-task run. They are reported separately because they
+measure different interventions.
+
+\subsubsection{What static tools observe}\label{sec:rq3-standalone}
+
+The archived Phase 5 compilation signal flagged all 17 held-out Syntax
+candidates and raised no false alert on the other 1,226. That signal was
+produced by the earlier extraction implementation and is descriptive of the
+archived comparison, not independent validation of all Syntax subtypes. The
+label is composite: 15 grammar failures, one candidate with no usable code and
+one contract-recoverable candidate whose normalized code compiles under the
+current extractor. The 17 positives support the recorded tool comparison, not
+output-contract violations in general, and the subtypes are too sparse for a
+rate.
+
+Pyright covered Runtime sparsely, flagging 7 of the 79 Runtime candidates and
+20 of the 1,164 candidates the reference did not mark Runtime. All seven came
+from exception cases and none of the 17 timeouts was flagged. A checker names
+a class of possible failure in the text, whereas the Runtime label also records
+outcomes that only execution reveals.
+
+Fixed combinations added little (Table~\ref{tab:rq3-tools}). Averaged over the
+20 detectors, tools alone covered 26 of the 343 failing candidates. The union
+of detector and tool alerts raised mean recall from 0.712 to 0.722, one point,
+while adding about 6.3 false alerts per detector, and the conjunction reached
+precision 0.756 only by dropping mean recall to 0.066. These are retrospective
+rules over fixed predictions, not a deployed validator.
+
+\begin{table*}[tbp]
+\centering
+\caption{Static tools and offline combinations. Panel A is candidate level on
+1,243 held-out candidates; the compilation row is the archived Phase 5 signal on
+the historical extraction. Panel B reports means over the 20 detector
+conditions, not pooled programs.}
+\label{tab:rq3-tools}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}rrrrr@{}}
+\toprule
+\textbf{Source or rule} & \textbf{TP} & \textbf{FP} & \textbf{FN} &
+\textbf{Precision} & \textbf{Recall} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Panel A: candidate level, 1,243 candidates}} \\
+Archived compile vs Syntax & 17 & 0 & 0 & 1.000 & 1.000 \\
+Pyright vs Runtime & 7 & 20 & 72 & 0.259 & 0.089 \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Panel B: mean per detector, 20 conditions}} \\
+SLM only & 243.85 & 308.15 & 98.85 & 0.483 & 0.712 \\
+Static tools only & 26.00 & 14.00 & 316.70 & 0.650 & 0.076 \\
+SLM or tools & 247.30 & 314.45 & 95.40 & 0.479 & 0.722 \\
+SLM and tools & 22.55 & 7.70 & 320.15 & 0.756 & 0.066 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsubsection{What feedback changes}\label{sec:rq3-feedback}
+
+Feedback was paired on the same 20 detectors and 1,243 candidates, with and
+without compiler and Pyright diagnostics. Of 24,860 attempted pairs, 24,835
+are valid; the 19 majority ties and 6 missing responses are excluded. Exact-set decisions were corrected in 1,631
+pairs and regressed in 1,896, a mean change of $-1.07$ percentage points
+across detectors.
+
+Alerting moved the other way (Figure~\ref{fig:rq3-feedback}). Mean alert recall
+rose 5.15 percentage points, yet 1,639 false alarms appeared on accepted
+candidates against 831 removed. Higher alert recall therefore does not by itself show that label assignment
+improved.
+
+Twelve of the 20 detectors improved exact agreement and eight declined. Qwen
+2.5 Coder 7B lost 25.3 points of exact agreement while its alert recall rose
+from 0.519 to 0.918 and its false alarms from 253 to 688.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\columnwidth]{rq3-feedback-transitions.pdf}
+\caption{Paired feedback transitions over 24,835 valid detector-candidate pairs.
+Panel (a) is exact-set agreement; panel (b) is binary alert presence, split by
+reference state. Solid bars move toward the reference outcome; hatched bars move
+away. The panels use different event definitions and are not summed}
+\label{fig:rq3-feedback}
+\end{figure}
+
+\subsubsection{When feedback helps or harms}\label{sec:rq3-conditional}
+
+Corrections and regressions followed the alignment between static evidence and
+the execution reference. Where compilation failed on a Syntax candidate, 170
+of 333 cells were corrected and one regressed; where Pyright raised a Runtime
+diagnostic the reference did not support, one of 320 cells was corrected and
+136 regressed. On the 1,435 cells where a Runtime failure drew no warning, nine
+were corrected and 83 regressed. An absent warning is therefore no evidence of
+soundness, and a static match is class-level, recording the category rather
+than the exception the tests observed.
+
+One case makes the pattern concrete. On HumanEval/1 a Gemma 4 31B detector
+read a Pyright warning that List was undefined, an import the harness supplies,
+and turned a passing candidate into a Runtime alert: defensible against the
+snippet, false against the environment.
+
+\subsubsection{Iterative revision and its limits}\label{sec:rq3-iterative}
+
+Each revision run starts from a fresh generation, is shown compilation and
+Pyright output, and may submit or revise for at most five static-analysis
+rounds; the reference tests are applied only afterward. Single-agent and
+dual-agent revision cover 11 local models with 6,193 attempts each. Mean rounds
+were 1.854 and 1.534, and the five-round cap bound 985 and 405 runs.
+
+Within those cohorts (Table~\ref{tab:rq3-revision}), failing programs became
+correct more often than correct programs failed. Single-agent revision recorded
+472 corrections against 255 regressions ($+3.64$ percentage points, 95\% CI
+2.55 to 4.81) and dual-agent 533 against 145 ($+6.51$ points, 5.24 to 7.94).
+Intervals are task-clustered percentile bootstraps over 542 tasks. Initial
+outcomes were reconstructed retrospectively by evaluating stored first-round
+candidates; final outcomes came from archived execution records. The paired
+analysis covers 542 tasks: 21 MBPP tasks were absent from the retrospective
+cache, and five dual-agent runs lacked usable final code. The net gain also
+conceals model-level spread: in single-agent revision GLM 4.7 Flash gained 91
+net programs while Gemma 3 4B lost 97.
+
+On HumanEval/100 (Ornith 1.5 35B, single-agent revision) the initial program carried
+a syntax defect; the final candidate compiled cleanly and drew no Pyright
+warning, yet remained functionally wrong. With no functional test in the loop,
+clearing the visible static diagnostics can exchange one failure for another
+that no static tool observes.
+
+\begin{table*}[tbp]
+\centering
+\caption{Iterative revision by protocol. Both protocols cover 542 tasks;
+evaluable runs are the analysis population. Corrections and regressions compare
+the initial and final candidate, and intervals are task-clustered percentile
+bootstraps.}
+\label{tab:rq3-revision}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.0cm}rrrr>{\raggedright\arraybackslash}p{3.1cm}@{}}
+\toprule
+\textbf{Protocol} & \textbf{Evaluable} & \textbf{Err to corr.} & \textbf{Corr. to err.} &
+\textbf{Net} & \textbf{Rate, pp (95\% CI)} \\
+\midrule
+Single-agent & 5,962 & 472 & 255 & +217 & +3.64 (2.55 to 4.81) \\
+Dual-agent & 5,957 & 533 & 145 & +388 & +6.51 (5.24 to 7.94) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The design has no iteration-only control, so the net changes belong to the
+complete protocol, which bundles diagnostics, reliability instructions and the
+opportunity to retry. Round counts are checks, not edits or costs, and no latency or token saving is
+established.
+
+RQ3 therefore has a bounded answer. Static analysis is decisive for the
+archived compile signal but sparse on Runtime. A fixed union buys one recall
+point with more false alerts. Diagnostics move detectors to a higher-alert
+operating point with more false alarms and slightly fewer exact label sets.
+Revision is net positive within its cohorts yet leaves model-level regressions
+and residual functional defects. The scope is the 1,243 candidates, the 20
+detectors, the 542 revision tasks and the EvalPlus oracle.

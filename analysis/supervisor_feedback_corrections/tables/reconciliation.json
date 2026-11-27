@@ -1,0 +1,19 @@
+{
+  "individual_empty": 0,
+  "empty_perlabel_from_nonempty": 9,
+  "set_vs_binary_diff_cells": 9,
+  "set_no_binary_yes": 9,
+  "gpt_differing_cells": 3,
+  "unanimity_set": {
+    "all_alert": 97,
+    "all_alert_correct": 83,
+    "all_silent": 69,
+    "all_silent_correct": 65
+  },
+  "unanimity_binary": {
+    "all_alert": 98,
+    "all_alert_correct": 84,
+    "all_silent": 69,
+    "all_silent_correct": 65
+  }
+}

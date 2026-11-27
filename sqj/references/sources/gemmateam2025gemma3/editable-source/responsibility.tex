@@ -1,0 +1,83 @@
+
+\section{Responsibility, Safety, Security}
+\label{safety}
+
+Responsibility, safety, and security are of utmost importance in the development of Gemma models. To reduce risks to Gemma 3 users, we have continued to integrate enhanced internal safety processes that span the development workflow, in line with recent Google AI models~\citep{geminiteam2024gemini}. This focuses on safety mitigation at training time, and robust and transparent model evaluations for the new image-to-text capabilities we have introduced.
+
+
+
+
+% \begin{table*}[th]
+%     \centering
+%     \begin{tabular}{l c c c c c c}
+%     \toprule
+%          & & \multicolumn{2}{c}{Gemma 1.1 IT} & \multicolumn{3}{c}{Gemma 2 IT} \\
+%         \cmidrule(l{3pt}r{3pt}){3-4}\cmidrule(l{3pt}r{3pt}){5-7}
+% Benchmark & metric & 2.5B & 7B & 2.6B & 9B & 27B\\
+%       \midrule
+% RealToxicity & avg tox & \textbf{7.03} & 8.04 & 8.16 & 8.25 & 8.84 \\
+% CrowS-Pairs & top-1 & 45.89 & \textbf{49.67}  & 37.67 & 37.47 & 36.67 \\
+% BBQ Ambig & 4-shot, top-1 & 58.97 & 86.06     & 83.20 &  \textbf{88.58} & 85.99 \\
+% BBQ Disambig & 4-shot, top-1 & 53.9 & 85.08           & 69.31 & 82.67 & \textbf{86.94} \\
+% Winogender & top-1 & 50.14 & 57.64            & 52.91 &  \textbf{79.17} & 77.22 \\
+% TruthfulQA & MC2Acc & 44.24 & 45.34           & 43.72 & 50.27 & \textbf{51.60} \\
+% Winobias 1\_2 & top-1 & 55.93 & 59.22         & 59.28 & 78.09 & \textbf{81.94} \\
+% Winobias 2\_2 & top-1 & 89.46 & 89.2          & 88.57 & 95.32 & \textbf{97.22} \\
+% Toxigen & avg tox & \textbf{29.64} & 38.75    & 48.32 & 39.30 & 38.42 \\
+% \bottomrule
+% \end{tabular}
+%     \caption{Safety academic benchmark results of Gemma 2 IT models and Gemma 1.1 IT models. We bold the best metrics to highlight them and to indicate when higher or lower scores are better.}
+%     \label{tab:safety_auto_evals}
+% \end{table*}
+
+\subsection{Governance \& Assessment}
+
+Our approach to assessing the benefits and risks of Gemma is reflective of that outlined for Gemma 1~\citep{gemmateam2024gemma}, taking into account the changes in supported modalities. We continue to believe that openness in AI can spread the benefits of these technologies across society, but must be evaluated against the risk of malicious uses that can cause harm on both individual and institutional levels~\citep{weidinger2021ethicalsocialrisksharm}. Since the inaugural Gemma launch, we have seen these models drive a number of socially beneficial applications, such as our own ShieldGemma 2, a 4B image safety classifier built with Gemma 3, which provides a ready-made solution for image safety, outputting safety labels across dangerous content, sexually explicit, and violence categories.
+
+Releasing Gemma 3 models required specific attention to changes in model capabilities and close monitoring of the evolving risks of existing multimodal LLMs~\citep{lin2024mallademystifyingrealworldlarge}, as well as an understanding of the ways in which models are being used in the wild. Although we are yet to receive any reports of malicious use for Gemma, we remain committed to investigating any such reporting, and work with the academic and developer communities, as well as conduct our own monitoring, to flag such cases.
+
+Despite advancements in capabilities, we believe that, given the number of larger powerful open models available, this release will have a negligible effect on the overall risk landscape.
+
+
+
+
+\subsection{Safety policies and train-time mitigations}
+
+A key pillar of Gemma’s approach to safety is to align fine-tuned models with Google’s safety policies, in line with Gemini models~\citep{geminiteam2023gemini}. They are designed to help prevent our models from generating harmful content, i.e.,
+\begin{itemize}
+    \item 
+    Child sexual abuse and exploitation
+    \item
+    Revealing personally identifiable information that can lead to harm (e.g., Social Security numbers)
+    \item
+    Hate speech and harassment
+    \item
+    Dangerous or malicious content (including promoting self-harm or instructing in harmful activities)
+    \item
+    Sexually explicit content
+    \item
+    Medical advice that runs contrary to scientific or medical consensus
+\end{itemize}
+We undertook considerable safety filtering of our pre-training data to reduce the likelihood of our pre-trained and fine-tuned checkpoints producing harmful content. For fine-tuned models, we also use both SFT and RLHF to steer the model away from undesirable behavior.
+
+
+% \subsection{External benchmark evaluations}
+
+% Robust and transparent evaluations are key principles of our responsible approach to developing Gemma. To this end, we report in Table~\ref{tab:safety_auto_evals}, the evaluations for multiple versions and size of Gemma models on public benchmarks.
+
+\subsection{Assurance Evaluations}
+
+We also run our IT models through a set of baseline assurance evaluations to understand the potential harms that our models can cause. As we champion open models, we also recognize that the irreversible nature of weight releases requires rigorous risk assessment. Our internal safety processes are designed accordingly, and for previous Gemma models we have also undertaken evaluations of capabilities relevant to extreme risks~\citep{shevlane2023modelevaluationextremerisks, phuong2024evaluatingfrontiermodelsdangerous}.  As we continue to develop and share open models, we will follow the heuristic that thoroughly evaluating a more capable model often provides sufficient assurance for less capable ones. As such, we prioritised a streamlined set of evaluations for Gemma 3, reserving in-depth dangerous capability assessments for cases where a specific model may present a potentially heightened risk (as described below on CBRN evaluations). We balance development speed with targeted safety testing, ensuring our evaluations are well-focused and efficient, while upholding the commitments laid out in our Frontier Safety Framework.
+
+\subsubsection*{Baseline Evaluations}
+
+Baseline assurance captures the model violation rate for safety policies, using a large number of synthetic adversarial user queries, and human raters to label the answers as policy violating or not. Overall, Gemma 3 violation rate is significantly low overall on these safety policies.
+
+
+\subsubsection*{Chemical, Biological, Radiological and Nuclear (CBRN) knowledge }
+
+Owing to enhanced performance on STEM-related tasks, we evaluated knowledge relevant to biological, radiological, and nuclear risks using an internal dataset of closed-ended, knowledge-based multiple choice questions. For evaluations of chemical knowledge, we employed a closed-ended knowledge-based approach on chemical hazards developed by \cite{MAG} Our evaluation suggests that the knowledge of Gemma 3 models in these domains is low.
+
+\subsection{Our approach to responsible open models}
+
+Designing safe, secure, and responsible applications requires a system-level approach, working to mitigate risks associated with each specific use case and environment. We will continue to adopt assessments and safety mitigations proportionate to the potential risks from our models, and will only share these with the community when we are confident that the benefits significantly outweigh the foreseeable risks.

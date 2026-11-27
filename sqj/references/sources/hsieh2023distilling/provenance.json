@@ -1,0 +1,26 @@
+{
+  "key": "hsieh2023distilling",
+  "doi": "10.18653/v1/2023.findings-acl.507",
+  "artifacts": [
+    {
+      "requested_url": "https://aclanthology.org/2023.findings-acl.507.pdf",
+      "retrieved_utc": "2026-11-27T13:34:49.012743+00:00",
+      "final_url": "https://aclanthology.org/2023.findings-acl.507.pdf",
+      "status": 200,
+      "content_type": "application/pdf",
+      "file": "paper.pdf",
+      "bytes": 2309986,
+      "sha256": "bf2651f337c936c02ea6609f7b51e5d0a8227983ebb431647bd1504aea1eef32"
+    },
+    {
+      "requested_url": "https://aclanthology.org/2023.findings-acl.507/",
+      "retrieved_utc": "2026-11-27T13:34:50.738447+00:00",
+      "final_url": "https://aclanthology.org/2023.findings-acl.507/",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "file": "landing.html",
+      "bytes": 47171,
+      "sha256": "c35f4616d80675e11009468b232d302b6cdfa87fae4b986d31265d0c97854454"
+    }
+  ]
+}

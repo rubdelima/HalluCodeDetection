@@ -1,0 +1,359 @@
+000001	{
+000002	  "_id": "696dcefa357a4070754b027e",
+000003	  "id": "zai-org/GLM-4.7-Flash",
+000004	  "private": false,
+000005	  "pipeline_tag": "text-generation",
+000006	  "library_name": "transformers",
+000007	  "tags": [
+000008	    "transformers",
+000009	    "safetensors",
+000010	    "glm4_moe_lite",
+000011	    "text-generation",
+000012	    "conversational",
+000013	    "en",
+000014	    "zh",
+000015	    "arxiv:2508.06471",
+000016	    "license:mit",
+000017	    "eval-results",
+000018	    "endpoints_compatible",
+000019	    "deploy:azure",
+000020	    "region:us"
+000021	  ],
+000022	  "downloads": 1026062,
+000023	  "likes": 1916,
+000024	  "modelId": "zai-org/GLM-4.7-Flash",
+000025	  "author": "zai-org",
+000026	  "sha": "7dd20894a642a0aa287e9827cb1a1f7f91386b67",
+000027	  "lastModified": "2026-01-29T08:06:19.000Z",
+000028	  "gated": false,
+000029	  "disabled": false,
+000030	  "widgetData": [
+000031	    {
+000032	      "text": "Hi, what can you help me with?"
+000033	    },
+000034	    {
+000035	      "text": "What is 84 * 3 / 2?"
+000036	    },
+000037	    {
+000038	      "text": "Tell me an interesting fact about the universe!"
+000039	    },
+000040	    {
+000041	      "text": "Explain quantum computing in simple terms."
+000042	    }
+000043	  ],
+000044	  "model-index": null,
+000045	  "config": {
+000046	    "architectures": [
+000047	      "Glm4MoeLiteForCausalLM"
+000048	    ],
+000049	    "model_type": "glm4_moe_lite",
+000050	    "num_experts_per_tok": 4,
+000051	    "tokenizer_config": {
+000052	      "eos_token": "<|endoftext|>",
+000053	      "pad_token": "<|endoftext|>"
+000054	    },
+000055	    "chat_template_jinja": "[gMASK]<sop>\n{%- if tools -%}\n<|system|>\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{% for tool in tools %}\n{{ tool | tojson(ensure_ascii=False) }}\n{% endfor %}\n</tools>\n\nFor each function call, output the function name and arguments within the following XML format:\n<tool_call>{function-name}<arg_key>{arg-key-1}</arg_key><arg_value>{arg-value-1}</arg_value><arg_key>{arg-key-2}</arg_key><arg_value>{arg-value-2}</arg_value>...</tool_call>{%- endif -%}\n{%- macro visible_text(content) -%}\n    {%- if content is string -%}\n        {{- content }}\n    {%- elif content is iterable and content is not mapping -%}\n        {%- for item in content -%}\n            {%- if item is mapping and item.type == 'text' -%}\n                {{- item.text }}\n            {%- elif item is string -%}\n                {{- item }}\n            {%- endif -%}\n        {%- endfor -%}\n    {%- else -%}\n        {{- content }}\n    {%- endif -%}\n{%- endmacro -%}\n{%- set ns = namespace(last_user_index=-1) %}\n{%- for m in messages %}\n    {%- if m.role == 'user' %}\n        {% set ns.last_user_index = loop.index0 -%}\n    {%- endif %}\n{%- endfor %}\n{% for m in messages %}\n{%- if m.role == 'user' -%}<|user|>{{ visible_text(m.content) }}\n{%- elif m.role == 'assistant' -%}\n<|assistant|>\n{%- set reasoning_content = '' %}\n{%- set content = visible_text(m.content) %}\n{%- if m.reasoning_content is string %}\n    {%- set reasoning_content = m.reasoning_content %}\n{%- else %}\n    {%- if '</think>' in content %}\n        {%- set reasoning_content = content.split('</think>')[0].rstrip('\\n').split('<think>')[-1].lstrip('\\n') %}\n        {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n    {%- endif %}\n{%- endif %}\n{%- if ((clear_thinking is defined and not clear_thinking) or loop.index0 > ns.last_user_index) and reasoning_content -%}\n{{ '<think>' + reasoning_content.strip() +  '</think>'}}\n{%- else -%}\n{{ '</think>' }}\n{%- endif -%}\n{%- if content.strip() -%}\n{{ content.strip() }}\n{%- endif -%}\n{% if m.tool_calls %}\n{% for tc in m.tool_calls %}\n{%- if tc.function %}\n    {%- set tc = tc.function %}\n{%- endif %}\n{{- '<tool_call>' + tc.name -}}\n{% set _args = tc.arguments %}{% for k, v in _args.items() %}<arg_key>{{ k }}</arg_key><arg_value>{{ v | tojson(ensure_ascii=False) if v is not string else v }}</arg_value>{% endfor %}</tool_call>{% endfor %}\n{% endif %}\n{%- elif m.role == 'tool' -%}\n{%- if m.content is string -%}\n{%- if loop.first or (messages[loop.index0 - 1].role != \"tool\") %}\n    {{- '<|observation|>' }}\n{%- endif %}\n{{- '<tool_response>' }}\n{{- m.content }}\n{{- '</tool_response>' }}\n{%- else -%}\n<|observation|>{% for tr in m.content %}\n<tool_response>{{ tr.output if tr.output is defined else tr }}</tool_response>{% endfor -%}\n{% endif -%}\n{%- elif m.role == 'system' -%}\n<|system|>{{ visible_text(m.content) }}\n{%- endif -%}\n{%- endfor -%}\n{%- if add_generation_prompt -%}\n    <|assistant|>{{- '</think>' if (enable_thinking is defined and not enable_thinking) else '<think>' -}}\n{%- endif -%}"
+000056	  },
+000057	  "cardData": {
+000058	    "language": [
+000059	      "en",
+000060	      "zh"
+000061	    ],
+000062	    "library_name": "transformers",
+000063	    "license": "mit",
+000064	    "pipeline_tag": "text-generation"
+000065	  },
+000066	  "transformersInfo": {
+000067	    "auto_model": "AutoModelForCausalLM",
+000068	    "pipeline_tag": "text-generation",
+000069	    "processor": "AutoTokenizer"
+000070	  },
+000071	  "siblings": [
+000072	    {
+000073	      "rfilename": ".eval_results/gpqa.yaml"
+000074	    },
+000075	    {
+000076	      "rfilename": ".eval_results/hle.yaml"
+000077	    },
+000078	    {
+000079	      "rfilename": ".gitattributes"
+000080	    },
+000081	    {
+000082	      "rfilename": "README.md"
+000083	    },
+000084	    {
+000085	      "rfilename": "chat_template.jinja"
+000086	    },
+000087	    {
+000088	      "rfilename": "config.json"
+000089	    },
+000090	    {
+000091	      "rfilename": "generation_config.json"
+000092	    },
+000093	    {
+000094	      "rfilename": "model-00001-of-00048.safetensors"
+000095	    },
+000096	    {
+000097	      "rfilename": "model-00002-of-00048.safetensors"
+000098	    },
+000099	    {
+000100	      "rfilename": "model-00003-of-00048.safetensors"
+000101	    },
+000102	    {
+000103	      "rfilename": "model-00004-of-00048.safetensors"
+000104	    },
+000105	    {
+000106	      "rfilename": "model-00005-of-00048.safetensors"
+000107	    },
+000108	    {
+000109	      "rfilename": "model-00006-of-00048.safetensors"
+000110	    },
+000111	    {
+000112	      "rfilename": "model-00007-of-00048.safetensors"
+000113	    },
+000114	    {
+000115	      "rfilename": "model-00008-of-00048.safetensors"
+000116	    },
+000117	    {
+000118	      "rfilename": "model-00009-of-00048.safetensors"
+000119	    },
+000120	    {
+000121	      "rfilename": "model-00010-of-00048.safetensors"
+000122	    },
+000123	    {
+000124	      "rfilename": "model-00011-of-00048.safetensors"
+000125	    },
+000126	    {
+000127	      "rfilename": "model-00012-of-00048.safetensors"
+000128	    },
+000129	    {
+000130	      "rfilename": "model-00013-of-00048.safetensors"
+000131	    },
+000132	    {
+000133	      "rfilename": "model-00014-of-00048.safetensors"
+000134	    },
+000135	    {
+000136	      "rfilename": "model-00015-of-00048.safetensors"
+000137	    },
+000138	    {
+000139	      "rfilename": "model-00016-of-00048.safetensors"
+000140	    },
+000141	    {
+000142	      "rfilename": "model-00017-of-00048.safetensors"
+000143	    },
+000144	    {
+000145	      "rfilename": "model-00018-of-00048.safetensors"
+000146	    },
+000147	    {
+000148	      "rfilename": "model-00019-of-00048.safetensors"
+000149	    },
+000150	    {
+000151	      "rfilename": "model-00020-of-00048.safetensors"
+000152	    },
+000153	    {
+000154	      "rfilename": "model-00021-of-00048.safetensors"
+000155	    },
+000156	    {
+000157	      "rfilename": "model-00022-of-00048.safetensors"
+000158	    },
+000159	    {
+000160	      "rfilename": "model-00023-of-00048.safetensors"
+000161	    },
+000162	    {
+000163	      "rfilename": "model-00024-of-00048.safetensors"
+000164	    },
+000165	    {
+000166	      "rfilename": "model-00025-of-00048.safetensors"
+000167	    },
+000168	    {
+000169	      "rfilename": "model-00026-of-00048.safetensors"
+000170	    },
+000171	    {
+000172	      "rfilename": "model-00027-of-00048.safetensors"
+000173	    },
+000174	    {
+000175	      "rfilename": "model-00028-of-00048.safetensors"
+000176	    },
+000177	    {
+000178	      "rfilename": "model-00029-of-00048.safetensors"
+000179	    },
+000180	    {
+000181	      "rfilename": "model-00030-of-00048.safetensors"
+000182	    },
+000183	    {
+000184	      "rfilename": "model-00031-of-00048.safetensors"
+000185	    },
+000186	    {
+000187	      "rfilename": "model-00032-of-00048.safetensors"
+000188	    },
+000189	    {
+000190	      "rfilename": "model-00033-of-00048.safetensors"
+000191	    },
+000192	    {
+000193	      "rfilename": "model-00034-of-00048.safetensors"
+000194	    },
+000195	    {
+000196	      "rfilename": "model-00035-of-00048.safetensors"
+000197	    },
+000198	    {
+000199	      "rfilename": "model-00036-of-00048.safetensors"
+000200	    },
+000201	    {
+000202	      "rfilename": "model-00037-of-00048.safetensors"
+000203	    },
+000204	    {
+000205	      "rfilename": "model-00038-of-00048.safetensors"
+000206	    },
+000207	    {
+000208	      "rfilename": "model-00039-of-00048.safetensors"
+000209	    },
+000210	    {
+000211	      "rfilename": "model-00040-of-00048.safetensors"
+000212	    },
+000213	    {
+000214	      "rfilename": "model-00041-of-00048.safetensors"
+000215	    },
+000216	    {
+000217	      "rfilename": "model-00042-of-00048.safetensors"
+000218	    },
+000219	    {
+000220	      "rfilename": "model-00043-of-00048.safetensors"
+000221	    },
+000222	    {
+000223	      "rfilename": "model-00044-of-00048.safetensors"
+000224	    },
+000225	    {
+000226	      "rfilename": "model-00045-of-00048.safetensors"
+000227	    },
+000228	    {
+000229	      "rfilename": "model-00046-of-00048.safetensors"
+000230	    },
+000231	    {
+000232	      "rfilename": "model-00047-of-00048.safetensors"
+000233	    },
+000234	    {
+000235	      "rfilename": "model-00048-of-00048.safetensors"
+000236	    },
+000237	    {
+000238	      "rfilename": "model.safetensors.index.json"
+000239	    },
+000240	    {
+000241	      "rfilename": "tokenizer.json"
+000242	    },
+000243	    {
+000244	      "rfilename": "tokenizer_config.json"
+000245	    }
+000246	  ],
+000247	  "spaces": [
+000248	    "pliny-the-prompter/obliteratus",
+000249	    "ginigen-ai/smol-worldcup",
+000250	    "Sdm0/opencodereview",
+000251	    "quaedra/best-local-llm-for-your-gpu",
+000252	    "akhaliq/anycoder",
+000253	    "huggingface-projects/ai-video-composer",
+000254	    "embedl/hfviewer",
+000255	    "ginigen-ai/open-router-leaderboard",
+000256	    "hfmlsoc/different-flops",
+000257	    "SpyC0der77/zai-org-GLM-4.7-Flash",
+000258	    "fantaxy/glm47_flash",
+000259	    "Chunte/Top-Downloaded-Trending-Models",
+000260	    "dumbordumber/obliteratus",
+000261	    "Kodacoda/obliteratus",
+000262	    "donaldJJ/llm-vram-calculator",
+000263	    "ryonmra/zai-org-GLM-4.7-Flash",
+000264	    "PPVTeam/my-first-ai-app",
+000265	    "ppvbooks/Training",
+000266	    "Josedavison/AceNow",
+000267	    "dromero14521/obliteratus",
+000268	    "rbinrs/obliteratus",
+000269	    "kicfk/obliteratus",
+000270	    "aaahmet/obliteratus",
+000271	    "Deadmon/obliteratus",
+000272	    "Ngixdev/obliteratus",
+000273	    "Trkaga/anycoder",
+000274	    "ZENLLC/anycoder",
+000275	    "PARZ2344/PNGTECH",
+000276	    "tillu-AI/tillu-unified",
+000277	    "ICSAC-Institute/editorial-system",
+000278	    "Superwolff/anycoder",
+000279	    "kazutab/mindmap-studio",
+000280	    "RavichandranJ/obliteratus",
+000281	    "S-Dreamer/obliteratus",
+000282	    "marchkamal51/obliteratus",
+000283	    "0xSojalSec/obliteratus",
+000284	    "jkorstad/daggr-studio",
+000285	    "Nakshsolanki/indus-ai-model-experiment",
+000286	    "Nymbo/Chatbot-Compare",
+000287	    "rlearsch/LyricsChatBot",
+000288	    "PedroM2626/virtual-assistent",
+000289	    "jaremaponka/zai-org-GLM-4.7-Flash",
+000290	    "madmaz/anycoder",
+000291	    "Diehard704/anycoder",
+000292	    "Amitda/anycoder",
+000293	    "eleven011/zai-org-GLM-4.7-Flash",
+000294	    "amanpmx/anycoder",
+000295	    "lsnnasim/zai-org-GLM-4.7-Flash",
+000296	    "Sebestianmek/J_AI_J1",
+000297	    "Sanyam400/zai-org-GLM-4.7-Flash",
+000298	    "Motam/zai-org-GLM-4.7-Flash",
+000299	    "aichein/zai-org-GLM-4.7-Flash",
+000300	    "Rahik24/zai-org-GLM-4.7-Flash",
+000301	    "cassianrook/anycoder",
+000302	    "asdadsd233/anycoder",
+000303	    "indianboyz/anycoder",
+000304	    "IZONE1712/zai-org-GLM-4.7-Flash",
+000305	    "alkasima/zai-org-GLM-4.7-Flash",
+000306	    "berylwall/zai-org-GLM-4.7-Flash",
+000307	    "ppvbooks/beginner-apps",
+000308	    "Dhruviioo/zai-org-GLM-4.7-Flash",
+000309	    "Jack-Hiks/Astra_AI-ILF",
+000310	    "Sajid1974/MCQs",
+000311	    "panchal54/zai-org-GLM-4.7-Flash",
+000312	    "raheem786/anycoder",
+000313	    "ashishninehertz/anycoder",
+000314	    "vansh1190/Build",
+000315	    "sonu275/zai-org-GLM-4.7-Flash",
+000316	    "ghost-logic/anycoder",
+000317	    "shreerambhakt/anycoder",
+000318	    "xe1stech/anycoder",
+000319	    "Joshua0918/zai-org-GLM-4.7-Flash",
+000320	    "wajahat-ali-mir-dev/anycoder",
+000321	    "MadhavRupala/anycoder",
+000322	    "Linacre/anycoder",
+000323	    "BikoRiko/anycoder",
+000324	    "Dulam111/zai-org-GLM-4.7-Flash",
+000325	    "z4iXsECHS6ND-heighTSAI-INSEGCSyX6T-SYS-ROD/anycoder",
+000326	    "crabander/anycoder",
+000327	    "Galaxydude2/anycoder",
+000328	    "cw4444/obliteratus",
+000329	    "kalmuahlaunda/obliteratus",
+000330	    "sub314xxl/obliteratus",
+000331	    "mastodonitis/obliteratus",
+000332	    "GrozniMilitq/obliteratus",
+000333	    "liminal4423/obliteratus",
+000334	    "duarffodog/obliteratus",
+000335	    "cypher109/obliteratus",
+000336	    "bassetone/anycoder",
+000337	    "AJ3S/anycoder",
+000338	    "milkygingers/obliteratus",
+000339	    "TOpNeT7/obliteratus",
+000340	    "kirikir13/obliteratus",
+000341	    "aiclass2026/anycoder",
+000342	    "RaccoonStampede/obliteratus",
+000343	    "ashlarch100/anycoder",
+000344	    "ankur030685/coder1",
+000345	    "ankur030685/anycoder",
+000346	    "binsmat/anycoder",
+000347	    "ashlarch100/anycoder2"
+000348	  ],
+000349	  "createdAt": "2026-01-19T06:28:10.000Z",
+000350	  "safetensors": {
+000351	    "parameters": {
+000352	      "BF16": 31221485568,
+000353	      "F32": 3008
+000354	    },
+000355	    "total": 31221488576
+000356	  },
+000357	  "inference": "warm",
+000358	  "usedStorage": 62937229623
+000359	}

@@ -1,0 +1,124 @@
+000001	[2503.07103] Evaluating the Impact of Post-Training Quantization on Large Language Models for Code Generation
+000002	Skip to main content
+000003	Search
+000004	Submit
+000005	Donate
+000006	Log in
+000007	Search arXiv
+000008	Press Enter to search · Advanced search
+000009	-->
+000010	Computer Science > Software Engineering
+000011	arXiv:2503.07103 (cs)
+000012	[Submitted on 10 Mar 2025 ( v1 ), last revised 27 Jan 2026 (this version, v2)]
+000013	Title: Evaluating the Impact of Post-Training Quantization on Large Language Models for Code Generation
+000014	Authors: Alessandro Giagnorio , Antonio Mastropaolo , Saima Afrin , Massimiliano Di Penta , Gabriele Bavota
+000015	View a PDF of the paper titled Evaluating the Impact of Post-Training Quantization on Large Language Models for Code Generation, by Alessandro Giagnorio and Antonio Mastropaolo and Saima Afrin and Massimiliano Di Penta and Gabriele Bavota
+000016	View PDF
+000017	HTML (experimental)
+000018	Abstract: Large Language Models (LLMs) have shown an impressive capability in code generation. The LLM effectiveness generally increases with its size: The higher the number of LLM's trainable parameters the better its ability to implement code. However, when it comes to deploying LLM-based code generators, larger LLMs pose significant challenges related to their memory (and, consequently, carbon) footprint. A previous work by Wei et al. proposed to leverage quantization techniques to reduce the memory footprint of LLM-based code generators without substantially degrading their effectiveness. In short, they studied LLMs featuring up to 16B parameters, quantizing their precision from floating point 32 bits down to int 8 bits and showing their limited impact on code generation performance. Given the fast pace at which LLM capabilities and quantization techniques are evolving, in this work we present a differentiated replication of the work by Wei et al. in which we consider (i) on the one side, more recent and larger code-related LLMs, of up to 34B parameters; (ii) the latest advancements in model quantization techniques, which allow pushing the compression to the extreme quantization level of 2 bits per model parameter and; (iii) different types of calibration datasets to guide the quantization process, including code-specific ones. Our empirical evaluation reveals that the new frontier for LLM quantization is 4-bit precision, resulting in an average memory footprint reduction of 70% compared to the original model without observing any significant decrease in performance. Additionally, when the quantization becomes even more extreme (3 and 2 bits), a code-specific calibration dataset helps to limit the loss of performance.
+000019	Subjects:
+000020	Software Engineering (cs.SE)
+000021	Cite as:
+000022	arXiv:2503.07103 [cs.SE]
+000023	(or
+000024	arXiv:2503.07103v2 [cs.SE] for this version)
+000025	https://doi.org/10.48550/arXiv.2503.07103
+000026	Focus to learn more
+000027	arXiv-issued DOI via DataCite
+000028	Submission history
+000029	From: Alessandro Giagnorio [ view email ]
+000030	[v1]
+000031	Mon, 10 Mar 2025 09:26:08 UTC (887 KB)
+000032	[v2]
+000033	Tue, 27 Jan 2026 07:41:13 UTC (90 KB)
+000034	Full-text links:
+000035	Access Paper:
+000036	View a PDF of the paper titled Evaluating the Impact of Post-Training Quantization on Large Language Models for Code Generation, by Alessandro Giagnorio and Antonio Mastropaolo and Saima Afrin and Massimiliano Di Penta and Gabriele Bavota
+000037	View PDF
+000038	HTML (experimental)
+000039	TeX Source
+000040	view license
+000041	Additional Features
+000042	Audio Summary
+000043	Current browse context:
+000044	cs.SE
+000045	< prev
+000046	|
+000047	next >
+000048	new
+000049	|
+000050	recent
+000051	| 2025-03
+000052	Change to browse by:
+000053	cs
+000054	References & Citations
+000055	SciX
+000056	Google Scholar
+000057	Semantic Scholar
+000058	export BibTeX citation
+000059	Loading...
+000060	BibTeX formatted citation
+000061	×
+000062	loading...
+000063	Data provided by:
+000064	Bookmark
+000065	Bibliographic Tools
+000066	Bibliographic and Citation Tools
+000067	Bibliographic Explorer Toggle
+000068	Bibliographic Explorer ( What is the Explorer? )
+000069	Connected Papers Toggle
+000070	Connected Papers ( What is Connected Papers? )
+000071	Litmaps Toggle
+000072	Litmaps ( What is Litmaps? )
+000073	scite.ai Toggle
+000074	scite Smart Citations ( What are Smart Citations? )
+000075	Code, Data, Media
+000076	Code, Data and Media Associated with this Article
+000077	alphaXiv Toggle
+000078	alphaXiv ( What is alphaXiv? )
+000079	Links to Code Toggle
+000080	CatalyzeX Code Finder for Papers ( What is CatalyzeX? )
+000081	DagsHub Toggle
+000082	DagsHub ( What is DagsHub? )
+000083	GotitPub Toggle
+000084	Gotit.pub ( What is GotitPub? )
+000085	Huggingface Toggle
+000086	Hugging Face ( What is Huggingface? )
+000087	ScienceCast Toggle
+000088	ScienceCast ( What is ScienceCast? )
+000089	Demos
+000090	Demos
+000091	Replicate Toggle
+000092	Replicate ( What is Replicate? )
+000093	Spaces Toggle
+000094	Hugging Face Spaces ( What is Spaces? )
+000095	Spaces Toggle
+000096	TXYZ.AI ( What is TXYZ.AI? )
+000097	Related Papers
+000098	Recommenders and Search Tools
+000099	Link to Influence Flower
+000100	Influence Flower ( What are Influence Flowers? )
+000101	Core recommender toggle
+000102	CORE Recommender ( What is CORE? )
+000103	Author
+000104	Venue
+000105	Institution
+000106	Topic
+000107	About arXivLabs
+000108	arXivLabs: experimental projects with community collaborators
+000109	arXivLabs is a framework that allows collaborators to develop and share new arXiv features directly on our website.
+000110	Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.
+000111	Have an idea for a project that will add value for arXiv's community? Learn more about arXivLabs .
+000112	Which authors of this paper are endorsers? |
+000113	Disable MathJax ( What is MathJax? )
+000114	We gratefully acknowledge support from our major funders ,
+000115	member institutions , ,
+000116	and all contributors.
+000117	About ·
+000118	Help ·
+000119	Contact ·
+000120	Subscribe ·
+000121	Copyright ·
+000122	Privacy ·
+000123	Accessibility ·
+000124	Operational Status (opens in new tab)

@@ -1,0 +1,5 @@
+condition,corrections,tasks_covered,top5_task_share,generators_covered,largest_generator_share,regressions,regression_tasks
+ft-best,469,93,0.113,11,0.1087,73,30
+ft-weighted-mf1,407,91,0.1278,11,0.1204,67,28
+ft-balanced-mf1,321,87,0.162,11,0.134,99,39
+ft-balanced-acc,373,88,0.1421,11,0.1206,102,42

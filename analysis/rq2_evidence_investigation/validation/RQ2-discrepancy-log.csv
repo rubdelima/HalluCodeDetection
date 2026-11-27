@@ -1,0 +1,107 @@
+check,lead_value,auditor_value,delta,cause
+conditions:base-e4b:n_candidates,1243,1243,0,match
+conditions:base-e4b:exact_n,575,575,0,match
+conditions:base-e4b:exact,0.4626,0.4626,0,match
+conditions:base-e4b:macro_f1,0.379,0.379,0,match
+conditions:base-e4b:alert_precision,0.3646,0.3646,0,match
+conditions:base-e4b:alert_recall,0.93,0.93,0,match
+conditions:base-e4b:false_alarm_on_correct,556,556,0,match
+conditions:base-e4b:missed_failures,24,24,0,match
+conditions:ft-best:n_candidates,1243,1243,0,match
+conditions:ft-best:exact_n,971,971,0,match
+conditions:ft-best:exact,0.7812,0.7812,0,match
+conditions:ft-best:macro_f1,0.5255,0.5255,0,match
+conditions:ft-best:alert_precision,0.6561,0.6561,0,match
+conditions:ft-best:alert_recall,0.723,0.723,0,match
+conditions:ft-best:false_alarm_on_correct,130,130,0,match
+conditions:ft-best:missed_failures,95,95,0,match
+conditions:ft-best:corrected,469,469,0,match
+conditions:ft-best:regressed,73,73,0,match
+conditions:ft-best:net,396,396,0,match
+conditions:ft-best:mcnemar_p,0.0,8.72944e-72,8.73e-72,"presentation: lead field is rounded to four decimals, so every exact value (<1e-27) collapses to 0.0; exact p=8.72944e-72 with b=469, c=73, n=542"
+conditions:ft-weighted-mf1:n_candidates,1243,1243,0,match
+conditions:ft-weighted-mf1:exact_n,915,915,0,match
+conditions:ft-weighted-mf1:exact,0.7361,0.7361,0,match
+conditions:ft-weighted-mf1:macro_f1,0.5466,0.5466,0,match
+conditions:ft-weighted-mf1:alert_precision,0.5616,0.5616,0,match
+conditions:ft-weighted-mf1:alert_recall,0.8105,0.8105,0,match
+conditions:ft-weighted-mf1:false_alarm_on_correct,217,217,0,match
+conditions:ft-weighted-mf1:missed_failures,65,65,0,match
+conditions:ft-weighted-mf1:corrected,407,407,0,match
+conditions:ft-weighted-mf1:regressed,67,67,0,match
+conditions:ft-weighted-mf1:net,340,340,0,match
+conditions:ft-weighted-mf1:mcnemar_p,0.0,1.896e-60,1.9e-60,"presentation: lead field is rounded to four decimals, so every exact value (<1e-27) collapses to 0.0; exact p=1.896e-60 with b=407, c=67, n=474"
+conditions:ft-balanced-mf1:n_candidates,1243,1243,0,match
+conditions:ft-balanced-mf1:exact_n,797,797,0,match
+conditions:ft-balanced-mf1:exact,0.6412,0.6412,0,match
+conditions:ft-balanced-mf1:macro_f1,0.358,0.358,0,match
+conditions:ft-balanced-mf1:alert_precision,0.4614,0.4614,0,match
+conditions:ft-balanced-mf1:alert_recall,0.6968,0.6968,0,match
+conditions:ft-balanced-mf1:false_alarm_on_correct,279,279,0,match
+conditions:ft-balanced-mf1:missed_failures,104,104,0,match
+conditions:ft-balanced-mf1:corrected,321,321,0,match
+conditions:ft-balanced-mf1:regressed,99,99,0,match
+conditions:ft-balanced-mf1:net,222,222,0,match
+conditions:ft-balanced-mf1:mcnemar_p,0.0,1.97995e-28,1.98e-28,"presentation: lead field is rounded to four decimals, so every exact value (<1e-27) collapses to 0.0; exact p=1.97995e-28 with b=321, c=99, n=420"
+conditions:ft-balanced-acc:n_candidates,1243,1243,0,match
+conditions:ft-balanced-acc:exact_n,846,846,0,match
+conditions:ft-balanced-acc:exact,0.6806,0.6806,0,match
+conditions:ft-balanced-acc:macro_f1,0.3797,0.3797,0,match
+conditions:ft-balanced-acc:alert_precision,0.5086,0.5086,0,match
+conditions:ft-balanced-acc:alert_recall,0.691,0.691,0,match
+conditions:ft-balanced-acc:false_alarm_on_correct,229,229,0,match
+conditions:ft-balanced-acc:missed_failures,106,106,0,match
+conditions:ft-balanced-acc:corrected,373,373,0,match
+conditions:ft-balanced-acc:regressed,102,102,0,match
+conditions:ft-balanced-acc:net,271,271,0,match
+conditions:ft-balanced-acc:mcnemar_p,0.0,2.52881e-37,2.53e-37,"presentation: lead field is rounded to four decimals, so every exact value (<1e-27) collapses to 0.0; exact p=2.52881e-37 with b=373, c=102, n=475"
+transitions:ft-best:n,1243,1243,0,match
+transitions:ft-best:both_right,502,502,0,match
+transitions:ft-best:both_wrong,199,199,0,match
+transitions:ft-best:corrected,469,469,0,match
+transitions:ft-best:regressed,73,73,0,match
+transitions:ft-best:net,396,396,0,match
+transitions:ft-best:corrected_by_kind:newly_clears_correct,433,433,0,match
+transitions:ft-best:corrected_by_kind:newly_detects_failure,3,3,0,match
+transitions:ft-best:corrected_by_kind:retypes_failure,33,33,0,match
+transitions:ft-best:regressed_by_kind:other_label_change,67,7,-60,"definitional: lead aggregates lost detections into other_label_change; auditor splits them out as still_misses=60, leaving 7 true new-false-alarm/format regressions"
+transitions:ft-best:regressed_by_kind:retypes_failure,6,6,0,match
+transitions:ft-best:regressed_by_kind:still_misses,absent,60,n/a,definitional: the lead JSON has no still_misses key and folds these lost detections into other_label_change; auditor value 60 is the subset where the variant drops an alert on a reference-failing candidate
+transitions:ft-weighted-mf1:n,1243,1243,0,match
+transitions:ft-weighted-mf1:both_right,508,508,0,match
+transitions:ft-weighted-mf1:both_wrong,261,261,0,match
+transitions:ft-weighted-mf1:corrected,407,407,0,match
+transitions:ft-weighted-mf1:regressed,67,67,0,match
+transitions:ft-weighted-mf1:net,340,340,0,match
+transitions:ft-weighted-mf1:corrected_by_kind:newly_clears_correct,364,364,0,match
+transitions:ft-weighted-mf1:corrected_by_kind:newly_detects_failure,6,6,0,match
+transitions:ft-weighted-mf1:corrected_by_kind:retypes_failure,37,37,0,match
+transitions:ft-weighted-mf1:regressed_by_kind:other_label_change,64,25,-39,"definitional: lead aggregates lost detections into other_label_change; auditor splits them out as still_misses=39, leaving 25 true new-false-alarm/format regressions"
+transitions:ft-weighted-mf1:regressed_by_kind:retypes_failure,3,3,0,match
+transitions:ft-weighted-mf1:regressed_by_kind:still_misses,absent,39,n/a,definitional: the lead JSON has no still_misses key and folds these lost detections into other_label_change; auditor value 39 is the subset where the variant drops an alert on a reference-failing candidate
+transitions:ft-balanced-mf1:n,1243,1243,0,match
+transitions:ft-balanced-mf1:both_right,476,476,0,match
+transitions:ft-balanced-mf1:both_wrong,347,347,0,match
+transitions:ft-balanced-mf1:corrected,321,321,0,match
+transitions:ft-balanced-mf1:regressed,99,99,0,match
+transitions:ft-balanced-mf1:net,222,222,0,match
+transitions:ft-balanced-mf1:corrected_by_kind:newly_clears_correct,290,290,0,match
+transitions:ft-balanced-mf1:corrected_by_kind:newly_detects_failure,5,5,0,match
+transitions:ft-balanced-mf1:corrected_by_kind:retypes_failure,26,26,0,match
+transitions:ft-balanced-mf1:regressed_by_kind:other_label_change,83,13,-70,"definitional: lead aggregates lost detections into other_label_change; auditor splits them out as still_misses=70, leaving 13 true new-false-alarm/format regressions"
+transitions:ft-balanced-mf1:regressed_by_kind:retypes_failure,16,16,0,match
+transitions:ft-balanced-mf1:regressed_by_kind:still_misses,absent,70,n/a,definitional: the lead JSON has no still_misses key and folds these lost detections into other_label_change; auditor value 70 is the subset where the variant drops an alert on a reference-failing candidate
+transitions:ft-balanced-acc:n,1243,1243,0,match
+transitions:ft-balanced-acc:both_right,473,473,0,match
+transitions:ft-balanced-acc:both_wrong,295,295,0,match
+transitions:ft-balanced-acc:corrected,373,373,0,match
+transitions:ft-balanced-acc:regressed,102,102,0,match
+transitions:ft-balanced-acc:net,271,271,0,match
+transitions:ft-balanced-acc:corrected_by_kind:newly_clears_correct,339,339,0,match
+transitions:ft-balanced-acc:corrected_by_kind:newly_detects_failure,5,5,0,match
+transitions:ft-balanced-acc:corrected_by_kind:retypes_failure,29,29,0,match
+transitions:ft-balanced-acc:regressed_by_kind:other_label_change,87,13,-74,"definitional: lead aggregates lost detections into other_label_change; auditor splits them out as still_misses=74, leaving 13 true new-false-alarm/format regressions"
+transitions:ft-balanced-acc:regressed_by_kind:retypes_failure,15,15,0,match
+transitions:ft-balanced-acc:regressed_by_kind:still_misses,absent,74,n/a,definitional: the lead JSON has no still_misses key and folds these lost detections into other_label_change; auditor value 74 is the subset where the variant drops an alert on a reference-failing candidate
+per_class:confusion_cells,80 cells,80 cells,0,match (all TP/FP/FN/TN/support identical)
+sanity:off_vocabulary_cell,not reported,3 rows / 1 cell (`range`),n/a,"coverage gap: lead files contain no sanity block; canonical CSV flags off_vocabulary_labels=range on trained/gemma-4-e4b-balanced-accuracy-retrained :: HumanEval/156:e6e46585fd1814125b5866ec561072f531aed2d1:gemma4:31b; canonical RQ2 rows have 0 empty predicted strings and 0 invalid_output rows, so the empty prediction only appears after vocabulary filtering"

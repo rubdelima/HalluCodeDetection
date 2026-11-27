@@ -1,0 +1,37 @@
+{
+  "key": "austin2021mbpp",
+  "retrieved_utc": "2026-11-27T13:37:17.346440+00:00",
+  "files": [
+    {
+      "file": "landing.html",
+      "requested_url": "https://arxiv.org/abs/2108.07732",
+      "final_url": "https://arxiv.org/abs/2108.07732",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "sha256": "aa3a7b819906a3ad482970f70b54a486ad8292aec7a95ef0bab72609320ca200",
+      "bytes": 46305,
+      "retrieved_utc": "2026-11-27T13:35:10.159559+00:00"
+    },
+    {
+      "file": "paper.pdf",
+      "requested_url": "https://arxiv.org/pdf/2108.07732",
+      "final_url": "https://arxiv.org/pdf/2108.07732",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "sha256": "820a8de4a9fe8aef947a40d5da13db0d660baf3658b4a9cebf6d30ac5ba351ab",
+      "bytes": 1540169,
+      "retrieved_utc": "2026-11-27T13:35:11.743517+00:00"
+    },
+    {
+      "file": "source.tar",
+      "requested_url": "https://arxiv.org/src/2108.07732",
+      "final_url": "https://arxiv.org/src/2108.07732",
+      "http_status": 200,
+      "content_type": "application/gzip",
+      "sha256": "fa3ae5d59b5e74b93a4673c679a3091201f224de53fecb17715b7c987a7e0c95",
+      "bytes": 2301394,
+      "retrieved_utc": "2026-11-27T13:35:14.112147+00:00"
+    }
+  ],
+  "failures": []
+}

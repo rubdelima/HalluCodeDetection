@@ -1,0 +1,13 @@
+claim,value,status
+C1 compile 17/17,17/17,PASS
+"C2 pyright 7/79, 20 FP","7/79, 20 FP",PASS
+C3 OR recall delta,+0.0101,PASS
+C4 corrected/regressed,1631/1896,PASS
+C5 range,-0.2534 to 0.0644,PASS
+C6 conditional reconciles,24835/1631/1896,PASS
+C7 direct net rate,0.036397,PASS
+C8 agentic/hosted net,388/63,PASS
+C9/C10 case outcomes,S10 exact retained; R3 final clean,PASS
+C11 no-warning runtime,9/83,PASS
+C13 pipeline cells,2 MiMo cells + 5 error rows,PASS
+C14 syntax/subtype,0.469 to 0.925,PASS

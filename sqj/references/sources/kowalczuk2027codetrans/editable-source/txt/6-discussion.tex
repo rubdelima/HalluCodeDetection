@@ -1,0 +1,257 @@
+\section{Discussion}\label{sec:discussion}
+
+% The outcome of our empirical study on the effectiveness of smaller open-source LLMs in source code translation and translation error repair presents Codestral as the top-performing model in both tasks.  We evaluated this in terms of prompt strategies, post-processing, programming languages, and the distribution of translation errors.  This section discusses the findings and implications of our results.
+
+\subsection{Effective Prompting and Post-Processing for Code Translation With LLMs}\label{sec:disc-prompting-postprocessing}
+
+Our comparison of prompting strategies shows that prompt design strongly affects translation quality.
+Chaining prompts—where the model first generates a textual description before translating—introduces additional error sources and lowers accuracy.
+Both steps must succeed for a correct translation, and unclear intermediate descriptions can produce invalid code.
+Since code generation from text is already complex, this two-step approach compounds the difficulty.
+
+The results also suggest that optimal prompting depends on model size.
+Smaller models with limited context windows perform better with concise prompts, while longer instructions may exceed their capacity or cause confusion.
+Further investigation could clarify this behaviour.
+
+For larger models, the 1\myPercent{} CA improvement of the MD strategy over RM indicates that differences between advanced prompts are small.
+However, both outperform the simple RP baseline, confirming that assigning a role and specifying output format improves outcomes.
+As noted by prior work~\cite{yan_codetransocean_2023}, clear instructions and examples guide models effectively.
+Our best prompt, MD, uses a one-shot Markdown example that enforces consistent output formatting and simplifies post-processing.
+
+Since models respond differently to prompts, evaluating several options before deployment is advisable.
+While prompt design can influence results~\cite{yan_codetransocean_2023, macedo_exploring_2024}, small wording changes rarely matter as long as meaning remains the same.
+
+
+\noindent\textbf{Post-Processing Strategies.}
+To develop a method that generalises across models, we compared simple post-processing approaches with our proposed pipeline.
+Consistent with previous studies~\cite{macedo_exploring_2024}, models share output patterns but vary in format consistency.
+Our Flexible Extraction approach generalises best and achieves the highest accuracy across all models.
+
+Combining Markdown removal with prefix-based filtering improves CA for most models, showing that simple line-start rules effectively remove natural text.
+In contrast, the “MD Assumption” strategy, which relies on fixed format expectations, performs poorly for models not fine-tuned for code.
+Flexible Extraction adapts through a scoring system that distinguishes code from text, handling diverse outputs reliably.
+A robust post-processing pipeline should tolerate format inconsistencies while leveraging predictable structure, enabling fair model comparison.
+
+\vspace{0.3em}
+\noindent\textbf{Implications.}
+Effective prompting and flexible post-processing are both essential for accurate code translation.
+Prompt design improves translation success, while adaptive extraction ensures fair and consistent evaluation across models.
+Together, they form a unified approach to achieving reliable and comparable translation quality.
+% prompting
+\begin{comment}
+    Our results on the comparison of different prompt strategies show that the prompt has a significant influence on the translation outcome.
+Chaining prompts such that the LLM produces an intermediary textual representation of the source code before doing the translation adds more error sources to the translation process and reduces the translation effectiveness.
+The LLMs cannot make any mistakes in either of the steps involved in order to arrive at the correct translation. 
+Even if the model is good in one of the two tasks, the translation fails if it is not in the other.
+As the textual description is a prompt in itself, an unclear generated description can lead to a drastically different source code.
+Further, the model also has to be able to generate syntactically and semantically correct code from text, which has its own field of research.
+Our data also highlights that the optimal prompt strategy might vary between models.
+The data points of the smallest model in terms of context window and parameter count hint that smaller models can benefit from shorter instructions due to the reduced context window and computing power.
+Either the prompt exceeds this restriction due to the added tokens, or the model cannot process more involved prompts and is confused by the additional information.
+Further investigation with such models could provide a deeper understanding of this phenomenon.
+
+The 1\myPercent{} CA improvement of the MD strategy over the RM strategy for the remainder of the models demonstrates that the improvements between different prompts are often not very large.
+In contrast, the more sophisticated prompts, RM and MD, show a significant improvement in translation success compared to the baseline of RP, and the models profit from the assignment of a role and direct instructions on the output format.
+As others have already established~\cite{yan_codetransocean_2023}, the best strategy is to give clear instructions and provide an example the LLM can follow.
+Instead of providing an exemplary translation, our best prompt, MD, follows a 1-shot strategy with an example of a Markdown code block.
+So, it includes a language-specific example of the Markdown format to ease post-processing and enforce the target programming language.
+This highlights how a model can be guided via in-context learning to follow an output format.
+
+These results should be considered once a model is chosen for translation since each model can react differently to variations in the prompt.
+So, some prompts should be evaluated before the model is used in practice.
+While the prompt strategy can considerably influence the translation success~\cite{yan_codetransocean_2023, macedo_exploring_2024}, iteratively adjusting single words in the prompt seems less productive.
+This is expected because the prompt sets the context for the task and defines the initial values used to predict new tokens during the output generation.
+So, as long as the meaning of the words is the same, the influence of small changes is not very prominent.
+
+% Post-Processing
+% Different models share behaviour
+% The identified natural text prefixes can already cover most of the comments
+% Distinguishing between code and text in LLM outputs possible
+% More accurate code extraction for all models with a more flexible strategy
+% A general post-processing strategy leverages the predictability of outputs and is tolerant to inconsistencies in the output format; otherwise, one cannot compare different models fairly.
+
+In terms of finding a post-processing strategy that generalises well for various LLMs, we compared three simpler approaches with our developed post-processing pipeline.
+Similar to Macedo et al.~\cite{macedo_exploring_2024}, we note that different models share behaviour but are not always consistent in their output formats.
+Based on our results, we can conclude that the devised post-processing strategy generalises well for all models in our evaluation. 
+The results show that the Flexible Extraction approach outperforms the other strategies across all models, indicating its effectiveness in improving the measurement of translation accuracy.
+The combination of Markdown removal and prefix usage is efficacious in improving CA values for six out of eight models compared to the baseline. 
+This suggests that the identified natural text prefixes can already cover most of the comments. 
+So, removing natural text based on a known list of line beginnings can be a valuable step in the automated evaluation of code translation quality.
+On the other hand, the "MD Assumption" strategy is found to make assumptions about the structure of the output text based on the prompt, which does not generalise well for all benchmarked models. 
+This approach fails to correctly extract the code from the outputs of the four models that are not trained or fine-tuned for coding, resulting in a drastic reduction of CA for these models.
+Our data suggests adaptability and flexibility in post-processing and code extraction techniques are crucial for achieving high-quality translation results. 
+The Flexible Extraction approach effectively distinguishes between code and additional text by leveraging a scoring system.
+The multi-step approach enables it to extract code from LLM outputs adaptively, making it a suitable choice for evaluating code translation quality across different models.
+It can be inferred that a good post-processing strategy leverages the predictability of outputs and is tolerant of inconsistencies in the output format; otherwise, different models cannot be compared fairly. 
+The Flexible Extraction approach's success in achieving the highest CA values across all models demonstrates that it is a robust and effective solution for evaluating code translation quality.
+So, such a method should be adopted whenever multiple models are benchmarked.
+
+The insights gained from our study have significant implications for code translation using LLMs.
+First, our findings underscore the importance of effective prompting strategies in achieving accurate translations. 
+The results demonstrate that a well-designed prompt can significantly improve translation success rates, highlighting the need for careful consideration of prompt design in future research and applications. 
+Second, our study emphasises the critical role of post-processing techniques in evaluating code translation quality and building automated code translation pipelines.
+The flexible approach we developed demonstrates its effectiveness in extracting code from LLM outputs across different models, providing a robust foundation for comparing the performance of various LLMs.
+Finally, our findings highlight the interdependence of prompting and post-processing strategies in code translation tasks, emphasising the need for a holistic approach to attain high-quality translations and a fair comparison of different models.
+\end{comment}
+
+\subsection{Effectiveness of Open-Source LLMs in Translating Code}\label{sec:disc-translation-effectiveness}
+
+LLMs show wide variation in code translation ability. Codestral performs best, achieving the highest correctness (CA) across all language pairs, suggesting strong internalisation of programming syntax and semantics. Other models translate far fewer samples and are generally unreliable.
+
+Model size matters, but training quality and data diversity are more decisive. Although Dolphin-Mixtral is larger, Codestral—trained on code from over 80 languages—translates over twice as many samples. Code-specific fine-tuning markedly improves the Dolphin models: Dolphin-Mistral nearly matches the much larger Mixtral, while Dolphin-Phi-2 and mainly text-trained models perform worst. These findings align with external benchmarks~\cite{pan_code_2024, pan_lost_2024}, where Codestral ranks among top models, close to Claude 3 Opus~\cite{anthropic_introducing_2024}, GPT-4~\cite{openai_gpt-4_2024}, and DeepSeekCoder-33B~\cite{guo_deepseek-coder_2024}.
+
+Translation success also depends on the programming languages involved. Go and Rust are harder targets, likely due to strict syntax and limited data, while Java and Python are easier thanks to broader representation. This asymmetry exists in both directions; effective translation requires proficiency in both source and target languages.
+
+The AVATAR dataset reveals non-bidirectional performance, for instance: \linebreak Python$\rightarrow$Java differs from Java$\rightarrow$Python, likely reflecting differences in code structure. More parallel data is needed to confirm this.
+
+Error analysis shows that most models fail at compile time, while stronger models like Codestral shift toward runtime and semantic errors. This indicates better syntactic understanding but incomplete semantic mastery. Common issues include input parsing and index errors, consistent with prior findings~\cite{pan_lost_2024}. AVATAR's low success rates may also stem from stricter tests and atypical code formatting.
+
+Overall, training data quality, diversity, and fine-tuning determine translation success. Smaller open-source LLMs can approach proprietary models when trained effectively, but performance still varies by model, language pair, and task. Evaluations should therefore assess not just accuracy but also error type distributions to gauge true code understanding.
+\changed{A perhaps counterintuitive observation is that translation into
+Java tends to be more successful than translation into Python, despite Python's reputation as an easier language.
+We hypothesize that Java's static compiler acts as a strong early filter: a
+Java translation that compiles has already survived type checking, so its
+residual failures concentrate in the (rarer) runtime and functional
+categories. Python's dynamic typing lets more defective translations execute,
+deferring their failure to runtime or to the tests---consistent with Table~7,
+where Python targets show almost no compile errors ($<$0.2\%) but frequent
+runtime errors (31.6\%), often due to input parsing or API misuse. Broader
+representation of Java in code training corpora may contribute as well. We
+present this as a hypothesis; confirming it would require a controlled
+analysis on larger parallel corpora.}
+\begin{comment}
+    % TRANSLATION
+The results reported in our study demonstrate that different LLMs have varying levels of effectiveness in translating code from one programming language to another. 
+Codestral outperforms other models, with a significantly higher CA value across all language pairs.
+This suggests that Codestral has internalised the rules and specifics of various programming languages during training, enabling it to generate syntactically correct and semantically meaningful code.
+While mixed results were to be expected, all models except Codestral showed underwhelming translation effectiveness.
+They fail to correctly translate a meaningful portion of the samples and are unfit for application.
+
+Looking at the size and training regime of the models reveals that while the model size matters to some extent, training does even more.
+Dolphin-Mixtral has a much higher weight count than Codestral, but the latter successfully translates over twice the code samples.
+This can be attributed to its coding-specific training with data in over 80 programming languages.
+Further, the code fine-tuning of the Dolphin models significantly improves their translation effectiveness and enables Dolphin-Mistral to translate nearly the same number of samples as the eight times larger Mixtral model.
+The smallest model, Dolphin-Phi-2, and models that received only general training on textual data and some code make up the lowest-performing models in our ranking.
+A comparison with the numbers reported on the Code Lingua leaderboard~\cite{pan_code_2024} and in the paper by Pan et al.~\cite{pan_lost_2024} shows that Codestral consistently places within the best six to four models in the rankings of all evaluated different language pairs.
+There, it is placed among much larger proprietary models such as Claude 3 Opus~\cite{anthropic_introducing_2024} and two versions of GPT-4~\cite{openai_gpt-4_2024}, as well as DeepSeekCoder-33B~\cite{guo_deepseek-coder_2024}.
+
+The impact of programming languages on translation success is also evident in this study. 
+The results indicate that some languages are more challenging to translate into than others.
+For instance, Go and Rust appear particularly challenging for LLMs, with lower CA values and higher error rates than other target languages like Java and Python. 
+This may be due to these languages' strict compiler rules and syntax complexities. Furthermore, it hints at less training data in these languages. 
+In contrast, Java and Python appear relatively more straightforward to translate, suggesting that their syntax and semantics are more familiar to LLMs.
+This is likely an effect of the dominance of these programming languages in public code repositories.
+Many models likely have imbalanced training data with a higher portion of code in the more prevalent languages. 
+This effect goes in both directions. 
+A model needs skills in the source and the target language, similar to a human expert translating code.
+Since the model can understand the original Python code, it can correctly map functionality to other languages as long as it can follow the rules of the target language.
+Even the data type inference required for translating from a dynamically typed language like Python or Java's verbose syntax and strict object orientation has less impact than expected.
+These findings highlight the importance of considering the interplay between programming languages and LLM training data and imply that an effective LLM for code translation needs training for coding in multiple languages.
+
+Interestingly, the analysis of the parallel tasks set of AVATAR reveals a non-bidirectional relationship between source and target languages. 
+This suggests that translating from Python to Java, for example, may not necessarily yield the same results as translating from Java to Python despite a model's high capabilities in both.
+Further investigation using parallel samples is needed to confirm this phenomenon since the pairs of solutions of the AVATAR dataset might not follow the same structure and could be solved with varying code complexity.
+
+The distribution of errors also provides valuable insights into the strengths and weaknesses of different LLMs. 
+The results show that compile errors dominate the errors for most models, with a few exceptions, like the interpreted and dynamically typed language Python, where runtime errors predominate.
+This suggests that LLMs struggle to internalise the language-specific rules and syntax, leading to compilation errors about, e.g. imports, types, scoping, declarations, or the language-specific syntax.
+These observations fall in line with the findings of Pan et al.~\cite{pan_lost_2024}.
+On the other hand, models that perform well in terms of translation success often exhibit higher rates of runtime and semantic errors, indicating a greater ability to generate syntactically correct but still semantically flawed code.
+These types of errors are more related to the complexity of the code being translated rather than the LLM's proficiency.
+This is particularly evident in the case of Codestral, which has a lower rate of compilation errors compared to other models but still makes significant semantic mistakes, leading to runtime and functional errors.
+Similar to the taxonomy of Pan et al., the most common runtime errors are incorrect reading and parsing of input, indices that are out of the range of an array or scalar range violations. 
+There are only a few overflows in computations and divisions by zero.
+In contrast, the other models tend to have higher rates of compile errors, indicating a superficial understanding of language rules.
+So, an LLM's internalisation of language rules leads to a shift from syntactic errors (compilation errors) to semantic errors (runtime and functional errors).
+The capabilities of the models depend primarily on the training they received as well as the code in the training data.
+Consequently, the distribution of errors varies depending on the combination of programming languages involved in the translation task.
+
+The results revealed that the comparably lower success rate of translations of the AVATAR samples can be attributed to the more extensive test suite, a higher detection rate of functional errors, and a comparably higher number of compilation errors.
+The latter could imply that the input code's format influences the translation outcome since all samples were normalised.
+The Java code is all in one line without line breaks, and the Python code has spaces between all tokens, e.g. the function name and brackets. 
+Both do not correspond to the usual code formatting and could confuse the LLMs.
+
+Our findings have implications for developing and evaluating LLMs for code translation. 
+First, they highlight the importance of training data quality and diversity and the need for robust testing suites to detect all kinds of errors and edge cases in the translated code.
+Second, they underscore the value of language-specific knowledge in determining translation success, emphasising the need for models to internalise the rules and semantics of individual programming languages. 
+Furthermore, they highlight the potential benefits of fine-tuning models on specific programming language datasets to improve their translation capabilities.
+Finally, they underline the need for more nuanced evaluations of LLM performance, considering both the overall success rate and the distribution of errors, as the latter can indicate a model's strengths and weaknesses in code translation.
+Overall, this study demonstrates that smaller open-source LLMs can be effective tools for code translation and nearly close the gap towards the much larger, often proprietary LLMs. 
+Still, their performance highly depends on the specific model, programming language pair, and translation task. 
+
+% effect of different programming languages on the translation depends on the training data of the model
+% Strict compiler rules, syntax complexity
+% Source and target language influence the outcome
+% Not bidirectional % not transitive python -> java != java ->  Python, needs investigation with parallel samples
+%Looking at the parallel tasks set of AVATAR leads to an interesting comparison.
+
+% High variance in the accuracy
+	
+
+
+
+% Depends on the training data of the model
+% Explicit training for coding in multiple languages needed
+% Model needs skills in source and target language
+% Size matters to some extent, training even more
+% Some models are effective, others are not fit for practice. While we expected mixed results. These were underwhelming before adding Codestral.
+
+%Alles von der Präsentation verschriftlichen!!!
+\end{comment}
+
+
+
+\subsection{Effectiveness of Open-Source LLMs in Repairing Translation Errors}\label{sec:disc-repair-effectiveness}
+
+\changed{All evaluated LLMs improved their translation success after one repair
+round, confirming that self-correction is feasible without explicit debugging
+training. We emphasize the intended role of this experiment: our repair loop
+is a minimal, model-only baseline---a single round of
+regeneration driven by raw compiler/test feedback, with no external test
+generation, no execution alignment between source and target programs, and no
+multi-agent orchestration. It quantifies how much automated feedback alone
+buys for small open models, and thus establishes the floor that more
+sophisticated repair pipelines should beat. Recent techniques indeed go
+substantially further: UniTrans~\cite{yang2024unitrans} augments translation
+and repair with generated test cases, and TransAGENT~\cite{yuan2024transagent}
+coordinates four specialized agents and localizes errors through execution
+alignment, reporting up to 40\% CA improvements on some pairs. Our results are
+complementary: even the minimal baseline yields a 14~pp gain for Codestral
+(to 70.33\% DSR@1), while the shifting error distributions and context-window
+failures we observe identify precisely the bottlenecks (error localization,
+context budget) that these richer pipelines address.}
+
+The relationship between training and repair ability is non-linear. Mixtral, despite lacking code-specific fine-tuning, fixes nearly twice as many errors as its fine-tuned counterpart, Dolphin-Mixtral. Similarly, Mistral performs comparably to Dolphin-Mistral. Thus, repair effectiveness does not directly follow initial translation quality or fine-tuning scope. These results suggest that general language understanding and cross-language coding ability are sufficient for basic error correction.
+
+Challenges remain. Regenerations can introduce new errors, and improvements may not always increase final success rates. Limited context windows often prevent inclusion of all required elements, source, translation, and error messages, restricting smaller models' repair capability. Larger windows and multi-round repair may be necessary for complex corrections.
+
+Repair success is also language-dependent. Error message clarity, compiler behavior, and model proficiency in the target language all influence outcomes. Clear, instruction-like errors are easier to resolve than ambiguous ones. For example, Codestral handles Go compiler errors on unused imports well but struggles with logical issues requiring semantic reasoning. Parsing and highlighting error-relevant code regions could help focus model attention during repair.
+
+In summary, LLMs can autonomously improve code translations, but effectiveness depends on model capacity, context length, and error type. Future repair strategies should combine structured error parsing, extended context handling, and iterative feedback to enhance translation correction robustness.
+
+\changed{
+\subsection{Positioning against Proprietary and large-scale Models} 
+Our
+study targets locally deployable open models; to let the reader
+calibrate the results against the current upper bound, we contextualize them
+with published numbers from studies of proprietary and large-scale
+models on comparable execution-based settings. Pan et al.~\cite{pan_lost_2024}
+report that GPT-4 outperforms all other studied models on C, C++, Go, Java,
+and Python translations, yet even strong proprietary models show low
+reliability, with success rates between 2.1\% and 47.3\% depending on the
+language pair; on the associated Code Lingua leaderboard~\cite{pan_code_2024},
+Codestral---our best model---ranks among the top models, close to Claude~3
+Opus, GPT-4, and DeepSeekCoder-33B. More recent evaluations extend this
+picture to larger model sets and harder settings: TRACE~\cite{gong-etal-2026-trace}
+benchmarks 26 models including leading proprietary ones with a focus on the
+execution efficiency of translated code, and ClassEval-T~\cite{10.1145/3728940}
+shows that all evaluated LLMs, including DeepSeek-V3, GPT-4o, and
+Claude-3.5-Sonnet, perform dramatically worse on class-level than on
+method-level translation. Against this backdrop, our results should be read
+as characterizing the practically relevant regime of small, open, quantized,
+locally-run models on function-level tasks: Codestral's 56.29\% CA (70.33\%
+DSR@1 after one repair round) falls within the reliability band reported for
+much larger proprietary models on comparable function-level benchmarks, while
+the remaining open models fall clearly below it. We do not claim parity with
+the state of the art, and we expect the gap to widen on class-level tasks.}
+

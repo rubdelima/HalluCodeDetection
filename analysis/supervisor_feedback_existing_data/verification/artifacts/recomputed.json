@@ -1,0 +1,285 @@
+{
+  "join_integrity": {
+    "candidates": 1243,
+    "sample_indices": 3729,
+    "detectors": 20,
+    "rows_per_detector": {
+      "deepseek-v4.1-flash": 3729,
+      "devstral-small-2:24b": 3729,
+      "gemma3:4b": 3729,
+      "gemma4:31b": 3729,
+      "glm-4.7-flash:latest": 3729,
+      "google/gemma-3-4b-it": 3729,
+      "google/gemma-4-E2B-it": 3729,
+      "google/gemma-4-E4B-it": 3729,
+      "gpt-oss:20b": 3729,
+      "mimo-v2.6-flash": 3729,
+      "muse-glimmer:30b": 3729,
+      "ornith-1.5:35b": 3729,
+      "qwen2.5-coder:32b": 3729,
+      "qwen2.5-coder:7b": 3729,
+      "qwen3-coder:30b": 3729,
+      "qwen3.8:27b": 3729,
+      "trained/gemma-4-e4b-balanced-accuracy-retrained": 3729,
+      "trained/gemma-4-e4b-balanced-macro-f1-best": 3729,
+      "trained/gemma-4-e4b-best": 3729,
+      "trained/gemma-4-e4b-weighted-macro-f1-best": 3729
+    },
+    "replica_histogram": {
+      "3": 24860
+    },
+    "reference_label_sets": {
+      "functional": 247,
+      "correct": 900,
+      "runtime": 54,
+      "functional|runtime": 25,
+      "syntax": 17
+    },
+    "reference_alert": 343,
+    "reference_correct": 900,
+    "expected_levels_mismatch_rows": 0
+  },
+  "anchors": {
+    "google/gemma-4-E4B-it": {
+      "exact": 575,
+      "alerts": 875,
+      "tp": 319,
+      "fp": 556,
+      "fn": 24,
+      "tn": 344,
+      "n": 1243
+    },
+    "trained/gemma-4-e4b-best": {
+      "exact": 971,
+      "alerts": 378,
+      "tp": 248,
+      "fp": 130,
+      "fn": 95,
+      "tn": 770,
+      "n": 1243
+    },
+    "trained/gemma-4-e4b-weighted-macro-f1-best": {
+      "exact": 915,
+      "alerts": 495,
+      "tp": 278,
+      "fp": 217,
+      "fn": 65,
+      "tn": 683,
+      "n": 1243
+    }
+  },
+  "informedness": {
+    "google/gemma-4-E4B-it": {
+      "recall": 0.9300291545189504,
+      "fpr": 0.6177777777777778,
+      "j": 0.31225137674117265,
+      "tp": 319,
+      "fp": 556,
+      "fn": 24,
+      "tn": 344,
+      "exact": 575,
+      "n": 1243
+    },
+    "trained/gemma-4-e4b-best": {
+      "recall": 0.7230320699708455,
+      "fpr": 0.14444444444444443,
+      "j": 0.5785876255264011,
+      "tp": 248,
+      "fp": 130,
+      "fn": 95,
+      "tn": 770,
+      "exact": 971,
+      "n": 1243
+    },
+    "trained/gemma-4-e4b-weighted-macro-f1-best": {
+      "recall": 0.8104956268221575,
+      "fpr": 0.2411111111111111,
+      "j": 0.5693845157110464,
+      "tp": 278,
+      "fp": 217,
+      "fn": 65,
+      "tn": 683,
+      "exact": 915,
+      "n": 1243
+    },
+    "muse-glimmer:30b": {
+      "recall": 0.5889212827988338,
+      "fpr": 0.07555555555555556,
+      "j": 0.5133657272432782,
+      "tp": 202,
+      "fp": 68,
+      "fn": 141,
+      "tn": 832,
+      "exact": 991,
+      "n": 1243
+    },
+    "gpt-oss:20b": {
+      "recall": 0.6297376093294461,
+      "fpr": 0.12666666666666668,
+      "j": 0.5030709426627794,
+      "tp": 216,
+      "fp": 114,
+      "fn": 127,
+      "tn": 786,
+      "exact": 942,
+      "n": 1243
+    }
+  },
+  "runtime756": {
+    "runtime_only_candidates": 54,
+    "judgments_attempted": 756,
+    "missing_judgments": 0,
+    "counts": {
+      "runtime_named": 147,
+      "functional_without_runtime": 435,
+      "only_correct": 152,
+      "other": 20,
+      "empty": 2
+    },
+    "other_breakdown": {
+      "syntax_only": 20,
+      "empty": 2
+    },
+    "other_including_empty": 22
+  },
+  "unanimity": {
+    "candidates_scored": 1243,
+    "all_alert": 98,
+    "all_alert_reference_failing": 84,
+    "all_silent": 69,
+    "all_silent_reference_correct": 65,
+    "mixed_alert": 1076,
+    "unanimous_only_correct": 69,
+    "unanimous_only_correct_exact": 65,
+    "unanimous_full_set": 100,
+    "unanimous_full_set_exact": 91
+  },
+  "feedback_pairs": {
+    "attempted": 24860,
+    "phase4_ties": 19,
+    "phase4_missing": 0,
+    "phase7_missing": 0,
+    "phase7_missing_response": 6,
+    "valid": 24835,
+    "corrected": 1631,
+    "regressed": 1896,
+    "both_right": 13526,
+    "both_wrong": 7782,
+    "duplicate_phase7_rows": 0,
+    "phase7_expected_level_mismatch": 0,
+    "tie_examples": [
+      [
+        "glm-4.7-flash:latest",
+        "Mbpp/788:7bc702ca32f0d18b88badb6b836f78eb8a7987f2:glm-4.7-flash:latest"
+      ],
+      [
+        "glm-4.7-flash:latest",
+        "Mbpp/395:c8c2a95e996a116091a1705a61a43b279b92828c:qwen2.5-coder:32b"
+      ],
+      [
+        "glm-4.7-flash:latest",
+        "Mbpp/308:24cfe22908276111bc77163b52d98ff4fe1daec6:ornith-1.5:35b"
+      ],
+      [
+        "glm-4.7-flash:latest",
+        "Mbpp/85:b589e3dd67bd86ce327071088b3b58dc3befdf2a:muse-glimmer:30b"
+      ],
+      [
+        "glm-4.7-flash:latest",
+        "Mbpp/135:89d361dba78e07bf315700d588842ec9e2ceb1fd:glm-4.7-flash:latest"
+      ]
+    ],
+    "missing_examples": [
+      [
+        "google/gemma-4-E4B-it",
+        "Mbpp/638:c86ad16983a112703080315c26f536482f4278df:glm-4.7-flash:latest",
+        {
+          "error": true,
+          "empty": true,
+          "expected_match": true
+        }
+      ],
+      [
+        "muse-glimmer:30b",
+        "Mbpp/260:df2a681a6367da643ddfad89c8da3bde078adfce:qwen2.5-coder:32b",
+        {
+          "error": true,
+          "empty": true,
+          "expected_match": true
+        }
+      ],
+      [
+        "trained/gemma-4-e4b-balanced-accuracy-retrained",
+        "Mbpp/638:c86ad16983a112703080315c26f536482f4278df:glm-4.7-flash:latest",
+        {
+          "error": true,
+          "empty": true,
+          "expected_match": true
+        }
+      ],
+      [
+        "trained/gemma-4-e4b-balanced-macro-f1-best",
+        "Mbpp/638:c86ad16983a112703080315c26f536482f4278df:glm-4.7-flash:latest",
+        {
+          "error": true,
+          "empty": true,
+          "expected_match": true
+        }
+      ],
+      [
+        "trained/gemma-4-e4b-best",
+        "Mbpp/638:c86ad16983a112703080315c26f536482f4278df:glm-4.7-flash:latest",
+        {
+          "error": true,
+          "empty": true,
+          "expected_match": true
+        }
+      ],
+      [
+        "trained/gemma-4-e4b-weighted-macro-f1-best",
+        "Mbpp/638:c86ad16983a112703080315c26f536482f4278df:glm-4.7-flash:latest",
+        {
+          "error": true,
+          "empty": true,
+          "expected_match": true
+        }
+      ]
+    ]
+  },
+  "pyright": {
+    "cells_with_any_mapped_diagnostic": 460,
+    "matched_reference_runtime": 140,
+    "unsupported": 320,
+    "unique_group_cells": {
+      "name_binding": 260,
+      "call_argument": 100,
+      "type_consistency": 40,
+      "attribute_index": 40,
+      "optional_value": 20
+    },
+    "unique_group_total": 460,
+    "group_cell_counts": {
+      "name_binding:matched": 60,
+      "name_binding:unsupported": 200,
+      "call_argument:matched": 40,
+      "call_argument:unsupported": 60,
+      "type_consistency:matched": 0,
+      "type_consistency:unsupported": 40,
+      "attribute_index:matched": 40,
+      "attribute_index:unsupported": 0,
+      "optional_value:matched": 0,
+      "optional_value:unsupported": 20
+    },
+    "rule_counts": {
+      "reportOperatorIssue": 40,
+      "reportUndefinedVariable": 320,
+      "reportArgumentType": 140,
+      "reportAttributeAccessIssue": 20,
+      "reportIndexIssue": 20,
+      "reportOptionalMemberAccess": 20
+    },
+    "list_undefined_cells": 200,
+    "cells_total": 24860,
+    "group_other_cells": 0
+  }
+}

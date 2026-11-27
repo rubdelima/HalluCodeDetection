@@ -1,0 +1,207 @@
+00001 [2108.07732] Program Synthesis with Large Language Models
+00002 Skip to main content
+00003 Search arXiv
+00004 Press Enter to search ·
+00005 Advanced search
+00006 Computer Science > Programming Languages
+00007 arXiv:2108.07732
+00008 (cs)
+00009 [Submitted on 16 Aug 2021]
+00010 Title:
+00011 Program Synthesis with Large Language Models
+00012 Authors:
+00013 Jacob Austin
+00014 ,
+00015 Augustus Odena
+00016 ,
+00017 Maxwell Nye
+00018 ,
+00019 Maarten Bosma
+00020 ,
+00021 Henryk Michalewski
+00022 ,
+00023 David Dohan
+00024 ,
+00025 Ellen Jiang
+00026 ,
+00027 Carrie Cai
+00028 ,
+00029 Michael Terry
+00030 ,
+00031 Quoc Le
+00032 ,
+00033 Charles Sutton
+00034 View a PDF of the paper titled Program Synthesis with Large Language Models, by Jacob Austin and 10 other authors
+00035 View PDF
+00036 HTML (experimental)
+00037 Abstract:
+00038 This paper explores the limits of the current generation of large language models for program synthesis in general purpose programming languages. We evaluate a collection of such models (with between 244M and 137B parameters) on two new benchmarks, MBPP and MathQA-Python, in both the few-shot and fine-tuning regimes. Our benchmarks are designed to measure the ability of these models to synthesize short Python programs from natural language descriptions. The Mostly Basic Programming Problems (MBPP) dataset contains 974 programming tasks, designed to be solvable by entry-level programmers. The MathQA-Python dataset, a Python version of the MathQA benchmark, contains 23914 problems that evaluate the ability of the models to synthesize code from more complex text. On both datasets, we find that synthesis performance scales log-linearly with model size. Our largest models, even without finetuning on a code dataset, can synthesize solutions to 59.6 percent of the problems from MBPP using few-shot learning with a well-designed prompt. Fine-tuning on a held-out portion of the dataset improves performance by about 10 percentage points across most model sizes. On the MathQA-Python dataset, the largest fine-tuned model achieves 83.8 percent accuracy. Going further, we study the model's ability to engage in dialog about code, incorporating human feedback to improve its solutions. We find that natural language feedback from a human halves the error rate compared to the model's initial prediction. Additionally, we conduct an error analysis to shed light on where these models fall short and what types of programs are most difficult to generate. Finally, we explore the semantic grounding of these models by fine-tuning them to predict the results of program execution. We find that even our best models are generally unable to predict the output of a program given a specific input.
+00039 Comments:
+00040 Jacob and Augustus contributed equally
+00041 Subjects:
+00042 Programming Languages (cs.PL)
+00043 ; Machine Learning (cs.LG)
+00044 Cite as:
+00045 arXiv:2108.07732
+00046 [cs.PL]
+00047 (or
+00048 arXiv:2108.07732v1
+00049 [cs.PL]
+00050 for this version)
+00051 https://doi.org/10.48550/arXiv.2108.07732
+00052 Focus to learn more
+00053 arXiv-issued DOI via DataCite
+00054 Submission history
+00055 From: Augustus Odena [
+00056 view email
+00057 ]
+00058 [v1]
+00059 Mon, 16 Aug 2021 03:57:30 UTC (2,247 KB)
+00060 Full-text links:
+00061 Access Paper:
+00062 View a PDF of the paper titled Program Synthesis with Large Language Models, by Jacob Austin and 10 other authors
+00063 View PDF
+00064 HTML (experimental)
+00065 TeX Source
+00066 view license
+00067 Additional Features
+00068 Audio Summary
+00069 Current browse context:
+00070 cs.PL
+00071 < prev
+00072 |
+00073 next >
+00074 new
+00075 |
+00076 recent
+00077 |
+00078 2021-08
+00079 Change to browse by:
+00080 cs
+00081 cs.LG
+00082 References & Citations
+00083 SciX
+00084 Google Scholar
+00085 Semantic Scholar
+00086 1 blog link
+00087 (
+00088 what is this?
+00089 )
+00090 DBLP
+00091 - CS Bibliography
+00092 listing
+00093 |
+00094 bibtex
+00095 Augustus Odena
+00096 Maxwell Nye
+00097 Henryk Michalewski
+00098 David Dohan
+00099 Carrie J. Cai
+00100 …
+00101 export BibTeX citation
+00102 Loading...
+00103 BibTeX formatted citation
+00104 ×
+00105 loading...
+00106 Data provided by:
+00107 Bookmark
+00108 Bibliographic Tools
+00109 Bibliographic and Citation Tools
+00110 Bibliographic Explorer Toggle
+00111 Bibliographic Explorer
+00112 (
+00113 What is the Explorer?
+00114 )
+00115 Connected Papers Toggle
+00116 Connected Papers
+00117 (
+00118 What is Connected Papers?
+00119 )
+00120 Litmaps Toggle
+00121 Litmaps
+00122 (
+00123 What is Litmaps?
+00124 )
+00125 scite.ai Toggle
+00126 scite Smart Citations
+00127 (
+00128 What are Smart Citations?
+00129 )
+00130 Code, Data, Media
+00131 Code, Data and Media Associated with this Article
+00132 alphaXiv Toggle
+00133 alphaXiv
+00134 (
+00135 What is alphaXiv?
+00136 )
+00137 Links to Code Toggle
+00138 CatalyzeX Code Finder for Papers
+00139 (
+00140 What is CatalyzeX?
+00141 )
+00142 DagsHub Toggle
+00143 DagsHub
+00144 (
+00145 What is DagsHub?
+00146 )
+00147 GotitPub Toggle
+00148 Gotit.pub
+00149 (
+00150 What is GotitPub?
+00151 )
+00152 Huggingface Toggle
+00153 Hugging Face
+00154 (
+00155 What is Huggingface?
+00156 )
+00157 ScienceCast Toggle
+00158 ScienceCast
+00159 (
+00160 What is ScienceCast?
+00161 )
+00162 Demos
+00163 Demos
+00164 Replicate Toggle
+00165 Replicate
+00166 (
+00167 What is Replicate?
+00168 )
+00169 Spaces Toggle
+00170 Hugging Face Spaces
+00171 (
+00172 What is Spaces?
+00173 )
+00174 Spaces Toggle
+00175 TXYZ.AI
+00176 (
+00177 What is TXYZ.AI?
+00178 )
+00179 Related Papers
+00180 Recommenders and Search Tools
+00181 Link to Influence Flower
+00182 Influence Flower
+00183 (
+00184 What are Influence Flowers?
+00185 )
+00186 Core recommender toggle
+00187 CORE Recommender
+00188 (
+00189 What is CORE?
+00190 )
+00191 Author
+00192 Venue
+00193 Institution
+00194 Topic
+00195 About arXivLabs
+00196 arXivLabs: experimental projects with community collaborators
+00197 arXivLabs is a framework that allows collaborators to develop and share new arXiv features directly on our website.
+00198 Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.
+00199 Have an idea for a project that will add value for arXiv's community?
+00200 Learn more about arXivLabs
+00201 .
+00202 Which authors of this paper are endorsers?
+00203 |
+00204 Disable MathJax
+00205 (
+00206 What is MathJax?
+00207 )

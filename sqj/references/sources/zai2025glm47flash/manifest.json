@@ -1,0 +1,35 @@
+{
+  "key": "zai2025glm47flash",
+  "captures": [
+    {
+      "requested_url": "https://huggingface.co/zai-org/GLM-4.7-Flash",
+      "file": "card.html",
+      "retrieved_utc": "2026-11-27T13:34:21.564406+00:00",
+      "final_url": "https://huggingface.co/zai-org/GLM-4.7-Flash",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 279923,
+      "sha256": "36d5182bfe2699a5576c438939a952b6f3bf8d81f0fa7b9604cd4fa7e58a40db"
+    },
+    {
+      "requested_url": "https://huggingface.co/zai-org/GLM-4.7-Flash/raw/main/README.md",
+      "file": "card.md",
+      "retrieved_utc": "2026-11-27T13:34:22.192465+00:00",
+      "final_url": "https://huggingface.co/zai-org/GLM-4.7-Flash/raw/main/README.md",
+      "http_status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 8174,
+      "sha256": "7bfcbced42741ceb3fff8809f8d6c84ada9696850e257c4e53e6c2fe9ef4f9bf"
+    },
+    {
+      "requested_url": "https://huggingface.co/api/models/zai-org/GLM-4.7-Flash",
+      "file": "metadata.json",
+      "retrieved_utc": "2026-11-27T13:34:22.431146+00:00",
+      "final_url": "https://huggingface.co/api/models/zai-org/GLM-4.7-Flash",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 9931,
+      "sha256": "8911f641bd8bfc725ee9c384f26b3aaee99668c68a94dfcf5fdaf246f4fc0c67"
+    }
+  ]
+}

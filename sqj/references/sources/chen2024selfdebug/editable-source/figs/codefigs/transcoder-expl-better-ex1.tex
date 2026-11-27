@@ -1,0 +1,38 @@
+\begin{figure}[h!]
+\begin{tcbitemize}[raster columns=2, raster equal height=rows,
+size=small]
+\tcbitem[title=C++,colback=white]\begin{lstlisting}[style=cpp2,basicstyle=\fontsize{8}{10}\ttfamily]
+void function_copy_string ( char s1 [ ], char s2 [ ], int index = 0 ) {
+  s2 [ index ] = s1 [ index ];
+  (*@\codehl{if ( s1 [ index ] == '\textbackslash0' )}@*) return;
+  function_copy_string ( s1, s2, index + 1 );
+}
+\end{lstlisting}
+\tcbitem[title=Baseline pass@25, colback=white,colframe=red!75!black]
+\begin{lstlisting}[style=python2, basicstyle=\fontsize{8}{10}\ttfamily]
+def function_copy_string(s1, s2, index=0):
+    s2[index] = s1[index]
+    (*@\codehl{if (s1[index] == '\textbackslash0'):}@*)
+        return None
+    function_copy_string(s1, s2, (index + 1))
+\end{lstlisting}
+\end{tcbitemize}
+\begin{tcolorbox}[title=+ Expl., left=2mm,right=1mm,top=0.5mm,bottom=0mm, colback=white,colframe=green!50!black]
+\begin{lstlisting}[style=plain]
+The code is an implementation of iterative function of copying a given string.
+The character at the given index in the first string will be copied to the same index of the second string.
+(*@\codehl{If the character at the given index in the first string is '\textbackslash0', which means the end of the string, the function will be returned.}@*)
+Otherwise, the next character of the first string will be copied to the second string.
+\end{lstlisting}
+\tcblower
+\begin{lstlisting}[style=python2, basicstyle=\fontsize{8}{10}\ttfamily]
+def function_copy_string(s1, s2, idx=0):
+    s2[idx] = s1[idx]
+    (*@\codehl{if ((s1[idx] == '\textbackslash0') or ((len(s1) - 1) == idx)):}@*)
+        return
+    function_copy_string(s1, s2, (idx + 1))
+\end{lstlisting}
+\end{tcolorbox}
+\caption{An example where adding code explanation results in the correct code translation, while the baseline prompt does not. Specifically, the translation with code explanation correctly checks for the end of a string.}
+\label{fig:transcoder-expl-better-1}
+\end{figure}

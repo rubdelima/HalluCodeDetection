@@ -1,0 +1,5 @@
+condition,correct_stratum,failing_stratum,false_alarm_change,missed_change,note
+ft-best,900,343,426,71,both changes have their own denominator; do not combine
+ft-weighted-mf1,900,343,339,41,both changes have their own denominator; do not combine
+ft-balanced-mf1,900,343,277,80,both changes have their own denominator; do not combine
+ft-balanced-acc,900,343,327,82,both changes have their own denominator; do not combine

@@ -1,0 +1,5 @@
+block,detectors,mean_exact_before,mean_exact_after,mean_exact_delta,mean_alert_recall_before,mean_alert_recall_after,mean_fp_before,mean_fp_after
+fine_tuned,4,0.709775,0.703741,-0.006034,0.730321,0.735423,213.75,227.75
+general_hf_gemma,3,0.456154,0.459105,0.00295,0.854227,0.869777,542.0,560.0
+general_local,11,0.613001,0.593446,-0.019554,0.68312,0.761692,308.91,370.0
+hosted,2,0.734111,0.741351,0.00724,0.616618,0.657434,142.0,155.0

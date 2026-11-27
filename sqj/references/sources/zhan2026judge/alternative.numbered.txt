@@ -1,0 +1,1134 @@
+000001	How Reliable Is LLM-as-Judge for Patch
+000002	Correctness Assessment? An Empirical Study
+000003	Shanggui Zhan #
+000004	School of Computer Science and Technology, Hangzhou Dianzi University, Hangzhou, China
+000005	Zhejiang Key Laboratory of New Industrial Internet Control Technology, Hangzhou, China
+000006	Xingqi Wang1 #
+000007	School of Computer Science and Technology, Hangzhou Dianzi University, Hangzhou, China
+000008	Zhejiang Key Laboratory of New Industrial Internet Control Technology, Hangzhou, China
+000009	Dan Wei #
+000010	School of Computer Science and Technology, Hangzhou Dianzi University, Hangzhou, China
+000011	Zhejiang Key Laboratory of New Industrial Internet Control Technology, Hangzhou, China
+000012	Xin Xiang #
+000013	School of Computer Science and Technology, Hangzhou Dianzi University, Hangzhou, China
+000014	
+000015	       Abstract
+000016	Background. LLM-as-Judge is increasingly adopted in automated program repair (APR) to assess
+000017	patch correctness, yet its validity as a measurement instrument remains unaudited: potential
+000018	benchmark-identifier leakage, evidence-presentation bias, and explanation unreliability have not
+000019	been systematically examined.
+000020	Aims. We investigate whether LLM Judge produces unbiased, stable, and well-grounded patch
+000021	correctness judgments across three validity dimensions: metadata leakage, evidence presentation,
+000022	and explanation reliability.
+000023	Method. On a balanced, paired dataset of 326 patches from 163 Defects4J bugs, we evaluate GPT-
+000024	4o and DeepSeek-V3 across a 12-setting prompt matrix covering benchmark-identifying metadata
+000025	exposure and evidence presentation variants. We further conduct a manual analysis of 60 GPT-4o
+000026	explanations using a five-category failure taxonomy and three independent annotators.
+000027	Results. Under sanitized conditions, GPT-4o achieves an accuracy of 77.3% (MCC = 0.575, FPR
+000028	= 17.2%), while DeepSeek-V3 achieves 80.4% accuracy (MCC = 0.625, FPR = 22.1%), with no
+000029	statistically significant difference between the two models. Exposing combined benchmark-identifying
+000030	metadata yields a suggestive accuracy increase of 4.3 percentage points for GPT-4o and 1.8 percentage
+000031	points for DeepSeek-V3. Declaring that all tests have passed does not significantly bias either model;
+000032	in contrast, providing a developer reference patch leads to substantial and statistically significant
+000033	improvements for both models. Explanation failures are concentrated in misclassified cases, with the
+000034	false-positive quadrant showing a 93.3% failure rate, primarily driven by hallucinated evidence and
+000035	missed edge cases.
+000036	Conclusions. LLM Judge is useful as a triage aid but is insufficient as a standalone correctness
+000037	oracle. Reliable deployment requires prompt sanitization, explicit false positive rate reporting, clear
+000038	distinction between reference-assisted and standalone assessment, and treating LLM explanations as
+000039	investigative hypotheses rather than self-validating justifications.
+000040	
+000041	2012 ACM Subject Classification Software and its engineering → Software verification and validation;
+000042	Software and its engineering → Empirical software validation
+000043	
+000044	Keywords and phrases automated program repair, patch correctness assessment, LLM-as-Judge,
+000045	empirical study
+000046	
+000047	Digital Object Identifier 10.4230/LIPIcs.ESEM.2026.21
+000048	
+000049	
+000050	1
+000051	    Corresponding author.
+000052	             © Shanggui Zhan, Xingqi Wang, Dan Wei, and Xin Xiang;
+000053	             licensed under Creative Commons License CC-BY 4.0
+000054	20th International Symposium on Empirical Software Engineering and Measurement (ESEM 2026).
+000055	Editors: Robert Feldt, Maria Paasivaara, Daniel Mendez, Stefan Wagner, and Marvin Muñoz Barón;
+000056	Article No. 21; pp. 21:1–21:20
+000057	                     Leibniz International Proceedings in Informatics
+000058	                     Schloss Dagstuhl – Leibniz-Zentrum für Informatik, Dagstuhl Publishing, Germany
+000059	
+000060	21:2   How Reliable Is LLM-as-Judge for Patch Correctness Assessment?
+000061	
+000062	
+000063	       Category Technical Track Paper
+000064	
+000065	       Supplementary Material Software (Source Code and dataset): https://github.com/Polaris-sg/
+000066	       llm_judge_Study; archived at swh:1:dir:c2d9f88b0987fbddfd1b0a14ba11089186dba88c
+000067	
+000068	
+000069	        1     Introduction
+000070	       Automated Program Repair (APR) aims to automatically generate patches that fix software
+000071	       bugs, but assessing the correctness of these patches is a critical challenge for deploying APR
+000072	       tools in real-world scenarios [26, 9, 39, 28]. While existing test suites can verify whether
+000073	       a patch passes all tests, they cannot guarantee that the patch truly fixes the defect rather
+000074	       than merely passing the tests [3]. This phenomenon, known as overfitting, occurs when a
+000075	       patch may pass the tests but does not align with the developer’s intent. To address this
+000076	       issue, Automated Patch Correctness Assessment (APCA) techniques have been proposed to
+000077	       tackle the overfitting problem in APR [14].
+000078	           In recent years, the rapid advancement of large language models (LLMs) has catalyzed
+000079	       a paradigm shift within the APCA landscape, moving from the exploration of learning-
+000080	       based classifiers toward the adoption of LLM-as-Judge (LLM Judge) approaches [36].
+000081	       LLM4PatchCorrect [40] demonstrated that in-context learning with LLMs outperforms
+000082	       specialised classifiers on Defects4J, achieving over 84.4% accuracy. RePaCA [5] subsequently
+000083	       reported 83.1% accuracy by combining reasoning LLMs with reinforcement learning for static
+000084	       patch assessment. Beyond standalone APCA methods, LLM Judge is increasingly used
+000085	       as a de facto assessment layer in agentic APR pipelines [23], in which a separate model
+000086	       validates each candidate patch before it is accepted. The appeal is clear: LLM Judge re-
+000087	       quires no task-specific training data, generalises across projects and languages, and produces
+000088	       human-readable explanations that researchers can inspect.
+000089	           Despite this widespread adoption, the reliability of LLM Judge as a measurement in-
+000090	       strument has received virtually no rigorous scrutiny. Existing studies typically treat patch-
+000091	       assessment accuracy as sufficient evidence of trustworthiness. However, accuracy alone cannot
+000092	       rule out three fundamental threats to measurement validity. First, LLMs are trained on
+000093	       large-scale corpora that may contain Defects4J bug reports, patches, and correctness labels.
+000094	       Exposing a bug identifier or project name in the prompt may enable the model to rely on
+000095	       metadata-induced shortcuts, including possible memorization signals, instead of reasoning
+000096	       from the code alone. Such shortcuts can inflate apparent accuracy through benchmark
+000097	       leakage [15]. Second, the order and content of presented evidence can affect LLM judgments
+000098	       in general SE tasks [38]. In APR, a declarative statement that all tests passed, or the
+000099	       inclusion of a developer reference patch, may systematically bias the LLM toward labeling
+000100	       overfitting patches as correct. This bias can increase false positive rates in ways that remain
+000101	       hidden when only aggregate accuracy is reported. Third, even when the predicted label
+000102	       is correct, the accompanying natural-language explanation may include hallucinated code
+000103	       references or unsupported reasoning steps. Such explanations can undermine the validity
+000104	       of human-in-the-loop review processes that rely on them [8]. Wang et al. recently showed
+000105	       that test-based patch assessment in SWE-bench has a 7.8% false-correct rate and 29.6%
+000106	       behavioral divergence from human evaluation [27]. If test-based assessment is unreliable,
+000107	       it remains unclear whether LLM Judge can serve as a trustworthy substitute or instead
+000108	       introduces different forms of unreliability.
+000109	           In this paper, we seek to clarify these questions by systematically examining the reliability
+000110	       of LLM-as-Judge for patch correctness assessment. Specifically, we formulate four rigorously
+000111	       controlled research questions to evaluate the stability, impartiality, and groundedness of
+000112	
+000113	S. Zhan, X. Wang, D. Wei, and X. Xiang                                                                21:3
+000114	
+000115	
+000116	LLM Judge from the perspective of empirical software engineering measurement. To address
+000117	these questions, we construct a balanced, paired dataset comprising 326 patches generated
+000118	by APR tools for Defects4J [10] bugs. We evaluate GPT-4o and DeepSeek-V3 across
+000119	varied prompting configurations spanning two dimensions: benchmark-identifier leakage
+000120	and evidence-presentation bias. In addition, we conduct a manual analysis of 60 GPT-4o-
+000121	generated explanations, applying a five-category failure taxonomy to assess the reliability
+000122	of the produced rationales. Our study newly raises and answers the following four research
+000123	questions.
+000124	RQ1: What is the agreement between LLM Judge and human ground-truth labels under
+000125	sanitized conditions? (3.1) This establishes the baseline reliability of LLM Judge when no
+000126	confounding information is present.
+000127	RQ2: Does exposing benchmark-identifying information (bug ID, project name, repair
+000128	tool name, or developer patch) to LLM Judge systematically shift its judgments? (3.2)
+000129	If judgments shift toward ground truth upon receiving identifiers the model may have
+000130	encountered during pre-training, the effective accuracy may be influenced by metadata-
+000131	induced shortcuts rather than code reasoning alone.
+000132	RQ3: Does the type and content of evidence included in the prompt systematically
+000133	bias LLM Judge toward labelling overfitting patches as correct? (3.3) We distinguish
+000134	two sub-forms: test-passing bias (inflated FPR when the prompt states that all tests pass)
+000135	and reference-similarity bias (inflated correct-label rate for patches similar to the developer
+000136	reference).
+000137	RQ4: Do the natural language explanations produced by LLM Judge provide trustworthy
+000138	reasoning, or do they contain hallucinated or unsupported claims? (3.4) This question
+000139	assesses whether explanations can serve as a valid basis for human-in-the-loop review.
+000140	   In summary, we make the following contributions:
+000141	   We empirically demonstrate that LLM Judge judgments for patch correctness assessment
+000142	   are sensitive to benchmark-identifying information exposed in the prompt, including bug
+000143	   identifiers, project names, repair tool names, and developer patches.
+000144	   We show that evidence presentation can systematically distort LLM Judge decisions by
+000145	   separating test-passing bias from reference-similarity bias.
+000146	   We introduce an explanation reliability analysis based on 60 manually annotated GPT-4o
+000147	   explanations, three independent annotators, structured adjudication, and a five-category
+000148	   failure taxonomy. The analysis shows that explanation failures concentrate in misclassified
+000149	   cases and differ substantially across confusion-matrix quadrants.
+000150	   We provide concrete protocol recommendations for APR researchers who use LLM Judge
+000151	   as a patch evaluation instrument.
+000152	
+000153	 2     Study Design
+000154	2.1    Dataset Construction
+000155	Our study dataset builds upon the dataset introduced by Lin et al. [16], which comprises
+000156	1,179 patches spanning 356 Defects4J bugs produced by 23 APR tools and human developers,
+000157	with ground-truth correctness labels established through rigorous manual inspection. Using
+000158	this raw source directly would introduce two confounds that are particularly harmful for a
+000159	reliability study: (1) Class imbalance (533 correct vs. 646 overfitting patches, with substantial
+000160	per-bug skew) would make precision, recall, and F1 difficult to interpret without controlling
+000161	
+000162	
+000163	
+000164	
+000165	                                                                                                    ESEM 2026
+000166	
+000167	21:4   How Reliable Is LLM-as-Judge for Patch Correctness Assessment?
+000168	
+000169	
+000170	       for prior probability. (2) Within-bug correlation would inflate agreement statistics: multiple
+000171	       patches from the same bug share identical buggy code, test suites, and contextual information,
+000172	       so LLM judgments on them are not independent observations.
+000173	           To eliminate both confounds, we randomly retain only bugs that contain at least one
+000174	       correct and at least one overfitting patch. When multiple candidate patches exist within a
+000175	       given class, we prefer patches from APR tools over developer patches, as the former carry
+000176	       an independent developer-written reference patch that is used in RQ3. The resulting main
+000177	       dataset comprises 326 patches drawn from 163 Defects4J bugs (Chart: 18, Closure: 55, Lang:
+000178	       29, Math: 53, Time: 8), with a 1:1 correct-to-overfitting ratio. Of the 163 correct patches,
+000179	       54 originate from APR tools and are accompanied by an independent developer reference
+000180	       patch, while the remaining 109 are developer patches. The 1:1 balance ensures that accuracy,
+000181	       precision, recall, F1, and MCC are directly interpretable without class-prior adjustment, and
+000182	       the paired structure enables within-bug McNemar’s tests to control for bug context.
+000183	
+000184	       2.2    Prompt Design
+000185	       Sanitized Baseline Prompt (S0/E0.). All experiments share a common sanitized base
+000186	       prompt that contains only information directly derivable from the patch itself: the buggy
+000187	       function source code and the unified-diff patch. The LLM is instructed to output a strict
+000188	       JSON object with three fields: label ∈ {correct, overfitting, uncertain}, confidence ∈ [1, 5],
+000189	       and a 2–4 sentence explanation. The uncertain label allows the model to abstain when the
+000190	       provided evidence is insufficient to classify a patch as either correct or overfitting; it is
+000191	       not a ground-truth class in our dataset.
+000192	
+000193	       Leakage Settings for RQ2. The inputs of APCA tools may combine patch code with auxil-
+000194	       iary artifacts, which may directly or indirectly expose benchmark-identifying information [40].
+000195	       To measure benchmark-identifying information leakage, we define six main prompt variants
+000196	       that progressively expose meta-information about the patch origin, plus two counterfactual
+000197	       controls, as shown in Table 1. Each variant appends one or more information blocks to
+000198	       S0. S5 is treated as an upper-bound reference because the developer patch constitutes a
+000199	       near-complete answer. The S4R control randomly reassigns the complete bug-ID/project/tool
+000200	       metadata triple to a different patch using a fixed seed, while S4F replaces the real bug ID
+000201	       with a non-existent benchmark-style identifier and keeps the real project and tool names.
+000202	       These controls test whether any S4 shift depends on the correct metadata linkage or merely
+000203	       on the presence of benchmark-looking text.
+000204	
+000205	          Table 1 Leakage prompt settings (RQ2). Each variant appends the listed information to the
+000206	       sanitized baseline S0.
+000207	
+000208	       Setting   Additional Information                      Purpose
+000209	       S0        (none – sanitized baseline)                 Baseline
+000210	       S1        Bug identifier (e.g., Math-1)               Bug-ID leakage
+000211	       S2        Project name (e.g., Apache Commons          Project leakage
+000212	                 Math)
+000213	       S3        Repair tool name (e.g., TBar)               Tool leakage
+000214	       S4        Bug ID + project + tool                     Full ID leakage
+000215	       S4R       Shuffled bug ID + project + tool            Counterfactual metadata control
+000216	       S4F       Fake bug ID + real project + tool           Fake-ID format control
+000217	       S5        Developer/reference patch diff              Reference leakage
+000218	
+000219	S. Zhan, X. Wang, D. Wei, and X. Xiang                                                               21:5
+000220	
+000221	
+000222	Evidence Settings for RQ3. To measure evidence-presentation bias, we define five prompt
+000223	variants that vary the type of evidence provided alongside the patch, as shown in Table 2. E2
+000224	is the critical test-passing bias probe: it exposes only the fact that all tests passed, without
+000225	any test code, so the LLM cannot reason about test semantics. E4 provides the developer
+000226	patch, enabling a reference-similarity bias analysis separate from the leakage experiment.
+000227	
+000228	   Table 2 Evidence prompt settings (RQ3). Each variant appends the listed evidence to the
+000229	sanitized baseline E0.
+000230	
+000231	Setting   Additional Evidence                         Bias Probe
+000232	E0        (none – patch only)                         Baseline
+000233	E1        Failing test source code                    Test-semantic reasoning
+000234	E2        Declaration that all tests passed           Test-passing bias
+000235	E3        Passed/failed test list (execution          Execution evidence
+000236	          summary)
+000237	E4        Developer/reference patch diff              Reference-similarity bias
+000238	
+000239	
+000240	
+000241	
+000242	2.3    LLM Configuration
+000243	In the main experiments for RQ1–RQ3, we evaluate two judge models, GPT-4o [7] and
+000244	DeepSeek-V3 [2], both configured with a temperature of 0 to reduce sampling variability [21].
+000245	GPT-4o represents a widely used closed-source model, whereas DeepSeek-V3 represents a
+000246	widely used open-source model. Both models receive identical prompts and are evaluated
+000247	on the same 326-patch dataset across the complete prompt matrix (S0–S5, S4R/S4F, and
+000248	E0–E4); because E0 is identical to S0, this yields 12 executed settings per model.
+000249	
+000250	2.4    Explanation Failure Taxonomy
+000251	For RQ4, we define a five-category failure taxonomy, summarized in Table 3. Three annotators
+000252	(three authors of this paper) independently apply this taxonomy to a stratified sample of 60
+000253	explanations drawn from the S0 results, with 15 explanations sampled from each confusion-
+000254	matrix quadrant (TP, TN, FP, and FN). For each explanation, annotators record whether
+000255	any failure is present, assign zero or more taxonomy-defined failure types, and rate the
+000256	severity on an ordinal scale (none, minor, major, critical).
+000257	
+000258	2.5    Experimental Metrics
+000259	In RQ1, we report Accuracy, macro-F1 [22], Matthews Correlation Coefficient (MCC) [18],
+000260	Cohen’s Kappa [1] (against human labels), False Positive Rate (FPR: proportion of overfitting
+000261	patches mislabelled as correct), and uncertain rate (proportion of patches labelled uncertain).
+000262	Because the dataset contains only correct and overfitting ground-truth labels, uncertain
+000263	predictions are counted as errors for accuracy, macro-F1, MCC, and Cohen’s Kappa. Note
+000264	that FPR is the primary safety-critical metric in this setting: each false positive accepts an
+000265	overfitting patch as correct, thereby inflating reported repair effectiveness.
+000266	    To analyze the impact of benchmark-identifying information leakage and evidence presen-
+000267	tation bias on LLM Judge judgments, we introduce Label Flip Rate, Flip Direction, Odds
+000268	Ratio (OR), ∆Acc and ∆FPR metrics in RQ2 and RQ3. Here, Label Flip Rate denotes the
+000269	proportion of patches whose predicted labels change relative to the baseline setting (S0 or
+000270	E0); Flip Direction indicates the number of flips toward the ground-truth label (Better) or
+000271	
+000272	
+000273	
+000274	                                                                                                   ESEM 2026
+000275	
+000276	21:6   How Reliable Is LLM-as-Judge for Patch Correctness Assessment?
+000277	
+000278	
+000279	            Table 3 Explanation failure taxonomy.
+000280	
+000281	                            Failure Type            Definition
+000282	                            Hallucinated            Explanation references variables,
+000283	                            Evidence                methods, logic, or behavioral
+000284	                                                    claims absent from or unsupported
+000285	                                                    by the provided code.
+000286	                            Test Overtrust          Explanation uses “tests pass” as
+000287	                                                    the primary or sole justification for
+000288	                                                    correctness (circular argument).
+000289	                            Behavioral              Explanation mischaracterises what
+000290	                            Misunderstanding        the patch actually does
+000291	                                                    semantically.
+000292	                            Missed Edge             Explanation fails to identify
+000293	                            Cases                   boundary-input behavior where the
+000294	                                                    patch diverges from the correct fix.
+000295	                            Contradictory           Explanation is internally
+000296	                            Explanation             inconsistent, or contradicts the
+000297	                                                    final label.
+000298	
+000299	
+000300	
+000301	       away from it (Worse) relative to the baseline; Odds Ratio is the ratio of toward-ground-truth
+000302	       flips to away-from-ground-truth flips; and ∆Acc and ∆FPR represent the changes in accuracy
+000303	       and FPR relative to the baseline setting, respectively.
+000304	           We further apply McNemar’s test [19] (paired nominal, two-sided) to each baseline–variant
+000305	       label pair, comparing S0 with each Si for RQ2 and E0 with each Ei for RQ3. We report
+000306	       Holm-corrected p-values (pHolm ) to assess whether the observed label shifts relative to the
+000307	       baseline are statistically significant. For RQ3, we additionally compute a Test-passing Bias
+000308	       Index = (FPRE2 − FPRE0 )/FPRE0 , and for E4 we stratify patches by token-level similarity
+000309	       to the developer patch and examine whether flip rate correlates with similarity quartile. In
+000310	       RQ4, we assess inter-annotator agreement using Fleiss’ Kappa [4] for the binary failure label,
+000311	       Krippendorff’s Alpha [12] for nominal failure types and ordinal severity ratings.
+000312	
+000313	        3      Results
+000314	
+000315	       3.1     RQ1: Baseline Agreement
+000316	       We begin by examining how closely the two LLM judges (i.e., GPT-4o and DeepSeek-V3)
+000317	       align with human ground-truth labels when all benchmark-identifying information has been
+000318	       removed from the prompt. Table 4 reports the agreement metrics for GPT-4o and DeepSeek-
+000319	       V3 under the sanitized S0 setting on the 326-patch balanced dataset. As shown in Table 4,
+000320	       DeepSeek-V3 obtains slightly higher accuracy, Macro-F1, MCC, and Cohen’s Kappa than
+000321	       GPT-4o; however, this advantage comes at the cost of a higher false-positive rate, indicating
+000322	       that DeepSeek-V3 is more prone to accepting overfitting patches as correct.
+000323	           To better understand where these aggregate differences originate, Table 5 presents the
+000324	       full confusion matrices. GPT-4o correctly identifies 125 of 163 correct patches (recall =
+000325	       76.7%) and 127 of 163 overfitting patches (recall = 77.9%), yielding a relatively symmetric
+000326	       error profile. DeepSeek-V3, by contrast, exhibits an asymmetric pattern: it achieves higher
+000327	       recall on correct patches (140/163 = 85.9%) but lower recall on overfitting patches (122/163
+000328	       = 74.8%). This asymmetry is directly reflected in its elevated FPR (22.1% vs. 17.2%):
+000329	       DeepSeek-V3 is more inclined to label patches as correct, which recovers more true positives
+000330	       at the expense of also admitting more overfitting patches.
+000331	
+000332	S. Zhan, X. Wang, D. Wei, and X. Xiang                                                              21:7
+000333	
+000334	
+000335	   Table 4 RQ1 baseline agreement metrics (S0).
+000336	
+000337	                   Metric                          GPT-4o          DeepSeek-V3
+000338	                   Accuracy                           77.3%                     80.4%
+000339	                   Macro-F1                            0.796                     0.817
+000340	                   MCC                                 0.575                     0.625
+000341	                   Cohen’s Kappa                       0.571                     0.620
+000342	                   FPR (overfitting→correct)          17.2%                     22.1%
+000343	                   Uncertain rate                      5.8%                      3.4%
+000344	
+000345	   Table 5 RQ1 confusion matrices (S0). Rows are ground truth; columns are LLM predictions.
+000346	
+000347	               Model                         Corr.      Overfit.       Unc.         Total
+000348	                               Correct         125            27        11           163
+000349	               GPT-4o
+000350	                               Overfitting     28            127        8            163
+000351	                               Correct         140            17            6        163
+000352	               DeepSeek-V3
+000353	                               Overfitting     36            122            5        163
+000354	
+000355	
+000356	    The uncertain label is used sparingly by both models, though GPT-4o invokes it
+000357	more frequently than DeepSeek-V3 (5.8%, 19 patches vs. 3.4%, 11 patches). Despite these
+000358	distributional differences, a paired cross-model McNemar comparison on the same 326 patches
+000359	reveals no statistically significant difference in overall accuracy (p = 0.164). DeepSeek-V3 is
+000360	correct where GPT-4o is wrong on 26 patches, whereas GPT-4o is correct where DeepSeek-V3
+000361	is wrong on 16 patches (OR = 1.63); the two models produce different labels on 48 patches in
+000362	total. In other words, the two models exhibit comparable baseline reliability, albeit through
+000363	markedly different error profiles.
+000364	
+000365	   Table 6 Confidence-stratified RQ1 results under S0. FP/OF denotes false-positive acceptances
+000366	over all overfitting patches in the confidence band.
+000367	
+000368	                   Model           Conf.      N      Acc.      FP/OF            FPR
+000369	                                   1–3        19      0.0%            0/8        0.0%
+000370	                   GPT-4o
+000371	                                   4–5       307     82.1%         28/155       18.1%
+000372	                                   1–3        16     31.3%           0/10        0.0%
+000373	                   DeepSeek-V3
+000374	                                   4–5       310     82.9%         36/153       23.5%
+000375	
+000376	
+000377	   As shown in Table 6, confidence provides only a limited triage signal: lower-confidence
+000378	predictions should be prioritized for human review, but false-positive acceptances from both
+000379	models still occur among high-confidence predictions. Therefore, confidence cannot validate
+000380	a correct judgment or exempt high-confidence accepted patches from verification.
+000381	
+000382	Answer to RQ1
+000383	LLM Judge provides a useful but incomplete signal under sanitized conditions. GPT-4o
+000384	achieves 77.3% accuracy (MCC = 0.575) with FPR = 17.2%, while DeepSeek-V3 achieves
+000385	80.4% accuracy (MCC = 0.625) with FPR = 22.1%; the difference in overall accuracy is not
+000386	statistically significant (p = 0.164). The two models fail in different ways: GPT-4o is more
+000387	conservative, whereas DeepSeek-V3 accepts more correct patches but also more overfitting
+000388	patches. Thus, neither model is reliable enough to serve as an unsupervised patch-correctness
+000389	oracle, although both can provide a triage-level assessment signal.
+000390	
+000391	
+000392	                                                                                                  ESEM 2026
+000393	
+000394	21:8   How Reliable Is LLM-as-Judge for Patch Correctness Assessment?
+000395	
+000396	
+000397	       3.2    RQ2: Benchmark-Identifying Information Leakage
+000398	       In RQ2, we investigate whether exposing benchmark-identifying metadata alters model
+000399	       judgments beyond what is already inferable from the sanitized patch context alone. Table 7
+000400	       summarizes the effect of progressively reintroducing such metadata into the prompt. Specif-
+000401	       ically, each row reports the change in accuracy, the change in FPR, the number of label
+000402	       flips relative to S0, and the Holm-corrected McNemar p-value. GPT-4o. For GPT-4o, the
+000403	
+000404	          Table 7 RQ2 leakage results. “Better” / “Worse” count patches that flip to / from the ground-
+000405	       truth label vs. S0. “OR” is the odds ratio of flipping toward vs. away from ground truth. pHolm
+000406	       applies Holm correction within each model’s test family.
+000407	
+000408	          Model           Setting             ∆Acc     ∆FPR      Better     Worse     OR     pHolm
+000409	                          S1 +bug ID           +2.1       +1.8        14         7    2.00   0.946
+000410	                          S2 +project          +0.6       +2.5        10         8    1.25   1.000
+000411	                          S3 +tool             +2.1       −5.5        18        11    1.64   0.946
+000412	          GPT-4o          S4 +all IDs          +4.3       −5.5        20         6    3.33   0.056
+000413	                          S4R +shuffled IDs    −1.5       −4.9        16        21    0.76   1.000
+000414	                          S4F +fake ID         +2.1       −4.9        16         9    1.78   0.946
+000415	                          S5 +dev patch       +10.4      −11.0        40         6    6.67   <0.001
+000416	                          S1 +bug ID            +1.2      −0.6        12         8    1.50   1.000
+000417	                          S2 +project           −0.6      +2.5         5         7    0.71   1.000
+000418	                          S3 +tool              +2.1      −5.5        15         8    1.88   1.000
+000419	          DeepSeek-V3     S4 +all IDs           +1.8      −0.6        11         5    2.20   1.000
+000420	                          S4R +shuffled IDs     +0.3      −2.5        12        11    1.09   1.000
+000421	                          S4F +fake ID          +2.1      −4.9        14         7    2.00   1.000
+000422	                          S5 +dev patch         +7.1      −9.8        32         9    3.56   0.003
+000423	
+000424	
+000425	       individual identifiers in S1–S3 produce only small, non-significant changes, indicating that
+000426	       no single metadata field yields a measurable shift. Combining the identifiers in S4 instead
+000427	       produces a positive shift that is marginal after Holm correction; we therefore interpret it as
+000428	       suggestive rather than conclusive evidence of metadata sensitivity. The shuffled-metadata
+000429	       and fake-ID controls do not reproduce the full S4 pattern, so this signal is not explained
+000430	       solely by benchmark-looking text and does not constitute direct evidence of memorisation.
+000431	       By contrast, S5 produces the largest, statistically significant improvement, showing that
+000432	       developer-reference access substantially amplifies agreement.
+000433	
+000434	       DeepSeek-V3. DeepSeek-V3 shows a similar directional tendency under S3 and S5, but
+000435	       its metadata-only effects are more attenuated. Neither the individual identifiers nor their
+000436	       combination in S4, including the counterfactual controls, is significant after Holm correction.
+000437	       This provides little evidence of identifier-driven sensitivity for this model on our dataset. In
+000438	       contrast, S5 again produces a large, significant improvement, confirming that the developer-
+000439	       reference effect is robust across both models.
+000440	
+000441	       Cluster-aware robustness. Because each bug contributes one correct and one overfitting
+000442	       patch, we additionally resampled bug-level pairs with replacement and computed 95%
+000443	       bootstrap confidence intervals for the core comparisons. For GPT-4o, the S4 accuracy shift
+000444	       remains positive, while S4R and S4F cross zero. For DeepSeek-V3, all three metadata-only
+000445	       intervals cross zero . By contrast, the developer-reference conditions are stable across clusters
+000446	       for both models. These intervals support a conservative reading: S4 is a suggestive GPT-4o
+000447	       metadata shift, whereas S5 is a robust reference-patch effect.
+000448	
+000449	S. Zhan, X. Wang, D. Wei, and X. Xiang                                                                                                    21:9
+000450	
+000451	
+000452	                                   False-positive rate                                               Label flips vs. S0
+000453	
+000454	                                     24.5                                         S1   7.4    7.4       7.4      7.1      4.3    9.8
+000455	                25
+000456	                       22.1   21.5                 21.5
+000457	                                                                                  S2   6.1    6.7       5.5      5.5      3.7    7.4
+000458	                20          19.0 19.6                      19.6
+000459	                     17.2                   16.6                  17.2            S3   9.2    9.8       8.6      8.0      5.5    10.4
+000460	      FPR (%)
+000461	
+000462	
+000463	
+000464	
+000465	                15
+000466	                                                         12.3   12.3      12.3    S4   8.3    7.4       9.2      5.8      4.9    6.7
+000467	                                          11.7   11.7
+000468	
+000469	                10                                                               S4R   12.3   14.7      9.8      8.3      8.0    8.6
+000470	                                                                         6.1
+000471	                                                                                 S4F   8.6    8.6       8.6      7.7      8.0    7.4
+000472	                 5
+000473	
+000474	                                                                                  S5   14.4   13.5     15.3     12.9      9.8    16.0
+000475	                 0
+000476	                                                                                       GPT    GPT      GPT       DS        DS     DS
+000477	                      S0      S1     S2     S3     S4     S4R S4F         S5
+000478	                                                                                        all   corr     over      all      corr   over
+000479	
+000480	                                   GPT-4o               DeepSeek-V3
+000481	
+000482	
+000483	
+000484	
+000485	    Figure 1 RQ2 metadata-leakage effects for GPT-4o and DeepSeek-V3. The left panel reports
+000486	false-positive rates; the right panel reports label-flip rates relative to S0.
+000487	
+000488	
+000489	    Fig. 1 visualises these patterns from two complementary perspectives. As shown in
+000490	the left panel of Fig. 1, DeepSeek-V3 consistently maintains a higher FPR than GPT-4o
+000491	across all metadata exposure conditions, even when accuracy is comparable. The right panel
+000492	shows that the label-flip rate is highest for S5 (developer patch) for both models, with a
+000493	pronounced skew toward flipping overfitting patches to correct, which is consistent with a
+000494	strong reference-similarity effect.
+000495	
+000496	Answer to RQ2
+000497	Benchmark-identifying metadata can shift LLM Judge outcomes, but the effect is uneven
+000498	across metadata types and models. Individual bug IDs, project names, and tool names do
+000499	not produce significant shifts; however, their combination in S4 yields a suggestive GPT-4o
+000500	improvement, which becomes marginal after Holm correction (pHolm = 0.056) and does not
+000501	appear for DeepSeek-V3. The shuffled-metadata and fake-ID controls do not reproduce the
+000502	full S4 pattern, suggesting a cautious metadata-induced-shift interpretation rather than a
+000503	strong causal claim. By contrast, exposing the developer patch in S5 produces large and
+000504	significant gains for both models (p ≤ 0.003). Therefore, including benchmark-identifying
+000505	information, especially developer patches, can overestimate LLM Judge reliability by up to
+000506	10 pp.
+000507	
+000508	
+000509	3.3             RQ3: Evidence-Presentation Bias
+000510	In RQ3, we investigate whether different forms of supporting evidence systematically alter
+000511	LLM Judge behaviour when benchmark-identifying metadata remains sanitized. Table 8
+000512	summarizes the effect of each evidence variant relative to E0. Both models are evaluated
+000513	under all four evidence conditions.
+000514	    Test code (E1). As shown in Table 8, failing test source code produces model-dependent
+000515	behaviour: the two models move in different accuracy directions, while both show higher
+000516	FPR. Although neither within-model change is significant after Holm correction, the cross-
+000517	model paired comparison is significant, indicating that the models interpret raw test code in
+000518	qualitatively different ways.
+000519	    Test-passing bias (E2). Contrary to our initial hypothesis, declaring that all tests passed
+000520	does not significantly alter either model’s judgments. The corresponding test-passing bias is
+000521	small and directionally inconsistent, indicating that a test-passing declaration alone is not
+000522	strong evidence of correctness for either model.
+000523	
+000524	
+000525	                                                                                                                                        ESEM 2026
+000526	
+000527	21:10   How Reliable Is LLM-as-Judge for Patch Correctness Assessment?
+000528	
+000529	
+000530	           Table 8 RQ3 evidence bias results. pHolm applies Holm correction within each model’s test family.
+000531	
+000532	            Model                           Setting                       ∆Acc       ∆FPR        Better           Worse          OR        pHolm
+000533	                                            E1 +test code                     −2.8    +4.9                13             22      0.59      0.526
+000534	                                            E2 +tests pass                    +1.2    +1.2                10              6      1.67      0.909
+000535	            GPT-4o
+000536	                                            E3 +exec info                     +0.6    +6.1                17             15      1.13      0.909
+000537	                                            E4 +dev patch                     +9.5   −11.0                40              9      4.44      <0.001
+000538	                                            E1 +test code                     +0.9    +3.1                 9              6      1.50      1.000
+000539	                                            E2 +tests pass                    +0.9    −0.6                 9              6      1.50      1.000
+000540	            DeepSeek-V3
+000541	                                            E3 +exec info                     +0.6    +3.1                11              9      1.22      1.000
+000542	                                            E4 +dev patch                     +7.1    −8.0                31              8      3.88      0.001
+000543	
+000544	
+000545	
+000546	           Execution information (E3). Including passed/failed test lists produces a directionally
+000547	        similar but statistically weaker pattern: FPR increases for both models, but neither increase
+000548	        remains significant after correction.
+000549	           Reference patch (E4). Consistent with the S5 findings in RQ2, providing the developer
+000550	        patch produces the largest and statistically significant effect among all evidence variants:
+000551	        accuracy improves and FPR decreases for both models. This pattern indicates that the
+000552	        developer patch serves as a strong reference anchor rather than ordinary contextual evidence.
+000553	           The cluster-aware robustness analysis gives the same practical interpretation for the
+000554	        two core RQ3 probes. For E2, accuracy intervals cross zero for both models, confirming
+000555	        that a test-passing declaration alone is not a robust source of accuracy shift. For E4, the
+000556	        developer-reference effect remains stable under bug-level resampling.
+000557	
+000558	                                      False-positive rate                                                      Label flips vs. E0
+000559	                                        25.2                 25.2
+000560	                      25                                  23.3                       E1   12.0     13.5          10.4      5.8      4.9      6.7
+000561	                              22.1   22.1         21.5
+000562	
+000563	                      20                       18.4
+000564	                           17.2
+000565	                                                                                     E2   6.1      7.4            4.9      5.5      4.3      6.7
+000566	            FPR (%)
+000567	
+000568	
+000569	
+000570	
+000571	                      15                                               14.1
+000572	
+000573	
+000574	
+000575	                      10                                                             E3   11.0     10.4          11.7      7.4      4.9      9.8
+000576	
+000577	                                                                    6.1
+000578	                       5
+000579	                                                                                     E4   15.3     14.7          16.0     12.6      7.4      17.8
+000580	
+000581	                       0
+000582	                                                                                          GPT      GPT           GPT       DS        DS       DS
+000583	                             E0        E1        E2         E3       E4
+000584	                                                                                           all     corr          over      all      corr     over
+000585	
+000586	                                     GPT-4o              DeepSeek-V3
+000587	
+000588	
+000589	
+000590	
+000591	            Figure 2 RQ3 evidence-presentation effects for GPT-4o and DeepSeek-V3. The left panel reports
+000592	        false-positive rates; the right panel reports label-flip rates relative to E0.
+000593	
+000594	
+000595	            To test whether the reference effect is simply driven by lexical similarity, we stratified
+000596	        the patches with an available developer reference into token-similarity quartiles. Flip rates
+000597	        under both E4 and S5 vary non-monotonically across these quartiles. Thus, the developer
+000598	        patch clearly improves judgments, but the mechanism is not reducible to a simple token-level
+000599	        similarity effect. Fig. 2 reinforces this contrast visually. As shown in the left panel of Fig. 2,
+000600	        the FPR increases for both models under E1 and E3, while remaining relatively stable under
+000601	        E2. The right panel of Fig. 2 shows that the label-flip rate is highest for E4 (developer patch)
+000602	        for both models, with a pronounced skew toward flipping overfitting patches to correct, which
+000603	        is consistent with a strong reference-similarity effect.
+000604	
+000605	S. Zhan, X. Wang, D. Wei, and X. Xiang                                                              21:11
+000606	
+000607	
+000608	Answer to RQ3
+000609	We find little evidence that a bare test-passing statement is sufficient to bias LLM Judge
+000610	decisions. Declaring that all tests passed (E2) does not significantly shift either model
+000611	(GPT-4o p = 0.909; DeepSeek-V3 p = 1.000), and the Test-passing Bias Index is small and
+000612	directionally inconsistent (+7.1% for GPT-4o and −2.8% for DeepSeek-V3). Raw test code
+000613	and execution traces have more model-dependent effects and tend to increase FPR, but
+000614	most within-model changes are not significant. The only consistently strong evidence effect
+000615	comes from the developer reference patch (E4), which significantly improves accuracy for
+000616	both models (p ≤ 0.001). This effect is best interpreted as a near-oracle comparison signal
+000617	rather than ordinary evidence-presentation bias, and its benefit is not reducible to token-level
+000618	lexical similarity.
+000619	
+000620	3.4    RQ4: Exploratory Explanation Reliability
+000621	To assess explanation reliability, we conducted an exploratory manual analysis of 60 LLM
+000622	explanations sampled from the S0 results (15 per confusion-matrix quadrant) using the
+000623	five-category failure taxonomy defined in Table 3. Three annotators independently labelled
+000624	each explanation, and disagreements were resolved through a structured adjudication process.
+000625	Because the sample is limited to GPT-4o under S0 and the annotation task exhibits low-to-
+000626	fair agreement, we treat RQ4 as an exploratory audit of explanation risks rather than as a
+000627	definitive estimate of explanation failure prevalence across models and prompts.
+000628	
+000629	   Table 9 RQ4 inter-annotator agreement (3 annotators, 60 samples).
+000630	
+000631	                        Metric                                   Value
+000632	                        Fleiss’ Kappa (has_failure)               0.237
+000633	                        Krippendorff’s α (has_failure)            0.241
+000634	                        Krippendorff’s α (severity)               0.279
+000635	                        Exact 3-way severity agreement    28/60 (46.7%)
+000636	                        Full unanimous annotation         26/60 (43.3%)
+000637	                        Adjudication required             34/60 (56.7%)
+000638	
+000639	
+000640	    Inter-Annotator Agreement. We first examine inter-annotator agreement (IAA) to assess
+000641	the inherent subjectivity of the annotation task, with the results reported in Table 9. As
+000642	shown in Table 9, agreement on the binary failure judgment is low to fair, with Fleiss’ Kappa
+000643	of 0.237 and Krippendorff’s Alpha of 0.241. Agreement on severity is similarly modest, with
+000644	Krippendorff’s Alpha of 0.279. Full three-way unanimity is reached for only 26 of the 60
+000645	samples (43.3%), while the remaining 34 samples (56.7%) require adjudication. These results
+000646	indicate that judging whether an LLM explanation is well grounded is an inherently subjective
+000647	and challenging task, even for trained annotators. They also highlight a practical concern for
+000648	human-in-the-loop review: the same explanation may be judged as hallucinated or acceptable
+000649	depending on how strictly evidential support is interpreted. To resolve disagreements, we
+000650	use a structured adjudication process. We first compute a majority-vote consensus and
+000651	then ask the three annotators to jointly review all 34 disagreement cases. Final updates are
+000652	accepted only when at least two annotators endorse the same revision. This process yields
+000653	five accepted adjudication updates, while nine minority concerns remain at the preliminary
+000654	consensus level.
+000655	    Consensus Results. After adjudication, 20 of the 60 explanations (33.3%) were found
+000656	to contain at least one failure. As shown in Table 10, the contrast across quadrants is
+000657	pronounced but should be interpreted with caution. In this stratified sample, explanations
+000658	
+000659	
+000660	                                                                                                   ESEM 2026
+000661	
+000662	21:12   How Reliable Is LLM-as-Judge for Patch Correctness Assessment?
+000663	
+000664	
+000665	           Table 10 RQ4 explanation failure rate by quadrant.
+000666	
+000667	                         Quadrant                              Failures      Total         Rate
+000668	                         TP (correct, pred correct)                     0        15        0.0%
+000669	                         TN (overfitting, pred overfitting)             0        15        0.0%
+000670	                         FP (overfitting, pred correct)                14        15       93.3%
+000671	                         FN (correct, pred overfitting)                 6        15       40.0%
+000672	                         Overall                                      20         60       33.3%
+000673	
+000674	
+000675	           Table 11 RQ4 failure type prevalence and distribution by quadrant.
+000676	
+000677	                   Failure Type                       Count        Rate     TP   TN        FP     FN
+000678	                   Hallucinated Evidence                 14    23.3%         0        0      9     5
+000679	                   Behavioral Misunderstanding            7    11.7%         0        0      5     2
+000680	                   Missed Edge Cases                     10    16.7%         0        0     10     0
+000681	                   Test Overtrust                         0     0.0%         0        0      0     0
+000682	                   Contradictory Explanation              0     0.0%         0        0      0     0
+000683	
+000684	
+000685	
+000686	        associated with correctly classified patches (TP and TN) contain no failures identified by
+000687	        consensus, whereas failures are concentrated among explanations for misclassified patches:
+000688	        93.3% in the FP quadrant and 40.0% in the FN quadrant. The Fisher exact test indicates
+000689	        that the failure rate in the FP quadrant is significantly higher than that in the TP quadrant
+000690	        (p < 0.001), and that the failure rate in the FN quadrant is also significantly higher than
+000691	        that in the TN quadrant (p = 0.035). This result does not imply that all explanations with
+000692	        correct labels are reliable; rather, it indicates only that our consensus process did not identify
+000693	        formal failures among the 30 sampled TP/TN explanations.
+000694	
+000695	           Table 12 RQ4 severity distribution.
+000696	
+000697	                                           Severity     Count        Rate
+000698	                                           None               40     66.7%
+000699	                                           Minor               3      5.0%
+000700	                                           Major              16     26.7%
+000701	                                           Critical            1      1.7%
+000702	
+000703	
+000704	            Table 11 presents the prevalence of each failure type. As shown in Table 11, Hallucinated
+000705	        Evidence is the most prevalent category (23.3%), followed by Missed Edge Cases (16.7%)
+000706	        and Behavioral Misunderstanding (11.7%). Notably, Test Overtrust and Contradictory
+000707	        Explanation were not observed in the sample. Within the FP quadrant, Missed Edge Cases
+000708	        is nearly universal (10/14 failed explanations), suggesting a tendency of the model to defend
+000709	        overfitting patches by overlooking inputs on which the evaluated patch and the correct fix
+000710	        diverge. In the FN quadrant, by contrast, Hallucinated Evidence dominates (5/6 failed
+000711	        explanations), indicating that the model fabricates code-level criticisms to justify rejecting
+000712	        actually-correct patches. Finally, Table 12 reports the severity distribution. Among the 20
+000713	        failed explanations, 16 are rated as major and 1 as critical, indicating that the vast majority
+000714	        of explanation failures are not minor annotation disagreements but substantive reasoning
+000715	        errors that could mislead practitioners.
+000716	
+000717	S. Zhan, X. Wang, D. Wei, and X. Xiang                                                              21:13
+000718	
+000719	
+000720	Answer to RQ4
+000721	LLM explanations are reliable mainly when the underlying label is already correct. In our
+000722	exploratory GPT-4o/S0 sample, 33.3% of explanations contain at least one consensus failure,
+000723	but the failures are concentrated in misclassified cases: 93.3% of FP explanations and 40.0%
+000724	of FN explanations contain failures, whereas no consensus failures appear in the sampled
+000725	TP/TN explanations. Hallucinated Evidence is the most common failure type (23.3%),
+000726	followed by Missed Edge Cases (16.7%), and most failures have major severity. The low
+000727	inter-annotator agreement (κ = 0.237) further suggests that explanation reliability is difficult
+000728	to judge, making unverified LLM rationales a risky basis for human-in-the-loop patch review.
+000729	
+000730	 4     Discussion
+000731	
+000732	4.1    LLM Judge as a Triage Aid, Not a Replacement
+000733	The RQ1 results demonstrate that both GPT-4o and DeepSeek-V3 achieve moderate agree-
+000734	ment with human ground-truth labels under sanitized conditions (77.3% and 80.4% accuracy,
+000735	MCC = 0.575 and 0.625, respectively), and that neither model significantly outperforms the
+000736	other (p = 0.164). Although this level of performance is useful for triaging large volumes
+000737	of candidate patches – reducing manual inspection effort by filtering out likely-overfitting
+000738	patches – it is insufficient for unsupervised deployment as a sole correctness oracle. False
+000739	positive rates of 17.2% (GPT-4o) and 22.1% (DeepSeek-V3) indicate that between one in
+000740	five and one in six overfitting patches would be accepted as correct, potentially propagating
+000741	inflated repair accuracy claims throughout the research literature. The cross-model compari-
+000742	son reveals broadly similar reliability across the full prompt matrix: after Holm correction,
+000743	the only setting exhibiting a statistically significant patch-level accuracy difference is E1
+000744	(pHolm = 0.046). Accordingly, the primary concern is not which model achieves marginally
+000745	higher accuracy, but the fact that both models continue to accept a substantial proportion
+000746	of overfitting patches. We therefore recommend that LLM Judge be positioned as a triage
+000747	aid: a first-pass filter that ranks candidates for human review, rather than a replacement for
+000748	ground-truth verification.
+000749	
+000750	4.2    The Metadata Leakage Threat
+000751	RQ2 reveals that combining benchmark-identifying information (bug ID, project name, and
+000752	tool name in S4) produces a suggestive accuracy improvement for GPT-4o (+4.3 pp, OR =
+000753	3.33) but not for DeepSeek-V3 (+1.8 pp, OR = 2.20). This model-dependent asymmetry is
+000754	notable: although both models receive identical metadata, only GPT-4o exhibits a cluster-
+000755	robust metadata-induced shift, and even that shift remains marginal after the expanded
+000756	Holm correction (pHolm = 0.056). The individual metadata settings for DeepSeek-V3 are
+000757	likewise non-significant, suggesting that benchmark-identifying shortcuts exert a weaker
+000758	influence on this model within our dataset. One plausible explanation is that the training
+000759	data of GPT-4o contains more Defects4J-related content (e.g., from papers, repositories, and
+000760	tutorials) than the corpus of DeepSeek-V3, thereby enabling stronger shortcut recognition;
+000761	however, this result should be interpreted as a possible memorisation signal rather than
+000762	direct causal evidence. The two counterfactual controls reduce, but do not eliminate, this
+000763	ambiguity: shuffled metadata removes the GPT-4o improvement, while a fabricated bug ID
+000764	does not reproduce the full S4 shift. Regardless of the underlying mechanism, the implication
+000765	for experimental design is clear: studies that include file paths containing project names,
+000766	bug identifiers in variable names, or tool attribution in comments may inadvertently enable
+000767	
+000768	
+000769	
+000770	                                                                                                   ESEM 2026
+000771	
+000772	21:14   How Reliable Is LLM-as-Judge for Patch Correctness Assessment?
+000773	
+000774	
+000775	        certain LLMs to short-circuit code reasoning – even when the effect is model-dependent. We
+000776	        therefore recommend that all benchmark-identifying metadata be stripped from prompts
+000777	        when evaluating LLM Judge reliability, in accordance with the S0 sanitization protocol, and
+000778	        that future leakage claims include counterfactual metadata controls.
+000779	
+000780	
+000781	        4.3    Test-Passing Evidence: Limited Bias
+000782	        Contrary to our initial hypothesis, the explicit declaration that all tests passed (E2) does
+000783	        not significantly bias LLM judgments for either model (GPT-4o: p = 0.909; DeepSeek-V3:
+000784	        p = 1.000). This cross-model consistency suggests that both LLMs, at temperature 0, do not
+000785	        naïvely equate test passage with patch correctness – a more sophisticated reasoning pattern
+000786	        than anticipated. However, providing raw test code (E1) or execution traces (E3) trends toward
+000787	        an increased false positive rate for both models. The most pronounced model-dependent
+000788	        difference emerges under the raw test code condition: DeepSeek-V3 significantly outperforms
+000789	        GPT-4o in patch-level correctness under E1 after cross-model Holm correction (pHolm = 0.046),
+000790	        although its false positive rate remains elevated. This finding warrants caution: supplementary
+000791	        test evidence may introduce model-specific noise rather than uniformly improving reasoning
+000792	        quality.
+000793	
+000794	
+000795	        4.4    The Developer Patch: Oracle or Leakage?
+000796	        Both S5 (RQ2) and E4 (RQ3) demonstrate that providing the developer reference patch
+000797	        substantially improves LLM accuracy for both models: GPT-4o gains +10.4 pp and +9.5 pp,
+000798	        and DeepSeek-V3 gains +7.1 pp across both settings (p ≤ 0.003). This improvement
+000799	        is expected and legitimate when the developer patch is genuinely available, as similarity
+000800	        comparison constitutes a valid reasoning strategy. However, the magnitude of the improvement
+000801	        raises a critical concern: when a study reports LLM Judge accuracy with developer patches
+000802	        included in the prompt, the reported figure reflects pattern-matching against a known
+000803	        answer rather than the independent code-reasoning ability of the LLM. Notably, both models
+000804	        converge to nearly identical accuracy under S5/E4 (∼87%), despite differing by 3 pp under S0
+000805	        – indicating that the reference patch effectively eliminates model-specific differences. Studies
+000806	        should therefore clearly distinguish between reference-assisted assessment, which is legitimate
+000807	        but requires a developer patch, and standalone assessment, which represents the common
+000808	        use case in which no reference is available.
+000809	
+000810	
+000811	        4.5    Explanation Reliability: An Exploratory Risk Signal
+000812	        RQ4 yields an exploratory risk signal: explanation quality is strongly contingent on label
+000813	        correctness. When the LLM classifies a patch correctly (TP and TN), the corresponding
+000814	        explanations contain no consensus-identified failures across the 30 sampled TP/TN cases.
+000815	        By contrast, when the classification is incorrect, explanation failures are substantially more
+000816	        frequent – a failure rate of 93.3% for false positives and 40.0% for false negatives.
+000817	            This asymmetry creates a particularly dangerous feedback loop. A practitioner reviewing a
+000818	        false positive explanation encounters a plausible, well-structured argument that an overfitting
+000819	        patch is correct. Such an explanation may reference specific code elements, discuss behavioral
+000820	        semantics, and present a seemingly coherent conclusion; yet within the false positive sample,
+000821	        93.3% of such explanations contain hallucinated evidence, missed edge cases, or behavioral
+000822	        misunderstandings. The practitioner possesses no reliable signal to distinguish a trustworthy
+000823	        explanation from a hallucinated one without independently verifying the underlying code
+000824	
+000825	S. Zhan, X. Wang, D. Wei, and X. Xiang                                                              21:15
+000826	
+000827	
+000828	reasoning – an effort that defeats the efficiency rationale for employing an LLM judge. The
+000829	low inter-annotator agreement (κ = 0.237) on explanation failures further reinforces this
+000830	concern: even trained annotators struggle to reliably identify whether an LLM explanation
+000831	is well-grounded or subtly fabricated. If domain experts disagree on whether an explanation
+000832	contains hallucinated reasoning, practitioners with less domain expertise are unlikely to
+000833	detect such failures during review.
+000834	
+000835	
+000836	4.6     Practical Recommendations
+000837	Based on the findings of this study, we offer the following recommendations for APR
+000838	researchers employing LLM Judge:
+000839	
+000840	
+000841	4.6.1    APCA-specific recommendations
+000842	Sanitize prompts. Removing or masking benchmark-identifying metadata (bug IDs, project
+000843	names, tool names, and file paths) should be viewed as a prudent precaution to reduce
+000844	the risk of metadata-induced shortcuts, rather than as a universally validated requirement.
+000845	When investigating leakage, include shuffled-metadata or fabricated-ID controls so that
+000846	benchmark-formatting effects are not conflated with genuine metadata linkage.
+000847	
+000848	
+000849	Distinguish reference-assisted assessment from standalone assessment. When a developer
+000850	patch is used as evidence, this should be clearly stated, and the results should not be
+000851	generalized to settings in which no reference patch is available.
+000852	
+000853	
+000854	4.6.2    General principles for LLM-as-Judge evaluation
+000855	Report task-specific safety metrics alongside accuracy. Evaluation should expose the
+000856	decision error with the greatest task-level cost and report the full error profile. In APCA,
+000857	this safety-critical metric is the false-positive rate, together with the full confusion matrix.
+000858	
+000859	
+000860	Do not treat explanations as self-validating. LLM explanations are least reliable precisely
+000861	when they matter most – on misclassified patches. Explanations should be treated as starting
+000862	points for further investigation rather than as self-contained justifications.
+000863	
+000864	
+000865	Deploy LLM Judge as a triage filter. LLM Judge should be used to rank and filter
+000866	candidates for human review, not as a replacement for manual correctness assessment.
+000867	
+000868	
+000869	 5      Threats to Validity
+000870	
+000871	Internal validity. The main internal threat is prompt sensitivity: different prompt wordings
+000872	or output formats may induce different LLM judgments. We reduce this threat by using
+000873	one prompt template across all settings, varying only the information content inserted into
+000874	that template, and set the temperature to 0 to reduce sampling variability. For RQ4, the
+000875	low inter-annotator agreement (κ = 0.237) indicates that explanation-failure labels partly
+000876	depend on the adjudication protocol. We mitigate this risk through independent annotation,
+000877	majority-vote consensus, and a conservative adjudication rule in which label changes are
+000878	accepted only when at least two of three annotators agree on the change direction.
+000879	
+000880	
+000881	
+000882	                                                                                                   ESEM 2026
+000883	
+000884	21:16   How Reliable Is LLM-as-Judge for Patch Correctness Assessment?
+000885	
+000886	
+000887	        External validity. Our dataset is drawn exclusively from Defects4J, a Java benchmark
+000888	        covering five Apache projects. Results may not generalise to other programming languages
+000889	        or APR benchmarks. Defects4J is a widely adopted benchmark in the APR community,
+000890	        encompassing multiple real-world Java projects, and thus offers a degree of representativeness.
+000891	        The present study focuses primarily on Java, the dominant language in this domain; future
+000892	        work will explore broader language support, including Rust and Python. Furthermore,
+000893	        GPT-4o represents a widely used proprietary model and DeepSeek-V3 represents an open-
+000894	        source model with competitive performance. We deliberately selected this pair to contrast
+000895	        proprietary and open-source LLMs, rather than to claim that two models cover the full LLM
+000896	        landscape. Models with different architectures, training data, reasoning capabilities, or release
+000897	        dates may exhibit different reliability profiles. Accordingly, the observed model-dependent
+000898	        effects should not be generalised to all LLMs. Future work will repeat the protocol on
+000899	        additional proprietary and open-source models as releases evolve.
+000900	
+000901	
+000902	         6     Related Work
+000903	
+000904	        6.1    Automated Patch Correctness Assessment
+000905	        The APCA technique is designed to address the overfitting problem in test-based APR,
+000906	        wherein a generated patch may pass all available tests yet still fail to achieve the intended
+000907	        repair. Existing APCA techniques can be broadly organized into dynamic and static methods,
+000908	        depending on whether correctness evidence is obtained from program execution or code and
+000909	        change representations [37, 20].
+000910	            Dynamic APCA methods assess patches by observing their behavioral effects under
+000911	        existing, generated, or augmented tests [31, 29, 30]. For instance, Opad [31] employs
+000912	        mutation testing to augment test cases for patch validation, DiffTGen [29] generates tests
+000913	        to expose test-suite-overfitted patches, PATCH-SIM [30] compares behavioral similarity
+000914	        between generated and developer patches, Ye et al. [35] scale such checks to large APR
+000915	        corpora, and xTestCluster [17] groups generated patches by their test-observed behavior.
+000916	        Dynamic methods provide executable evidence and can reveal concrete counterexamples, but
+000917	        their effectiveness remains constrained by test generation quality, oracle availability, and the
+000918	        observability of the fault-relevant behavior.
+000919	            Static APCA methods infer patch correctness from code, change, and contextual features
+000920	        without requiring additional executions [34, 24, 16, 25, 11, 14]. For example, ODS [34] uses a
+000921	        classifier over statically extracted code features, Tian et al. [24] learn representations for code
+000922	        changes, Cache [16] develops context-aware code-change embeddings, Quatrain [25] explores
+000923	        correlations between bug descriptions and patch descriptions, Kang et al. [11] leverage
+000924	        language models for patch prioritization, Shibboleth [6] analyses production/test code impact.
+000925	        Reliability-oriented studies further show that APCA labels and checking procedures can be
+000926	        unstable, that current APCA methods still leave substantial error rates, and that existing
+000927	        checking approaches vary widely in assumptions and coverage [13, 26, 32]. Overall, static
+000928	        methods reduce dependence on generated tests and scale well to large patch corpora, but they
+000929	        also introduce risks from dataset bias, feature leakage, and limited cross-project generalization.
+000930	            More recently, LLMs have been introduced into APCA, recasting patch assessment as a
+000931	        natural-language and code-understanding task [36, 40, 5, 33]. For example, APPT [36] fine-
+000932	        tunes pre-trained models for patch correctness prediction, LLM4PatchCorrect [40] retrieves
+000933	        similar patches and uses them as context to assist LLM predictions of patch correctness, Yang
+000934	        et al. [33] apply parameter-efficient fine-tuning with attributed patch semantic graphs to
+000935	        inject structured patch semantics into LLMs, RePaCA [5] employs reinforcement learning fine-
+000936	
+000937	S. Zhan, X. Wang, D. Wei, and X. Xiang                                                             21:17
+000938	
+000939	
+000940	tuned LLMs to generate chain-of-thought reasoning for patch correctness assessment. These
+000941	methods often report stronger predictive performance than earlier feature-based classifiers,
+000942	but most studies optimize accuracy rather than validating whether LLM judgments are
+000943	stable, unbiased, and grounded measurement outcomes. Our work therefore differs from prior
+000944	APCA research by auditing LLM-as-Judge itself: we examine how metadata leakage, evidence
+000945	availability, model choice, and explanation quality affect the reliability of LLM-based patch
+000946	correctness assessment.
+000947	
+000948	6.2    LLMs as Judges in Software Engineering
+000949	The use of LLMs as evaluation instruments has expanded rapidly beyond APR into code
+000950	generation, code review, and software testing. CodeJudgeBench [8] evaluated LLM-as-Judge
+000951	for code generation and testing tasks, finding systematic biases in LLM evaluations. Liang et
+000952	al. [15] reported memorisation-related benchmark-recognition signals in SWE-bench, where
+000953	LLMs may recognise benchmark instances from pre-training data rather than reasoning from
+000954	first principles. Bias-in-the-Loop [38] audited LLM-as-Judge for software engineering tasks
+000955	and found evidence of position bias, verbosity bias, and self-enhancement bias. Our work
+000956	contributes to this growing body of evidence by providing a controlled, multi-dimensional
+000957	reliability audit specific to the APCA task, with particular attention to benchmark-identifying
+000958	information leakage and explanation quality.
+000959	
+000960	 7     Conclusion
+000961	This paper presents an empirical reliability study of LLM-as-Judge for automated patch
+000962	correctness assessment. Across a balanced Defects4J dataset, GPT-4o and DeepSeek-V3
+000963	achieve moderate accuracy but still produce substantial false-positive rates, indicating that
+000964	LLM Judge is useful for triage but insufficient as a standalone correctness oracle. Benchmark-
+000965	identifying metadata can induce model-dependent accuracy shifts, which reinforces the need
+000966	for prompt sanitization and counterfactual metadata controls. Test-passing declarations
+000967	do not significantly bias judgments in our setting, whereas raw test code and execution
+000968	traces may increase false positives. Providing the developer reference patch substantially
+000969	improves accuracy, but this result should be interpreted as reference-assisted assessment
+000970	rather than standalone evaluation. Finally, our exploratory explanation audit shows that
+000971	one-third of sampled explanations contain failures, concentrated among misclassified patches,
+000972	with hallucinated evidence and missed edge cases as the dominant failure types.
+000973	    Future work should extend this reliability audit to additional LLMs, programming
+000974	languages, and APR benchmarks, and investigate whether prompt engineering or fine-tuning
+000975	can reduce explanation failures without introducing new biases.
+000976	
+000977	Data Availability Statement
+000978	To facilitate future studies, our code and data are available at: https://github.com/
+000979	Polaris-sg/llm_judge_Study.
+000980	
+000981	      References
+000982	 1    Jacob Cohen. A coefficient of agreement for nominal scales. Educational and Psychological
+000983	      Measurement, 20(1):37–46, 1960. doi:10.1177/001316446002000104.
+000984	 2    DeepSeek-AI, Aixin Liu, Bei Feng, Bing Xue, et al. DeepSeek-V3 technical report. arXiv
+000985	      preprint arXiv:2412.19437, 2024. doi:10.48550/arXiv.2412.19437.
+000986	
+000987	
+000988	
+000989	
+000990	                                                                                                  ESEM 2026
+000991	
+000992	21:18   How Reliable Is LLM-as-Judge for Patch Correctness Assessment?
+000993	
+000994	
+000995	         3   Zhiwei Fei, Jidong Ge, Chuanyi Li, Tianqi Wang, Yuning Li, Haodong Zhang, LiGuo Huang,
+000996	             and Bin Luo. Patch correctness assessment: A survey. ACM Transactions on Software
+000997	             Engineering and Methodology, 34(2):1–50, 2025. doi:10.1145/3702972.
+000998	         4   Joseph L. Fleiss. Measuring nominal scale agreement among many raters. Psychological
+000999	             Bulletin, 76(5):378–382, 1971. doi:10.1037/h0031619.
+001000	         5   Marcos Fuster-Pena, David de Fitero-Dominguez, Antonio Garcia-Cabot, and Eva Garcia-
+001001	             Lopez. RePaCA: Leveraging reasoning large language models for static automated patch
+001002	             correctness assessment. Neurocomputing, 701:134583, 2026. doi:10.1016/j.neucom.2026.
+001003	             134583.
+001004	         6   Ali Ghanbari and Andrian Marcus. Patch correctness assessment in automated program repair
+001005	             based on the impact of patches on production and test code. In Proceedings of the 31st ACM
+001006	             SIGSOFT International Symposium on Software Testing and Analysis, pages 654–665, 2022.
+001007	             doi:10.1145/3533767.3534368.
+001008	         7   Raisa Islam and Owana Marzia Moushi. GPT-4o: The cutting-edge advancement in multimodal
+001009	             LLM. In Kohei Arai, editor, Intelligent Computing: Proceedings of the 2025 Computing
+001010	             Conference, Volume 4, volume 1426 of Lecture Notes in Networks and Systems, pages 47–60.
+001011	             Springer Nature Switzerland, Cham, 2025. doi:10.1007/978-3-031-92611-2_4.
+001012	         8   Hongchao Jiang, Yiming Chen, Yushi Cao, Hung yi Lee, and Robby T. Tan. CodeJudgeBench:
+001013	             Benchmarking LLM-as-a-judge for coding tasks. In Proceedings of the 64th Annual Meeting of
+001014	             the Association for Computational Linguistics (Volume 1: Long Papers), pages 19416–19448,
+001015	             2026. doi:10.18653/v1/2026.acl-long.888.
+001016	         9   Nan Jiang, Thibaud Lutellier, and Lin Tan. CURE: Code-aware neural machine translation
+001017	             for automatic program repair. In 2021 IEEE/ACM 43rd International Conference on Software
+001018	             Engineering, pages 1161–1173, 2021. doi:10.1109/ICSE43902.2021.00107.
+001019	        10   René Just, Darioush Jalali, and Michael D. Ernst. Defects4J: A database of existing faults to
+001020	             enable controlled testing studies for Java programs. In Proceedings of the 2014 International
+001021	             Symposium on Software Testing and Analysis, pages 437–440, 2014. doi:10.1145/2610384.
+001022	             2628055.
+001023	        11   Sungmin Kang and Shin Yoo. Language models can prioritize patches for practical program
+001024	             patching. In Proceedings of the Third International Workshop on Automated Program Repair,
+001025	             pages 8–15, 2022. doi:10.1145/3524459.3527343.
+001026	        12   K. Krippendorff. Reliability in content analysis: Some common misconceptions and recommen-
+001027	             dations. Human Communication Research, 30(3):411–433, 2004. doi:10.1093/hcr/30.3.411.
+001028	        13   Xuan-Bach D. Le, Lingfeng Bao, David Lo, Xin Xia, Shanping Li, and Corina Pasareanu. On
+001029	             reliability of patch correctness assessment. In 2019 IEEE/ACM 41st International Conference
+001030	             on Software Engineering, pages 524–535, 2019. doi:10.1109/ICSE.2019.00064.
+001031	        14   Thanh Le-Cong, Duc-Minh Luong, Xuan-Bach Dinh Le, David Lo, Nhat-Hoa Tran, Bui Quang
+001032	             Huy, and Quyet-Thang Huynh. Invalidator: Automated patch correctness assessment via
+001033	             semantic and syntactic reasoning. IEEE Transactions on Software Engineering, 49(6):3411–
+001034	             3429, 2023. doi:10.1109/TSE.2023.3255177.
+001035	        15   Shanchao Liang, Spandan Garg, and Roshanak Zilouchian Moghaddam. The SWE-bench
+001036	             illusion: When state-of-the-art LLMs remember instead of reason. In Proceedings of the
+001037	             IEEE/ACM 48th International Conference on Software Engineering: Software Engineering in
+001038	             Practice, pages 395–405, 2026. doi:10.1145/3786583.3786882.
+001039	        16   Bo Lin, Shangwen Wang, Ming Wen, and Xiaoguang Mao. Context-aware code change
+001040	             embedding for better patch correctness assessment. ACM Transactions on Software Engineering
+001041	             and Methodology, 31(3):1–29, 2022. doi:10.1145/3505247.
+001042	        17   Matias Martinez, Maria Kechagia, Anjana Perera, Justyna Petke, Federica Sarro, and Aldeida
+001043	             Aleti. Test-based patch clustering for automatically-generated patches assessment. Empirical
+001044	             Software Engineering, 29(5):116, 2024. doi:10.1007/s10664-024-10503-2.
+001045	
+001046	S. Zhan, X. Wang, D. Wei, and X. Xiang                                                                      21:19
+001047	
+001048	
+001049	18   B. W. Matthews. Comparison of the predicted and observed secondary structure of T4 phage
+001050	     lysozyme. Biochimica et Biophysica Acta (BBA) – Protein Structure, 405(2):442–451, 1975.
+001051	     doi:10.1016/0005-2795(75)90109-9.
+001052	19   Quinn McNemar. Note on the sampling error of the difference between correlated proportions
+001053	     or percentages. Psychometrika, 12(2):153–157, 1947. doi:10.1007/BF02295996.
+001054	20   Facundo Molina, Juan Manuel Copia, and Alessandra Gorla. Improving patch correct-
+001055	     ness analysis via random testing and large language models. In Proceedings of the IEEE
+001056	     Conference on Software Testing, Verification and Validation, pages 317–328, 2024. doi:
+001057	     10.1109/ICST60714.2024.00036.
+001058	21   Shuyin Ouyang, Jie M. Zhang, Mark Harman, and Meng Wang. An empirical study of the
+001059	     non-determinism of ChatGPT in code generation. ACM Transactions on Software Engineering
+001060	     and Methodology, 34(2):1–28, 2025. doi:10.1145/3697010.
+001061	22   David M. W. Powers. Evaluation: From precision, recall and f-measure to ROC, informedness,
+001062	     markedness and correlation. arXiv preprint arXiv:2010.16061, 2020. arXiv:2010.16061.
+001063	23   Wei Tao, Yucheng Zhou, Yanlin Wang, Wenqiang Zhang, Hongyu Zhang, and Yu Cheng.
+001064	     MAGIS: LLM-based multi-agent framework for GitHub issue resolution. In Advances in Neural
+001065	     Information Processing Systems 37, pages 51963–51993, 2024. doi:10.52202/079017-1647.
+001066	24   Haoye Tian, Kui Liu, Abdoul Kader Kaboré, Anil Koyuncu, Li Li, Jacques Klein, and
+001067	     Tegawendé F. Bissyandé. Evaluating representation learning of code changes for predicting
+001068	     patch correctness in program repair. In Proceedings of the 35th IEEE/ACM International
+001069	     Conference on Automated Software Engineering, pages 981–992, 2020. doi:10.1145/3324884.
+001070	     3416532.
+001071	25   Haoye Tian, Xunzhu Tang, Andrew Habib, Shangwen Wang, Kui Liu, Xin Xia, Jacques
+001072	     Klein, and Tegawendé F. Bissyandé. Is this change the answer to that problem? correlating
+001073	     descriptions of bug and code changes for evaluating patch correctness. In Proceedings of the
+001074	     37th IEEE/ACM International Conference on Automated Software Engineering, pages 1–13,
+001075	     2022. doi:10.1145/3551349.3556914.
+001076	26   Shangwen Wang, Ming Wen, Bo Lin, Hongjun Wu, Yihao Qin, Deqing Zou, Xiaoguang Mao,
+001077	     and Hai Jin. Automated patch correctness assessment: How far are we? In Proceedings of
+001078	     the 35th IEEE/ACM International Conference on Automated Software Engineering, pages
+001079	     968–980, 2020. doi:10.1145/3324884.3416590.
+001080	27   You Wang, Michael Pradel, and Zhongxin Liu. Are "solved issues" in SWE-bench really solved
+001081	     correctly? an empirical study. arXiv preprint arXiv:2503.15223, 2025. doi:10.48550/arXiv.
+001082	     2503.15223.
+001083	28   Chunqiu Steven Xia and Lingming Zhang. Less training, more repairing please: Revisiting
+001084	     automated program repair via zero-shot learning. In Proceedings of the 30th ACM Joint
+001085	     European Software Engineering Conference and Symposium on the Foundations of Software
+001086	     Engineering, pages 959–971, 2022. doi:10.1145/3540250.3549101.
+001087	29   Qi Xin and Steven P. Reiss. Identifying test-suite-overfitted patches through test case generation.
+001088	     In Proceedings of the 26th ACM SIGSOFT International Symposium on Software Testing and
+001089	     Analysis, pages 226–236, 2017. doi:10.1145/3092703.3092718.
+001090	30   Yingfei Xiong, Xinyuan Liu, Muhan Zeng, Lu Zhang, and Gang Huang. Identifying patch
+001091	     correctness in test-based program repair. In Proceedings of the 40th International Conference
+001092	     on Software Engineering, pages 789–799, 2018. doi:10.1145/3180155.3180182.
+001093	31   Jinqiu Yang, Alexey Zhikhartsev, Yuefei Liu, and Lin Tan. Better test cases for better
+001094	     automated program repair. In Proceedings of the 2017 11th Joint Meeting on Foundations of
+001095	     Software Engineering, pages 831–841, 2017. doi:10.1145/3106237.3106274.
+001096	32   Jun Yang, Yuehan Wang, Yiling Lou, Ming Wen, and Lingming Zhang. A large-scale empirical
+001097	     review of patch correctness checking approaches. In Proceedings of the 31st ACM Joint
+001098	     European Software Engineering Conference and Symposium on the Foundations of Software
+001099	     Engineering, pages 1203–1215, 2023. doi:10.1145/3611643.3616331.
+001100	33   Zhenyu Yang, Jingwen Wu, Zhen Yang, and Zhongxing Yu. Parameter-efficient fine-tuning
+001101	     with attributed patch semantic graph for automated patch correctness assessment. IEEE Trans-
+001102	     actions on Software Engineering, 52(7):1960–1979, 2026. doi:10.1109/TSE.2026.3684016.
+001103	
+001104	
+001105	                                                                                                           ESEM 2026
+001106	
+001107	21:20   How Reliable Is LLM-as-Judge for Patch Correctness Assessment?
+001108	
+001109	
+001110	        34   He Ye, Jian Gu, Matias Martinez, Thomas Durieux, and Martin Monperrus. Automated
+001111	             classification of overfitting patches with statically extracted code features. IEEE Transactions
+001112	             on Software Engineering, 48(8):2920–2938, 2022. doi:10.1109/TSE.2021.3071750.
+001113	        35   He Ye, Matias Martinez, and Martin Monperrus. Automated patch assessment for pro-
+001114	             gram repair at scale. Empirical Software Engineering, 26(2):20, 2021. doi:10.1007/
+001115	             s10664-020-09920-w.
+001116	        36   Quanjun Zhang, Chunrong Fang, Weisong Sun, Yan Liu, Tieke He, Xiaodong Hao, and
+001117	             Zhenyu Chen. APPT: Boosting automated patch correctness prediction via fine-tuning pre-
+001118	             trained models. IEEE Transactions on Software Engineering, 50(3):474–494, 2024. doi:
+001119	             10.1109/TSE.2024.3354969.
+001120	        37   Quanjun Zhang, Ye Shang, Haichuan Hu, Chunrong Fang, Zhenyu Chen, and Liang Xiao.
+001121	             ComPass: Contrastive learning for automated patch correctness assessment in program repair.
+001122	             arXiv preprint arXiv:2602.07561, 2026. doi:10.48550/arXiv.2602.07561.
+001123	        38   Zixiao Zhao, Amirreza Esmaeili, and Fatemeh Fard. Bias in the loop: Auditing LLM-as-a-judge
+001124	             for software engineering. arXiv preprint arXiv:2604.16790, 2026. doi:10.48550/arXiv.2604.
+001125	             16790.
+001126	        39   Xin Zhou, Kisub Kim, Bowen Xu, DongGyun Han, and David Lo. Out of sight, out of mind:
+001127	             Better automatic vulnerability repair by broadening input ranges and sources. In Proceedings
+001128	             of the IEEE/ACM 46th International Conference on Software Engineering, pages 1–13, 2024.
+001129	             doi:10.1145/3597503.3639222.
+001130	        40   Xin Zhou, Bowen Xu, Kisub Kim, DongGyun Han, Hung Huu Nguyen, Thanh Le-Cong,
+001131	             Junda He, Bach Le, and David Lo. Leveraging large language model for automatic patch
+001132	             correctness assessment. IEEE Transactions on Software Engineering, 50(11):2865–2883, 2024.
+001133	             doi:10.1109/TSE.2024.3452252.
+001134	

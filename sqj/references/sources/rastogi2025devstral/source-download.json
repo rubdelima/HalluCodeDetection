@@ -1,0 +1,16 @@
+{
+  "requested_url": "https://arxiv.org/src/2509.25193",
+  "retrieved_utc": "2026-11-27T13:39:59.589711+00:00",
+  "extracted": false,
+  "final_url": "https://arxiv.org/src/2509.25193",
+  "http_status": 200,
+  "content_type": "application/gzip",
+  "bytes": 434112,
+  "sha256": "7e448550df8bb49f5f62a537ff68cddca4c08b1269704e844c74788a8b793b50",
+  "status": "SOURCE_ARCHIVE",
+  "file": "source.tar",
+  "archive_members": 10,
+  "latex_members": [
+    "neurips_2024.tex"
+  ]
+}

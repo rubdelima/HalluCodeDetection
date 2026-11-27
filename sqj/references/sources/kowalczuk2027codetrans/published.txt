@@ -1,0 +1,2530 @@
+Empirical Software Engineering      (2027) 32:55
+https://doi.org/10.1007/s10664-026-10968-3
+
+
+
+
+CodeTransBenchmark: evaluating LLM-based code
+translation and repair across programming languages
+
+Vera Kowalczuk1 · Oliver Weißl1 · Severin Kacianka2 · Andrea Stocco1,2
+
+Received: 18 November 2025 / Accepted: 4 September 2026
+© The Author(s) 2026
+
+
+Abstract
+Large Language Models (LLMs) pre-trained on expansive text and code corpora have
+revealed promising code generation abilities and have attracted increasing attention in
+code translation. In this work, we investigate the effectiveness of LLMs in code transla-
+tion and translation error repair. First, we present CodeTransBenchmark, a framework for
+evaluating LLM-based translation and repair and devise a post-processing strategy to ex-
+tract code from inconsistent LLM outputs. Then, we discuss an empirical study evaluates
+eight models on three datasets and 12 language pairs, in which we categorize incorrect
+translations by errors to identify weaknesses of existing LLMs. Our work shows that while
+LLMs specifically trained for multi-lingual coding, like Codestral, correctly translate the
+majority of code, most general-purpose models struggle with the syntactic rules of the
+target language. The analysis of erroneous translations reveals the substantial impact of
+the interrelationship between involved programming languages and training data on the ef-
+fectiveness. We show that a general post-processing approach must tolerate inconsistencies
+and leverage the predictability of LLM answers. Further, we show that iterative translation
+repair via automated feedback significantly improves translation accuracy. While our com-
+bined findings highlight the potential of LLMs to automate code translation, an effective
+deployment of LLM-based code translation in practice would require models with larger
+context windows.
+
+Keywords Code translation · Large language models · Code migration
+
+
+
+
+Communicated by: Lucia Passaro, Humberto Torres Marques-Neto, Marco Tulio Valente.
+
+    Andrea Stocco
+    andrea.stocco@tum.de
+1
+    Technical University of Munich, Boltzmannstraße 3, Garching near Munich, Germany
+2
+    Fortiss GmbH, Guerickestraße 25, Munich, Germany
+ 55     Page 2 of 53                       Empirical Software Engineering   (2027) 32:55
+
+
+1 Introduction
+
+Code translation, or code migration, refers to converting source code from one program-
+ming language to another while preserving its functionality. This process has practical
+importance across many software engineering tasks. Maintaining a unified codebase in a
+modern language simplifies development, improves readability, and facilitates maintenance.
+Developers may also translate code to take advantage of newer language features, adapt
+to modern frameworks, or achieve performance, security, or scalability improvements. A
+common example is prototyping in a dynamically typed language such as Python, followed
+by porting to a compiled language with a static type system for production deployment.
+Similarly, teams often translate code to enable cross-language integration, avoid abstraction
+layers, or unify components across projects. Code translation also plays a crucial role in
+porting software across operating systems and modernizing legacy or proprietary systems
+to align with evolving business and technological needs.
+    Legacy systems written in outdated languages pose particular challenges. They are often
+inefficient, insecure, and difficult to maintain (Khan 2023). As expertise in such languages
+declines (Irrera 2017), migration to modern alternatives becomes essential but costly. The
+Commonwealth Bank of Australia, for instance, spent over 750 million USD and five years
+porting its platform from COBOL to Java (Irrera 2017), highlighting the scale of manual
+translation efforts.
+    Early attempts to automate code translation relied on rule-based transpilers (Java2C-
+Sharp 2013; Go Transpile 2024; Shetty et al. 2019), in which each rule mapped constructs
+between source and target languages. While effective in constrained domains, such sys-
+tems are expensive to maintain, incomplete, and prone to producing unnatural or incorrect
+code (Pan et al. 2024a). Statistical machine translation (SMT) later introduced data-driven
+mappings (Nguyen et al. 2013, 2016; Karaivanov et al. 2014), but its reliance on parallel
+datasets and limited context made it unsuitable for handling larger code structures. Simi-
+lar constraints affected early neural methods such as CNNs, RNNs, and LSTMs (Chen
+et al. 2018).
+    With the rise of Transformer architectures, encoder–decoder models trained on large
+monolingual code corpora achieved significant progress in unsupervised code transla-
+tion (Roziere et al. 2020, 2021, 2022; Szafraniec et al. 2023; Liu et al. 2023a; Zhu et al.
+2022b). While these approaches improved translation quality, they remained costly to train
+and often unstable. The advent of pre-trained large language models (LLMs) has shifted this
+landscape. LLMs trained on both text and code demonstrate strong generalization across
+programming tasks, including code completion (Rozière et al. 2024; Chen et al. 2021),
+summarization, test generation (Wang et al. 2023), and debugging (Fan et al. 2023; Hou
+et al. 2023). Leveraging such pre-trained models for code translation avoids retraining from
+scratch and offers a more resource-efficient alternative.
+    Recent studies have investigated how to adapt general-purpose LLMs for code transla-
+tion. Yan et al. (2023b) demonstrated that prompt design substantially affects translation
+success. Pan et al. (2024a) categorized common translation errors in GPT-4 outputs (Openai
+et al. 2024) and proposed iterative prompting for improvement. Macedo et al. (2024) ana-
+lyzed how LLM output structures impact evaluation reliability but found no post-processing
+
+
+
+
+13
+Empirical Software Engineering   (2027) 32:55                              Page 3 of 53   55
+
+
+strategy that generalizes across models. Yang et al. (2024a) showed that incorporating test
+cases into prompts and repair cycles enhances translation outcomes, particularly for capable
+models.
+    Building on these findings, this paper evaluates whether open-source LLMs can serve as
+effective and practical alternatives to proprietary ones for automated code translation. We
+focus on sized, open-source models that can be deployed on local hardware under quantized
+inference. This regime is practically important—it is the only option when cost, data pri-
+vacy, or reproducibility constraints rule out proprietary APIs —yet it is not covered by recent
+studies that concentrate on leading proprietary models or large-scale open models (Pan et al.
+2024a; Xue et al. 2025; Gong et al. 2026). Open-source models offer advantages in cost
+efficiency, reproducibility, and data privacy, as they can be deployed locally. However, they
+face challenges such as smaller context windows, reduced fine-tuning scope, and varying
+translation reliability, and—as we show—they frequently ignore output-format instructions,
+which complicates automated evaluation.
+    To this end, we introduce CodeTransBenchmark, a framework for evaluating LLM-
+based code translation with integrated validation and adaptive post-processing. Through an
+extensive empirical study, we analyze open-source LLMs’ ability to perform language-to-
+language translation and iteratively repair their own outputs based on automated feedback.
+By expanding the range of programming languages studied and standardizing evaluation,
+our work contributes to developing reliable, transparent, and extensible tools for automating
+code migration in practice.
+    This paper makes the following contributions:
+
+–   Framework. We present CodeTransBenchmark, a unified, backend-agnostic frame-
+    work for automated code translation, post-processing, validation, and iterative repair
+    with locally deployed LLMs. Throughout the paper we use the term benchmark to
+    denote this reusable evaluation framework together with the curated evaluation datasets
+    it operates on, rather than a single dataset–metric pair as the term is sometimes used in
+    the NLP community.
+–   Post-processing method. We devise Flexible Extraction, an adaptive, model-agnos-
+    tic method to extract code from inconsistent free-form LLM outputs, and show that
+    it changes measured accuracy substantially (by roughly 53% relative on average) and
+    generalizes across all studied models.
+–   Empirical analysis. We evaluate eight open-source LLMs across three datasets and
+    twelve language pairs (67,071 translations), systematically studying the sensitivity of
+    translation outcomes to prompt design, post-processing strategies, language-specific
+    effects, the distribution of translation errors, and single-round feedback-based repair
+    (15,182 regenerations).
+
+The remainder of this paper is organized as follows. Section 2 presents CodeTransBench-
+mark and its main components. Section 3 describes the empirical study design, datasets, and
+evaluation procedure. Section 4 reports the quantitative findings, followed by the qualita-
+tive analysis and discussion in the subsequent sections. Section 7 concludes the paper and
+outlines future work.
+
+
+
+
+                                                                                    13
+ 55      Page 4 of 53                        Empirical Software Engineering      (2027) 32:55
+
+
+2 Approach
+
+We developed a modular and extensible LLM code translation benchmarking pipeline
+called ansBenchmark. The framework was designed with a modular architecture to enable
+the seamless interchange of models, LLM execution frameworks, prompt strategies, and
+datasets. The main components of CodeTransBenchmark are shown in Fig. 1. Each compo-
+nent represents a processing step in our pipeline: pre-processing the samples in the datasets,
+source code translation through LLMs, cleanup of the generated output via post-processing,
+and the testing framework that evaluates the correctness of the translations. The last step, the
+iterative error repair, concerns a translation error-fixing approach step.
+    At a high level, the components have the following purpose and connections. As detailed
+in Section 2.1, the pre-processing component sanitizes the input samples in the datasets and
+excludes samples containing syntactic errors, incomplete code, or invalid data. In the next
+step, the LLM under test is prompted to translate the sanitized code samples. Two mod-
+ules support the translation step, namely, one building the prompt to the LLM and the other
+abstracting from the underlying LLM and model runtime framework. All LLM-generated
+code are cleaned during post-processing, and the translated code is extracted (see Section 2.3).
+The testing and evaluation framework compiles, executes, and tests these translations with the
+test cases included in the dataset, producing a report on the translation’s success and feedback
+on errors. We leverage these reports in our analysis and the iterative repair step, where the
+same LLM is tasked to improve its erroneous translations. A central script orchestrates these
+components to streamline all steps involved in benchmarking LLMs on code translation. It
+allows batch processing of one or multiple datasets with all pairs of programming languages.
+This automation reduces manual effort and ensures consistency and replication. Due to the
+significant processing time required for inference on all translations and repairs, as well as the
+execution of the test framework, we included mechanisms that enable task interruption and
+resumption. The remainder of this section delves into the technical specifics of all components.
+
+2.1 Pre-processing
+
+To ensure code translation consistency, we first clean datasets of non-ASCII characters,
+which may affect translation quality. Concrete results about the filtered code samples are
+available in Table 4.
+
+2.2 Translator
+
+The translation component takes sanitised code samples and the specified language pair and
+generates a translation using a LLM. Prompt templates are filled with the source code and
+
+
+
+                 Pre-Processing        Translation        Post-Processing       Test Framework
+
+
+Code Sample                                                                           Success
+                                                         Iterative Error      Error             END
+                                                             Repair
+
+Fig. 1 Overview of the ansBenchmark workflow. The blue components correspond to the LLM-driven
+translation and repair steps
+
+
+13
+Empirical Software Engineering      (2027) 32:55                                   Page 5 of 53    55
+
+
+language metadata, then adapted to the expected input format of the target model. Before
+inference, the prompt is verified to fit within the model’s context window (see Fig. 2).
+   Model interaction and prompt orchestration are handled through a unified abstraction
+layer built on LangChain (Chase 2022), which simplifies prompt management and model
+switching. The system supports multiple inference backends, including local llama.cpp-
+based engines such as Llamafile (Tunney 2024) and Ollama (2024), as well as the Hug-
+gingFace transformers interface (Wolf et al. 2020). For our experiments, we employed
+llama.cpp-based models due to their efficiency and support for quantised weights, making
+them well-suited for local inference.
+
+2.3 Post-processing
+
+LLM outputs often include extraneous text alongside translations, affecting automated
+evaluation. Direct prompts to avoid explanations are ineffective due to instruction-tuning
+limitations. Instead, we propose a heuristic-based code extraction method leveraging Mark-
+down syntax and code-specific patterns (e.g., identifiers, operators). Each line in the out-
+put is scored: code receives positive scores, natural text negative scores, and Markdown
+fences neutral scores (see Table 1). The post-processor addresses code fence imbalances
+(e.g., nested or missing fences) by applying the heuristic to identify code segments. For
+Java files, the main class is renamed to match the filename via RegEx, ensuring compiler
+compatibility. If no public or Main class is detected, translations are marked unsuccessful.
+
+2.3.1 Translation test und evaluation system
+
+The test and evaluation component verifies the correctness of all cleaned translations and
+classifies resulting errors (Fig. 3). It collects and reports errors from the compilation stage,
+the runtime environment, and functional test execution. Each translation is compiled using
+the target language’s compiler. If compilation is successful, the resulting executable is
+tested using a framework that feeds inputs to the program and compares its outputs to the
+expected results. A timeout mechanism ensures that non-terminating programs are flagged,
+and output normalization accounts for platform-specific differences. Errors are classified
+into compilation, runtime, timeout, or functional errors and recorded in a structured report.
+
+
+
+                                         Fill Prompt Template                         Translate
+  Dataset
+                     Sanitized                     Prompt
+                    Source Code                              Input Prompt
+
+                     Source PL              Chat Template
+
+                                                                                    Model Output
+                     Target PL
+                                                                Model Engine
+               Prompt Strategy
+                                                   Model
+
+Fig. 2 Translation component of ansBenchmark. The figure shows how sanitized source code and lan-
+guage metadata are inserted into a prompt template, adapted to the selected model interface, and then
+passed to the LLM to generate a candidate translation
+
+
+                                                                                            13
+ 55       Page 6 of 53                                  Empirical Software Engineering          (2027) 32:55
+
+Table 1 Scoring system to dis-          Indicators for code                                                 Score
+tinguish code from explanations
+                                           Semi-colons at the end of a line                                 +1
+and other text
+                                           Comment syntax (#, " " ", //, /*)                                +1
+                                           Curly braces, parentheses, or brackets                           +1
+                                           Parentheses directly following text without space in             +n
+                                        between
+                                           camelCase                                                        +n
+                                           snake_case                                                       +n
+                                           Keywords of programming languages                                + 1 per
+                                                                                                            keyword
+                                           Operators and comparators                                        + 1 per
+                                                                                                            item
+                                           Text indented with two spaces or tabs                            +1
+                                        Indicators for explanations or comments                             Score
+                                           Markdown inline code syntax                                      - 2n
+                                           A bullet point at the beginning of the line                      - 5n
+                                           An enumeration at the start of a line                            - 5n
+                                           Patterns starting explanations, comments or                      - 20
+                                        introductions
+
+
+
+                      Compiler          Executable Program          Execute Tests              Feedback
+                                  Yes
+Cleaned Translation                                        Exception     Time Exceeded   Wrong Output     Tests Passed
+
+                                  No
+      Target PL       Compiles?         Compile Error    Runtime Error     Timeout       Test Failure       Success
+
+
+Fig. 3 The test and evaluation component of CodeTransBenchmark. Each cleaned translation is compiled
+(where applicable) and executed against the dataset’s test cases; outcomes are classified as compile error,
+runtime error (uncaught exception or crash), timeout, test failure (wrong output), or success
+
+
+Language-specific parsing is supported where necessary—for example, to filter noise in
+compiler messages. CodeTransBenchmark supports parallel execution of test runs and man-
+ages isolated environments to prevent interference between runs. CodeTransBenchmark
+currently supports seven programming languages, namely C, C++, C#, Go, Java, Python,
+and Rust.
+
+2.3.2 Translation error repair
+
+Other than supporting the translation task, we extended CodeTransBenchmark with an itera-
+tive error correction step. It uses the same LLM model, prompting, and inference engine
+abstractions as the translation component and leverages the error reports collected through
+the translation testing component. As described in the previous section, the translation eval-
+uation classifies errors as compile-time, runtime-time or test errors. CodeTransBenchmark
+further collects information such as error messages by the respective compiler and runtime
+environment of the target language and from failing test cases. This information is saved for
+each translation and retrieved for the repair process. There, the LLM is tasked to fix its mis-
+takes and prompted to regenerate the translation. As mentioned in Section 3.4.2, the correct
+repair prompt is automatically selected depending on the error class. With the same tech-
+nology as in the translation component, the prompt is filled with the pre-processed source
+
+
+13
+Empirical Software Engineering     (2027) 32:55                            Page 7 of 53   55
+
+
+code, information on the programming languages involved, the erroneous translation, and
+the collected feedback information specified by the prompt template before inserting it in
+the model’s chat template. Since the repair prompts comprise the previous translations, the
+latter are sanitised of all non-ASCII characters in comments, using the same technique as in
+the pre-processing step. It is essential to verify that the final repair prompt does not exceed
+the context window of the model, because it must embed the original source, the previ-
+ous translation, and the collected feedback, which—for test failures in particular—can be
+extensive. We leverage the tokenizers of the LLMs to measure each repair prompt and skip
+regeneration for samples whose tokenized prompt exceeds the respective limit; error mes-
+sages are never truncated, so no partial or lossy prompts are sent to the models.
+
+2.3.3 Implementation details
+
+We run our pipelines locally on one machine with an AMD EPYC 9354P CPU that has 32 cores
+and 64 logical processors, 188 GB RAM, and an 2x NVIDIA L40S with 48GB VRAM each.
+   Since we run all our experiments locally and aim for a sustainable and efficient translation
+process, we use quantized versions of the selected models instead of full or half-precision
+weights. While all selected models fit into VRAM with our hardware, using the quantized
+versions reduces the required memory to load the models during inference, increases the
+computational efficiency of our framework, reproducibility for third parties, and speeds
+up the translation process. We specifically selected the Q5_K_M quantized versions of the
+selected models, which use a combination of five-bit and six-bit quantization resulting in
+5.5 bits per weight.
+   Table 2 lists the hyperparameter settings applied throughout our study. The temperature
+regulated randomness in generation, with values tending toward 0 allowing the least free-
+dom in generation. The selection for the next token is limited to the 50 most probable tokens
+and the tokens with a cumulative probability above 95%. Additionally, a token needs a mini-
+mum probability of 5% relative to the probability of the most likely token to be considered.
+Since code can be somewhat repetitive, we do not penalize repeated tokens.
+
+
+3 Empirical study
+
+3.1 Research questions
+
+
+    RQ1: How effective are open-source LLMs in translating code? This question evalu-
+    ates the capability of open-source LLMs to translate code. This analysis includes three
+    sub-questions exploring critical factors influencing translation performance.
+    RQ1.1: How sensitive are translation outcomes to prompt design, and which
+    prompt should be selected for the main comparison? We systematically compare
+    prompting techniques including direct code-to-code translation, explicit output-format
+
+
+Table 2 Values for hyperparameters in ansBenchmark
+temperature               top_k               top_p          min_p              repeat_penalty
+0.7                       50                  0.95           0.05               1
+
+
+                                                                                    13
+ 55       Page 8 of 53                        Empirical Software Engineering   (2027) 32:55
+
+
+      instructions, 1-shot examples, and code-to-text-to-code workflows. Rather than search-
+      ing for a globally “optimal” prompt, this sub-question quantifies the stability of transla-
+      tion accuracy across prompt variants and serves as a principled prompt selection step:
+      the best-performing variant is held fixed for all subsequent experiments, so that the
+      cross-model comparison in RQ1.2–RQ1.4 is not confounded by prompt choice.
+      RQ1.2: How well do post-processing strategies generalize across models? This sub-
+      question investigates the development of universal extraction methods for source code
+      from LLM outputs. Through cross-model analysis of output format patterns, we create
+      and evaluate post-processing techniques that standardize code extraction for automated
+      execution, addressing model-specific behavioral differences.
+      RQ1.3: How do programming languages affect translation success? We analyze
+      how language characteristics (syntax, semantics, paradigms, type systems, and verbos-
+      ity) influence translation accuracy. By comparing translation outcomes across language
+      combinations, we identify patterns in model performance that correlate with linguistic
+      features.
+      RQ1.4: How are translation errors distributed? We analyse how unsuccessful trans-
+      lations distribute across compilation, runtime, and functional (test-failure) categories,
+      using the error classification produced by the test and evaluation component (Fig. 3).
+      Errors are aggregated per model, per dataset, and per language pair, which reveals
+      where LLMs fail during code translation and complements the aggregate success rates
+      of RQ1.3.
+      RQ2: How effective are LLMs in fixing translation errors? We assess models’ ability
+      to correct errors iteratively using feedback from RQ1’s findings. This analysis measures
+      both the success rate of error correction and the transformation of error types during the
+      repair process, comparing different models’ error-correction capabilities shaped by their
+      training data and fine-tuning approaches.
+
+3.2 Evaluation metrics in the study
+
+Several studies (Roziere et al. 2020, 2022; Yan et al. 2023b; Yang et al. 2024a) have com-
+pared match-based (e.g., BLEU, CodeBLEU) and execution-based metrics (e.g., Computa-
+tional Accuracy, Pass@k) for code translation evaluation. As match-based metrics correlate
+poorly with functional correctness, in this paper we adopt execution-based metrics, which,
+although resource-intensive, better reflect practical code quality.
+   For RQ1, we adopt Computational Accuracy (CA) as the primary metric, defined as the
+proportion of translated programs that execute without errors and produce outputs identical
+to the source code under unit tests. CA is widely used in prior work (Roziere et al. 2020,
+2021; Szafraniec et al. 2023; Pan et al. 2024a; Yang et al. 2024a; Yan et al. 2023b; Macedo
+et al. 2024) and is more resource-efficient than sampling-based Pass@k. CA is reported as
+the “success rate” in this study.
+   For RQ1.2, we compute the rates of post-processing steps required to render translated
+code executable, assessing the efficacy of our post-processing framework. For RQ1.3, we
+compute the error rates categorized into compile-time errors, runtime errors, and test fail-
+ures (incorrect semantics), providing insights into error types and their frequencies. For
+RQ1.4, we analyse how translation errors are distributed across compilation, runtime, and
+functional categories to understand where LLMs fail during code translation.
+
+
+13
+Empirical Software Engineering   (2027) 32:55                               Page 9 of 53   55
+
+
+    For RQ2, our primary metric is the Debugging Success Rate after one repair attempt
+(DSR@1): the proportion of samples that pass all tests after at most one feedback-driven
+repair round, i.e., the initial successes plus the previously failing translations fixed by the
+repair step. DSR@k generalizes this to k repair rounds. The metric is analogous to, but
+distinct from, pass@k: pass@k samples k independent generations and measures sampling
+diversity, whereas DSR@k measures corrective success given execution feedback on a
+single generation. In addition, we track the incremental changes in error rates after repair,
+i.e., how the distribution of errors shifts across the compilation, runtime, and functional
+categories during mitigation.
+
+3.3 LLM selection
+
+The study selected a diverse set of models optimized for code generation, instruction-fol-
+lowing, or multi-language support. We adopted the following inclusion and exclusion crite-
+ria to ensure both technical feasibility and research relevance:
+
+–   Parameter size: Given our restricted computing capacity and 96 GB GPU VRAM con-
+    straint, models must fit within this memory limit.
+–   Context window: A minimum 4000-token context window is required to accommo-
+    date extended prompts containing source code for translation. Smaller windows would
+    severely limit the scope of translatable code samples.
+–   Instruction tuning: To ensure reliable output of target language code, models must
+    have undergone explicit instruction fine-tuning. This enables precise task interpretation
+    despite code translation complexities.
+–   Multi-programming language training: The code translation task demands models
+    trained/fine-tuned on datasets containing multiple programming languages. This ensures
+    the model can handle diverse syntax and semantic patterns across languages.
+
+Table 3 summarizes the LLM models used in this study, divided by code-related and gen-
+eral-purpose models. These models represent a mix of basic instruction-tuned models,
+code-focused fine-tuned variants (e.g., Dolphin-fine-tuned Mistral 7B v2.6, Phi-2 v2.6), and
+specialized coding models like Mixtral 8x7B v2.7. Their inclusion enables comparative
+analysis of different training approaches (general instruction tuning vs. code-specific fine-
+tuning) within our evaluation framework.
+    Codestral (Bartowski 2024) was included for its code-specific training. Mistral (Jobbins
+and Mistral 2023a) and Dolphin-Mistral (Jobbins et al. 2023a) were chosen for their SFT
+and Dolphin fine-tuning, respectively, with extended context windows. Mixtral (Jobbins
+and Mistral 2023b) and Dolphin-Mixtral (Jobbins et al. 2023c) were selected for their DPO
+training and SMoE architecture, while Llama 3 (Ollama and Meta 2024) was included for its
+combination of SFT, PPO, and DPO. The Phi series (Phi-1, Phi-2, and Dolphin-Phi-2 Job-
+bins et al. 2023b) were selected for their textbook-based training (Phi-1/2) and Dolphin fine-
+tuning (Dolphin-Phi-2). Phi-3-mini (Quantfactory, Microsoft 2024) was chosen for its SFT/
+DPO training and compact size. OpenCodeInterpreter was excluded due to its Python-spe-
+cific focus, despite its iterative error-correction capabilities via compiler feedback (Hartford
+2024). The Dolphin variants (Mistral, Mixtral, Phi-2) were prioritized for their enhanced
+instruction-following and code generation through fine-tuning on high-quality datasets like
+
+
+                                                                                     13
+ 55       Page 10 of 53                         Empirical Software Engineering     (2027) 32:55
+
+Table 3 Comparison of the described LLMs
+Name                                           Parameters     Context Trained On         Features
+                                                              Size
+Code-Related
+   Codestral (Bartowski 2024)                  22B            32k       Code             -
+General-Purpose
+   Mistral (Jobbins and Mistral 2023a)         7B            8k         SFT              GQA, SWA
+   Dolphin-Mistral (Jobbins et al. 2023a)      7B            16k        + Dolphin FT     GQA, SWA
+   Mixtral (Jobbins and Mistral 2023b)         46.7B (12.9B) 32k        DPO              SMoE,
+                                                                                         GQA, SWA
+   Dolphin-Mixtral (Jobbins et al. 2023c)      46.7B (12.9B) 16k        + Dolphin FT     SMoE,
+                                                                                         GQA, SWA
+   Dolphin-Phi-2 (Jobbins et al. 2023b)        2.7B           16k       + Dolphin FT     MHA
+   Llama 3 (Ollama and Meta 2024)              8B             8k        SFT, PPO, DPO    GQA
+   Phi-3-mini (Quantfactory, Microsoft 2024)   3.8B           4k        Textbook, SFT,   MHA
+                                                                        DPO
+
+
+
+Dolphin-Coder and Magicoder (Hartford 2023). All selections aimed to evaluate perfor-
+mance across diverse programming languages and translation tasks, leveraging features
+such as GQA, SMoE, and extended context windows.
+
+3.4 Prompt strategies
+
+Prompt engineering is critical to unlocking the full potential of large language models
+(LLMs). Research demonstrates that well-crafted system prompts enhance performance
+by providing clear contextual guidance (Zheng et al. 2023b). Crucially, assigned roles
+must be meaningful and task-relevant, while misleading or ambiguous information can
+degrade model performance (Yan et al. 2023b). Direct, explicit task formulations—rein-
+forced by repeating key details like programming languages—outperform indirect instruc-
+tions. Example-based prompting (1-shot/multi-shot) activates transfer learning capabilities,
+enabling more accurate responses.
+
+3.4.1 Prompts for RQ1
+
+For RQ1, we evaluated three strategies: the minimal prompt from Pan et al. (RP) (2024a),
+the detailed prompt from Macedo et al. (RM) (2024), and two novel designs. First, the MD
+prompt employs 1-shot prompting with explicit formatting instructions, requiring transla-
+tions to be enclosed in Markdown code blocks tagged with the target language. This strategy
+includes a language-specific example with syntax comments to reinforce output consistency
+(see Listing 3). Second, the VT strategy (via text) decomposes translation into two steps:
+first generating a code description, then producing the final translation from that description
+(see Listing 4, Listing 5).
+    All prompts define the model’s role explicitly, as system/user message separation var-
+ies across models. Each template incorporates model-specific chat formatting from techni-
+cal reports, with curly-brace variables dynamically populated with translation context. The
+controlled prompt in Listing 2 exemplifies this approach, combining role definition, task
+description, and output expectations.
+
+
+13
+Empirical Software Engineering   (2027) 32:55                             Page 11 of 53   55
+
+
+3.4.2 Prompts for RQ2
+
+To address RQ2, we designed error-specific repair prompts integrating: (1) original task
+descriptions with source code and post-processed translations; (2) error feedback from com-
+pilation, execution, or test failures. The template in Listing 6 handles compilation/execution
+errors, while Listing 7 addresses test failures by including input/output pairs from failed
+cases. These prompts simulate interactive sessions, concatenating historical context to guide
+iterative fixes. Since translations are already enclosed in Markdown code fences, repair
+prompts focus exclusively on error resolution without redundant formatting examples.
+    The repair prompt is thus selected automatically by error class: compile-time and run-
+time errors are handled by the template of Listing 6, which embeds the compiler or runtime
+stderr, whereas test failures are handled by the template of Listing 7, which embeds the
+failing inputs together with the expected and actual outputs. Operationally, the test harness
+(Fig. 3) distinguishes the two as follows: a runtime error is an uncaught exception, crash, or
+timeout raised while executing the compiled (or interpreted) program, whereas a test failure
+is a program that runs to completion but produces output different from the expected output.
+This definition applies uniformly to statically- and dynamically-typed target languages; the
+distinction is meaningful for repair because the two classes receive different feedback (an
+error trace vs. an input/expected/actual triple).
+
+3.5 Benchmarks
+
+Selecting a benchmark for evaluating large language models (LLMs) in translating source
+code between programming languages requires careful consideration of multiple criteria to
+ensure comprehensive and meaningful results. The benchmark must support diverse pro-
+gramming language pairs across paradigms, such as functional, object-oriented, and pro-
+cedural styles. A particular focus is on translating Python, Java, and Go code to Python,
+Java, Go, C#, and Rust. These languages are widely used in industries like web develop-
+ment, enterprise software, and data science, with Python being known for its readability and
+dynamic typing, Java for its strict type system and object orientation, Go for its concurrency
+features and compiler-enforced rules, and Rust for its memory safety and ownership model.
+This selection allows evaluation of how well LLMs handle varying syntax complexity, type
+systems, and programming paradigms.
+
+3.5.1 Dataset selection
+
+Code translation benchmarks vary in scope and evaluation criteria. We surveyed the avail-
+able options against two requirements: (i) execution-based evaluation must be possible, i.e.,
+tasks must ship with test cases rather than only reference translations, and (ii) the languages
+of Section 3.5 must be covered as source or target languages. Several established datasets
+(CodeXGLUE Lu et al. 2021, XL-CoST Zhu et al. 2022a) lack sufficient test cases, limit-
+ing evaluation to match-based metrics. Others (CodeTransOcean Yan et al. 2023b, Trans-
+Coder Roziere et al. 2020, G-Trans-Eval Jiao et al. 2023, HumanEval-X Zheng et al. 2023a,
+EvalPlus Liu et al. 2023b), do not cover the full set of languages we study. MBXP (Athi-
+waratkun et al. 2023) and MultiPL-E (Cassano et al. 2022) rely on rule-based translations of
+HumanEval and MBPP but lack reliable test coverage for validation.
+
+
+                                                                                    13
+ 55       Page 12 of 53                           Empirical Software Engineering        (2027) 32:55
+
+
+   Four candidate datasets satisfy both requirements: CodeScope (Yan et al. 2023a), xCode-
+Eval (Khan et al. 2023), CodeNet (Puri et al. 2021), and AVATAR (Ahmad et al. 2023).
+From these candidates, we selected CodeNet and AVATAR for this study. Both use input/
+output-based tests, which permits flexible selection of the target language; AVATAR addi-
+tionally provides high test coverage with multiple test cases per snippet and parallel solu-
+tions that allow direct comparison between Java-to-Python and Python-to-Java translation.
+Both derive from programming contest problems with diverse complexities, avoid depen-
+dency-heavy environments, minimize overlap with common training corpora, and strictly
+separate training and test data. Established baselines (Pan et al. 2024a; Yang et al. 2024b)
+further validate them. CodeScope and xCodeEval also met our criteria but were not used in
+this study; we consider them valuable for extending the evaluation in future work and did
+not include them here to keep the experimental campaign tractable.
+   In addition to these two existing datasets, we constructed BitHacks, a third dataset of
+14 translation tasks inspired by Bit Twiddling Hacks (Anderson 2011), to probe language-
+specific features (type inference, bit-level operations, and API mapping) that contest-style
+problems under-represent. The canonical implementations of these algorithms are written
+in C; we therefore manually completed the tasks in the studied languages and verified each
+against the C reference behavior and standard-library solutions, which provides reliable
+ground truth for feature-level semantics. A script automates test-case generation from input–
+output pairs (Listing 8 shows the task of computing an integer’s absolute value). Because
+the tasks are hand-written and recent, BitHacks also serves as a (small) probe with reduced
+risk of overlap with model training corpora (see Section 4.3).
+   In summary, the study uses three datasets: CodeNet, AVATAR, and BitHacks. retained
+after sanitization. Table 4 reports, per dataset and source language, the samples retained
+after sanitization. We note that all tasks are at function/program-snippet granularity; class-
+level and multi-file translation, which recent work shows to be considerably harder (Xue
+et al. 2025), is outside the scope of this study.
+
+3.6 Procedure
+
+First, we checked and sanitized all code samples across all datasets. For CodeNet samples,
+comments and docstrings are extracted using the comment-parser library (Aviles 2022),
+enabling targeted removal of non-ASCII characters while preserving code syntax. While 25
+Go, 20 Java, and nine Python samples required sanitization, AVATAR files already com-
+plied with ASCII standards. Notably, six CodeNet samples retained Unicode errors post-
+sanitization, leading to the exclusion of 64 erroneous files. Compilation and runtime failures
+(27 total, primarily in AVATAR due to Python 3.9 compatibility issues) further reduced the
+dataset (see Table 4).
+
+Table 4 Overview of source files that are valid or excluded from the study and the reason for exclusion
+Dataset      Source PL        Total       Correct      Errors
+                                                       Unicode      Compile       Runtime       Test Failed
+CodeNet      Go               200         195          3            2             0             0
+             Java             200         196          3            1             0             0
+             Python           200         199          0            0             1             0
+AVATAR       Java             249         222          0            3             10            14
+             Python           250         223          0            0             10            17
+
+
+13
+Empirical Software Engineering   (2027) 32:55                           Page 13 of 53   55
+
+
+    Concerning RQ1, we evaluated the code translation performance of all eight selected
+models (Codestral, Mistral, Dolphin-Mistral, Mixtral, Dolphin-Mixtral, Dolphin-
+Phi-2, Phi-3-mini, and Llama 3) through the CodeTransBenchmark framework on three
+datasets, namely the two selected datasets CodeNet and AVATAR from existing bench-
+marks, and our BitHacks dataset. For each of the datasets, we evaluated all selected
+programming language pairs as specified in Section 3.5, whose source language is in
+the dataset (twelve pairs for CodeNet, eight pairs for AVATAR, and four pairs for the
+BitHacks). Across the study, these evaluated directions cover Go, Java, and Python as
+source languages and C#, Go, Java, Python, and Rust as target languages, depending
+on dataset availability.
+    To address RQ1.1, we evaluated the four translation prompts defined in Section 3.4.1,
+namely the two reference prompts RP and RM and our own variations MD and VT, with
+CodeTransBenchmark on the CodeNet and AVATAR datasets.
+    RQ1.1 is a preliminary prompt-sensitivity study whose purpose is to select the prompt
+used in all subsequent experiments. We therefore evaluated a representative subset of
+four models spanning the study’s size and training-regime spectrum (Dolphin-Mistral,
+Dolphin-Phi-2, Mistral, and Mixtral) rather than all eight. The evaluation was incremen-
+tal: we first ran the minimal reference prompt RP on Mistral and Dolphin-Mistral to
+establish a baseline, then evaluated all four subset models on RM and MD. Since the
+prompt-chaining approach VT showed clearly worse translation success and runtime
+already on the two Mistral models, we did not extend it to the remaining models. The
+empty cells of Section 5 correspond exactly to these choices. The best strategy (MD)
+was then used for all subsequent evaluations across all eight models and all datasets, so
+all cross-model findings (RQ1.2–RQ1.4, RQ2) rest on the full model set under a single
+fixed prompt.
+    To assess the post-processing generalisation in RQ1.2, we collected reports on the steps
+of our primary post-processing approach that are applied to the output and contributed to
+the final extracted translation.
+    To validate CodeTransBenchmark heuristic’s effectiveness, we compare it against three
+simpler approaches:
+
+–   Baseline: Assumes all code is enclosed in Markdown fences, removing only fences.
+–   Naive: Removes natural text using predefined prefixes and fences.
+–   Regex-only: Extracts code within target-language fences, assuming strict format
+    adherence.
+–   These comparisons quantify the heuristic’s ability to handle diverse output patterns,
+    ensuring robust code extraction for accurate benchmarking.
+
+For RQ1.3, we studied differences between the evaluated programming languages and how
+the translation effectiveness of the models is influenced.
+   To answer RQ2, we utilise the translation error repair process of ansBenchmarkon all the
+unsuccessful translations generated with the MD prompting strategy.
+   For RQ2 we scope the repair study to a single model family. We selected the five Mis-
+tral-AI-based models of our study—Mistral, Dolphin-Mistral, Mixtral, Dolphin-Mixtral,
+and Codestral—so that base architecture and tokenizer are held (approximately) constant
+while the training regime varies: general instruction tuning (Mistral), Dolphin fine-tuning
+
+
+                                                                                  13
+ 55      Page 14 of 53                          Empirical Software Engineering      (2027) 32:55
+
+
+(Dolphin-Mistral, Dolphin-Mixtral), a sparse mixture-of-experts variant (Mixtral), and ded-
+icated code training (Codestral). This family-controlled design isolates the effect of training
+regime on self-repair capability without confounding it with architectural differences across
+vendors. The trade-off is that our repair findings are established for the Mistral family only;
+whether they transfer to other architectures (Llama 3, the Phi series) is an open question
+that we flag in Section 4.3 and consider a natural extension, since the repair pipeline is fully
+automated. All models only received one attempt at rectifying their mistakes based on the
+evaluation and test feedback collected in RQ1. The regenerated translations are cleaned with
+our devised post-processing strategy and evaluated on the test framework. In addition to the
+overall translation success and resulting translation error distribution, we measured how the
+number of successful translations as well as the categorisation of underlying error changes.
+   In the course of our study, eight models and four prompt strategies were evaluated for
+RQ1, resulting in 67,071 translations in total. For RQ2, 15,384 translations were regener-
+ated, 3,839 for Mistral, 3,225 for Mixtral, 3,243 for Dolphin-Mistral, 3,243 for Dolphin-
+Mixtral, and 1,834 for Codestral.
+
+
+4 Results
+
+4.1 RQ1: How effective are smaller open-source LLMs in translating code?
+
+To answer RQ1, we first evaluate the impact of different prompt strategies, then compare
+different post-processing approaches based on the best prompt before analysing the effect of
+the involved programming languages and finally considering the distribution of translation
+errors.
+
+4.1.1 RQ1.1: What is the impact of various prompt strategies on translation accuracy?
+
+Table 5 demonstrates the results of the four evaluated models (Dolphin-Mistral, Dolphin-
+Phi-2, Mistral, and Mixtral) for the four prompt strategies in terms of CA. These are average
+values for the aggregation over all language pairs in the AVATAR and CodeNet datasets.
+The simple RP prompt establishes a baseline to compare the other prompts against with
+17.15% and 7.03% for Dolphin-Mistral and Mistral, respectively. For both models, the RM
+prompt improves the CA, and the more sophisticated MD prompt gives the best success
+rate at 22.66% and 8.53% for the two models, corresponding to a relative increase of 32%
+and 21% compared to RP. For three models, the MD prompt leads to a slight absolute rise
+
+Table 5 Average computational accuracy (%) of the four prompt strategies on AVATAR and CodeNet, for
+the RQ1.1 model subset. The evaluation was incremental: RP was run on Dolphin-Mistral and Mistral to
+establish a baseline; RM and MD were run on all four subset models; VT, after clearly underperforming on
+the two Mistral models, was not extended further (see Section 2.6)
+Prompt                  D-Mistral                 D-Phi-2               Mistral                  Mixtral
+RP                      17.15                     -                     7.03                     -
+RM                      21.67                     6.09                  7.56                     22.15
+MD                      22.66                     3.79                  8.53                     23.04
+VT                      12.66                     -                     4.81                     -
+
+
+
+
+13
+Empirical Software Engineering   (2027) 32:55                              Page 15 of 53   55
+
+
+of 1% except for the smaller Dolphin-Phi-2, where the RM prompt is better. Overall, the
+trend remains consistent across the evaluated models, with MD performing best in nearly all
+cases and only the smallest model deviating from this pattern. Finally, the prompt chaining
+method of translating code via an intermediate textual description leads to a more signifi-
+cant error rate with only 12.66% and 4.81% success, which is only around 55% of the CA
+of the MD prompt. These numbers suggest that this layer of abstraction does not result in
+improved results but instead introduces an additional source of error. Based on this observa-
+tion, we choose not to evaluate the other models on the VT prompt.
+
+4.1.2 RQ1.2: How well does post-processing generalise across different models?
+
+To assess whether the devised post-processing strategy generalises well for all models in our
+evaluation, we compare it with three simpler methods. Since the MD prompt reached the
+best results for most models in RQ1.1, it is used in this comparison.
+  RQ1.1: Prompt design substantially affects translation accuracy. Among all evaluated
+  strategies, the MD prompt yields the highest success rates for most models, improving
+  translation accuracy by up to one-third compared to the baseline RP prompt. The overall
+  trend is stable across the evaluated models, with only the smallest model favoring a
+  different prompt. The VT prompt chaining approach performs notably worse, indicating
+  that translating via textual descriptions introduces additional errors rather than improving
+  accuracy.
+
+
+   Table 6 displays the variance in CA for all eight models in our study based on all possible
+translations of all three datasets cleaned with the respective post-processing approaches.
+The table shows that the simple removal of Markdown (MD) code formatting results in a
+relatively low success rate across all models. While for two models, Dolphin-Mistral and
+Phi-3, there is no difference between only removing Markdown code fences and additionally
+using known prefixes of natural language, all other models have comments or explanations
+in their outputs to some extent. This effect is the strongest for Codestral since more than
+half of its successful translations contain natural language text. So, it has a CA below 25%.
+This outcome suggests that only removing the code fences alone is insufficient to accurately
+extract code snippets from LLM outputs. In contrast, the addition of prefix detection and
+removal significantly improved results for six models, with an average absolute increase of
+5.94%. Relative to the numbers of the baseline, this makes up 42.7%. This indicates that
+identifying and removing natural text based on a known list of line beginnings can be valu-
+able in improving the automated evaluation of code translation quality.
+   The MD Assumption strategy assumes a specific format of the output, always prepends
+the opening code fence from the end of the prompt to the generation and applies a RegEx
+to extract code inside the resulting Markdown code blocks of the target programming lan-
+guage. The resulting CA values show that making the wrong assumptions about the struc-
+ture of the output text based on the prompt can be a problem when comparing various
+LLMs, especially those with superficial instruction tuning. While some models follow the
+assumed output format of this approach, others generate outputs that do not contain code
+directly followed by a closing Markdown code fence but rather make an opening remark
+
+
+
+
+                                                                                     13
+                                                                                                                                                   55
+
+
+
+
+13
+                                                                                                                                                   Page 16 of 53
+
+
+
+
+     Table 6 Comparison of different post-processing strategies in terms of the CA for the MD prompt (%)
+                                      Codestral            D-Mistral            D-Phi-2          D-Mixtral   Llama 3   Mistral   Mixtral   Phi-3
+     Post-Processing
+     Remove MD                        23.68                21.25                1.93             24.43       11.25     4.13      15.61     8.86
+     Remove MD + Prefixes             53.30                21.25                2.76             26.02       17.41     7.52      21.52     8.86
+     MD Assumption                    53.57                21.25                2.98             25.25       0.00      0.16      5.40      0.00
+     Flexible Extraction              56.29                22.71                3.77             27.53       17.91     8.51      23.14     9.75
+                                                                                                                                                   Empirical Software Engineering
+                                                                                                                                                   (2027) 32:55
+Empirical Software Engineering   (2027) 32:55                             Page 17 of 53   55
+
+
+about the code at the beginning of the generated output. Hence, we see a reduction of
+the samples evaluated as successful for five of the models. While this is only an absolute
+decrease of 0.75% compared to the combination of Markdown removal and prefix usage
+for Dolphin-Mixtral, this post-processing method fails to correctly extract the code from
+outputs of the four models that are not trained or fine-tuned for coding. For Llama 3 and
+Phi-3, the resulting CA is reduced to nothing and for Mistral, only a few samples can be
+extracted correctly and pass their tests. So, this approach makes assumptions that do not
+generalise for all benchmarked models.
+   Notably, Flexible Extraction outperforms the other strategies across all models, indi-
+cating that its ability to adaptively extract code from LLM outputs effectively improves
+the measurement of translation accuracy. This approach applies our sophisticated multi-
+step strategy, which includes a scoring system to distinguish between code and additional
+text, automated fixing of missing Markdown code fences, and code block extraction.
+The results show that the average CA improves by an absolute margin of 7.31% and
+a relative margin of approximately 53%, demonstrating a significant increase over the
+baseline performance. So, the best model, Codestral, achieves an average CA of 56.29%.
+This highlights the importance of adaptability and flexibility in post-processing and code
+extraction techniques.
+   The reasons behind these improved results lie in the steps taken during the flexible multi-
+step post-processing approach.
+  RQ1.2: Post-processing strongly influences measured translation accuracy, and its effec-
+  tiveness varies across models. Simple Markdown removal is insufficient, while adding
+  prefix detection substantially improves results by filtering natural language text. The
+  MD Assumption approach fails to generalize because it relies on rigid output struc-
+  ture assumptions. In contrast, the Flexible Extraction method consistently achieves the
+  best performance, increasing accuracy by over 50% on average. This demonstrates that
+  adaptive, model-agnostic post-processing is essential for reliable code extraction and fair
+  evaluation across diverse LLMs.
+
+
+4.1.3 RQ1.3: To what extent do different programming languages affect the
+translation success?
+
+To answer RQ1.3, we analyse the translation capabilities of eight LLMs across three data-
+sets and examine how different source–target programming language combinations influ-
+ence performance. The combined results are shown in Table 7. For each dataset, the table
+reports the percentage of correctly translated samples (CA) per model, along with total
+averages.
+   The results reveal substantial variation in translation success among models. The lowest-
+performing model, Dolphin-Phi-2, reaches only 3.77% CA with the MD prompt and 6.13%
+with the RM prompt, while the top-performing model, Codestral, achieves 56.29%, out-
+performing the second-best model by nearly 29 percentage points. Dolphin-Mixtral is the
+only other model surpassing 25% CA (27.53%). Despite its smaller size, Dolphin-Mistral
+performs comparably to the much larger Mixtral, suggesting that size alone does not deter-
+mine translation quality.
+
+
+
+
+                                                                                    13
+                                                                                                                                                                                          55
+
+
+
+
+13
+     Table 7 Execution metrics for all datasets, prompt templates, and models (%), aggregated over all language pairs. Arrows denote metric direction: success (↑) is higher-is-better;
+     compile, runtime, and incorrect (↓) are lower-is-better. Per model, the best success rate across prompts is in bold
+                       Codestral     D-Mistral                          D-Phi-2                 D-Mixtral    Llama 3     Mistral                        Mixtral                Phi-3
+                                                                                                                                                                                          Page 18 of 53
+
+
+
+
+                       MD            RM             MD         VT       RM           MD         MD           MD          RM       MD         VT         RM          MD         MD
+     All
+        success ↑      56.29         21.66          22.71      12.56    6.13         3.77       27.53        17.91       7.65     8.51       4.86       22.31       23.14      9.75
+           compile ↓   13.89         47.88          46.07      41.85    74.23        76.29      38.73        57.66       68.97    69.11      57.84      54.05       48.00      61.89
+           runtime ↓   20.23         16.37          16.13      20.07    10.63        7.91       20.59        15.85       12.65    13.27      18.54      11.13       14.66      17.04
+           incorrect ↓ 9.58          14.08          15.09      25.52    9.01         12.04      13.16        8.57        10.72    9.10       18.76      12.51       14.20      11.32
+     AVATAR
+        success ↑      49.66         15.79          16.63      8.43     2.58         1.46       20.79        11.69       4.16     5.56       2.08       15.56       16.85      5.84
+           compile ↓   17.25         53.37          51.18      48.26    78.09        83.71      42.53        62.53       75.00    73.31      63.60      59.66       53.15      66.29
+           runtime ↓   19.61         15.51          15.51      19.66    10.06        6.46       21.52        15.39       11.97    13.48      18.03      10.96       14.44      17.30
+           incorrect ↓ 13.48         15.34          16.69      23.65    9.27         8.37       15.17        10.39       8.88     7.64       16.29      13.82       15.56      10.56
+     BitHacks
+        success ↑      55.36         21.43          26.79      5.36     8.93         1.79       28.57        25.00       14.29    7.14       8.93       33.93       30.36      8.93
+           compile ↓   17.86         55.36          55.36      51.79    82.14        85.71      48.21        57.14       69.64    78.57      60.71      41.07       39.29      73.21
+           runtime ↓   16.07         8.93           7.14       8.93     3.57         7.14       7.14         5.36        5.36     5.36       5.36       3.57        3.57       5.36
+                       10.71         14.29          10.71      33.93    5.36         5.36       16.07        12.50       10.71    8.93       25.00      21.43       26.79      12.50
+                                                                                                                                                                                          Empirical Software Engineering
+
+
+
+
+           incorrect ↓
+     CodeNet
+        success ↑      61.31         26.10          27.20      15.85    8.73         5.55       32.58        22.45       10.13    10.76      6.86       27.12       27.71      12.71
+           compile ↓   11.27         43.56          41.99      36.78    71.13        70.47      35.64        54.00       64.41    65.72      53.43      50.13       44.32      58.31
+           runtime ↓   20.81         17.20          16.82      20.64    11.23        9.03       20.21        16.45       13.35    13.31      19.24      11.44       15.08      17.12
+           incorrect ↓ 6.61          13.14          13.98      26.74    8.90         14.96      11.57        7.10        12.12    10.21      20.47      11.31       12.88      11.86
+                                                                                                                                                                                          (2027) 32:55
+Empirical Software Engineering      (2027) 32:55                                   Page 19 of 53   55
+
+
+    Across datasets, all models perform worst on AVATAR, which features the highest test
+coverage per sample. CodeNet yields the highest success rates due to fewer tests per task,
+while BitHacks results lie in between. Codestral’s CA varies across datasets, from 49.66%
+(AVATAR) to 61.31% (CodeNet). The overall ranking of average CA is: Codestral, Dolphin-
+Mixtral, Mixtral, Dolphin-Mistral, Llama 3, Phi-3, Mistral, and Dolphin-Phi-2.
+    Figure 4 illustrates Codestral’s translation success by language pair. The results
+show clear variation depending on both source and target languages. Translations to
+Java achieve the highest accuracy (around 77%), while those to Go are the most diffi-
+cult (around 42%). Translating from Python tends to yield strong results, particularly for
+Python-to-C# (over 74%).
+    Other models exhibit similar relative patterns but with lower overall accuracy. Dol-
+phin-Mixtral, Mixtral, and Dolphin-Mistral follow Codestral’s distribution, with Dol-
+phin-Mixtral slightly outperforming the other two across most pairs. However, all models
+struggle when generating Go code, suggesting difficulties with Go’s strict syntax and
+language rules. The appendix reports the corresponding per-language-pair matrices for
+all eight models on all datasets. They confirm that the pattern of Fig. 4 is not specific to
+Codestral: Dolphin-Mixtral, Mixtral, and Dolphin-Mistral follow the same source–target
+distribution at lower absolute levels, and the weakest models (Llama 3, Phi-3, Dolphin-
+Phi-2) collapse on nearly all Go and Rust targets while retaining their best results on Java
+and Python targets.
+
+
+
+
+Fig. 4 Codestral’s translation success by source and target programming language
+
+
+
+
+                                                                                             13
+ 55     Page 20 of 53                       Empirical Software Engineering   (2027) 32:55
+
+
+    In contrast, models such as Llama 3, Phi-3, and Dolphin-Phi-2 perform poorly on nearly
+all Go and Rust translations. They achieve their best results when generating Java or Python
+code, and particularly when translating Python to C#. These results indicate that Java and
+Python are generally easier target languages, while Go and Rust remain the most challeng-
+ing for current LLMs.
+  RQ1.3: Translation success varies considerably across models and programming lan-
+  guages. Codestral achieves the highest accuracy overall, while Go and Rust are the most
+  difficult target languages due to their stricter syntax and type systems. In contrast, Java
+  and Python are generally easier to translate from and into, likely reflecting their sim-
+  pler syntax and greater representation in model training data. These results indicate that
+  both model proficiency and language characteristics substantially influence translation
+  performance.
+
+
+
+4.1.4 RQ1.4: How are translation errors distributed?
+
+Table 7 shows how translation errors are distributed across compilation, runtime, and
+functional categories. Functional errors occur when translated programs fail tests due to
+changed behaviour. As described in Section 4.1.3, Codestral performs best overall, produc-
+ing syntactically valid code and achieving the lowest rate of compilation errors (13.89%).
+    For most other models, compilation errors dominate. As translation success decreases,
+compile errors rise accordingly (for both MD and RM prompts), indicating weaker com-
+mand of target language syntax. Mixtral and Dolphin-Mistral are the only exceptions, show-
+ing similar success but reversed compile error rates. Across all models, compile errors range
+from under 14% to about 75%, while runtime and functional errors remain stable (roughly
+11–20% and 9–15%). Thus, overall success mainly depends on avoiding compile errors. For
+instance, Dolphin-Mixtral fails compilation nearly three times as often as Codestral.
+    Comparing datasets, AVATAR’s lower success rate relative to CodeNet stems not only
+from its higher test coverage but also from more frequent compilation failures. All mod-
+els show significantly more compile errors on AVATAR, which tests do not influence, and
+higher rates of functional errors except for the weakest models that already fail during com-
+pilation. Hence, AVATAR’s lower success results from both more compilation errors and
+stricter test detection of semantic issues.
+    The prompt-chaining approach (VT) reduces compilation errors but increases logical and
+behavioural mismatches.
+
+more semantic issues: for Java, nearly all code compiles (< 4% errors) yet fails at runtime
+    Error patterns are also language-dependent. Codestral shows high syntactic accuracy but
+
+(6.8%) or in tests (12.5%). Python’s dynamic typing yields almost no compile errors (< 0.2
+%) but many runtime ones (31.6%), often due to input parsing or API misuse. Go’s strict
+compiler leads to 34.2% compile errors, Rust has a balanced split (19% compile, 22% run-
+time), and C# shows mainly runtime issues (28.8%).
+
+Rust (53%), while Java errors are balanced (∼ 15% per category). In C#, errors are evenly
+    Dolphin-Mixtral produces many more compile-time errors, especially in Go (72%) and
+
+spread but more severe for Go and Java sources; for Python, compile errors are rare but
+runtime ones frequent.
+
+
+13
+Empirical Software Engineering        (2027) 32:55                                    Page 21 of 53     55
+
+
+  RQ1.4: Most translation errors occur during compilation, with runtime and functional
+  errors remaining comparatively stable across models. Stronger models such as Codestral
+  make fewer syntactic mistakes but more semantic ones, while weaker models fail primarily
+  due to syntax violations. The overall success rate is therefore largely determined by how
+  well a model can produce compilable code. Error patterns also depend on the target
+  language: dynamically typed languages like Python show more runtime issues, whereas
+  stricter languages like Go and Rust result in more compile-time errors.
+
+
+
+4.2 RQ2: How effective are the translation error-fixing skills of LLMs?
+
+To address RQ2, we evaluate five of the LLMs and their capabilities to repair the mis-
+takes they made in their translations in RQ1. To guide this process, they receive automated
+feedback based on the error messages collected during the evaluation and testing stage of
+ansBenchmark. We investigate not only the final success rate (Debugging Success Rate at
+1, DSR@1) but also the rate of improvements and analyse this in terms of the resulting and
+shifting distribution of errors.
+   Table 8 demonstrates the results of RQ2 after one round of repair, providing both the final
+success and error rates and the absolute improvement in per cent.
+   Overall, all models show an improvement in the translation success rate of over 3%. The
+LLM with the highest DSR@1 is Codestral at 70.33%, with an average improvement of over
+14%. This is followed by Mixtral, which increases its success rate by 10%. Because this is
+nearly twice the repair rate of Dolphin-Mixtral, it can overtake its Dolphin-fine-tuned ver-
+
+Table 8 RQ2: computational-accuracy metrics (%) before and after one repair round, given as before→after.
+Arrows denote metric direction: success (↑) is higher-is-better, while compile, runtime, and incorrect (↓) are
+
+                                  success ↑            compile ↓         runtime ↓            incorrect ↓
+lower-is-better. Best success rate per dataset in bold
+Dataset          Model
+                                  56.29→70.33          13.89→8.72        20.23→12.94          9.58→8.01
+                                  22.71→26.12          46.07→51.22       16.13→12.18          15.09→10.49
+All              Codestral
+
+                                  27.53→32.70          38.73→33.67       20.59→20.50          13.16→13.13
+                 D-Mistral
+
+                                  8.51→11.65           69.11→65.25       13.27→13.20          9.10→9.89
+                 D-Mixtral
+
+                                  23.14→33.20          48.00→40.71       14.66→11.99          14.20→14.11
+                 Mistral
+
+                                  49.66→66.40          17.25→10.11       19.61→13.26          13.48→10.22
+                 Mixtral
+
+                                  16.63→17.53          51.18→70.79       15.51→6.01           16.69→5.67
+AVATAR           Codestral
+
+                                  20.79→24.94          42.53→38.54       21.52→20.79          15.17→15.73
+                 D-Mistral
+
+                                  5.56→8.20            73.31→69.21       13.48→13.65          7.64→8.93
+                 D-Mixtral
+
+                                  16.85→24.33          53.15→47.19       14.44→13.54          15.56→14.94
+                 Mistral
+
+                                  55.36→64.29          17.86→10.71       16.07→7.14           10.71→17.86
+                 Mixtral
+
+                                  26.79→35.71          55.36→35.71       7.14→7.14            10.71→21.43
+BitHacks         Codestral
+
+                                  28.57→32.14          48.21→44.64       7.14→8.93            16.07→14.29
+                 D-Mistral
+
+                                  7.14→14.29           78.57→73.21       5.36→5.36            8.93→7.14
+                 D-Mixtral
+
+                                  30.36→46.43          39.29→28.57       3.57→1.79            26.79→23.21
+                 Mistral
+
+                                  61.31→73.43          11.27→7.63        20.81→12.84          6.61→6.10
+                 Mixtral
+
+                                  27.20→32.37          41.99→36.82       16.82→16.95          13.98→13.86
+CodeNet          Codestral
+
+                                  32.58→38.56          35.64→29.75       20.21→20.55          11.57→11.14
+                 D-Mistral
+
+                                  10.76→14.19          65.72→62.08       13.31→13.05          10.21→10.68
+                 D-Mixtral
+
+                                  27.71→39.58          44.32→36.10       15.08→11.06          12.88→13.26
+                 Mistral
+                 Mixtral
+
+
+                                                                                                 13
+ 55     Page 22 of 53                       Empirical Software Engineering   (2027) 32:55
+
+
+sion by 0.5%in terms of DSR@1 (33.2%vs. 32.7%). The models with the lowest improve-
+ment rates are Dolphin-Mistral and Mistral, with an average repair success of 3.41% and
+3.15%, respectively. While Dolphin-Mistral and Mixtral have similar success rates for the
+initial translation, the smaller model falls behind the larger one in DSR@1 by around 7%.
+    A closer look at the shifting distribution of errors can help to understand the impact of
+the error-fixing on the success rate. While Codestral and the two Mixtral models can reduce
+all types’ final number of errors, Dolphin-Mistral introduces additional compilation errors.
+Mitigating an error does not necessarily lead to an increase in the success rate. If a model
+manages to fix a compilation error and the translation also contains a semantic error, its error
+classification shifts towards a runtime or functional error. For instance, the errors collected
+after the repair round reveal that many of the Go compiler errors about unused imports and
+variables can be mitigated by Codestral, but some programs still have logical errors. Hence,
+these improvements are not directly reflected in Table 8.
+    Part of the issue here is not only new syntactic errors introduced during the regeneration
+of the translation but also the token limit of the context window for the respective models.
+The repair step needs an even larger context size than the initial translation; otherwise, the
+prompt, including the original code, translation, and error messages, exceeds this limit, and
+the LLM cannot generate a refined translation (Tables 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
+19 and 20).
+  RQ2: All evaluated models improve after one automated repair round, demonstrating
+  that feedback-based refinement can enhance translation accuracy. Codestral achieves the
+  largest gain, increasing its success rate by over 14% to 70.33%, while Mixtral also shows
+  strong improvement. Smaller or less capable models such as Dolphin-Mistral and Mistral
+  achieve only modest gains of around 3–4%. Error analysis reveals that repairs often
+  shift issues from syntax to semantics rather than fully resolving them, and limited context
+  windows can hinder effective correction. Overall, automated repair improves success but
+  remains constrained by model capacity and context size.
+
+
+4.3 Threats to validity
+
+4.3.1 Internal threats
+
+Two further internal threats deserve emphasis. First, all experiments use Q5_K_M-quan-
+tized weights (a mixed 5/6-bit format, ≈5.5 bits per weight). This choice matches the
+paper’s target scenario of sustainable, reproducible local inference, and Q5_K_M is gener-
+ally regarded as close to full precision; nevertheless, prior work shows that accuracy can
+vary across quantization levels and full precision without an obvious winning configuration,
+so absolute accuracies reported here may shift under FP16 inference (Alizadeh et al. 2025).
+We expect relative model rankings and the qualitative error-distribution findings to be more
+robust than absolute CA, but this remains an empirical question; a systematic quantization-
+sensitivity study is future work. Second, generation is stochastic (temperature 0.7 with the
+top-k/top-p/min-p constraints of Table 2), and we did not perform repeated sampled runs per
+task; consequently we report point estimates without confidence intervals or significance
+tests. Given the scale of the study (67,071 translations aggregated over hundreds of samples
+per cell), we expect aggregate rates to be stable, but per-pair values for small datasets (nota-
+
+
+13
+Empirical Software Engineering   (2027) 32:55                            Page 23 of 53   55
+
+
+bly BitHacks, n=14) should be read with caution. Adding repeated generations with interval
+estimates on CA and DSR@1 is the most important methodological extension of this work.
+
+4.3.2 External threats
+
+Moreover, our tasks are at function/snippet granularity. Recent evidence shows that LLMs
+perform dramatically worse on class-level translation and that method-level benchmarks
+may not even differentiate models’ capabilities (Xue et al. 2025); our results should there-
+fore be read as an upper bound on practical translation capability for this model class. Simi-
+larly, we evaluate functional correctness only: execution efficiency of translated code (Gong
+et al. 2026), code style and idiomatic quality (Zhang et al. 2024), and semantic equivalence
+beyond test adequacy (Chen et al. 2025) are complementary quality dimensions that our
+study does not capture. Finally, the RQ2 repair findings are established for the Mistral model
+family only; their transfer to other architectures is not demonstrated here.
+
+4.3.3 Evaluation and reproducibility threats
+
+Testing-based verification cannot certify full semantic equivalence even with adequate test
+suites (Chen et al. 2021); our CA and DSR@1 figures are therefore relative to the datasets’
+test cases. Data leakage between the public benchmark datasets and model training corpora
+remains possible despite CodeNet’s and AVATAR’s curation; our hand-written BitHacks
+set (14 tasks) reduces but—given its size—cannot eliminate this risk. Constructing larger
+contamination-resistant sets from recent programming tasks, as done by recent bench-
+marks (Yuan et al. 2026), is a stronger mitigation we plan to adopt.
+
+
+5 Discussion
+
+5.1 Effective prompting and post-processing for code translation with LLMs
+
+Our comparison of prompting strategies shows that prompt design strongly affects transla-
+tion quality. Chaining prompts—where the model first generates a textual description before
+translating—introduces additional error sources and lowers accuracy. Both steps must suc-
+ceed for a correct translation, and unclear intermediate descriptions can produce invalid
+code. Since code generation from text is already complex, this two-step approach com-
+pounds the difficulty.
+   The results also suggest that optimal prompting depends on model size. Smaller models
+with limited context windows perform better with concise prompts, while longer instruc-
+tions may exceed their capacity or cause confusion. Further investigation could clarify this
+behaviour.
+   For larger models, the 1% CA improvement of the MD strategy over RM indicates that
+differences between advanced prompts are small. However, both outperform the simple RP
+baseline, confirming that assigning a role and specifying output format improves outcomes.
+As noted by prior work (Yan et al. 2023b), clear instructions and examples guide models
+effectively. Our best prompt, MD, uses a one-shot Markdown example that enforces consis-
+tent output formatting and simplifies post-processing.
+
+
+                                                                                   13
+ 55     Page 24 of 53                       Empirical Software Engineering   (2027) 32:55
+
+
+   Since models respond differently to prompts, evaluating several options before deploy-
+ment is advisable. While prompt design can influence results (Yan et al. 2023b; Macedo
+et al. 2024), small wording changes rarely matter as long as meaning remains the same.
+
+Post-processing strategies To develop a method that generalises across models, we com-
+pared simple post-processing approaches with our proposed pipeline. Consistent with
+previous studies (Macedo et al. 2024), models share output patterns but vary in format
+consistency. Our Flexible Extraction approach generalises best and achieves the highest
+accuracy across all models.
+
+   Combining Markdown removal with prefix-based filtering improves CA for most mod-
+els, showing that simple line-start rules effectively remove natural text. In contrast, the “MD
+Assumption” strategy, which relies on fixed format expectations, performs poorly for mod-
+els not fine-tuned for code. Flexible Extraction adapts through a scoring system that distin-
+guishes code from text, handling diverse outputs reliably. A robust post-processing pipeline
+should tolerate format inconsistencies while leveraging predictable structure, enabling fair
+model comparison.
+
+Implications Effective prompting and flexible post-processing are both essential for accu-
+rate code translation. Prompt design improves translation success, while adaptive extraction
+ensures fair and consistent evaluation across models. Together, they form a unified approach
+to achieving reliable and comparable translation quality.
+
+5.2 Effectiveness of open-source LLMs in translating code
+
+LLMs show wide variation in code translation ability. Codestral performs best, achieving
+the highest correctness (CA) across all language pairs, suggesting strong internalisation
+of programming syntax and semantics. Other models translate far fewer samples and are
+generally unreliable.
+    Model size matters, but training quality and data diversity are more decisive. Although
+Dolphin-Mixtral is larger, Codestral—trained on code from over 80 languages—translates
+over twice as many samples. Code-specific fine-tuning markedly improves the Dolphin
+models: Dolphin-Mistral nearly matches the much larger Mixtral, while Dolphin-Phi-2
+and mainly text-trained models perform worst. These findings align with external bench-
+marks (Pan et al. 2024b, a), where Codestral ranks among top models, close to Claude 3
+Opus (Anthropic 2024), GPT-4 (Openai et al. 2024), and DeepSeekCoder-33B (Guo et al.
+2024).
+    Translation success also depends on the programming languages involved. Go and Rust
+are harder targets, likely due to strict syntax and limited data, while Java and Python are
+easier thanks to broader representation. This asymmetry exists in both directions; effective
+
+    The AVATAR dataset reveals non-bidirectional performance, for instance: Python→Java
+translation requires proficiency in both source and target languages.
+
+differs from Java→Python, likely reflecting differences in code structure. More parallel data
+is needed to confirm this.
+
+
+
+
+13
+Empirical Software Engineering   (2027) 32:55                               Page 25 of 53   55
+
+
+    Error analysis shows that most models fail at compile time, while stronger models like
+Codestral shift toward runtime and semantic errors. This indicates better syntactic under-
+standing but incomplete semantic mastery. Common issues include input parsing and index
+errors, consistent with prior findings (Pan et al. 2024a). AVATAR’s low success rates may
+also stem from stricter tests and atypical code formatting.
+    Overall, training data quality, diversity, and fine-tuning determine translation success.
+Smaller open-source LLMs can approach proprietary models when trained effectively, but
+performance still varies by model, language pair, and task. Evaluations should therefore
+assess not just accuracy but also error type distributions to gauge true code understanding. A
+perhaps counterintuitive observation is that translation into Java tends to be more successful
+than translation into Python, despite Python’s reputation as an easier language. We hypoth-
+esize that Java’s static compiler acts as a strong early filter: a Java translation that compiles
+has already survived type checking, so its residual failures concentrate in the (rarer) runtime
+and functional categories. Python’s dynamic typing lets more defective translations execute,
+deferring their failure to runtime or to the tests—consistent with Table 7, where Python tar-
+gets show almost no compile errors (<0.2%) but frequent runtime errors (31.6%), often due
+to input parsing or API misuse. Broader representation of Java in code training corpora may
+contribute as well. We present this as a hypothesis; confirming it would require a controlled
+analysis on larger parallel corpora.
+
+5.3 Effectiveness of open-source LLMs in repairing translation errors
+
+All evaluated LLMs improved their translation success after one repair round, confirm-
+ing that self-correction is feasible without explicit debugging training. We emphasize the
+intended role of this experiment: our repair loop is a minimal, model-only baseline—a
+single round of regeneration driven by raw compiler/test feedback, with no external test
+generation, no execution alignment between source and target programs, and no multi-
+agent orchestration. It quantifies how much automated feedback alone buys for small open
+models, and thus establishes the floor that more sophisticated repair pipelines should beat.
+Recent techniques indeed go substantially further: UniTrans (Yang et al. 2024b) augments
+translation and repair with generated test cases, and TransAGENT (Yuan et al. 2026) coordi-
+nates four specialized agents and localizes errors through execution alignment, reporting up
+to 40% CA improvements on some pairs. Our results are complementary: even the minimal
+baseline yields a 14 pp gain for Codestral (to 70.33% DSR@1), while the shifting error dis-
+tributions and context-window failures we observe identify precisely the bottlenecks (error
+localization, context budget) that these richer pipelines address.
+    The relationship between training and repair ability is non-linear. Mixtral, despite lack-
+ing code-specific fine-tuning, fixes nearly twice as many errors as its fine-tuned counterpart,
+Dolphin-Mixtral. Similarly, Mistral performs comparably to Dolphin-Mistral. Thus, repair
+effectiveness does not directly follow initial translation quality or fine-tuning scope. These
+results suggest that general language understanding and cross-language coding ability are
+sufficient for basic error correction.
+    Challenges remain. Regenerations can introduce new errors, and improvements may not
+always increase final success rates. Limited context windows often prevent inclusion of
+
+
+
+
+                                                                                      13
+ 55     Page 26 of 53                      Empirical Software Engineering   (2027) 32:55
+
+
+all required elements, source, translation, and error messages, restricting smaller models’
+repair capability. Larger windows and multi-round repair may be necessary for complex
+corrections.
+    Repair success is also language-dependent. Error message clarity, compiler behavior,
+and model proficiency in the target language all influence outcomes. Clear, instruction-
+like errors are easier to resolve than ambiguous ones. For example, Codestral handles Go
+compiler errors on unused imports well but struggles with logical issues requiring seman-
+tic reasoning. Parsing and highlighting error-relevant code regions could help focus model
+attention during repair.
+    In summary, LLMs can autonomously improve code translations, but effectiveness
+depends on model capacity, context length, and error type. Future repair strategies should
+combine structured error parsing, extended context handling, and iterative feedback to
+enhance translation correction robustness.
+
+5.4 Positioning against proprietary and large-scale models
+
+Our study targets locally deployable open models; to let the reader calibrate the results
+against the current upper bound, we contextualize them with published numbers from stud-
+ies of proprietary and large-scale models on comparable execution-based settings. Pan et al.
+(2024a) report that GPT-4 outperforms all other studied models on C, C++, Go, Java, and
+Python translations, yet even strong proprietary models show low reliability, with success
+rates between 2.1% and 47.3% depending on the language pair; on the associated Code
+Lingua leaderboard (Pan et al. 2024b), Codestral—our best model—ranks among the top
+models, close to Claude 3 Opus, GPT-4, and DeepSeekCoder-33B. More recent evaluations
+extend this picture to larger model sets and harder settings: TRACE (Gong et al. 2026)
+benchmarks 26 models including leading proprietary ones with a focus on the execution
+efficiency of translated code, and ClassEval-T (Xue et al. 2025) shows that all evaluated
+LLMs, including DeepSeek-V3, GPT-4o, and Claude-3.5-Sonnet, perform dramatically
+worse on class-level than on method-level translation. Against this backdrop, our results
+should be read as characterizing the practically relevant regime of small, open, quantized,
+locally-run models on function-level tasks: Codestral’s 56.29% CA (70.33% DSR@1 after
+one repair round) falls within the reliability band reported for much larger proprietary mod-
+els on comparable function-level benchmarks, while the remaining open models fall clearly
+below it. We do not claim parity with the state of the art, and we expect the gap to widen on
+class-level tasks.
+
+
+6 Related work
+
+6.1 Existing techniques for source code translation
+
+Automated source code translation methods can be categorised into rule-based, statistical,
+and neural network-based approaches. This section summarises the primary methodologies
+and how LLMs relate to them.
+
+
+
+
+13
+Empirical Software Engineering   (2027) 32:55                              Page 27 of 53   55
+
+
+6.1.1 Rule-based transpilers
+
+Rule-based approaches rely on converting source code into AST (Mccarthy 1964) and apply-
+ing handcrafted rules. Tools like C2Rust (Immunant 2024)), CxGo (Go Transpile 2024),
+JavaToCSharp (Irwin 2024), and Java2CSharp (2013) operate on such principles. These
+tools face issues with incomplete language mappings and unidiomatic translations (Pan
+et al. 2024a), and often require custom libraries or manual modifications. For example,
+C2Rust achieves 95% accuracy on CodeNet (Pan et al. 2024a) but produces unsafe or non-
+idiomatic Rust code (Tripuramallu et al. 2024), and does not support C++.
+    Improvements such as CRustS (Ling et al. 2022) enhance safety and API adherence
+in C2Rust-generated code using additional transformation rules (Emre et al. 2021), while
+CRUST (Shetty et al. 2019) adds support for C++ but lacks external API and module han-
+dling (Tripuramallu et al. 2024).
+    Transpilers also exist for specific use cases. Pyccel (Bourne et al. 2023) translates Python
+to C/Fortran with human-readable output and support for scientific libraries (Harris et al.
+2020; Virtanen et al. 2020), while SequalsK (Schultes 2021) enables Kotlin/Swift trans-
+lation through parsing and type inference. However, all rule-based systems require deep
+expertise, are time-consuming to maintain, and often struggle with idiomatic output (Pan
+et al. 2024a), especially across dynamic vs. static typing boundaries.
+
+6.1.2 Statistical machine translation (SMT)
+
+SMT (Koehn 2009) learns statistical mappings from bilingual corpora using separate lan-
+guage and translation models. SMT has been adapted to code using phrase-based mod-
+els like lpSMT (Nguyen et al. 2013) and tools like Phrasal (Cer et al. 2010; Green et al.
+2014). These approaches require curated parallel datasets (Nguyen et al. 2016) and have
+high lexical similarity (e.g., BLEU 81%) but struggle with syntax and semantics (Nguyen
+et al. 2015).
+   Enhancements like grammar filtering (Karaivanov et al. 2014) or semantic-level align-
+ment via ASTs (Nguyen et al. 2015) improve syntactic and semantic correctness. However,
+SMT still faces limitations: small context windows (Phan and Jannesari 2020), language-
+pair specificity, and dependence on data quality. SMT models cannot generalise to unseen
+constructs or divergent paradigms like dynamic-to-static typing (Nguyen et al. 2015).
+   Further refinements like codeSMT (Nguyen et al. 2016) include token relationships and
+program dependencies, boosting semantic accuracy to 80.7%. In niche use cases such as
+Python 2 to 3 migration, SMT tools like Moses (Koehn et al. 2007) trained on 2to3 (Python
+Org 2022) yield BLEU scores above 98% (Aggarwal et al. 2015), though still limited by
+n-gram context.
+
+6.1.3 Neural machine translation (NMT)
+
+NMT uses encoder-decoder models to map between code representations, initially via RNN,
+CNN, and LSTM. These models often struggle with code syntax and long-term dependen-
+cies (Karpathy et al. 2015; Dong and Lapata 2016).
+
+
+
+
+                                                                                     13
+    55       Page 28 of 53                    Empirical Software Engineering   (2027) 32:55
+
+
+   Chen et al. (2018) introduce a tree-to-tree model leveraging parse trees and Tree-
+LSTM (Tai et al. 2015), outperforming earlier approaches like lpSMT (Nguyen et al. 2013),
+mppSMT (Nguyen et al. 2015), and Java2CSharp (2013). Their method applies attention
+over tree structures, including a parent-attention mechanism. Despite improvements, limita-
+tions remain: language-pair specificity, vocabulary gaps, and performance issues with long
+programs or unseen code.
+
+6.2 LLMs and transformer models for code translation
+
+Transformer-based models, particularly large language models (LLMs), have signifi-
+cantly advanced neural machine translation (NMT) for code, addressing limitations in
+classical NMT such as lack of parallel data and syntactic fragility. This section out-
+lines major model families, training strategies, and recent research on LLM-based code
+translation.
+
+6.2.1 Transformer-based code translation models
+
+TransCoder (Roziere et al. 2020) introduced the first unsupervised transformer-based code
+translation model, trained on monolingual C++, Java, and Python code via cross-lingual
+masked language modeling, denoising autoencoding (DEA), and back-translation. Its
+function-level evaluation uses unit tests from GeeksforGeeks (2024), introducing the Code
+Accuracy (CA) metric.
+   TransCoder-DOBF (Roziere et al. 2021) improves this by using identifier deobfuscation
+as a pretraining task. TransCoder-ST (Roziere et al. 2022) filters noisy back-translations
+through EvoSuite-generated unit tests (Fraser and Arcuri 2011), using only passing transla-
+tions for self-training. TransCoder-IR (Szafraniec et al. 2023) adds LLVM-based intermedi-
+ate representations (Lattner and Adve 2004) during training, achieving up to 26% accuracy
+gains for Rust.
+
+6.2.2 Pretrained multitask models for code
+
+Several pretrained transformer models support translation as part of broader code
+understanding:
+
+–        CodeBERT (Feng et al. 2020), based on BERT (Devlin et al. 2019), uses masked lan-
+         guage modeling but lacks structural awareness.
+–        GraphCodeBERT (Guo et al. 2021) adds data-flow edges to represent variable
+         dependencies.
+–        CodeT5 (Wang et al. 2021) incorporates identifier and comment semantics, and outper-
+         forms earlier models on CodeXGLUE (Lu et al. 2021).
+–        PLBART (Ahmad et al. 2021) adapts BART’s seq2seq architecture to source code
+         and natural text using DEA, improving Java–C# translation over SMT (Koehn et al.
+         2007).
+
+
+
+
+13
+Empirical Software Engineering   (2027) 32:55                            Page 29 of 53   55
+
+
+6.2.3 Syntax-aware and low-resource enhancements
+
+SDA-Trans (Liu et al. 2023a) incorporates graph attention over AST-based dependency
+graphs, yielding results competitive with TransCoder on Java–Python despite using a
+smaller dataset. Zhu et al. (2022b) propose CoST, a multilingual parallel dataset of code
+snippets in seven languages, and fine-tune TransCoder-DOBF on snippet-level DEA and
+translation. This improves BLEU and CodeBLEU scores, particularly for low-resource
+language pairs.
+
+6.2.4 Prompting and evaluation strategies for LLM code translation
+
+Studies such as CodeTransOcean highlight prompt design and hyperparameter tuning for
+LLM translation across 47 languages. Explicit prompts outperform role-based or chain-
+of-thought ones, while temperature and top-k have minimal impact. Splitting code for
+translation reduces accuracy, but one-shot examples provide small gains. Execution-based
+self-debugging strategies yield moderate improvements, as shown by Pan et al. (2024a).
+   These studies demonstrate that LLM-based translation remains sensitive to prompt for-
+mulation, output formatting, and evaluation design. While LLMs produce more human-like
+and context-aware code than traditional approaches, they continue to struggle with syntactic
+correctness, semantic preservation, and dependency resolution in real-world projects.
+
+6.2.5 Evaluation benchmarks and metrics
+
+Pan et al. (2024a) compare seven LLMs (e.g., GPT-4, CodeGeeX, Llama 2) on C, C++, Go,
+Java, and Python translations using compilation, execution, and unit test success as metrics.
+GPT-4 outperforms all others but even strong models show low reliability (2.1–47.3% suc-
+cess). An iterative error-feedback prompting strategy improves accuracy by 5.5%, but may
+introduce new bugs.
+   Qi et al. (2023) introduce SUT, a benchmark for syntactic compliance, linking unit test
+failures to syntax errors for Java, Python, C++, and C#. Their metrics (SUT accuracy, Syn-
+tax Element Test Scores) expose issues in operator use and variable declarations, guiding
+targeted fine-tuning.
+   With this work, we complement prior research by providing a comprehensive evaluation
+of modestly sized open-source LLMs across twelve language pairs and three benchmark
+datasets, under the cost-, privacy-, and reproducibility-constrained setting of quantized
+local inference. In contrast to existing studies that focus predominantly on large-scale or
+proprietary models, we introduce a reusable evaluation framework, CodeTransBenchmark,
+along with Flexible Extraction, a robust post-processing strategy to extract valid outputs
+from inconsistent model generations—a necessity in this regime, where models frequently
+ignore output-format instructions. Our categorization of translation errors offers insight
+into the influence of language-pair characteristics and model training on translation quality,
+and our single-round feedback-based repair establishes a minimal self-correction baseline
+(Section 4.3) against which richer pipelines such as UniTrans and TransAGENT can be
+measured.
+
+
+
+
+                                                                                   13
+ 55     Page 30 of 53                       Empirical Software Engineering   (2027) 32:55
+
+
+6.2.6 Recent directions
+
+The evaluation landscape has recently broadened along several axes. TransAGENT (Yuan
+et al. 2026) improves LLM-based translation with a four-agent pipeline (translation, syntax
+fixing, code alignment, semantic fixing) whose key insight is error localization via execution
+alignment between source and target programs, and constructs its benchmark from recent
+tasks to mitigate training-data contamination. UniTrans (Yang et al. 2024b) augments trans-
+lation and repair with automatically generated test cases across GPT-3.5 and LLaMA models
+of diverse sizes. ClassEval-T (Xue et al. 2025) lifts evaluation to class-level translation and
+shows that all studied LLMs—proprietary and open—degrade sharply relative to method
+level. TRACE (Gong et al. 2026) benchmarks the execution efficiency of translated code
+across 26 models, a dimension orthogonal to functional correctness. F2STRANS (Zhang
+et al. 2025) introduces function-to-style guidance and style-aware metrics (CCSim) over a
+newly constructed benchmark with ground-truth translations. Finally, Cheung (Chen et al.
+2025) argues that testing-based verification is fundamentally insufficient for translation cor-
+rectness and advocates formal compositional reasoning. These works target larger or propri-
+etary models, richer repair pipelines, or additional quality dimensions; none addresses the
+regime studied here—small open models under quantized local inference with robust output
+extraction—which is precisely where evaluation-infrastructure concerns (format non-com-
+pliance, context limits) dominate.
+
+
+7 Conclusions and future work
+
+This work explored the potential of Large Language Models (LLMs) for translating source
+code between programming languages, with a focus on open-source models. We developed
+an extensible benchmarking framework that performs translation, post-processing, evalua-
+tion, and iterative repair of code using LLMs.
+   Through an empirical study involving eight LLMs, three datasets, and twelve language
+pairs, we found that while most models have still limitations, with the exception of code-
+specific LLMs which can translate many self-contained examples with reasonable accuracy.
+Success depends heavily on the language pair, model training, prompt design, and post-
+processing strategies.
+   Our results highlight the need for adaptable output extraction pipelines and well-crafted
+prompts. A significant portion of translation failures stemmed from syntax errors in the
+target language, suggesting limited cross-language coding knowledge. We also showed that
+combining translation with automated feedback loops enables models to repair many errors,
+though challenges remain in error specificity and context size limitations.
+   Several promising directions emerge from this study. First, future research could devise
+evaluation metrics that assess both functional correctness and idiomatic quality of translated
+code. Further prompt engineering, including model-specific and language-aware prompts,
+could improve translation accuracy.
+
+
+
+
+13
+Empirical Software Engineering      (2027) 32:55                              Page 31 of 53   55
+
+
+   Model performance might also be enhanced by tuning generation hyper-parameters or
+enriching repair prompts with targeted error context. Parsing and filtering error messages
+and marking faulty lines can better focus model attention during repair.
+   More capable small models with longer context windows are needed to handle real-
+world code, which typically includes external libraries, multi-file dependencies, and com-
+plex language features.
+   To address this, agent-based translation systems may become useful, decomposing the
+task into modular components such as syntax analysis, translation, and repair. Refining
+these approaches will advance the deployment of LLMs for practical, accurate, and scalable
+code translation.
+   Another promising direction is grammar-constrained (structured) decoding: where the
+inference backend supports it (e.g., GBNF grammars in llama.cpp or libraries such as
+outlines), forcing the model to emit code-only or JSON-structured outputs could reduce
+the post-processing burden; comparing free-form generation with constrained decoding—
+and measuring whether constraints affect translation quality itself—is a natural follow-
+up to our post-processing study. Likewise, a quantization-sensitivity study (full precision
+vs. several quantization levels) and repeated-sampling runs with interval estimates would
+strengthen the statistical footing of the reported results.
+
+
+Appendix A: Empirical study
+
+Listing 1 RP: Reference prompt of Pan et al. (2024b)
+ { s o u r c e _ p l } Code :
+
+ { source_code }
+
+ T r a n s l a t e the a b o v e { s o u r c e _ p l } code to { t a r g e t _ p l }.
+
+ { t a r g e t _ p l } Code :
+Listing 2 RM: Reference prompt of Macedo et al. (2024)
+ You are a s k i l l e d s o f t w a r e d e v e l o p e r p r o f i c i e n t in m u l t i p l e
+  p r o g r a m m i n g l a n g u a g e s . Your task is to re - w r i t e the i n p u t
+  s o u r c e code . B e l o w is the i n p u t s o u r c e code w r i t t e n in
+  { s o u r c e _ p l } that you s h o u l d re - w r i t e into { t a r g e t _ p l }
+  p r o g r a m m i n g l a n g u a g e . You must r e s p o n d with the
+  { t a r g e t _ p l } o u t p u t code only .
+
+ S o u r c e code :
+ ```
+ { source_code }
+ ```
+
+ ### R e s p o n s e :
+ ```
+
+
+
+
+                                                                                        13
+55      Page 32 of 53                          Empirical Software Engineering   (2027) 32:55
+
+Listing 3 MD prompt based on 1-shot learning
+You are a s k i l l e d s o f t w a r e d e v e l o p e r p r o f i c i e n t in m u l t i p l e
+ p r o g r a m m i n g l a n g u a g e s . Your task is to re - w r i t e the i n p u t
+ s o u r c e code . B e l o w is the i n p u t s o u r c e code w r i t t e n in
+ { s o u r c e _ p l } that you s h o u l d re - w r i t e into { t a r g e t _ p l }
+ p r o g r a m m i n g l a n g u a g e . You must r e s p o n d with the
+ { t a r g e t _ p l } o u t p u t code only p l a c e d in a M a r k d o w n code
+ block.
+A M a r k d o w n code b l o c k for { t a r g e t _ p l } l o o k s like this :
+```{ target_pl_md }
+{ t a r g e t _ p l _ c o m m e n t} E x a m p l e code
+```
+
+S o u r c e code :
+```
+{ source_code }
+```
+
+### R e s p o n s e :
+```{ target_pl_md }
+Listing 4 VT approach: VT Code to description prompt
+You are a s k i l l e d s o f t w a r e d e v e l o p e r p r o f i c i e n t in m u l t i p l e
+ p r o g r a m m i n g l a n g u a g e s . The goal is to re - w r i t e s o u r c e code
+ in a d i f f e r e n t p r o g r a m m i n g l a n g u a g e . D e s c r i b e the
+ f o l l o w i n g s o u r c e code w r i t t e n in { s o u r c e _ p l }:
+
+S o u r c e code :
+```
+{ source_code }
+```
+
+### R e s p o n s e :
+
+
+
+
+13
+Empirical Software Engineering       (2027) 32:55                                     Page 33 of 53    55
+
+Listing 5 VT approach: Description to translated code prompt
+ You are a s k i l l e d s o f t w a r e d e v e l o p e r p r o f i c i e n t in m u l t i p l e
+  p r o g r a m m i n g l a n g u a g e s . Your task is to w r i t e a p r o g r a m
+  f o l l o w i n g the g i v e n d e s c r i p t i o n . B e l o w is the d e s c r i p t i o n
+  of the s o u r c e code that you s h o u l d re - w r i t e into
+  { t a r g e t _ p l } p r o g r a m m i n g l a n g u a g e . You must r e s p o n d with
+  the { t a r g e t _ p l } o u t p u t code only .
+
+ Description :
+ { description }
+
+ ### R e s p o n s e :
+ ```
+Listing 6 Error-fixing prompt for compile and runtime errors; the {error_class} variable is instantiated with
+the detected error class
+ You are a s k i l l e d s o f t w a r e d e v e l o p e r p r o f i c i e n t in m u l t i p l e
+  p r o g r a m m i n g l a n g u a g e s . Your task is to re - w r i t e the i n p u t
+  s o u r c e code . B e l o w is the i n p u t s o u r c e code w r i t t e n in
+  { s o u r c e _ p l } that you s h o u l d re - w r i t e into { t a r g e t _ p l }
+  p r o g r a m m i n g l a n g u a g e . You must r e s p o n d with the
+  { t a r g e t _ p l } o u t p u t code only p l a c e d in a M a r k d o w n code
+  block.
+
+ S o u r c e code :
+ ```
+ { source_code }
+ ```
+
+ ### R e s p o n s e :
+ ```{ target_pl_md }
+ { translated_code }
+ ```
+
+ E x e c u t i n g your g e n e r a t e d code g i v e s the f o l l o w i n g
+  { error_class } error.
+
+ Error message :
+
+ { stderr}
+
+ P l e a s e re - g e n e r a t e your r e s p o n s e and t r a n s l a t e the a b o v e
+  { s o u r c e _ p l } code to { t a r g e t _ p l }. You must r e s p o n d with the
+  { t a r g e t _ p l } o u t p u t code only p l a c e d in a M a r k d o w n code
+  b l o c k . Make sure your g e n e r a t e d code is s y n t a c t i c a l l y
+  correct .
+
+ ### R e s p o n s e :
+ ```{ target_pl_md }
+
+
+
+
+                                                                                                13
+55       Page 34 of 53                            Empirical Software Engineering   (2027) 32:55
+
+Listing 7 Error-fixing prompt for test failures
+You are a s k i l l e d s o f t w a r e d e v e l o p e r p r o f i c i e n t in m u l t i p l e
+ p r o g r a m m i n g l a n g u a g e s . Your task is to re - w r i t e the i n p u t
+ s o u r c e code . B e l o w is the i n p u t s o u r c e code w r i t t e n in
+ { s o u r c e _ p l } that you s h o u l d re - w r i t e into { t a r g e t _ p l }
+ p r o g r a m m i n g l a n g u a g e . You must r e s p o n d with the
+ { t a r g e t _ p l } o u t p u t code only p l a c e d in a M a r k d o w n code
+ block.
+
+S o u r c e code :
+```
+{ source_code }
+```
+
+### R e s p o n s e :
+```{ target_pl_md }
+{ translated_code }
+```
+
+E x e c u t i n g your g e n e r a t e d code g i v e s the f o l l o w i n g o u t p u t :
+{ g e n e r a t e d _ o u t p u t}
+
+i n s t e a d of the f o l l o w i n g e x p e c t e d o u t p u t :
+{ test_outputs }
+
+P l e a s e re - g e n e r a t e your r e s p o n s e and t r a n s l a t e the a b o v e
+ { s o u r c e _ p l } code to { t a r g e t _ p l }. You must r e s p o n d with the
+ { t a r g e t _ p l } o u t p u t code only p l a c e d in a M a r k d o w n code
+ b l o c k and keep the m e t h o d s i g n a t u r e from the i n c o r r e c t
+ t r a n s l a t i o n . Make sure your g e n e r a t e d code is
+ s y n t a c t i c a l l y c o r r e c t . Your g e n e r a t e d { t a r g e t _ p l } code
+ s h o u l d take the f o l l o w i n g i n p u t and g e n e r a t e the e x p e c t e d
+ output:
+
+Input:
+{ test_inputs }
+
+Expected Output:
+{ test_outputs }
+
+### R e s p o n s e :
+```{ target_pl_md }
+
+
+
+
+13
+Empirical Software Engineering        (2027) 32:55                                 Page 35 of 53     55
+
+Listing 8 Sample number three of the BitHacks dataset.
+ i m p o r t sys
+
+ C H A R _ B I T = sys . i n t _ i n f o . b i t s _ p e r _ d i g i t
+ S I Z E _ I N T = sys . i n t _ i n f o . s i z e o f _ d i g i t
+
+
+ def a b s _ i n t ( v : int ) :
+     mask = v >> ( S I Z E _ I N T * ( C H A R _ B I T - 1) )
+     r = ( v + mask ) ^ mask
+     return r
+
+
+ def main () :
+     try :
+           v = int ( i n p u t () )
+     except ValueError :
+           p r i n t ( " I n v a l i d i n p u t . P l e a s e e n t e r an i n t e g e r . " )
+           return
+
+        result1 = abs_int (v)
+        r e f e r e n c e = abs ( v )
+
+        if r e s u l t 1 == r e f e r e n c e :
+             print( result1 )
+        else :
+             p r i n t ( " The f u n c t i o n s r e t u r n e d d i f f e r e n t r e s u l t s : " ,
+                    r e f e r e n c e , " and " , r e s u l t 1 )
+
+
+ if _ _ n a m e _ _ == " _ _ m a i n _ _ " :
+      main ()
+
+
+
+
+                                                                                              13
+55       Page 36 of 53                            Empirical Software Engineering   (2027) 32:55
+
+Listing 9 Example for the code extraction heuristic
+-20 || Here is the P y t h o n code e q u i v a l e n t to the g i v e n Java
+    code :
+  0 || ` ` ` p y t h o n
+  1 || i m p o r t sys
+  0 ||
+  4 || n , m = map ( int , i n p u t () . s p l i t () )
+  8 || A = [ list ( map ( int , i n p u t () . s p l i t () ) ) for x in
+       range(n)]
+  5 || b = list ( map ( int , i n p u t () . s p l i t () ) )
+  0 ||
+  2 || for i in r a n g e ( n ) :
+  2 ||            c = 0
+  3 ||            for j in r a n g e ( m ) :
+  5 ||                  c += A [ i ][ j ] * b [ j ]
+  2 ||            print(c)
+  0 || ` ` `
+-20 || E x p l a n a t i o n :
+  0 ||
+ -6 || * We use the ` i n p u t () ` f u n c t i o n to read i n p u t from
+     stdin , just like how ` S c a n n e r . n e x t I n t () ` is used in
+     Java .
+ -3 || * The ` map () ` f u n c t i o n is used to c o n v e r t all
+     e l e m e n t s in a list ( or i t e r a b l e ) to a s p e c i f i e d type .
+     In this case , we use it to c o n v e r t the s t r i n g s
+     r e t u r n e d by ` i n p u t () . s p l i t () ` to i n t e g e r s .
+ -8 || * We c r e a t e a 2 D list ` A ` u s i n g list c o m p r e h e n s i o n
+     and i n i t i a l i s e ` b ` as a list of i n t e g e r s .
+ -4 || * The n e s t e d l o o p s for c a l c u l a t i n g the dot p r o d u c t
+     are s i m i l a r to the Java code , e x c e p t we use ` r a n g e ( n ) `
+     i n s t e a d of ` i < n ` , and ` r a n g e ( m ) ` i n s t e a d of ` j < m ` .
+ -5 || * We p r i n t the r e s u l t u s i n g the ` p r i n t () ` function ,
+     w h i c h a u t o m a t i c a l l y adds a n e w l i n e c h a r a c t e r at the
+     end .
+
+
+
+
+13
+     Appendix B: Per-language results
+
+     Table 9 Detailed execution metrics for all datasets, prompt templates, and models for translations from Go to C#
+                              Codestral D-Mistral                         D-Phi-2              D-Mixtral Llama 3        Mistral                   Mixtral           Phi-3
+                              MD            RM         MD        VT       RM       MD          MD           MD          RM        MD      VT      RM        MD      MD
+     All
+                 success      47.18         12.31      17.44     12.82    3.59     7.18        10.77        3.08        7.18      3.59    3.59    12.82     9.23    1.03
+                 compile      4.62          33.33      33.33     22.05    67.69    67.69       37.44        76.41       71.28     67.69   45.64   62.05     58.97   56.41
+                                                                                                                                                                            Empirical Software Engineering
+
+
+
+
+                 runtime      45.13         33.33      26.15     28.72    16.41    14.36       32.31        16.92       11.79     14.36   26.67   13.85     18.46   13.33
+                 incorrect 3.08             21.03      23.08     36.41    12.31    10.77       19.49        3.59        9.74      14.36   24.10   11.28     13.33   29.23
+     CodeNet
+                 success      47.18         12.31      17.44     12.82    3.59     7.18        10.77        3.08        7.18      3.59    3.59    12.82     9.23    1.03
+                 compile      4.62          33.33      33.33     22.05    67.69    67.69       37.44        76.41       71.28     67.69   45.64   62.05     58.97   56.41
+                                                                                                                                                                            (2027) 32:55
+
+
+
+
+                 runtime      45.13         33.33      26.15     28.72    16.41    14.36       32.31        16.92       11.79     14.36   26.67   13.85     18.46   13.33
+                 incorrect 3.08             21.03      23.08     36.41    12.31    10.77       19.49        3.59        9.74      14.36   24.10   11.28     13.33   29.23
+                                                                                                                                                                            Page 37 of 53
+                                                                                                                                                                            55
+
+
+
+
+13
+                                                                                                                                                                               55
+
+
+
+
+13
+                                                                                                                                                                               Page 38 of 53
+
+
+
+
+     Table 10 Detailed execution metrics for all datasets, prompt templates, and models for translations from Go to Java
+                             Codestral D-Mistral                            D-Phi-2              D-Mixtral Llama 3         Mistral                   Mixtral           Phi-3
+                             MD           RM             MD       VT        RM        MD         MD           MD           RM        MD      VT      RM        MD      MD
+     All
+                 success     86.67        44.62          55.38    24.10     9.79      11.79      57.95        36.41        7.69      15.38   15.90   52.82     47.69   11.79
+                 compile     2.56         28.72          20.51    27.69     72.16     57.95      15.90        37.95        55.38     66.15   36.92   27.69     24.10   55.90
+                 runtime     3.59         18.46          12.31    14.87     11.86     13.33      15.38        18.97        17.95     10.26   13.85   9.74      16.41   24.62
+                 incorrect 7.18           8.21           11.79    33.33     6.19      16.92      10.77        6.67         18.97     8.21    33.33   9.74      11.79   7.69
+     CodeNet
+                 success     86.67        44.62          55.38    24.10     9.79      11.79      57.95        36.41        7.69      15.38   15.90   52.82     47.69   11.79
+                 compile     2.56         28.72          20.51    27.69     72.16     57.95      15.90        37.95        55.38     66.15   36.92   27.69     24.10   55.90
+                 runtime     3.59         18.46          12.31    14.87     11.86     13.33      15.38        18.97        17.95     10.26   13.85   9.74      16.41   24.62
+                 incorrect 7.18           8.21           11.79    33.33     6.19      16.92      10.77        6.67         18.97     8.21    33.33   9.74      11.79   7.69
+                                                                                                                                                                               Empirical Software Engineering
+                                                                                                                                                                               (2027) 32:55
+                                                                                                                                                                            Empirical Software Engineering
+
+
+
+
+     Table 11 Detailed execution metrics for all datasets, prompt templates, and models for translations from Go to Python
+                              Codestral D-Mistral                            D-Phi-2             D-Mixtral Llama 3        Mistral                   Mixtral         Phi-3
+                              MD           RM             MD        VT       RM       MD         MD           MD          RM        MD      VT      RM      MD      MD
+     All
+                 success      60.51        35.90          38.97     25.64    28.21    11.28      41.03        38.46       22.05     16.41   14.87   27.69   26.67   27.69
+                                                                                                                                                                            (2027) 32:55
+
+
+
+
+                 compile      0.00         5.13           9.23      9.74     28.72    24.10      12.31        5.64        24.10     27.69   12.31   37.44   30.26   9.74
+                 runtime      35.38        40.00          35.38     40.51    26.67    16.92      37.44        47.18       36.41     42.56   38.97   18.97   26.15   49.23
+                 incorrect 4.10            18.97          16.41     24.10    16.41    47.69      9.23         8.72        17.44     13.33   33.85   15.90   16.92   13.33
+     CodeNet
+                 success      60.51        35.90          38.97     25.64    28.21    11.28      41.03        38.46       22.05     16.41   14.87   27.69   26.67   27.69
+                 compile      0.00         5.13           9.23      9.74     28.72    24.10      12.31        5.64        24.10     27.69   12.31   37.44   30.26   9.74
+                 runtime      35.38        40.00          35.38     40.51    26.67    16.92      37.44        47.18       36.41     42.56   38.97   18.97   26.15   49.23
+                 incorrect 4.10            18.97          16.41     24.10    16.41    47.69      9.23         8.72        17.44     13.33   33.85   15.90   16.92   13.33
+                                                                                                                                                                            Page 39 of 53
+                                                                                                                                                                            55
+
+
+
+
+13
+                                                                                                                                                                           55
+
+
+
+
+13
+                                                                                                                                                                           Page 40 of 53
+
+
+
+
+     Table 12 Detailed execution metrics for all datasets, prompt templates, and models for translations from Go to Rust
+     Dataset     Metric      Codestral D-Mistral D-Phi-2 D-Mixtral Llama3                     Mistral Mixtral Phi-3
+                             MD           RM             MD         VT           RM           MD        MD         MD      RM      MD      VT      RM      MD      MD
+     All         success     49.74        14.36          12.31      15.90        0.51         0.51      15.90      8.72    0.51    1.54    1.54    6.67    8.21    0.51
+                 compile     20.51        72.82          73.33      60.00        94.36        93.33     60.51      70.26   96.41   94.36   89.23   80.00   71.28   97.95
+                 runtime     26.67        5.13           8.21       18.46        0.00         0.51      19.49      14.36   0.51    1.03    5.13    6.67    9.23    0.00
+                 incorrect 3.08           7.69           6.15       5.64         5.13         5.64      4.10       6.67    2.56    3.08    4.10    6.67    11.28   1.54
+     CodeNet     success     49.74        14.36          12.31      15.90        0.51         0.51      15.90      8.72    0.51    1.54    1.54    6.67    8.21    0.51
+                 compile     20.51        72.82          73.33      60.00        94.36        93.33     60.51      70.26   96.41   94.36   89.23   80.00   71.28   97.95
+                 runtime     26.67        5.13           8.21       18.46        0.00         0.51      19.49      14.36   0.51    1.03    5.13    6.67    9.23    0.00
+                 incorrect 3.08           7.69           6.15       5.64         5.13         5.64      4.10       6.67    2.56    3.08    4.10    6.67    11.28   1.54
+                                                                                                                                                                           Empirical Software Engineering
+                                                                                                                                                                           (2027) 32:55
+                                                                                                                                                                           Empirical Software Engineering
+
+
+
+
+     Table 13 Detailed execution metrics for all datasets, prompt templates, and models for translations from Java to C#
+     Dataset     Metric      Codestral D-Mistral D-Phi-2 D-Mixtral Llama3                     Mistral Mixtral Phi-3
+                             MD           RM             MD         VT           RM           MD        MD         MD      RM      MD      VT      RM      MD      MD
+     All         success     45.22        15.79          16.27      11.72        1.44         1.20      11.48      5.02    2.39    3.59    3.35    5.74    8.37    1.91
+                 compile     7.89         49.28          53.83      23.44        82.30        84.45     35.65      82.06   81.58   83.01   42.82   72.01   62.44   49.28
+                 runtime     43.30        25.36          20.57      34.93        8.61         6.70      35.89      10.77   12.20   9.09    36.84   11.24   16.27   32.78
+                                                                                                                                                                           (2027) 32:55
+
+
+
+
+                 incorrect 3.59           9.57           9.33       29.90        7.66         7.66      16.99      2.15    3.83    4.31    16.99   11.00   12.92   16.03
+     AVATAR success          48.20        22.97          20.27      10.81        0.45         0.00      14.41      9.46    2.25    5.86    2.25    5.86    9.46    1.80
+                 compile     5.41         43.24          52.25      27.48        86.94        89.19     33.78      67.57   84.23   81.53   47.75   79.73   71.62   48.20
+                 runtime     43.24        29.73          21.17      35.59        7.21         5.41      39.64      19.82   11.26   10.36   36.04   8.11    12.16   37.39
+                 incorrect 3.15           4.05           6.31       26.13        5.41         5.41      12.16      3.15    2.25    2.25    13.96   6.31    6.76    12.61
+     CodeNet     success     41.84        7.65           11.73      12.76        2.55         2.55      8.16       0.00    2.55    1.02    4.59    5.61    7.14    2.04
+                 compile     10.71        56.12          55.61      18.88        77.04        79.08     37.76      98.47   78.57   84.69   37.24   63.27   52.04   50.51
+                 runtime     43.37        20.41          19.90      34.18        10.20        8.16      31.63      0.51    13.27   7.65    37.76   14.80   20.92   27.55
+                 incorrect 4.08           15.82          12.76      34.18        10.20        10.20     22.45      1.02    5.61    6.63    20.41   16.33   19.90   19.90
+                                                                                                                                                                           Page 41 of 53
+                                                                                                                                                                           55
+
+
+
+
+13
+                                                                                                                                                              55
+
+
+
+
+13
+                                                                                                                                                              Page 42 of 53
+
+
+
+
+     Table 14 Detailed execution metrics for translations from Java to Go
+     Dataset   Metric      Cds MD Cds RM DM MD DP VT DP RM                      DMx MD   L3 MD   Mis MD   Mix RM   Mix MD   P3 VT   P3 RM   P3 MD   Last MD
+     All       success 47.13          6.22        7.89        4.07      0.00    0.24     12.44   1.67     4.07     5.02     1.91    13.16   12.44   0.72
+               compile 33.01          78.23       74.64       70.81     98.80   97.61    67.22   92.82    86.84    86.84    83.01   73.68   70.33   94.98
+               runtime 3.59           2.87        3.11        5.50      0.24    0.24     3.83    0.96     2.87     2.39     2.87    1.20    4.07    0.00
+               incorrect 16.27        12.68       14.35       19.62     0.96    1.91     16.51   4.55     6.22     5.74     12.20   11.96   13.16   4.31
+     AVATAR success 42.34             4.95        6.76        4.50      0.00    0.45     10.81   0.90     3.15     4.50     0.90    9.91    11.26   0.45
+               compile 37.39          80.18       75.68       71.62     98.20   96.85    72.97   92.34    88.74    89.64    83.33   74.32   72.52   96.40
+               runtime 4.95           2.25        3.15        7.21      0.00    0.00     3.60    1.35     3.15     2.70     3.15    0.90    3.15    0.00
+               incorrect 15.32        12.61       14.41       16.67     1.80    2.70     12.61   5.41     4.95     3.15     12.61   14.86   13.06   3.15
+     CodeNet success 52.55            7.65        9.18        3.57      0.00    0.00     14.29   2.55     5.10     5.61     3.06    16.84   13.78   1.02
+               compile 28.06          76.02       73.47       69.90     99.49   98.47    60.71   93.37    84.69    83.67    82.65   72.96   67.86   93.37
+               runtime 2.04           3.57        3.06        3.57      0.51    0.51     4.08    0.51     2.55     2.04     2.55    1.53    5.10    0.00
+               incorrect 17.35        12.76       14.29       22.96     0.00    1.02     20.92   3.57     7.65     8.67     11.73   8.67    13.27   5.61
+                                                                                                                                                              Empirical Software Engineering
+                                                                                                                                                              (2027) 32:55
+                                                                                                                                                              Empirical Software Engineering
+
+
+
+
+     Table 15 Detailed execution metrics for translations from Java to Python
+     Dataset      Metric       14 values
+     All          success      60.77          17.94      24.40     16.75      14.35   4.78    32.30   28.23   13.88   16.51   7.89    22.01   30.62   22.97
+                  compile      0.24           28.71      6.94      13.88      21.53   36.36   3.59    3.83    11.24   11.24   10.77   34.45   8.37    3.83
+                  runtime      29.90          29.67      38.28     37.08      38.28   18.66   44.98   54.07   52.39   54.55   47.85   32.78   41.87   58.13
+                                                                                                                                                              (2027) 32:55
+
+
+
+
+                  incorrect    9.09           23.68      30.38     32.30      25.84   40.19   19.14   13.88   22.49   17.70   33.49   10.77   19.14   15.07
+     AVATAR       success      66.67          13.96      24.32     17.12      8.11    1.80    28.83   26.58   11.26   11.71   7.21    18.02   26.13   15.77
+                  compile      0.00           31.08      6.76      13.51      20.72   44.59   3.60    3.15    14.41   12.16   11.26   40.09   10.36   2.25
+                  runtime      22.52          27.48      34.68     34.68      43.24   20.72   43.69   57.66   52.70   60.81   48.20   30.18   39.64   65.32
+                  incorrect    10.81          27.48      34.23     34.68      27.93   32.88   23.87   12.61   21.62   15.32   33.33   11.71   23.87   16.67
+     CodeNet      success      54.08          22.45      24.49     16.33      21.43   8.16    36.22   30.10   16.84   21.94   8.67    26.53   35.71   31.12
+                  compile      0.51           26.02      7.14      14.29      22.45   27.04   3.57    4.59    7.65    10.20   10.20   28.06   6.12    5.61
+                  runtime      38.27          32.14      42.35     39.80      32.65   16.33   46.43   50.00   52.04   47.45   47.45   35.71   44.39   50.00
+                  incorrect    7.14           19.39      26.02     29.59      23.47   48.47   13.78   15.31   23.47   20.41   33.67   9.69    13.78   13.27
+                                                                                                                                                              Page 43 of 53
+                                                                                                                                                              55
+
+
+
+
+13
+                                                                                                                                                            55
+
+
+
+
+13
+                                                                                                                                                            Page 44 of 53
+
+
+
+
+     Table 16 Detailed execution metrics for translations from Java to Rust
+     Dataset      Metric       Models
+     All          success      43.30      8.61        9.33       8.37       0.00    0.00    15.55   5.50    0.24    0.72    0.72    11.00   11.24   0.72
+                  compile      19.86      67.46       65.55      65.79      97.13   97.61   55.50   85.65   96.89   92.58   88.52   72.01   66.99   89.23
+                  runtime      29.67      15.79       17.94      15.07      0.48    0.24    23.21   6.22    0.48    3.35    3.83    12.92   14.83   3.83
+                  incorrect    7.18       8.13        7.18       10.77      2.39    2.15    5.74    2.63    2.39    3.35    6.94    4.07    6.94    6.22
+     AVATAR       success      39.64      4.95        5.86       5.86       0.00    0.00    12.61   1.80    0.00    0.90    0.00    8.11    5.86    0.45
+                  compile      22.52      71.17       67.12      72.07      96.85   98.20   58.56   92.79   98.20   96.40   93.69   75.68   72.97   93.69
+                  runtime      28.83      15.32       18.92      13.06      0.45    0.00    22.52   3.60    0.00    1.35    1.80    11.71   13.51   1.35
+                  incorrect    9.01       8.56        8.11       9.01       2.70    1.80    6.31    1.80    1.80    1.35    4.50    4.50    7.66    4.50
+     CodeNet      success      47.45      12.76       13.27      11.22      0.00    0.00    18.88   9.69    0.51    0.51    1.53    14.29   17.35   1.02
+                  compile      16.84      63.27       63.78      58.67      97.45   96.94   52.04   77.55   95.41   88.27   82.65   67.86   60.20   84.18
+                  runtime      30.61      16.33       16.84      17.35      0.51    0.51    23.98   9.18    1.02    5.61    6.12    14.29   16.33   6.63
+                  incorrect    5.10       7.65        6.12       12.76      2.04    2.55    5.10    3.57    3.06    5.61    9.69    3.57    6.12    8.16
+                                                                                                                                                            Empirical Software Engineering
+                                                                                                                                                            (2027) 32:55
+     Table 17 Detailed execution metrics for translations from Python to C#
+     Dataset      Metric        Models
+                                                                                                                                                           Empirical Software Engineering
+
+
+
+
+     All          success       74.31      43.35       40.83    9.17       9.63    5.96    46.56   38.02   9.86    14.45   1.38    36.47   39.45   20.41
+                  compile       5.96       20.64       24.08    22.48      59.86   68.12   19.72   31.34   54.36   53.90   47.71   20.18   16.97   42.89
+                  runtime       7.57       14.45       12.16    25.92      17.66   15.37   13.99   11.75   12.84   13.30   25.46   9.86    10.78   11.47
+                  incorrect     12.16      21.56       22.94    42.43      12.84   10.55   19.72   18.89   22.94   18.35   25.46   33.49   32.80   25.23
+     AVATAR       success       62.78      34.53       30.94    5.83       5.38    4.04    33.18   24.22   4.04    10.31   0.90    27.35   27.35   10.31
+                                                                                                                                                           (2027) 32:55
+
+
+
+
+                  compile       7.17       25.11       26.46    28.70      67.71   74.89   26.91   40.36   62.33   60.54   50.22   23.32   21.52   51.57
+                  runtime       13.45      18.39       16.14    28.25      14.80   12.56   17.49   13.00   13.45   12.56   25.56   15.70   16.14   13.45
+                  incorrect     16.59      21.97       26.46    37.22      12.11   8.52    22.42   22.42   20.18   16.59   23.32   33.63   34.98   24.66
+     BitHacks     success       78.57      35.71       28.57    0.00       28.57   0.00    35.71   28.57   14.29   7.14    0.00    28.57   28.57   0.00
+                  compile       0.00       35.71       42.86    28.57      57.14   78.57   21.43   42.86   42.86   57.14   35.71   14.29   21.43   42.86
+                  runtime       7.14       0.00        0.00     7.14       0.00    0.00    0.00    0.00    14.29   21.43   21.43   7.14    0.00    14.29
+                  incorrect     14.29      28.57       28.57    64.29      14.29   21.43   42.86   28.57   28.57   14.29   42.86   50.00   50.00   42.86
+     CodeNet      success       86.93      53.77       52.76    13.57      13.07   8.54    62.31   54.31   16.08   19.60   2.01    47.24   53.77   33.17
+                  compile       5.03       14.57       20.10    15.08      51.26   59.80   11.56   20.30   46.23   46.23   45.73   17.09   11.56   33.17
+                  runtime       1.01       11.06       8.54     24.62      22.11   19.60   11.06   11.17   12.06   13.57   25.63   3.52    5.53    9.05
+                  incorrect     7.04       20.60       18.59    46.73      13.57   12.06   15.08   14.21   25.63   20.60   26.63   32.16   29.15   24.62
+                                                                                                                                                           Page 45 of 53
+                                                                                                                                                           55
+
+
+
+
+13
+                                                                                                                                                           55
+
+
+
+
+13
+                                                                                                                                                           Page 46 of 53
+
+
+
+
+     Table 18 Detailed execution metrics for translations from Python to Go
+     Dataset      Metric        Models
+     All          success       36.24      7.57        5.73     4.59       0.00    0.23    11.01   3.23    7.80    3.21    2.52    11.24   10.55   0.69
+                  compile       35.32      78.67       78.90    70.87      97.71   98.39   76.83   91.01   83.49   90.60   79.59   78.21   79.82   94.95
+                  runtime       14.45      4.59        3.90     3.44       1.15    0.23    3.90    2.76    1.38    1.38    5.96    2.52    4.36    0.92
+                  incorrect     13.99      9.17        11.47    21.10      1.15    1.15    8.26    3.00    7.34    4.82    11.93   8.03    5.28    3.44
+     AVATAR       success       29.60      3.59        3.14     2.24       0.00    0.00    8.07    1.79    3.59    1.35    0.45    6.28    5.38    0.45
+                  compile       39.01      80.72       83.86    74.44      97.76   99.10   77.13   92.83   91.03   95.07   83.41   81.17   84.75   96.41
+                  runtime       15.25      4.93        1.79     4.93       0.45    0.00    4.93    1.79    1.35    0.90    4.93    3.14    4.04    0.90
+                  incorrect     16.14      10.76       11.21    18.39      1.79    0.90    9.87    3.59    4.04    2.69    11.21   9.42    5.83    2.24
+     BitHacks     success       42.86      7.14        0.00     0.00       0.00    0.00    14.29   7.14    14.29   0.00    0.00    28.57   28.57   0.00
+                  compile       35.71      78.57       92.86    71.43      100.0   100.0   85.71   85.71   78.57   92.86   78.57   71.43   50.00   92.86
+                  runtime       7.14       0.00        0.00     0.00       0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00
+                  incorrect     14.29      14.29       7.14     28.57      0.00    0.00    0.00    7.14    7.14    7.14    21.43   0.00    21.43   7.14
+     CodeNet      success       43.22      12.06       9.05     7.54       0.00    0.50    14.07   4.57    12.06   5.53    5.03    15.58   15.08   1.01
+                  compile       31.16      76.38       72.36    66.83      97.49   97.49   75.88   89.34   75.38   85.43   75.38   75.38   76.38   93.47
+                                                                                                                                                           Empirical Software Engineering
+
+
+
+
+                  runtime       14.07      4.52        6.53     2.01       2.01    0.50    3.02    4.06    1.51    2.01    7.54    2.01    5.03    1.01
+                  incorrect     11.56      7.04        12.06    23.62      0.50    1.51    7.04    2.03    11.06   7.04    12.06   7.04    3.52    4.52
+                                                                                                                                                           (2027) 32:55
+     Table 19 Detailed execution metrics for translations from Python to Java
+     Dataset      Metric        Models
+                                                                                                                                                           Empirical Software Engineering
+
+
+
+
+     All          success       72.71      44.50       44.95    22.48      15.37   10.32   52.75   36.87   18.81   21.56   11.01   50.23   49.31   22.71
+                  compile       4.13       18.12       19.50    25.00      53.67   58.72   16.74   28.80   54.13   48.85   42.89   21.10   19.72   44.95
+                  runtime       8.26       15.83       16.28    15.60      13.30   14.91   14.91   17.74   11.24   14.45   19.04   11.93   14.45   19.50
+                  incorrect     14.91      21.56       19.27    36.93      17.66   16.06   15.60   16.59   15.83   15.14   27.06   16.74   16.51   12.84
+     AVATAR       success       60.99      30.04       32.29    16.14      6.73    5.38    38.57   24.66   8.97    9.42    4.48    36.77   35.43   16.59
+                                                                                                                                                           (2027) 32:55
+
+
+
+
+                  compile       5.38       22.87       21.97    27.35      58.74   68.16   16.59   33.18   64.13   54.26   46.19   28.70   23.32   47.09
+                  runtime       10.76      16.59       18.39    19.73      14.35   13.00   20.63   19.73   12.56   18.39   23.32   12.56   18.39   18.39
+                  incorrect     22.87      30.49       27.35    36.77      20.18   13.45   24.22   22.42   14.35   17.94   26.01   21.97   22.87   17.94
+     BitHacks     success       50.00      28.57       35.71    14.29      7.14    7.14    35.71   50.00   21.43   14.29   28.57   50.00   50.00   35.71
+                  compile       7.14       28.57       35.71    50.00      71.43   64.29   35.71   35.71   64.29   78.57   42.86   14.29   21.43   64.29
+                  runtime       28.57      35.71       28.57    0.00       14.29   28.57   7.14    7.14    7.14    0.00    0.00    7.14    7.14    0.00
+                  incorrect     14.29      7.14        0.00     35.71      7.14    0.00    21.43   7.14    7.14    7.14    28.57   28.57   21.43   0.00
+     CodeNet      success       87.44      61.81       59.80    30.15      25.63   16.08   69.85   49.75   29.65   35.68   17.09   65.33   64.82   28.64
+                  compile       2.51       12.06       15.58    20.60      46.73   47.74   15.58   23.35   42.21   40.70   39.20   13.07   15.58   41.21
+                  runtime       4.02       13.57       13.07    12.06      12.06   16.08   9.05    16.24   10.05   11.06   15.58   11.56   10.55   22.11
+                  incorrect     6.03       12.56       11.56    37.19      15.58   20.10   5.53    10.66   18.09   12.56   28.14   10.05   9.05    8.04
+                                                                                                                                                           Page 47 of 53
+                                                                                                                                                           55
+
+
+
+
+13
+                                                                                                                                                           55
+
+
+
+
+13
+                                                                                                                                                           Page 48 of 53
+
+
+
+
+     Table 20 Detailed execution metrics for translations from Python to Rust
+     Dataset      Metric        Models
+     All          success       61.01      18.58       16.06    10.32      0.00    0.00    29.59   16.82   0.69    1.38    2.52    22.25   22.25   6.42
+                  compile       17.43      66.28       67.20    64.22      98.17   97.25   47.71   65.21   96.10   94.95   88.30   66.28   63.30   86.93
+                  runtime       12.84      8.72        9.63     13.53      0.00    0.69    15.14   7.60    1.38    1.61    2.52    5.05    6.19    2.29
+                  incorrect     8.72       6.42        7.11     11.93      1.83    2.06    7.57    10.37   1.83    2.06    6.65    6.42    8.26    4.36
+     AVATAR       success       47.09      11.21       9.42     4.93       0.00    0.00    19.73   4.04    0.00    0.45    0.45    12.11   13.90   0.90
+                  compile       21.08      72.65       75.34    70.85      97.76   98.65   50.67   78.03   96.86   96.86   92.83   74.44   68.16   94.62
+                  runtime       17.94      9.42        9.87     13.90      0.00    0.00    19.73   6.28    1.35    0.90    1.35    5.38    8.52    1.79
+                  incorrect     13.90      6.73        5.38     10.31      2.24    1.35    9.87    11.66   1.79    1.79    5.38    8.07    9.42    2.69
+     BitHacks     success       50.00      14.29       42.86    7.14       0.00    0.00    28.57   14.29   7.14    7.14    7.14    28.57   14.29   0.00
+                  compile       28.57      78.57       50.00    57.14      100.0   100.0   50.00   64.29   92.86   85.71   85.71   64.29   64.29   92.86
+                  runtime       21.43      0.00        0.00     28.57      0.00    0.00    21.43   14.29   0.00    0.00    0.00    0.00    7.14    7.14
+                  incorrect     0.00       7.14        7.14     7.14       0.00    0.00    0.00    7.14    0.00    7.14    7.14    7.14    14.29   0.00
+     CodeNet      success       77.39      27.14       21.61    16.58      0.00    0.00    40.70   31.47   1.01    2.01    4.52    33.17   32.16   13.07
+                  compile       12.56      58.29       59.30    57.29      98.49   95.48   44.22   50.76   95.48   93.47   83.42   57.29   57.79   77.89
+                                                                                                                                                           Empirical Software Engineering
+
+
+
+
+                  runtime       6.53       8.54        10.05    12.06      0.00    1.51    9.55    8.63    1.51    2.51    4.02    5.03    3.52    2.51
+                  incorrect     3.52       6.03        9.05     14.07      1.51    3.02    5.53    9.14    2.01    2.01    8.04    4.52    6.53    6.53
+                                                                                                                                                           (2027) 32:55
+Empirical Software Engineering                     (2027) 32:55                                                     Page 49 of 53           55
+
+Author contributions Vera Kowalczuk: conceptualization, methodology, implementation, evaluation, writ-
+ing, review, editing. Oliver Weißl: implementation, evaluation, writing, review, editing. Severin Kacianka:
+review, editing. Andrea Stocco: conceptualization, methodology, review, editing.
+
+Funding This research was funded by the Bavarian Ministry of Economic Affairs, Regional Development
+and Energy.
+
+Data availability All our results, the source code, and the simulator are accessible and can be repro-
+duced (Kowalczuk et al. 2025).
+
+Declarations
+
+Ethical approval Not applicable.
+
+Informed consent Not applicable.
+
+Conflict of interest The authors declare no conflict of interest.
+
+Clinical trial registration Clinical trial number: Not applicable.
+
+Open Access This article is licensed under a Creative Commons Attribution 4.0 International License,
+which permits use, sharing, adaptation, distribution and reproduction in any medium or format, as long as
+you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons
+licence, and indicate if changes were made. The images or other third party material in this article are
+included in the article’s Creative Commons licence, unless indicated otherwise in a credit line to the material.
+If material is not included in the article’s Creative Commons licence and your intended use is not permitted
+by statutory regulation or exceeds the permitted use, you will need to obtain permission directly from the
+copyright holder. To view a copy of this licence, visit http://creativecommons.org/licenses/by/4.0/.
+
+
+
+
+References
+Aggarwal K, Salameh M, Hindle A (2015) Using machine translation for converting Python 2 to Python 3
+     code. https://doi​.org/10.728​7/peerj.pre​prints.1​459v1
+Ahmad WU, Tushar MGR, Chakraborty S, Chang KW (2023) AVATAR: A parallel corpus for java-python
+     program translation. https://doi.org/10.48550/arXiv.2108.11590. ArXiv:2108.11590 [cs]
+Ahmad W, Chakraborty S, Ray B, Chang KW (2021) Unified Pre-training for Program Understanding and
+     Generation. In: Toutanova K, Rumshisky A, Zettlemoyer L, Hakkani-Tur D, Beltagy I, Bethard S, Cot-
+     terell R, Chakraborty T, Zhou Y (eds) Proceedings of the 2021 conference of the North American
+     chapter of the association for computational linguistics: Human language technologies, pp 2655–2668.
+     Association for Computational Linguistics, Online. https://doi​.org/10.186​53/v1/2021.​naacl-ma​in.211.
+     https://aclanthology.org/2021.naacl-main.211
+Alizadeh N, Belchev B, Saurabh N, Kelbert P, Castor F (2025) Language models in software development
+     tasks: An experimental analysis of energy and accuracy. In: 2025 IEEE/ACM 22nd international confer-
+     ence on Mining Software Repositories (MSR). IEEE Press, pp 725–736. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​1​0​9​/​M​S​R​6​
+     6​6​2​8​.​2​0​2​5​.​0​0​1​0​9​​​​​. https://doi.org/10.1109/MSR66628.2025.00109
+Anderson SE (2011) Bit Twiddling Hacks. https://graphics.stanford.edu/~seander/bithacks.html
+Anthropic (2024) Introducing the next generation of Claude. ​h​t​t​p​s​​:​/​/​w​w​w​​.​a​n​t​h​​r​o​p​i​​c​.​c​o​m​/​n​e​w​s​/​c​l​a​u​d​e​-​3​-​f​a​
+     m​i​l​y​​​​
+Athiwaratkun B et al (2023) Multi-lingual evaluation of code generation models. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​4​8​5​5​0​/​a​r​
+     X​i​v​.​2​2​1​0​.​1​4​8​6​8​​​​. ArXiv:2210.14868 [cs]
+Aviles JR (2022) comment-parser: Parse comments from various source files. ​h​t​t​p​:​​/​/​g​i​t​h​​u​b​.​c​o​​m​/​j​e​​a​n​r​a​l​p​h​a​v​
+     i​l​e​s​/​c​o​m​m​e​n​t​_​p​a​r​s​e​r​​​​
+Bartowski (2024) bartowski/Codestral-22B-v0.1-GGUF. Hugging Face. ​h​t​t​p​s​​:​/​/​h​u​g​​g​i​n​g​f​​a​c​e​.​​c​o​/​b​a​r​t​o​w​s​k​i​/​C​
+     o​d​e​s​tr​ ​al​​-​2​2​B​-​v​0​.​1​-​G​GU ​ ​F​​​​
+
+
+
+                                                                                                                                  13
+  55          Page 50 of 53                                             Empirical Software Engineering                        (2027) 32:55
+
+Bourne E, Güçlü Y, Hadjout S, Ratnani A (2023) Pyccel: a Python-to-X transpiler for scientific high-perfor-
+     mance computing. J Open Source Softw 8(83):4991. https://doi.org/10.21105/joss.04991. ​h​t​t​p​s​​:​/​/​j​o​s​​s​.​t​
+     h​e​​o​j​.​o​​r​g​/​p​a​p​e​r​s​/​1​0​.​2​1​1​0​5​/​j​o​s​s​.​0​4​9​9​1​​​​
+Cassano F et al (2022) MultiPL-E: A scalable and extensible approach to benchmarking neural code genera-
+     tion. https://doi.org/10.48550/arXiv.2208.08227. ArXiv:2208.08227 [cs]
+Cer D, Galley M, Jurafsky D, Manning CD (2010) Phrasal: A Statistical Machine Translation Toolkit for
+     Exploring New Model Features. In: Rosé CP (ed) Proceedings of the NAACL HLT 2010 demonstration
+     session, pp 9–12. Association for Computational Linguistics, Los Angeles, California. ​h​t​t​p​s​:​/​/​a​c​l​a​n​t​h​o​
+     l​o​g​y​.​o​r​g​/​N​1​0​-​2​0​0​3​​​​
+Chase H (2022) LangChain. https://github.com/langchain-ai/langchain. Original-date: 2022-10-17T02:58:36Z
+Chen M et al (2021) Evaluating large language models trained on code. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​4​8​5​5​0​/​a​r​X​i​v​.​2​1​0​7​
+     .​0​3​3​7​4​​​​​. ArXiv:2107.03374 [cs]
+Chen X, Liu C, Song D (2018) Tree-to-tree Neural Networks for Program Translation (2018). ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​
+     /​1​0​.​4​8​5​5​0​/​a​r​X​i​v​.​1​8​0​2​.​0​3​6​9​1​​​​.​ arxiv:1802.03691 [cs]
+Chen B, Zhang Z, Langrené N, Zhu S (2025) Unleashing the potential of prompt engineering for large lan-
+     guage models. Patterns 6(6):101260. https://doi.org/10.1016/j.patter.2025.101260. ​h​t​t​p​s​​:​/​/​w​w​w​​.​s​c​i​e​​n​c​e​
+     d​​i​r​ec​ ​t​.​co​ ​m​/​s​c​i​en​ ​c​e​/a​ ​r​t​i​c​l​e​/​p​i​i​/​S2​ ​6​6​6​3​8​9​9​2​5 001084
+Devlin J, Chang MW, Lee K, Toutanova K (2019) BERT: Pre-training of deep bidirectional transformers for
+     language understanding. https://doi.org/10.48550/arXiv.1810.04805. ArXiv:1810.04805 [cs]
+Dong L, Lapata M (2016) Language to Logical Form with Neural Attention. In: Erk K, Smith NA (eds)
+     Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics (Volume 1:
+     Long Papers), pp 33–43. Association for Computational Linguistics, Berlin, Germany. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​
+     0​.​1​8​6​5​3​/​v​1​/​P​1​6​-1​ ​0​0​4​​​​.​ https://aclanthology.org/P16-1004
+Emre M, Schroeder R, Dewey K, Hardekopf B Translating C to safer Rust. Proceedings of the ACM on
+     Programming Languages 5(OOPSLA), 1–29 (2021). https://doi.org/10.1145/3485498. ​h​t​t​p​s​:​/​/​d​l​.​a​c​m​.​
+     o​r​g​/​d​o​i​/​1​0​.​1​1​4​5​/​3​4​8​5​4​9​8​​​​
+Fan A, Gokkaya B, Harman M, Lyubarskiy M, Sengupta S, Yoo S, Zhang JM (2023) Large language models
+     for software engineering: Survey and open problems. Number: arXiv:2310.03533 [cs]
+Feng Z et al (2020) CodeBERT: A pre-trained model for programming and natural languages. In Cohn T, He
+     Y, Liu Y (eds) Findings of the association for computational linguistics: EMNLP 2020. Association for
+     Computational Linguistics, Online, pp 1536–1547. ​h​t​t​p​s​​:​/​/​d​o​i​​.​o​r​g​/​​1​0​.​1​​8​6​5​3​/​v​1​/​2​0​2​0​.​f​i​n​d​i​n​g​s​-​e​m​n​l​p​.​1​
+     3​9​​​​​. https://acl​anthology.o​rg/2020.fin​dings-em​nlp.139
+Fraser G, Arcuri A (2011) EvoSuite: automatic test suite generation for object-oriented software. In: Pro-
+     ceedings of the 19th ACM SIGSOFT symposium and the 13th European conference on Foundations of
+     software engineering, ESEC/FSE ’11, pp 416–419. Association for Computing Machinery, New York,
+     NY, USA. https://doi.org/10.1145/2025113.2025179. https://doi.org/10.1145/2025113.2025179
+GeeksforGeeks (2024) GeeksforGeeks. https://www.geeksforgeeks.org/
+Go         Transpile                   (2024)                   gotranspile/cxgo.                 https://github.com/gotranspile/cxgo. Original-date:
+     2021-01-10T17:08:53Z
+Gong Z, Sun Z, Huang D, Liang Q, Zhang JM, Hao D (2026) TRACE: Evaluating execution efficiency of
+     LLM-based code translation. In: Liakata M, Moreira VP, Zhang J, Jurgens D (eds) Proceedings of
+     the 64th annual meeting of the association for computational linguistics (volume 1: long papers), pp
+     3089–3117. Association for Computational Linguistics, San Diego, California, United States. ​h​t​t​p​s​​:​/​/​d​o​
+     i​​.​o​r​g​/​​1​0​.​1​​8​6​5​3​/​v​1​/​2​0​2​6​.​a​c​l​-​l​o​n​g​.​1​4​0​​​​.​ https://aclanthology.org/2026.acl-long.140/
+Green S, Cer D, Manning C (2014) Phrasal: A toolkit for new directions in statistical machine translation.
+     In: Bojar O, Buck C, Federmann C, Haddow B, Koehn P, Monz C, Post M, Specia L (eds) Proceedings
+     of the Ninth workshop on statistical machine translation. Association for Computational Linguistics,
+     Baltimore, Maryland, USA, pp 114–121. https://doi.org/10.3115/v1/W14-3311. ​h​t​t​p​s​:​/​/​a​c​l​a​n​t​h​o​l​o​g​y​.​o​
+     r​g​/​W​1​4​-​3​3​1​1​​​​
+Guo D et al (2021) GraphCodeBERT: Pre-training code representations with data flow. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​4​8​
+     5​5​0​/​a​r​X​i​v​.​2​0​0​9​.​0​8​3​6​6​​​​.​ ArXiv:2009.08366 [cs]
+Guo D et al (2024) DeepSeek-Coder: When the Large Language Model Meets Programming – The Rise of
+     Code Intelligence. https://doi.org/10.48550/arXiv.2401.14196. ArXiv:2401.14196 [cs]
+Harris CR et al (2020) Array programming with NumPy. Nature 585(7825):357–362. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​3​
+     8​/​s​4​1​5​8​6​-​0​2​0​-​2​6​4​9​-​2​​​​​. https://www​.nature.com​/articles/s​41586-02​0-2649-2
+Hartford E (2023) Dolphin. https://erichartford.com/dolphin
+Hartford E (2024) cognitivecomputations/dolphin-coder. Datasets at Hugging Face. ​h​t​t​p​s​​:​/​/​h​u​g​​g​i​n​g​f​​a​c​e​.​​c​o​/​d​
+     a​t​a​s​e​t​s​/​c​o​g​n​i​t​i​v​e​c​o​m​p​u​t​a​t​i​o​n​s​/​d​o​l​p​h​i​n​-​c​o​d​e​r​​​​
+Hou X, Zhao Y, Liu Y, Yang Z, Wang K, Li L, Luo X, Lo D, Grundy J, Wang H (2023) Large language models
+     for software engineering: A systematic literature review. Number: arXiv:2308.10620arXiv:2308.10620
+     [cs]
+
+
+13
+Empirical Software Engineering                                          (2027) 32:55                                                                                 Page 51 of 53                     55
+
+Immunant                  G           (2024)                immunant/c2rust.                             https://github.com/immunant/c2rust.                                             Original-date:
+      2018-04-20T00:05:50Z
+Irrera A (2017) Banks scramble to fix old systems as IT cowboys ride into sun-
+      set.                                 Reuters.                                    ​h​t​t​p​s​​:​/​/​w​w​w​​.​r​e​u​t​​e​r​s​.​​c​o​m​/​a​r​t​i​c​l​e​/​t​e​c​h​n​o​l​o​g​y​/​b​a​n​k​s​-​s​c​r​a​m​b​l​e​-​t​o​
+      - fix-old-systems-as-it-cowboys-ride-into-sunset-idUSKBN17C0CN/
+Irwin P (2024) paulirwin/JavaToCSharp. https://github.com/paulirwin/JavaToCSharp. Original-date:
+      2013-10-26T01:57:12Z
+Java2CSharp (2013) Java2CSharp Translator for Eclipse. https://sou​rceforge.ne​t/projects/​j2cstran​slator/
+Jiao M, Yu T, Li X, Qiu G, Gu X, Shen B (2023) On the evaluation of neural code translation: Taxonomy and
+      benchmark. In: 2023 38th IEEE/ACM international conference on Automated Software Engineering
+      (ASE), pp 1529–1541. https://doi.org/10.1109/ASE56229.2023.00114. ​h​t​t​p​s​​:​/​/​i​e​e​​e​x​p​l​o​​r​e​.​i​​e​e​e​.​o​r​g​/​a​b​s​t​r​
+      a​c​t​/​d​o​c​u​m​e​n​t​/​1​0​2​9​8​4​0​8​​​​.​ ISSN: 2643-1572
+Jobbins T, Microsoft, Hartford E (2023b) TheBloke/dolphin-2_6-phi-2-GGUF. Hugging Face. ​h​t​t​p​s​​:​/​/​h​u​g​​g​i​n​
+      g​f​​a​c​e​.​​c​o​/​T​h​e​B​l​o​k​e​/​d​o​l​p​h​i​n​-​2​_​6​-​p​h​i​-​2​-​G​G​U​F​​​​
+Jobbins T, Mistral AI, Hartford E (2023a) TheBloke/dolphin-2.6-mistral-7B-GGUF. Hugging Face. ​h​t​t​p​s​​:​/​/​h​
+      u​g​​g​i​n​g​f​​a​c​e​.​​c​o​/​T​h​e​B​l​o​k​e​/​d​o​l​p​h​i​n​-​2​.​6​-​m​i​s​t​r​a​l​-​7​B​-​G​G​U​F​​​​
+Jobbins T, Mistral AI, Hartford E (2023c) TheBloke/dolphin-2.7-mixtral-8x7b-GGUF. Hugging Face. ​h​t​t​p​s​​:​
+      /​/​h​u​g​​g​i​n​g​f​​a​c​e​.​​c​o​/​T​h​e​B​l​o​k​e​/​d​o​l​p​h​i​n​-​2​.​7​-​m​i​x​t​r​a​l​-​8​x​7​b​-​G​G​U​F​​​​
+Jobbins T, Mistral AI (2023a) TheBloke/Mistral-7B-Instruct-v0.1-GGUF. Hugging Face. ​h​t​t​p​s​​:​/​/​h​u​g​​g​i​n​g​f​​a​c​
+      e​.​​c​o​/​T​h​e​B​l​o​k​e​/​M​i​s​t​r​a​l​-​7​B​-​I​n​s​t​r​u​c​t​-​v​0​.​1​-​G​G​U​F​​​​
+Jobbins T, Mistral AI (2023b) TheBloke/Mixtral-8x7B-Instruct-v0.1-GGUF. Hugging Face. ​h​t​t​p​s​​:​/​/​h​u​g​​g​i​n​g​f​​
+      a​ce​ ​.​​c​o​/​T​h​e​Bl​​o​k​e​/M   ​ ​i​x​t​r​a​l​-​8​x​7​B​-​I​n​s​t​r​u​c​t​-​v​0​.​1​-​G​G UF
+Karaivanov S, Raychev V, Vechev M (2014) Phrase-based statistical translation of programming languages.
+      In: Proceedings of the 2014 ACM international symposium on new ideas, new paradigms, and reflec-
+      tions on programming & software. ACM, Portland Oregon USA, pp 173–184. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​1​4​5​/​
+      2​6​6​1​1​3​6​.​2​6​6​1​1​4​8​​​​.​ https://dl.​acm.org/doi​/10.1145/26​61136.26​61148
+Karpathy A, Johnson J, Fei-Fei L (2015) Visualizing and understanding recurrent networks. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​
+      0​.​4​8​5​5​0​/​a​r​X​i​v​.​1​5​0​6​.​0​2​0​7​8​​​​.​ ArXiv:1506.02078 [cs]
+Khan MAM, Bari MS, Do XL, Wang W, Parvez MR, Joty S (2023) xCodeEval: A large scale multilingual
+      multitask benchmark for code understanding, generation, translation and retrieval. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​4​8​
+      5​5​0​/​a​r​X​i​v​.​2​3​0​3​.​0​3​0​0​4​​​​.​ ArXiv:2303.03004 [cs]
+Khan T (2023) Legacy application modernization: A comprehensive approach to modernize your business.
+      https://www​.ibm.com/bl​og/legacy-a​pplicati​on-modernization/www ​.​i​b​m​.​c​o​m​/​b​l​o​g​/​l​e​g​a​c​y​-​a​p​p​l​i​c​a​t​i​o​
+      n​-​m​o​d​e​r​n​i​z​a​t​i​o​n​​​​
+Koehn P (2009) Statistical machine translation. Cambridge University Press, Cambridge. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​
+      .​1​0​1​7​/​C​B​O​9​7​8​0​5​1​1​8​1​5​8​2​9​​​​.​ https://www​.cambridge.​org/core/bo​oks/stat​istical-machine-tran ​s​l​a​t​i​o​n​/​9​4​
+      E​A​D​F​9​F6​ ​8​0​5​5​8​E1​ ​3​B​E7​ ​5​9​9​9​7​5​5​3​C​D​E5​ ​​​​
+Koehn P et al (2007) Moses: Open source toolkit for statistical machine translation. In: Ananiadou S (ed) Pro-
+      ceedings of the 45th annual meeting of the association for computational linguistics companion volume
+      proceedings of the demo and poster sessions. Association for Computational Linguistics, Prague, Czech
+      Republic, pp 177–180. https://aclanthology.org/P07-2045
+Kowalczuk V et al (2025) Replication Package. ​h​t​t​p​s​​:​/​/​g​i​t​​h​u​b​.​c​​o​m​/​a​​s​t​-​f​o​r​t​i​s​s​-​t​u​m​/​l​l​m​-​c​o​d​e​-​t​r​a​n​s​l​a​t​i​o​n​/​t​r​e​
+      e​/​m​a​i​n​​​​
+Lattner C, Adve V (2004) LLVM: A compilation framework for lifelong program analysis & transformation.
+      In: Proceedings of the international symposium on code generation and optimization: feedback-directed
+      and runtime optimization, CGO ’04. IEEE Computer Society, USA, pp 75
+Ling M, Yu Y, Wu H, Wang Y, Cordy JR, Hassan AE (2022) In rust we trust: a transpiler from unsafe C to
+      safer rust. In: Proceedings of the ACM/IEEE 44th international conference on software engineering:
+      Companion proceedings. ACM, Pittsburgh Pennsylvania, pp. 354–355. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​1​4​5​/​3​5​1​0​4​
+      5​4​.​3​5​2​8​6​4​0​​​​
+Liu F, Li J, Zhang L (2023a) Syntax and domain aware model for unsupervised program translation. In: 2023
+      IEEE/ACM 45th International Conference on Software Engineering (ICSE), pp 755–767. ​h​t​t​p​s​:​/​/​d​o​i​.​o​
+      r​g​/​1​0​.​1​1​0​9​/​I​C​S​E​4​8​6​1​9​.​2​0​2​3​.​0​0​0​7​2​​​​.​ https://iee​explore.iee​e.org/docum​ent/1017​2589. ISSN: 1558-1225
+Liu J, Xia CS, Wang Y, Zhang L (2023b) Is your code generated by chatgpt really correct? Rigorous evalu-
+      ation of large language models for code generation. https://doi.org/10.48550/arXiv.2305.01210.
+      ArXiv:2305.01210 [cs]
+Lu S et al (2021) CodeXGLUE: A machine learning benchmark dataset for code understanding and genera-
+      tion. https://doi.org/10.48550/arXiv.2102.04664. ArXiv:2102.04664 [cs]
+
+
+
+
+                                                                                                                                                                                          13
+   55              Page 52 of 53                                                                   Empirical Software Engineering                                             (2027) 32:55
+
+Macedo M, Tian Y, Cogo FR, Adams B (2024) Exploring the impact of the output format on the evaluation of
+     large language models for code translation. In: Proceedings of the 2024 IEEE/ACM first international
+     conference on ai foundation models and software engineering, pp 57–68. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​1​4​5​/​3​6​5​0​
+     1​0​5​.​3​6​5​2​3​0​1​​​​​. ArXiv:2403.17214 [cs]
+McCarthy J (1964) A Formal description of a subset of algol:. Tech. rep., Defense Technical Information
+     Center, Fort Belvoir, VA. https://doi.org/10.21236/AD0785050. ​h​t​t​p​:​/​/​w​w​w​.​d​t​i​c​.​m​i​l​/​d​o​c​s​/​c​i​t​a​t​i​o​n​s​/​A​D​
+     0​7​8​5​0​5​0​​​​
+Nguyen AT, Nguyen TT, Nguyen TN (2013) Lexical statistical machine translation for language migration.
+     In: Proceedings of the 2013 9th joint meeting on foundations of software engineering, ESEC/FSE 2013.
+     Association for Computing Machinery, New York, NY, USA, pp 651–654. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​1​4​5​/​2​4​
+     9​1​4​1​1​.​2​4​9​4​5​8​4​​​​
+Nguyen AT, Nguyen TT, Nguyen TN (2015) Divide-and-conquer approach for multi-phase statistical migra-
+     tion for source code (T). In: 2015 30th IEEE/ACM International Conference on Automated Software
+     Engineering (ASE). IEEE, Lincoln, NE, USA, pp 585–596. https://doi.org/10.1109/ASE.2015.74.
+     http://ieeexplore.ieee.org/document/7372046/
+Nguyen AT, Tu Z, Nguyen TN (2016) Do contexts help in phrase-based, statistical source code migration? In:
+     2016 IEEE International Conference on Software Maintenance and Evolution (ICSME). IEEE, Raleigh,
+     NC, USA, pp 155–165. https://doi.org/10.1109/ICSME.2016.89. ​h​t​t​p​:​/​/​i​e​e​e​x​p​l​o​r​e​.​i​e​e​e​.​o​r​g​/​d​o​c​u​m​e​n​t​/​7​
+     8​1​6​4​6​3​/​​​​
+Ollama (2024) ollama. https://github.com/ollama/ollama. Original-date: 2023-06-26T19:39:32Z
+Ollama, Meta AI (2024) llama3:8b-instruct-q5_k_m. https://oll​ama.com/lib​rary/llama3​:8b-inst​ruct-q5_K_M
+OpenAI et al (2024) GPT-4 technical report. https://doi.org/10.48550/arXiv.2303.08774. ArXiv:2303.08774
+     [cs]
+Pan R, Ibrahimzada AR, Krishna R, Sankar D, Wassi LP, Merler M, Sobolev B, Pavuluri R, Sinha S, Jab-
+     barvand R (2024a) Lost in translation: A study of bugs introduced by large language models while
+     translating code. https://doi.org/10.1145/3597503.3639226. ArXiv:2308.03109 [cs]
+Pan R, Ibrahimzada AR, Krishna R, Sankar D, Wassi LP, Merler M, Sobolev B, Pavuluri R, Sinha S, Jab-
+     barvand R (2024b) Code Lingua. https://cod​etlingua.gi​thub.io/lea​derboard​.html
+Phan H, Jannesari A (2020) Statistical machine translation outperforms neural machine translation in soft-
+     ware engineering: why and how. In: Proceedings of the 1st ACM SIGSOFT international workshop on
+     representation learning for software engineering and program languages, pp 3–12. ACM, Virtual USA.
+     https://doi.org/10.1145/3416506.3423576. https://dl.​acm.org/doi​/10.1145/34​16506.34​23576
+Puri R et al (2021) CodeNet: A large-scale AI for code dataset for learning a diversity of coding tasks. ​h​t​t​p​s​​
+     :​/​/​r​e​s​​e​a​r​c​h​​.​i​b​m​​.​c​o​m​/​​p​u​b​l​i​c​​a​t​i​o​n​​s​/​p​r​​o​j​e​c​t​-​c​o​d​e​n​e​t​-​a​-​l​a​r​g​e​-​s​c​a​l​e​-​a​i​-​f​o​r​-​c​o​d​e​-​d​a​t​a​s​e​t​-​f​o​r​-​l​e​a​r​n​i​n​g​-​a​-​d​i​v​e​
+     r​s​i​t​y​-​o​f​-​co​ ​d​i​n​g​-​t​a​s​k​s​​​​
+Python Org (2022) 2to3 — Automated Python 2 to 3 code translation. ​h​t​t​p​s​:​/​/​d​o​c​s​.​p​y​t​h​o​n​.​o​r​g​/​3​/​l​i​b​r​a​r​y​/​2​t​o​
+     3​.​h​t​ml​​​​​
+Qi M, Huang Y, Wang M, Yao Y, Liu Z, Gu B, Clement C, Sundaresan N (2023) SUT: Active defects probing
+     for transcompiler models. https://doi.org/10.48550/arXiv.2310.14209. ArXiv:2310.14209 [cs] version:
+     1
+QuantFactory, Microsoft (2024) QuantFactory/Phi-3-mini-4k-instruct-GGUF. Hugging Face. ​h​t​t​p​s​​:​/​/​h​u​g​​g​i​n​
+     g​f​​a​ce​ .​​​c​o​/​Q​u​a​n​tF  ​ ​ac​ t​​o​r​y​/​Ph​ ​i​-​3​-​m​i​n​i​-​4​k​-​i​n​s​t​r​u​c​t​-​G​G UF
+Rozière B et al (2024) Code Llama: Open Foundation Models for Code. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​4​8​5​5​0​/​a​r​X​i​v​.​2​3​0​
+     8​.​1​2​9​5​0​​​​​. ArXiv:2308.12950 [cs]
+Roziere B, Lachaux MA, Chanussot L, Lample G (2020) Unsupervised translation of programming lan-
+     guages. In: Advances in neural information processing systems, vol 33. Curran Associates, Inc., pp
+     20601–20611. https://pro​ceedings.ne​urips.cc/pa​per/2020​/hash/ed23fbf18c2cd3 ​5​f​8​c​7​f​8​d​e4​ ​4​f​8​5​c​0​8​d​-​
+     A​b​s​t​r​a​c​t​.​h​t​m​l​​​​
+Roziere B, Lachaux MA, Szafraniec M, Lample G (2021) DOBF: A deobfuscation pre-training objective for
+     programming languages. https://doi.org/10.48550/arXiv.2102.07492. ArXiv:2102.07492 [cs]
+Roziere B, Zhang JM, Charton F, Harman M, Synnaeve G, Lample G (2022) Leveraging automated unit tests
+     for unsupervised code translation. https://doi.org/10.48550/arXiv.2110.06773. ArXiv:2110.06773 [cs]
+Schultes D (2021) SequalsK—A Bidirectional Swift-Kotlin-Transpiler. In: 2021 IEEE/ACM 8th international
+     conference on mobile software engineering and systems (MobileSoft). IEEE, Madrid, Spain, pp 73–83.
+     https://doi​.org/10.110​9/MobileSof​t52590.2​021.00017. https://ieeexplore.ieee.org/document/9460946/
+Shetty N, Saldanha N, Thippeswamy MN (2019) CRUST: A C/C++ to rust transpiler using a “nano-parser
+     methodology” to avoid C/C++ safety issues in legacy code. In: Shetty NR, Patnaik LM, Nagaraj HC,
+     Hamsavath PN, Nalini N (eds) Emerging research in computing, information, communication and
+     applications. Springer, Singapore, pp 241–250. https://doi.org/10.1007/978-981-13-5953-8_21
+Szafraniec M, Roziere B, Leather H, Charton F, Labatut P, Synnaeve G (2023) Code translation with com-
+     piler representations. https://doi.org/10.48550/arXiv.2207.03578. ArXiv:2207.03578 [cs]
+
+
+13
+Empirical Software Engineering                    (2027) 32:55                                                     Page 53 of 53           55
+
+Tai KS, Socher R, Manning CD (2015) Improved semantic representations from tree-structured long short-
+     term memory networks. In: Zong C, Strube M (eds) Proceedings of the 53rd annual meeting of the
+     association for computational linguistics and the 7th international joint conference on natural language
+     processing (volume 1: long papers), pp 1556–1566. Association for Computational Linguistics, Beijing,
+     China. https://doi.org/10.3115/v1/P15-1150. https://aclanthology.org/P15-1150
+Tripuramallu D, Singh S, Deshmukh S, Pinisetty S, Shivaji SA, Balusamy R, Bandeppa A (2024) Towards a
+     transpiler for C/C++ to safer rust. https://doi.org/10.48550/arXiv.2401.08264. ArXiv:2401.08264 [cs]
+Tunney J (2024) llamafile. https://github.com/Mozilla-Ocho/llamafile. Original-date: 2023-09-10T21:12:32Z
+Virtanen P et al (2020) SciPy 1.0: fundamental algorithms for scientific computing in Python. Nat Meth
+     17(3):261–272. https://doi.org/10.1038/s41592-019-0686-2. ​h​t​t​p​s​​:​/​/​w​w​w​​.​n​a​t​u​​r​e​.​c​​o​m​/​a​r​t​i​c​l​e​s​/​s​4​1​5​9​2​-​0​
+     1​9​-​0​6​8​6​-​2​​​​
+Wang J, Huang Y, Chen C, Liu Z, Wang S, Wang Q (2023) Software testing with large language model: Sur-
+     vey, Landscape, and vision. Number: arXiv:2307.07221 [cs]
+Wang Y, Wang W, Joty S, Hoi SCH (2021) CodeT5: Identifier-aware unified pre-trained encoder-
+     decoder models for code understanding and generation. https://doi.org/10.48550/arXiv.2109.00859.
+     ArXiv:2109.00859 [cs]
+Wolf T et al (2020) HuggingFace’s Transformers: State-of-the-art natural language processing. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​
+     g​/​1​0​.​4​8​5​5​0​/​a​r​X​i​v​.​1​9​1​0​.​0​3​7​7​1​​​​.​ ArXiv:1910.03771 [cs]
+Xue P et al (2025) Classeval-t: Evaluating large language models in class-level code translation. Proc ACM
+     Softw Eng 2(ISSTA). https://doi.org/10.1145/3728940
+Yan W et al (2023a) CodeScope: An execution-based multilingual multitask multidimensional benchmark for
+     evaluating LLMs on code understanding and generation. https://doi.org/10.48550/arXiv.2311.08588.
+     ArXiv:2311.08588 [cs]
+Yan W, Tian Y, Li Y, Chen Q, Wang W (2023b) CodeTransOcean: A comprehensive multilingual benchmark
+     for code translation. https://doi.org/10.48550/arXiv.2310.04951. ArXiv:2310.04951 [cs]
+Yang Z, Liu F, Yu Z, Keung JW, Li J, Liu S, Hong Y, Ma X, Jin Z, Li G (2024a) Exploring and unleashing
+     the power of large language models in automated code translation. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​4​8​5​5​0​/​a​r​X​i​v​.​2​4​0​
+     4​.​1​4​6​4​6​​​​. ArXiv:2404.14646 [cs]
+Yang Z, Liu F, Yu Z, Keung JW, Li J, Liu S, Hong Y, Ma X, Jin Z, Li G (2024b) Exploring and unleashing
+     the power of large language models in automated code translation. Proc ACM Softw Eng 1(FSE). ​h​t​t​p​
+     s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​1​4​5​/​3​6​6​0​7​7​8​​​​
+Yan W, Tian Y, Li Y, Chen Q, Wang W (2023b) CodeTransOcean: A comprehensive multilingual benchmark
+     for code translation. https://doi.org/10.48550/arXiv.2310.04951. ArXiv:2310.04951 [cs]
+Zhang L et al (2025) Function-to-style guidance of LLMs for code translation. In: Forty-second international
+     conference on machine learning. https://openreview.net/forum?id=bLng6Z10Vx
+Zhang S et al (2024) Instruction tuning for large language models: A survey. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​4​8​5​5​0​/​a​r​X​i​v​.​
+     2​3​0​8​.​1​0​7​9​2​​​​​. ArXiv:2308.10792 [cs]
+Zheng Q et al (2023a) CodeGeeX: A pre-trained model for code generation with multilingual evaluations on
+     HumanEval-X. https://doi.org/10.48550/arXiv.2303.17568. ArXiv:2303.17568 [cs]
+Zheng M, Pei J, Jurgens D (2023b) Is "A Helpful Assistant" the best role for large language models? A
+     systematic evaluation of social roles in system prompts. https://doi.org/10.48550/arXiv.2311.10054.
+     ArXiv:2311.10054 [cs]
+Zhu M, Jain A, Suresh K, Ravindran R, Tipirneni S, Reddy CK (2022a) XLCoST: A benchmark dataset for
+     cross-lingual code intelligence. https://doi.org/10.48550/ARXIV.2206.08474. arxiv:2206.08474. ​P​u​b​l​i​
+     s​h​e​r​: arXiv Version Number: 1
+Zhu M, Suresh K, Reddy CK (2022b) Multilingual code snippets training for program translation. Proc AAAI
+     Conf Artif Intell 36(10):11783–11790. https://doi.org/10.1609/aaai.v36i10.21434. ​h​t​t​​​​p​​s​:​​/​/​​o​j​​s​.​​a​a​​a​i​.​​​o​r​​g​/​i​
+     n​d​ex​ ​.​p​h​p​/​A​A​A​I/​​a​rt​​i​c​l​e​/​v​i​e​w​/​2​1​4​3​4​​​​
+
+Publisher's Note Springer Nature remains neutral with regard to jurisdictional claims in published maps and
+institutional affiliations.
+
+
+
+
+                                                                                                                                 13
+

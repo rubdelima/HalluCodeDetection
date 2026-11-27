@@ -1,0 +1,10 @@
+{
+  "column_width_mm": 76,
+  "inputs_sha256": {
+    "analysis/rq1_writing/plots/out/rq1-consensus-k.csv": "da718e55f988c3f4480252b7ca1226c60b6ccea09fea06f08ee13dfdcbe8d8cf",
+    "analysis/rq1_writing/plots/out/rq1-alert-cells.csv": "4683b4152eaf19cb147fba9f8a2acb88d79e3ac38bc8e971ddd1438b78c5f519",
+    "analysis/rq2_evidence_investigation/tables/RQ2-conditions-validated.csv": "a520f19f29eeee10f30a079084084fcfe7dbe76461aec11f421ff0b31c39b08e",
+    "analysis/rq3_writing/displays/data/figB-transitions.csv": "42ff576a609879cd56f8fd465f36a326971bfa7b6ba7f4e2db95287365474d0e",
+    "analysis/rq3_evidence_investigation/final_verification/tables/V01-denominators.csv": "6b856976142382df0132a5cafcad98e78fd7addbda738ada69fe5cd9a21a130c"
+  }
+}

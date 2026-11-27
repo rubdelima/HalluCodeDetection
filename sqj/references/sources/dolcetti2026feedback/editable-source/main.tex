@@ -1,0 +1,255 @@
+%%%
+\documentclass[conference]{IEEEtran}
+\bibliographystyle{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+%Template version as of 6/27/2024
+
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+
+\usepackage{algorithm}
+\usepackage{color}
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage[section]{placeins}
+\usepackage[english]{babel}
+\usepackage{breakurl}
+\usepackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+%%% Flags, colors and comments
+\definecolor{dkred}{rgb}{.6,0,0}
+\definecolor{dkgreen}{rgb}{0,.5,0}
+
+\usepackage{listings}
+\usepackage{newfloat}
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  tabsize=2,
+  columns=fullflexible,
+  frame=single,
+  breaklines=true,
+  breakatwhitespace=true,
+  breakindent=0pt,
+  keepspaces=true,
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  escapeinside={<@}{@>}
+}
+
+\floatstyle{ruled}
+\newfloat{listing}{tb}{lst}{}
+\floatname{listing}{Listing}
+%
+
+\makeatletter
+\newcommand{\linebreakand}{%
+\end{@IEEEauthorhalign}
+\hfill\mbox{}\par
+\mbox{}\hfill\begin{@IEEEauthorhalign}
+}
+\makeatother
+
+%\newif\ifdraft\drafttrue
+\newif\ifdraft\draftfalse
+
+\newcommand{\rebut}[1]{#1}
+\newcommand{\rebutdel}[1]{\textcolor{red}{\sout{#1}}}
+
+\newcommand{\displaycomment}[1]{{#1}} % inline
+\newcommand\hl[1]{{\color{dkred} #1}}
+\newcommand{\alt}{\uparrow}
+\newcommand{\olremark}[2]{{\color{dkgreen}(#1: #2)}}
+\newcommand{\varemark}[2]{{\color{dkred}(#1: #2)}}
+\newcommand{\smremark}[2]{{\color{red}(#1: #2)}}
+\newcommand{\eiremark}[2]{{\color{cyan}(#1: #2)}}
+\newcommand{\ftremark}[2]{{\color{teal}(#1: #2)}}
+\newcommand{\pfremark}[2]{{\color{blue}(#1: #2)}}
+\newcommand{\fsremark}[2]{{\color{violet}(#1: #2)}}
+\newcommand{\acremark}[2]{{\color{purple}(#1: #2)}}
+\newcommand{\lnegremark}[2]{{\color{cyan}(#1: #2)}}
+\newcommand{\loliremark}[2]{{\color{orange}(#1: #2)}}
+\ifdraft
+\newcommand{\va}[1]{\varemark{VA}{#1}}
+\newcommand{\gd}[1]{\olremark{GD}{#1}}
+\newcommand{\mm}[1]{\ftremark{MM}{#1}}
+\newcommand{\lneg}[1]{\lnegremark{LN}{#1}}
+\newcommand{\loli}[1]{\loliremark{LO}{#1}}
+\newcommand{\ez}[1]{\varemark{EZ}{#1}}
+\newcommand{\sm}[1]{\smremark{SM}{#1}}
+\newcommand{\ei}[1]{\eiremark{EI}{#1}}
+\else
+\newcommand{\va}[1]{}
+\newcommand{\gd}[1]{}
+\newcommand{\mm}[1]{}
+\newcommand{\lneg}[1]{}
+\newcommand{\loli}[1]{}
+\newcommand{\ez}[1]{}
+\newcommand{\sm}[1]{}
+\newcommand{\ei}[1]{}
+\fi
+
+\renewcommand\subsubsection[1]{\vspace{5pt}\noindent \textbf{#1.}}
+
+% DISALLOWED PACKAGES
+% \usepackage{authblk} -- This package is specifically forbidden
+% \usepackage{balance} -- This package is specifically forbidden
+% \usepackage{color (if used in text)
+% \usepackage{CJK} -- This package is specifically forbidden
+% \usepackage{float} -- This package is specifically forbidden
+% \usepackage{flushend} -- This package is specifically forbidden
+% \usepackage{fontenc} -- This package is specifically forbidden
+% \usepackage{fullpage} -- This package is specifically forbidden
+% \usepackage{geometry} -- This package is specifically forbidden
+% \usepackage{grffile} -- This package is specifically forbidden
+% \usepackage{hyperref} -- This package is specifically forbidden
+% \usepackage{navigator} -- This package is specifically forbidden
+% (or any other package that embeds links such as navigator or hyperref)
+% \indentfirst} -- This package is specifically forbidden
+% \layout} -- This package is specifically forbidden
+% \multicol} -- This package is specifically forbidden
+% \nameref} -- This package is specifically forbidden
+% \usepackage{savetrees} -- This package is specifically forbidden
+% \usepackage{setspace} -- This package is specifically forbidden
+% \usepackage{stfloats} -- This package is specifically forbidden
+% \usepackage{tabu} -- This package is specifically forbidden
+% \usepackage{titlesec} -- This package is specifically forbidden
+% \usepackage{tocbibind} -- This package is specifically forbidden
+% \usepackage{ulem} -- This package is specifically forbidden
+% \usepackage{wrapfig} -- This package is specifically forbidden
+% DISALLOWED COMMANDS
+% \nocopyright -- Your paper will not be published if you use this command
+% \addtolength -- This command may not be used
+% \balance -- This command may not be used
+% \baselinestretch -- Your paper will not be published if you use this command
+% \clearpage -- No page breaks of any kind may be used for the final version of your paper
+% \columnsep -- This command may not be used
+% \newpage -- No page breaks of any kind may be used for the final version of your paper
+% \pagebreak -- No page breaks of any kind may be used for the final version of your paperr
+% \pagestyle -- This command may not be used
+% \tiny -- This is not an acceptable font size.
+% \vspace{- -- No negative value may be used in proximity of a caption, figure, table, section, subsection, subsubsection, or reference
+% \vskip{- -- No negative value may be used to alter spacing above or below a caption, figure, table, section, subsection, subsubsection, or reference
+
+\setcounter{secnumdepth}{1} %May be changed to 1 or 2 if section numbers are desired.
+
+% The file aaai25.sty is the style file for AAAI Press
+% proceedings, working notes, and technical reports.
+%
+
+% Title
+
+% Your title must be in mixed case, not sentence case.
+% That means all verbs (including short verbs like be, is, using,and go),
+% nouns, adverbs, adjectives should be capitalized, including both words in hyphenated terms, while
+% articles, conjunctions, and prepositions are lower case unless they
+% directly follow a colon or long dash
+% \title{AAAI Press Anonymous Submission\\Instructions for Authors Using \LaTeX{}}
+\title{Helping LLMs Improve Code Generation Using Feedback from Testing and Static Analysis}
+
+%\author{\IEEEauthorblockN{Anonymous Authors}}
+
+\author{
+	\IEEEauthorblockN{Greta Dolcetti\IEEEauthorrefmark{1}, Vincenzo Arceri\IEEEauthorrefmark{2}, Eleonora Iotti\IEEEauthorrefmark{2}, Sergio Maffeis\IEEEauthorrefmark{3}, Agostino Cortesi\IEEEauthorrefmark{1}, and Enea Zaffanella\IEEEauthorrefmark{2}}
+	\IEEEauthorblockA{\IEEEauthorrefmark{1}Ca' Foscari University  of Venice, Venice, Italy\\
+		Email: \{greta.dolcetti, cortesi\}@unive.it}
+	\IEEEauthorblockA{\IEEEauthorrefmark{2}University of Parma, Parma, Italy\\
+		Email: \{vincenzo.arceri, eleonora.iotti, enea.zaffanella\}@unipr.it}
+	\IEEEauthorblockA{\IEEEauthorrefmark{3}Imperial College London, London, United Kingdom\\
+		Email: sergio.maffeis@imperial.ac.uk}
+}
+
+%\iffalse
+%%Example, Multiple Authors, ->> remove \iffalse,\fi and place them surrounding AAAI title to use it
+%\author {
+%    % Authors
+%    First Author Name\textsuperscript{\rm 1},
+%    Second Author Name\textsuperscript{\rm 2},
+%    Third Author Name\textsuperscript{\rm 1}
+%}
+%\affiliations{
+%    % Affiliations
+%    \textsuperscript{\rm 1}Affiliation 1\\
+%    \textsuperscript{\rm 2}Affiliation 2\\
+%    firstAuthor@affiliation1.com, secondAuthor@affilation2.com, thirdAuthor@affiliation1.com
+%}
+%\fi
+
+\usepackage{enumitem}
+
+%\usepackage{marginnote}
+%\newcommand{\todo}[1]{\marginnote{\bf TODO}\textbf{[#1]}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+    Large Language Models (LLMs) are one of the most promising
+    developments in the field of artificial intelligence, and the software
+    engineering community has readily noticed their potential role in the software development life-cycle.
+    %
+    Developers routinely ask LLMs to generate code snippets, increasing productivity but also potentially introducing ownership, privacy, correctness, and security issues.
+    
+    Previous work highlighted how code generated by mainstream commercial LLMs is often not safe, containing vulnerabilities, bugs, and code smells. 
+    %
+    In this paper, we present a framework that leverages testing and static analysis to assess the quality, and guide the self-improvement, of code generated by general-purpose, open-source LLMs.
+    
+    First, we ask LLMs to generate C code to solve a number of programming tasks. 
+    %
+    Then we employ ground-truth tests to assess the (in)correctness of the generated code, and a static analysis tool to detect potential safety vulnerabilities.
+    %
+    Next, we assess the models ability to evaluate the generated code, by asking them to detect errors and vulnerabilities. 
+    %
+    Finally, we test the models ability to fix the generated code, providing the reports produced during the static analysis and incorrectness evaluation phases as feedback.
+    
+    \rebut{Our results show that models often produce incorrect code, and that the generated code can include safety issues.} 
+    Moreover, they perform very poorly at detecting either issue.
+    On the positive side, we observe a substantial ability to fix flawed code when provided with information about failed tests or potential vulnerabilities, indicating a promising avenue for improving the safety of LLM-based code generation tools.
+    
+\end{abstract}
+
+\begin{IEEEkeywords}
+    Large Language Models, Code Generation, Static Analysis, Code Repair
+\end{IEEEkeywords}
+
+\input{intro}
+
+\input{expset}
+
+\input{eval}
+
+\input{relw}
+
+\input{concl}
+
+
+% Uncomment the following to link to your code, datasets, an extended version or similar.
+%
+% \begin{links}
+%     \link{Code}{https://aaai.org/example/code}
+%     \link{Datasets}{https://aaai.org/example/datasets}
+%     \link{Extended version}{https://aaai.org/example/extended-version}
+% \end{links}
+
+
+% \section{Acknowledgments}
+% \todo{mettere ringraziamenti su vari progetti}
+
+\clearpage
+\bibliography{aaai25}
+
+\clearpage
+\appendix
+\input{appendix}
+
+\end{document}

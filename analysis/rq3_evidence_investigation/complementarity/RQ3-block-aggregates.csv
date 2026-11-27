@@ -1,0 +1,17 @@
+block,detectors,rule,mean_tp,mean_fp,mean_fn,mean_precision,mean_recall
+fine_tuned,4,slm_only,250.5,213.75,92.5,0.546919,0.730321
+fine_tuned,4,tool_or,26.0,14.0,317.0,0.65,0.075802
+fine_tuned,4,or,257.5,222.75,85.5,0.542479,0.750729
+fine_tuned,4,and,19.0,5.0,324.0,0.798077,0.055393
+general_hf_gemma,3,slm_only,293.0,542.0,50.0,0.353302,0.854227
+general_hf_gemma,3,tool_or,26.0,14.0,317.0,0.65,0.075802
+general_hf_gemma,3,or,294.67,545.33,48.33,0.353151,0.859087
+general_hf_gemma,3,and,24.33,10.67,318.67,0.695347,0.070943
+general_local,11,slm_only,233.91,308.91,108.55,0.47124,0.68312
+general_local,11,tool_or,26.0,14.0,316.45,0.65,0.075923
+general_local,11,or,236.55,315.09,105.91,0.466715,0.69081
+general_local,11,and,23.36,7.82,319.09,0.759085,0.068234
+hosted,2,slm_only,211.5,142.0,131.5,0.613322,0.616618
+hosted,2,tool_or,26.0,14.0,317.0,0.65,0.075802
+hosted,2,or,215.0,148.0,128.0,0.605253,0.626822
+hosted,2,and,22.5,8.0,320.5,0.741111,0.065598

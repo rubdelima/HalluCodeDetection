@@ -1,0 +1,10 @@
+model,no_alert,syntax_only,functional_only,runtime_only,multiple,other
+google/gemma-4-E4B-it,344,33,445,59,19,0
+trained/gemma-4-e4b-best,770,7,118,5,0,0
+trained/gemma-4-e4b-weighted-macro-f1-best,683,44,154,19,0,0
+trained/gemma-4-e4b-balanced-macro-f1-best,621,0,263,16,0,0
+trained/gemma-4-e4b-balanced-accuracy-retrained,670,0,209,19,1,1
+muse-glimmer:30b,832,28,30,7,3,0
+gpt-oss:20b,786,33,43,16,19,3
+deepseek-v4.1-flash,812,3,80,4,1,0
+mimo-v2.6-flash,704,59,128,9,0,0

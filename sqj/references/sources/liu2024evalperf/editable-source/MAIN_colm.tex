@@ -1,0 +1,54 @@
+\documentclass{article} %
+\usepackage{colm2024_conference}
+\colmfinalcopy %
+
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+
+\definecolor{darkblue}{rgb}{0, 0, 0.5}
+\hypersetup{colorlinks=true, citecolor=darkblue, linkcolor=darkblue, urlcolor=darkblue}
+
+\let\cite\citep
+
+\title{\titletext{}}
+
+\newcommand{\seperate}{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\author{
+\begin{tabular}{p{.3\textwidth} p{.3\textwidth} p{.3\textwidth}}
+     \uiuc{Jiawei Liu}  & \tju{Songrun Xie}  & \tju{Junhao Wang} \\
+     \uiuc{Yuxiang Wei} & \uiuc{Yifeng Ding} & \uiuc{Lingming Zhang} \\
+\end{tabular}
+\\[\bigskipamount]
+\begin{tabular}{p{.48\textwidth}p{.48\textwidth}}
+\uiuc{University of Illinois Urbana-Champaign} & \tju{Tongji University} \\
+\texttt{\{jiawei6, lingming\}@illinois.edu} \\
+\end{tabular}
+}
+
+
+\newcommand{\fix}{\marginpar{FIX}}
+\newcommand{\new}{\marginpar{NEW}}
+
+\input{MACRO}
+
+\begin{document}
+
+\maketitle
+
+\vspace{-5mm}
+\input{sections/abs}
+\input{sections/1_intro}
+\input{sections/2_perfeval}
+\input{sections/4_eval}
+\input{sections/5_related_wk}
+\input{sections/6_conclusion}
+
+
+\bibliography{ref}
+\bibliographystyle{colm2024_conference}
+
+\input{sections/appendix}
+
+\end{document}

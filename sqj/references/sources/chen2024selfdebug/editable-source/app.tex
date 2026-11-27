@@ -1,0 +1,207 @@
+\section{\ours{} with initial samples from different LLMs}
+\label{app:diff-llms}
+
+\input{figs/tables/diff-llm-table}
+
+In Table~\ref{tab:diff-llm-transcoder} we compare the results of \ours{} using Codex and GPT-3.5 respectively. For each benchmark, the baseline accuracy presents the best code generation performance obtained by Codex and GPT-3.5. On TransCoder and MBPP, the baseline uses GPT-3.5 with zero-shot prompting. On Spider, we observe that the performance of GPT-3.5 is significantly worse than Codex. For example, when using greedy decoding, GPT-3.5 achieves an accuracy of $59.9\%$ with zero-shot prompting, and $71.1\%$ with few-shot prompting, which is over $6\%$ lower than Codex. On Spider, we utilize the initial code generation from Codex. We present GPT-3.5 \ours{} results using zero-shot prompting, as we observe that the performance with few-shot exemplars is similar. Specifically, we used zero-shot \ours{} prompts which removed exemplars and adapted the instructions from our few-shot prompts to fit the conversation format of GPT-3.5. For example, the instruction included in the simple feedback is \textit{``Does the SQL match the question? If not, generate the fixed SQL.''} for Spider.
+
+From Tables~\ref{tab:diff-llm-transcoder} and~\ref{tab:diff-llm-mbpp}, we show that while GPT-3.5 notably outperforms Codex on generating initial code in Python, the \ours{} performance of Codex is on par with GPT-3.5 on Transcoder. It also performs close to GPT-3.5 on MBPP, and outperforms it for both Simple and UT. In Table~\ref{tab:diff-llm-spider}, we observe that Codex also outperforms GPT-3.5 on \ours{} for text-to-SQL generation, and code explanation again improves the performance for GPT-3.5. These results demonstrate the effectiveness of our \ours{} prompt with few-shot exemplars, while suggesting that Codex is better than GPT-3.5 at learning from few-shot exemplars with long context.
+
+\section{Transcoder comparison to baseline models}
+\label{app:transcoder-baseline-comparison}
+
+Table~\ref{tab:transcoder-baseline} compares \ours{} to baseline models without debugging.
+
+\begin{table}[h]
+\centering
+\caption{TransCoder dataset~\citep{roziere2020unsupervised} for C++ to Python translation.}
+\label{tab:transcoder-baseline}
+\begin{tabular}{cc}
+ \toprule
+\hspace{1pt} & TransCoder (pass@1) \\
+ \hline
+ \multicolumn{2}{l}{\textit{w/o debugging}} \\
+\hdashline\noalign{\vskip 0.5ex}
+ TransCoder & 44.5 \\
+ PaLM & 51.8 \\
+ PaLM-Coder & 55.1 \\
+\hline
+\multicolumn{2}{l}{\ours{} (this work)}\\
+ \hdashline\noalign{\vskip 0.5ex}
+Codex & 80.4 \\
+ UT + Expl. & \textbf{92.5} \\
+\bottomrule 
+\end{tabular}
+\end{table}
+
+\section{More discussion of \ours{} results}
+\label{app:more-res-discussion}
+
+\subsection{Code translation}
+\label{app:res-transcoder-details}
+
+For generating initial Python translation, we apply the same few-shot prompt for TransCoder as~\citep{chowdhery2022palm}, which consists of 3 exemplars (Appendix~\ref{app:transcoder-baseline-prompt}). From Figure~\ref{fig:turns-transcoder}, we again observe that the major improvement comes from the first debugging turn. Specifically, a single debugging turn with the full feedback improves over the greedy decoding accuracy by around $12\%$. Compared to Figure~\ref{fig:samples-transcoder}, applying \ours{} to greedy decoding outperforms the baseline accuracy with 5 samples, and is close to the baseline accuracy with 10 samples.
+
+Meanwhile, incorporating both unit test execution and code explanation improves the debugging performance, and we present some examples in Figures~\ref{fig:transcoder-ut-better-ex-1} and~\ref{fig:transcoder-expl-better-1} in Appendix~\ref{app:pred-ex}. In addition, we demonstrate that leveraging code explanation alone without \ours{} also provides a consistent performance gain of $2-3\%$ for different numbers of samples, as shown in Figure~\ref{fig:samples-transcoder}. 
+
+\begin{figure}[h!]
+\centering
+\begin{subfigure}[b]{.47\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figs/turns_plot_transcoder.pdf}
+  \caption{}
+  \label{fig:turns-transcoder}
+\end{subfigure}
+\begin{subfigure}[b]{.47\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figs/samples_plot_transcoder.pdf}
+  \caption{}
+  \label{fig:samples-transcoder}
+\end{subfigure}
+\caption{Ablation studies on TransCoder. (a) The accuracy of \ours{} prompts with different numbers of debugging turns. (b) The accuracy with different numbers of initial samples. Note that Codex+Expl. only prompts the model to generate explanations for the input C++ code, and does not perform \ours{}.}
+\label{fig:ablations-transcoder}
+\vspace{-1.5em}
+\end{figure}
+
+\subsection{Text-to-Python Generation}
+\label{app:res-mbpp-details}
+
+For initial Python code generation on MBPP, we apply the same 3-shot prompt as~\citep{ni2023lever}. With greedy decoding, \ours{} increases the accuracy by over $8\%$, and leveraging both unit test execution and code explanation again consistently improves the performance.
+
+We observe that the improvement using code explanation is less significant on MBPP. First, due to the availability of unit tests, it is much easier to recognize wrong predictions from unit test feedback. Second, due to the context length limit, the number of exemplars in the prompt for \ours{} is smaller when adding code explanation in the feedback message. Specifically, prompts with both simple and unit test feedback messages include 6 exemplars, while the prompt with both the unit test execution and code explanation has 3 exemplars. Third, we find that code explanation plays a smaller role when the initial predicted code is far from the correct solution, in which case the model simply generates a new program and does not rely on code snippets in the initial prediction. See Figure~\ref{fig:mbpp-ex} in Appendix~\ref{app:pred-ex} for an example where \ours{} makes major changes to the initial code.
+
+\section{Examples of Model Predictions with \ours{}}
+\label{app:pred-ex}
+
+See Figures~\ref{fig:transcoder-ut-better-ex-1},~\ref{fig:transcoder-expl-better-1} and~\ref{fig:mbpp-ex} for examples of model predictions with \ours{}.
+
+\input{figs/codefigs/transcoder-ut-better-ex1}
+
+\input{figs/codefigs/transcoder-expl-better-ex1}
+
+\input{figs/codefigs/mbpp-example}
+
+\clearpage
+
+\section{Text-to-SQL Generation}
+\label{app:spider}
+
+\subsection{Baseline Prompt (5-shot)}
+\label{app:spider-baseline-prompt}
+
+\input{prompts/spider/baseline}
+
+\subsection{Simple Feedback Prompt (9-shot)}
+\label{app:spider-simple-prompt}
+\input{prompts/spider/simple}
+
+\subsection{Explanation Feedback Prompt (9-shot)}
+\label{app:spider-explanation-prompt}
+\input{prompts/spider/expl}
+
+\subsection{Prompt for Question Explanation}
+\label{app:spider-question-explanation-prompt}
+\input{prompts/spider/question-expl}
+
+\subsection{Prompt for SQL Explanation}
+\label{app:spider-sql-explanation-prompt}
+\input{prompts/spider/sql-expl}
+
+\subsection{Chat Simple Feedback Prompt (0-shot)}
+\label{app:spider-turbo-simple-prompt}
+\input{prompts/spider/turbo-simple}
+
+\subsection{Chat Explanation Feedback Prompt (0-shot)}
+\label{app:spider-turbo-explanation-prompt}
+\input{prompts/spider/turbo-expl}
+
+\section{Code Translation}
+\label{app:transcoder}
+
+\subsection{Baseline Prompt (3-shot)}
+\label{app:transcoder-baseline-prompt}
+
+The prompt for generating the initial Python translation is taken from~\citep{chowdhery2022palm}. We set temperature $\tau=0.8$ as in \citep{chowdhery2022palm}.
+
+\input{prompts/transcoder/baseline}
+
+
+\subsection{Baseline + Expl. Prompt (3-shot)}
+\label{app:transcoder-baseline-expl}
+\input{prompts/transcoder/baseline-expl}
+
+
+
+\subsection{Simple Feedback Prompt (2-shot)}
+\label{app:transcoder-simple-prompt}
+\input{prompts/transcoder/simple}
+
+
+
+\subsection{Unit Test Feedback Prompt (2-shot)}
+\label{app:transcoder-ut-prompt}
+\input{prompts/transcoder/ut}
+
+
+\subsection{Unit Test + Expl. Feedback Prompt (2-shot)}
+\label{app:transcoder-ut-expl-prompt}
+\input{prompts/transcoder/ut-expl}
+
+\subsection{Unit Test + Trace Feedback Prompt (2-shot)}
+\label{app:transcoder-ut-trace-prompt}
+\input{prompts/transcoder/trace}
+
+
+\subsection{Chat Simple Feedback Prompt (0-shot)}
+\label{app:transcoder-turbo-simple-prompt}
+\input{prompts/transcoder/turbo-simple}
+
+\subsection{Chat Unit Test Feedback Prompt (0-shot)}
+\label{app:transcoder-turbo-ut-prompt}
+\input{prompts/transcoder/turbo-ut}
+
+\subsection{Chat Unit Test + Expl. Feedback Prompt (0-shot)}
+\label{app:transcoder-turbo-ut-expl-prompt}
+\input{prompts/transcoder/turbo-ut-expl}
+
+\subsection{Chat Unit Test + Trace Feedback Prompt (0-shot)}
+\label{app:transcoder-turbo-ut-trace-prompt}
+\input{prompts/transcoder/turbo-trace}
+
+\section{Text-to-Python Generation}
+\label{app:mbpp}
+\subsection{Baseline Prompt (3-shot)}
+\label{app:mbpp-baseline-prompt}
+
+The prompt for generating initial Python code is taken from~\citep{ni2023lever}.
+
+\input{prompts/mbpp/baseline}
+
+\subsection{Simple Feedback Prompt (6-shot)}
+\label{app:mbpp-simple-prompt}
+\input{prompts/mbpp/simple}
+
+\subsection{Unit Test Feedback Prompt (6-shot)}
+\label{app:mbpp-ut-prompt}
+\input{prompts/mbpp/ut}
+
+\subsection{Unit Test + Expl. Feedback Prompt (3-shot)}
+\label{app:mbpp-ut-expl-prompt}
+\input{prompts/mbpp/ut-expl}
+
+
+\subsection{Chat Simple Feedback Prompt (0-shot)}
+\label{app:mbpp-turbo-simple-prompt}
+\input{prompts/mbpp/turbo-simple}
+
+\subsection{Chat Unit Test Feedback Prompt (0-shot)}
+\label{app:mbpp-turbo-ut-prompt}
+\input{prompts/mbpp/turbo-ut}
+
+\subsection{Chat Unit Test + Expl. Feedback Prompt (0-shot)}
+\label{app:mbpp-turbo-ut-expl-prompt}
+\input{prompts/mbpp/turbo-ut-expl}
+
+\subsection{Chat Unit Test + Trace Feedback Prompt (0-shot)}
+\label{app:mbpp-turbo-ut-trace-prompt}
+\input{prompts/mbpp/turbo-trace}

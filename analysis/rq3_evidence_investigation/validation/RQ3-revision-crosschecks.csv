@@ -1,0 +1,5 @@
+protocol,rows,transitions,sums_ok,both_correct,both_failing,failing_to_correct,correct_to_failing,net
+direct,5962,5962,True,3912,1323,472,255,217
+agentic,5957,5957,True,3931,1348,533,145,388
+hosted,1084,1084,True,818,195,67,4,63
+sample,150,150,,,,0,,

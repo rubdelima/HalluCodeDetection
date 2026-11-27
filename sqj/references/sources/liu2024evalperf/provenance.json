@@ -1,0 +1,21 @@
+{
+  "key": "liu2024evalperf",
+  "doi": null,
+  "artifacts": [
+    {
+      "requested_url": "https://openreview.net/pdf?id=IBCBMeAhmC",
+      "retrieved_utc": "2026-11-27T13:34:46.557771+00:00",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "requested_url": "https://openreview.net/forum?id=IBCBMeAhmC",
+      "retrieved_utc": "2026-11-27T13:34:47.229912+00:00",
+      "final_url": "https://openreview.net/challenge?redirect=%2Fforum%3Fid%3DIBCBMeAhmC",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "file": "landing.html",
+      "bytes": 4787,
+      "sha256": "a69a977118fdd574abc37a98483f3462c1176ba305974a1953ab2e78cc52a57b"
+    }
+  ]
+}

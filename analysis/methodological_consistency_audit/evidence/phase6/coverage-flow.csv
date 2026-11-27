@@ -1,0 +1,4 @@
+cohort,attempted,missing_task,missing_final,overlap_both,evaluable,tasks,models,duplicates,identity_check,evidence
+direct_legacy,6193,231,0,0,5962,563,11,0,True,A01/cohort-flow.csv
+agentic_local,6193,231,6,1,5957,563,11,0,True,A01/cohort-flow.csv
+hosted_phase6,1126,42,0,0,1084,563,2,0,True,A01/cohort-flow.csv

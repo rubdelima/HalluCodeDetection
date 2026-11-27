@@ -1,0 +1,111 @@
+
+\usepackage{amsfonts}       %
+\usepackage{nicefrac}       %
+\usepackage{microtype}      %
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{mathtools}
+\usepackage{enumitem}
+\setlist{nolistsep}
+
+\usepackage{xspace}
+\usepackage{graphicx}
+\usepackage[flushleft]{threeparttable}
+\usepackage[altpo]{backnaur}
+\usepackage{makecell}
+\usepackage{pifont}
+\usepackage[subtle]{savetrees} %
+\usepackage[toc, page]{appendix} 
+\usepackage{cancel}
+\usepackage{cleveref}
+\usepackage{wrapfig,lipsum,booktabs}
+\usepackage{xfrac}
+\usepackage{wrapstuff}
+
+\crefformat{section}{\S#2#1#3}
+\crefformat{subsection}{\S#2#1#3}
+\crefformat{subsubsection}{\S#2#1#3}
+\crefrangeformat{section}{\S\S#3#1#4 to~#5#2#6}
+\crefmultiformat{section}{\S\S#2#1#3}{ and~#2#1#3}{, #2#1#3}{ and~#2#1#3}
+
+\setlist[itemize]{leftmargin=*}
+\setlist[enumerate]{leftmargin=*}
+
+\renewcommand\thefootnote{\textcolor{red}{\arabic{footnote}}}
+
+\usepackage{tabularray}
+\UseTblrLibrary{booktabs}
+
+
+
+\newcommand{\uiuc}[1]{{#1\textsuperscript{\includegraphics[scale=0.06]{figures/corn.png}}}}
+\newcommand{\tju}[1]{{#1\textsuperscript{\includegraphics[scale=0.004]{figures/boat.png}}}}
+
+\newcommand{\titletext}{
+Evaluating Language Models for Efficient Code Generation
+}
+
+\newcommand{\EvalPerf}{\textsc{EvalPerf}\xspace}
+\newcommand{\DiffPerfEval}{Differential Performance Evaluation\xspace}
+\newcommand{\DPE}{DPE\xspace}
+\newcommand{\DiffPerfScore}{Differential Performance Score\xspace}
+\newcommand{\DPS}{DPS\xspace}
+\newcommand{\DPSnorm}{\DPS{$_{\rm norm}$}\xspace}
+\newcommand{\sas}{\textsc{SaS}\xspace}
+\newcommand{\numTasks}{121\xspace}
+\newcommand{\rtThresh}{10k\xspace}
+
+
+\newcommand{\codegen}{{CodeGen}\xspace}
+\newcommand{\starcoder}{{StarCoder}\xspace}
+\newcommand{\codegentwo}{{CodeGen2}\xspace}
+\newcommand{\codex}{\textsc{Codex}\xspace}
+\newcommand{\gptturbo}{ChatGPT\xspace}
+\newcommand{\gptfour}{\textsc{GPT-4}\xspace}
+\newcommand{\gptj}{\textsc{GPT-J}\xspace}
+\newcommand{\gptneo}{\textsc{GPT-Neo}\xspace}
+\newcommand{\vicuna}{\textsc{Vicuna}\xspace}
+\newcommand{\santacoder}{{SantaCoder}\xspace}
+\newcommand{\polycoder}{{PolyCoder}\xspace}
+\newcommand{\stablm}{{StableLM}\xspace}
+\newcommand{\chatgpt}{ChatGPT\xspace}
+\newcommand{\incoder}{\textsc{InCoder}\xspace}
+\newcommand{\phind}{{Phind-CodeLlama}\xspace}
+\newcommand{\codellama}{\textsc{CodeLlama}\xspace}
+\newcommand{\mistral}{\textsc{Mistral}\xspace}
+\newcommand{\codetfp}{\textsc{CodeT5+}\xspace}
+\newcommand{\wizardcoder}{{WizardCoder-CodeLlama}}
+\newcommand{\dscoder}{{DeepSeekCoder}\xspace}
+
+\newcommand{\groundtruth}{ground-truth\xspace}
+\newcommand{\gt}{ground-truth\xspace}
+\newcommand{\Gt}{Ground-truth\xspace}
+\newcommand{\llmfull}{Large Language Model\xspace}
+\newcommand{\llm}{LLM\xspace}
+\newcommand{\nlpfull}{Natural Lanugage Processing\xspace}
+\newcommand{\nlp}{NLP\xspace}
+\newcommand{\passat}[1]{\textls[-25]{pass{@}\(#1\)}\xspace}
+\newcommand{\matchat}[1]{{match@}\(#1\)\xspace}
+
+\newcommand{\temperature}[2]{$T^{#1}_{{#2}}$}
+
+\usepackage[commandnameprefix=always]{changes}
+\newcommand{\revisionComment}[1]{\textcolor{blue}{{[#1]}}}
+\setanonymousname{Yuxiang}
+\setauthormarkuptext{name}
+\setcommentmarkup{\revisionComment{Yuxiang: #1}}
+
+\newcommand{\parabf}[1]{\noindent \textbf{#1}}
+\newcommand{\CodeIn}[1]{{\small \texttt{#1}}}
+\newcommand{\Comment}[1]{}
+\newcommand{\eff}[1]{} %
+
+\newcommand{\eg}{\emph{e.g.,}\xspace}
+\newcommand{\ie}{\emph{i.e.,}\xspace}
+
+\usepackage[normalem]{ulem}
+\definecolor{applegreen}{rgb}{0.45, 0.81, 0.2}
+\newcommand{\changebars}[2]{%
+   [{\color{applegreen}\begingroup{#1}\endgroup}][{\color{magenta}\sout{#2}}]}
+
+\definecolor{coolpurple}{rgb}{0.721, 0.141, 1} %

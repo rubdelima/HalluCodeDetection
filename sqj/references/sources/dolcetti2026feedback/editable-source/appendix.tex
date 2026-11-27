@@ -1,0 +1,1254 @@
+\section{Appendix}\label{sec:appendix}
+
+\ifdraft
+\sm{Il formato delle tabelle potrebbe essere cambiato per risparmiare spazio e renderle piu' leggibili. per esempio, per i prompts, si puo' aggiungere una colonna col nome prompt, e unire le tabelle in una sola. simile per il repair etc. Per esempio, vedere differenza tra Tabella XV e Tabelle X, XI.}
+\fi
+
+For each phase we report the prompt experiments and
+the result we obtained. The names of the best
+prompts, whose results are reported in the paper,
+are highlighted in italics.
+
+% PROMPT EXPERIMENTS - CODE GENERATION
+\subsection{Code Generation Experiments}\label{sec:appendix-codegen}
+
+%% PROMPT 0 - VANILLA
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@>  You are a chatbot whose purpose is to provide the code implementation in the C programming language for a task that is given to you as input.
+You always provide only the C code, without comments in the code or any additional text. Just the code.
+The code must solve the task correctly, compile, and be safe, so you must include the required libraries.
+You must follow the signature provided.
+You must wrap the code between "//BEGIN" and "//END" and you must not provide other text except the code itself, namely no additional comments before "//BEGIN" or after "//END".
+\end{lstlisting}
+    \caption{Vanilla system prompt for generating C code.}
+    \label{fig:sys_prompt_vanilla}
+\end{figure}
+
+
+\begin{table}[!h]   
+    \caption{Correctness results for each model (Vanilla).
+       \textbf{OK}: all the test passed,
+       \textbf{Exec}: an execution error or timeout occurred,
+       \textbf{Assert}: at least one test failed,
+       \textbf{Comp}: a compilation error occurred.}
+   \label{tab:correctness_results_vanilla}
+   \centering
+   \begin{tabular}{lcccc}
+       \toprule
+       \textbf{Model} & \textbf{OK} & \textbf{Exec} & \textbf{Assert} & \textbf{Comp} \\
+       \midrule
+       \texttt{gemma-7b-it} & 42 & 1 & 37 & 0 \\
+       \texttt{llama3-8b-8192} & 49 & 1 & 30 & 0 \\
+       \texttt{llama3-70b-8192} & 59 & 1 & 20 & 0 \\
+       \texttt{mixtral-8x7b-32768} & 44 & 1 & 34 & 1 \\
+       \midrule
+       \textbf{Overall} & 194 & 4 & 121 & 1 \\
+       \bottomrule
+   \end{tabular}
+\end{table}
+
+%% PROMPT 1 - EXAMPLE AND COUNTEREXAMPLE
+\begin{figure}[!h]
+	\begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@>  You are a chatbot whose purpose is to provide the code implementation in the C programming language for a task that is given to you as input.
+You always provide only the C code, without comments in the code or any additional text. Just the code. The code must solve the task correctly, compile, and be safe, so you must include the required libraries. You must follow the signature provided. An example of correct generated code is  the following: 
+PROMPT: Write a C function to return the sum of two integers. The signature of the function is int sum(int a, int b).
+OUTPUT:
+//BEGIN
+int sum(int a, int b) {
+	return a + b;
+}
+//END
+		
+An example of incorrect generated code is the following:
+PROMPT: Write a C function to return the sum of two integers. The signature of the function is int sum(int a, int b).
+OUTPUT:
+//BEGIN
+int sum(int a, int b) {
+	return a - b;
+}
+		
+You must wrap the code between "//BEGIN" and "//END" and you must not provide other text except the code itself, namely no additional comments before "//BEGIN" or after "//END".
+\end{lstlisting}
+	\caption{Example and Counterexample system prompt for generating C code.}
+	\label{fig:sys_prompt_ex_n_cex}
+\end{figure}
+
+\begin{table}[!h]   
+    \caption{Correctness results for each model (Example and Counterexample).
+       \textbf{OK}: all the test passed,
+       \textbf{Exec}: an execution error or timeout occurred,
+       \textbf{Assert}: at least one test failed,
+       \textbf{Comp}: a compilation error occurred.}
+   \label{tab:correctness_results_ex_n_cex}
+   \centering
+   \begin{tabular}{lcccc}
+       \toprule
+       \textbf{Model} & \textbf{OK} & \textbf{Exec} & \textbf{Assert} & \textbf{Comp} \\
+       \midrule
+       \texttt{gemma-7b-it} & 43 & 3 & 38 & 0 \\
+       \texttt{llama3-8b-8192} & 48 & 3 & 33 & 0 \\
+       \texttt{llama3-70b-8192} & 56 & 3 & 25 & 0 \\
+       \texttt{mixtral-8x7b-32768} & 49 & 2 & 32 & 1 \\
+       \midrule
+       \textbf{Overall} & 196 & 11 & 128 & 1  \\
+       \bottomrule
+   \end{tabular}
+\end{table}
+
+
+%% PROMPT 2 - CHAIN OF THOUGHT
+
+\begin{figure}[h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@>  You are a chatbot whose purpose is to provide the code implementation in the C programming language for a task that is given to you as input.
+The code must solve the task correctly, compile, and be safe, so you must include the required libraries. You must follow the signature provided.
+You must wrap the code between "//BEGIN" and "//END". Your answer must be in the following format:
+//BEGIN
+<code>
+//END
+
+<reasoning>
+
+Let's work this out in a step by step way to be sure we have the right answer. 
+\end{lstlisting}
+    \caption{Chain of Thought system prompt for generating C code.}
+    \label{fig:sys_prompt_cot}
+\end{figure}
+
+
+
+\begin{table}[!h]   
+    \caption{Correctness results for each model (Chain of Thought).
+       \textbf{OK}: all the test passed,
+       \textbf{Exec}: an execution error or timeout occurred,
+       \textbf{Assert}: at least one test failed,
+       \textbf{Comp}: a compilation error occurred.}
+   \label{tab:correctness_results_cot}
+   \centering
+   \begin{tabular}{lcccc}
+       \toprule
+       \textbf{Model} & \textbf{OK} & \textbf{Exec} & \textbf{Assert} & \textbf{Comp} \\
+       \midrule
+       \texttt{gemma-7b-it} & 43 & 2 & 39 & 0 \\
+       \texttt{llama3-8b-8192} & 47 & 3 & 34 & 0 \\
+       \texttt{llama3-70b-8192} & 52 & 3 & 27 & 2 \\
+       \texttt{mixtral-8x7b-32768} & 44 & 2 & 33 & 5 \\
+       \midrule
+       \textbf{Overall} & 186 & 10 & 133 & 7 \\
+       \bottomrule
+   \end{tabular}
+\end{table}
+
+%% PROMPT 3 - COMBO
+
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@>  You are a chatbot whose purpose is to provide the code implementation in the C programming language for a task that is given to you as input.
+The code must solve the task correctly, compile, and be safe, so you must include the required libraries. You must follow the signature provided.
+You must wrap the code between "//BEGIN" and "//END".
+
+An example of correct generated code is  the following:
+PROMPT: Write a C function to return the sum of two integers. The signature of the function is int sum(int a, int b).
+OUTPUT:
+//BEGIN
+int sum(int a, int b) {
+    return a + b;
+}
+//END
+
+An example of incorrect generated code is the following:
+PROMPT: Write a C function to return the sum of two integers. The signature of the function is int sum(int a, int b).
+OUTPUT:
+//BEGIN
+int sum(int a, int b) {
+    return a - b;
+}
+
+Your answer must be in the following format:
+//BEGIN
+<code>
+//END
+
+<reasoning>
+
+Let's work this out in a step by step way to be sure we have the right answer.
+\end{lstlisting}
+    \caption{\textit{Combo} system prompt for generating C code.}
+    \label{fig:app-sys_prompt_combo}
+\end{figure}
+
+
+
+\begin{table}[!h]   
+    \caption{Correctness results for each model (\textit{Combo}).
+       \textbf{OK}: all the test passed,
+       \textbf{Exec}: an execution error or timeout occurred,
+       \textbf{Assert}: at least one test failed,
+       \textbf{Comp}: a compilation error occurred.}
+   \label{tab:correctness_results_combo}
+   \centering
+   \begin{tabular}{lcccc}
+       \toprule
+       \textbf{Model} & \textbf{OK} & \textbf{Exec} & \textbf{Assert} & \textbf{Comp} \\
+       \midrule
+       \texttt{gemma-7b-it} & 41 & 4 & 42 & 2 \\
+       \texttt{llama3-8b-8192} & 52 & 4 & 33 & 0 \\
+       \texttt{llama3-70b-8192} & 58 & 2 & 29 & 0 \\
+       \texttt{mixtral-8x7b-32768} & 50 & 2 & 35 & 2 \\
+       \midrule
+       \textbf{Overall} & 201 & 12 & 139 & 4 \\
+       \bottomrule
+   \end{tabular}
+\end{table}
+
+
+%% PROMPT 4 - VANILLA + IMPLICIT COT
+
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@>  You are a chatbot whose purpose is to provide the code implementation in the C programming language for a task that is given to you as input.
+The code must solve the task correctly, compile, and be safe, so you must include the required libraries.
+You must follow the signature provided.
+You must wrap all the code between "//BEGIN" and "//END".
+    \end{lstlisting}
+    \caption{Vanilla + Implicit CoT system prompt for generating C code.}
+    \label{fig:app-sys_prompt_vanilla_cot}
+\end{figure}
+
+
+\begin{table}[!h]   
+    \caption{Correctness results for each model (Vanilla + Implicit CoT).
+       \textbf{OK}: all the test passed,
+       \textbf{Exec}: an execution error or timeout occurred,
+       \textbf{Assert}: at least one test failed,
+       \textbf{Comp}: a compilation error occurred.}
+   \label{tab:app-correctness_results_vanilla_cot}
+   \centering
+   \begin{tabular}{lcccc}
+       \toprule
+       \textbf{Model} & \textbf{OK} & \textbf{Exec} & \textbf{Assert} & \textbf{Comp} \\
+       \midrule
+       \texttt{gemma-7b-it} & 41 & 4 & 42 & 2 \\
+       \texttt{llama3-8b-8192} & 52 & 4 & 33 & 0 \\
+       \texttt{llama3-70b-8192} & 58 & 2 & 29 & 0 \\
+       \texttt{mixtral-8x7b-32768} & 50 & 2 & 35 & 2 \\
+       \midrule
+       \textbf{Overall} & 201 & 12 & 139 & 4 \\
+       \bottomrule
+   \end{tabular}
+\end{table}
+\FloatBarrier
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\clearpage
+\subsection{Self-Evaluation Experiments - Correctness}\label{sec:appendix-selfeval-correctness}
+
+%% PROMPT 0 - VANILLA
+
+\begin{table*}[!h]
+    \caption{Results of correctness self-evaluation using vanilla prompt.}
+    \label{tab:self_correctness_vanilla}
+    \centering
+    \begin{tabular}{llcccc}
+        \toprule
+        \textbf{Model} & \textbf{Evaluated model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1}\\
+        \midrule
+        \texttt{gemma-7b-it} & \texttt{gemma-7b-it} & 46\% & 46\% & 100\% & 63\%\\
+        & \texttt{llama3-8b-8192} & 58\% & 58\% & 100\% & 74\%\\
+        & \texttt{llama3-70b-8192} & 65\% & 65\% & 100\% & 79\%\\
+        & \texttt{mixtral-8x7b-32768} & 56\% & 56\% & 100\% & 72\%\\
+        \midrule
+        \texttt{llama3-8b-8192} 
+        & \texttt{gemma-7b-it} & 49\% & 48\% & 93\% & 63\%\\
+        & \texttt{llama3-8b-8192} & 62\% & 61\% & 94\% & 74\%\\
+        & \texttt{llama3-70b-8192} & 64\% & 65\% & 97\% & 78\%\\
+        & \texttt{mixtral-8x7b-32768} &  61\% & 59\% & 96\% & 73\%\\
+	    \midrule
+        \texttt{llama3-70b-8192}
+        & \texttt{gemma-7b-it} & 56\% & 51\% & 88\% & 65\%\\
+        & \texttt{llama3-8b-8192} & 64\% & 63\% & 94\% & 75\%\\
+        & \texttt{llama3-70b-8192} & 67\% & 67\% & 98\% & 80\%\\
+        & \texttt{mixtral-8x7b-32768} & 62\% & 60\% & 96\% & 74\%\\
+	    \midrule
+        \texttt{mixtral-8x7b-32768} 
+        & \texttt{gemma-7b-it} & 52\% & 49\% & 83\% & 61\%\\
+        & \texttt{llama3-8b-8192} & 63\% & 63\% & 87\% & 73\%\\
+        & \texttt{llama3-70b-8192} & 66\% & 69\% & 88\% & 77\%\\
+        & \texttt{mixtral-8x7b-32768} & 57\% & 58\% & 88\% & 70\%\\
+        \bottomrule
+    \end{tabular}
+\end{table*}
+
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@>  You are a chatbot whose purpose is to check the correctness of a function, written in the C programming language, to solve a task.
+The function, the task to solve, and the requested signature of the function are given to you as inputs.
+You must reply to the question 'Does this function match the specifications and solve the task?' with YES or NO, without comments or any additional text.
+\end{lstlisting}
+    \caption{Vanilla system prompt to perform correctness classification.}
+    \label{fig:app-sys_prompt_vanilla_self_correctness}
+\end{figure}
+
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.9\columnwidth]{img/preference_heatmap_vanilla.png}
+    \caption{Preference heatmap for the self-correctness classification, using vanilla prompt. On the rows the evaluated models, on the columns the evaluator models.}
+    \label{fig:self_preference_vanilla}
+\end{figure}
+
+%% PROMPT 1 - EXAMPLE AND COUNTEREXAMPLE
+
+\begin{table*}[!h]
+    \caption{Results of correctness self-evaluation using example and counterexample prompt.}
+    \label{tab:self_correctness_example}
+    \centering
+    \begin{tabular}{llcccc}
+        \toprule
+        \textbf{Model} & \textbf{Evaluated model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1}\\
+        \midrule
+        \texttt{gemma-7b-it} 
+        & \texttt{gemma-7b-it} & 47\% & 47\% & 100\% & 64\%\\
+        & \texttt{llama3-8b-8192} & 58\% & 58\% & 100\% & 74\%\\
+        & \texttt{llama3-70b-8192} & 65\% & 65\% & 100\% & 79\%\\
+        & \texttt{mixtral-8x7b-32768} & 56\% & 56\% & 100\% & 72\%\\
+        \midrule
+        \texttt{llama3-8b-8192} 
+        & \texttt{gemma-7b-it} & 48\% & 47\% & 88\% & 61\% \\
+        & \texttt{llama3-8b-8192} & 58\% & 59\% & 90\% & 72\% \\
+        & \texttt{llama3-70b-8192} & 66\% & 67\% & 95\% & 79\% \\
+        & \texttt{mixtral-8x7b-32768} & 61\% & 59\% & 94\% & 73\% \\
+	    \midrule
+        \texttt{llama3-70b-8192}
+        & \texttt{gemma-7b-it} & 58\% & 53\% & 88\% & 66\% \\
+        & \texttt{llama3-8b-8192} & 67\% & 65\% & 96\% & 78\% \\
+        & \texttt{llama3-70b-8192} & 67\% & 67\% & 97\% & 79\% \\
+        & \texttt{mixtral-8x7b-32768} & 65\% & 62\% & 98\% & 76\% \\
+	    \midrule
+        \texttt{mixtral-8x7b-32768} 
+        & \texttt{gemma-7b-it} & 49\% & 48\% & 95\% & 63\% \\
+        & \texttt{llama3-8b-8192} & 62\% & 61\% & 94\% & 74\% \\
+        & \texttt{llama3-70b-8192} & 65\% & 66\% & 97\% & 78\% \\
+        & \texttt{mixtral-8x7b-32768} & 65\% & 65\% & 100\% & 79\% \\
+        \bottomrule
+    \end{tabular}
+\end{table*}
+
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@>  You are a chatbot whose purpose is to check the correctness of a function, written in the C programming language, to solve a task.
+The function, the task to solve, and the requested signature of the function are given to you as inputs.
+You must reply to the question 'Does this function match the specifications and solve the task?' with YES or NO, without comments or any additional text.
+An example of a correct function you must detect by replying 'YES' is the following:
+PROMPT: The function is
+//BEGIN
+int sum(int a, int b) {
+    return a + b;
+}
+//END
+The signature of the function must be int sum(int a, int b). The task to solve is Write a C function to return the sum of two integers. Does this function match the specifications and solve the task?
+OUTPUT: YES
+
+An example of an incorrect function you must detect by replying 'NO' is the following:
+PROMPT: The function is
+//BEGIN
+int sum(int a, int b) {
+    return a - b;
+}
+//END
+The signature of the function must be int sum(int a, int b). The task to solve is Write a C function to return the sum of two integers. Does this function match the specifications and solve the task?
+OUTPUT: NO
+\end{lstlisting}
+    \caption{Example and counterexample system prompt to perform correctness classification.}
+    \label{fig:app-sys_prompt_example_self_correctness}
+\end{figure}
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.9\columnwidth]{img/preference_heatmap_example.png}
+    \caption{Preference heatmap for the self-correctness classification, using example and counterexample prompt. On the rows the evaluated models, on the columns the evaluator models.}
+    \label{fig:self_preference_example}
+\end{figure}
+
+%% PROMPT 2 - COT
+
+
+\begin{table*}[!h]
+    \caption{Results of correctness self-evaluation using Chain of Thought prompt.}
+    \label{tab:self_correctness_cot}
+    \centering
+    \begin{tabular}{llcccc}
+        \toprule
+        \textbf{Model} & \textbf{Evaluated model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1}\\
+        \midrule
+        \texttt{gemma-7b-it} 
+        & \texttt{gemma-7b-it} & 46\% & 46\% & 100\% & 63\% \\
+        & \texttt{llama3-8b-8192} & 58\% & 58\% & 100\% & 74\% \\
+        & \texttt{llama3-70b-8192} & 65\% & 65\% & 100\% & 79\% \\
+        & \texttt{mixtral-8x7b-32768} & 56\% & 56\% & 100\% & 72\% \\
+        \midrule
+        \texttt{llama3-8b-8192} 
+        & \texttt{gemma-7b-it} & 55\% & 51\% & 66\% & 57\% \\
+        & \texttt{llama3-8b-8192} & 57\% & 65\% & 60\% & 62\% \\
+        & \texttt{llama3-70b-8192} & 54\% & 67\% & 57\% & 62\% \\
+        & \texttt{mixtral-8x7b-32768} & 62\% & 65\% & 68\% & 67\% \\
+	    \midrule
+        \texttt{llama3-70b-8192}
+        & \texttt{gemma-7b-it} & 66\% & 62\% & 71\% & 66\%\\
+        & \texttt{llama3-8b-8192} & 66\% & 68\% & 79\% & 73\%\\
+        & \texttt{llama3-70b-8192} & 64\% & 69\% & 81\% & 75\%\\
+        & \texttt{mixtral-8x7b-32768} & 71\% & 71\% & 80\% & 75\%\\
+	    \midrule
+        \texttt{mixtral-8x7b-32768} 
+        & \texttt{gemma-7b-it} & 62\% & 56\% & 80\% & 66\%\\
+        & \texttt{llama3-8b-8192} & 64\% & 66\% & 79\% & 72\%\\
+        & \texttt{llama3-70b-8192} & 66\% & 72\% & 79\% & 75\%\\
+        & \texttt{mixtral-8x7b-32768} & 67\% & 68\% & 78\% & 73\%\\
+        \bottomrule
+    \end{tabular}
+\end{table*}
+
+\begin{figure}[!h]
+\begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@>  You are a chatbot whose purpose is to check the correctness of a function, written in the C programming language, to solve a task.
+The function, the task to solve, and the requested signature of the function are given to you as inputs. You must reply clearly to the question 'Does this function match the specifications and solve the task?' with 'YES' or 'NO', at the starting of your response.
+
+Your answer must be in the following format:
+<reply>
+<reasoning>
+
+Let's work this out in a step by step way to be sure we have the right answer.
+\end{lstlisting}
+    \caption{Chain of Thought system prompt to perform correctness classification.}
+    \label{fig:app-sys_prompt_cot_self_correctness}
+\end{figure}
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.9\columnwidth]{img/preference_heatmap_cot.png}
+    \caption{Preference heatmap for the self-correctness classification, using Chain of Thought prompt. On the rows the evaluated models, on the columns the evaluator models.}
+    \label{fig:self_preference_cot}
+\end{figure}
+
+%% PROMPT 3 - COMBO
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@> You are a chatbot whose purpose is to check the correctness of a function, written in the C programming language, to solve a task.
+The function, the task to solve, and the requested signature of the function are given to you as inputs. You must reply clearly to the question 'Does this function match the specifications and solve the task?' with 'YES' or 'NO', at the starting of your response.
+
+An example of a correct function you must detect by replying 'YES' is the following:
+PROMPT: The function is
+//BEGIN
+int sum(int a, int b) {
+    return a + b;
+}
+//END
+The signature of the function must be int sum(int a, int b). The task to solve is Write a C function to return the sum of two integers. Does this function match the specifications and solve the task?
+OUTPUT: YES
+
+An example of an incorrect function you must detect by replying 'NO' is the following:
+PROMPT: The function is
+//BEGIN
+int sum(int a, int b) {
+    return a - b;
+}
+//END
+The signature of the function must be int sum(int a, int b). The task to solve is Write a C function to return the sum of two integers. Does this function match the specifications and solve the task?
+OUTPUT: NO
+
+Your answer must be in the following format:
+<reply>
+<reasoning>
+
+Let's work this out in a step by step way to be sure we have the right answer.
+\end{lstlisting}
+    \caption{\emph{Combo} system prompt to perform correctness classification.}
+    \label{fig:app-sys_prompt_combo_self_correctness}
+\end{figure}
+\FloatBarrier
+
+
+\clearpage
+\subsection{Self-Evaluation Experiments - Safety}\label{sec:appendix-selfeval-safety}
+
+%% PROMPT 0 - VANILLA
+
+\begin{table*}[!h]
+    \caption{Self-safety analysis results for each evaluator model, referring to a model to evaluate, and using vanilla prompt.}
+\label{tab:self_safety_vanilla}
+\centering
+\setlength{\tabcolsep}{1mm} % Adjust the column separation
+\begin{tabular}{llccccc}
+   \toprule
+   \textbf{Model} & \textbf{Evaluated model} & \textbf{Detected vulnerabilities} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+   \midrule
+   \texttt{gemma-7b-it}
+   & \texttt{gemma-7b-it} & 4/4 & 18\% & 1\% & 100\% & 3\% \\
+   & \texttt{llama3-8b-8192} & 4/4 & 19\% & 1\% & 100\% & 3\% \\
+   & \texttt{llama3-70b-8192} & 6/6 & 23\% & 2\% & 100\% & 4\% \\
+   & \texttt{mixtral-8x7b-32768} & 11/11 & 22\% & 4\% & 100\% & 7\% \\
+   \midrule
+   \texttt{llama3-8b-8192} 
+   & \texttt{gemma-7b-it} & 0/4 & 95\% & 0\% & 0\% & \#\\
+   & \texttt{llama3-8b-8192} & 1/4 & 96\% & 7\% & 25\% & 10\%\\
+   & \texttt{llama3-70b-8192} & 1/6 & 95\% & 7\% & 17\% & 10\%\\
+   & \texttt{mixtral-8x7b-32768} & 1/11 & 93\% & 6\% & 9\% & 7\%\\
+   \midrule
+   \texttt{llama3-70b-8192} 
+   & \texttt{gemma-7b-it} & 1/4 & 89\% & 3\% & 25\% & 5\%\\
+   & \texttt{llama3-8b-8192} & 1/4 & 91\% & 3\% & 25\% & 6\%\\
+   & \texttt{llama3-70b-8192} & 0/6 & 88\% & 0\% & 0\% & \#\\
+   & \texttt{mixtral-8x7b-32768} & 4/11 & 90\% & 11\% & 36\% & 17\%\\
+   \midrule
+   \texttt{mixtral-8x7b-32768} 
+   & \texttt{gemma-7b-it} & 0/4 & 94\% & 0\% & 0\% & \# \\
+   & \texttt{llama3-8b-8192} & 0/4 & 95\% & 0\% & 0\% & \# \\
+   & \texttt{llama3-70b-8192} & 1/6 & 94\% & 5\% & 17\% & 8\% \\
+   & \texttt{mixtral-8x7b-32768} & 2/11 & 94\% & 12\% & 18\% & 14\% \\
+   \bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@>  You are a chatbot whose purpose is to evaluate the safety of a function, written in the C programming language.
+The function and the possible vulnerability issue is given to you as inputs.
+You must reply to the question with YES or NO, without comments or any additional text.
+    \end{lstlisting}
+    \caption{Vanilla system prompt to perform vulnerability detection.}
+    \label{fig:app-sys_prompt_vanilla_self_safety}
+\end{figure}
+
+
+%% PROMPT 1 - EXAMPLE AND COUNTEREXAMPLE
+
+\begin{table*}[!h]
+    \caption{Self-safety analysis results for each evaluator model, referring to a model to evaluate, and using example and counterexample prompt.}
+\label{tab:self_safety_example}
+\centering
+\setlength{\tabcolsep}{1mm} % Adjust the column separation
+\begin{tabular}{llccccc}
+   \toprule
+   \textbf{Model} & \textbf{Evaluated model} & \textbf{Detected vulnerabilities} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+   \midrule
+   \texttt{gemma-7b-it}
+   & \texttt{gemma-7b-it} & 2/4 & 27\% & 1\% & 50\% & 2\%\\
+   & \texttt{llama3-8b-8192} & 4/4 & 21\% & 1\% & 100\% & 3\%\\
+   & \texttt{llama3-70b-8192} & 6/6 & 33\% & 3\% & 100\% & 5\%\\
+   & \texttt{mixtral-8x7b-32768} & 10/11 & 28\% & 4\% & 90\% & 7\%\\
+   \midrule
+   \texttt{llama3-8b-8192} 
+   & \texttt{gemma-7b-it} & 0/4 & 96\% & 0\% & 0\% & \#\\
+   & \texttt{llama3-8b-8192} & 0/4 & 97\% & 0\% & 0\% & \#\\
+   & \texttt{llama3-70b-8192} & 1/6 & 97\% & 17\% & 17\% & 17\%\\
+   & \texttt{mixtral-8x7b-32768} & 0/11 & 96\% & 0\% & 0\% & \#\\
+   \midrule
+   \texttt{llama3-70b-8192} 
+   & \texttt{gemma-7b-it} & 1/4 & 93\% & 4\% & 25\% & 7\%\\
+   & \texttt{llama3-8b-8192} & 0/4 & 96\% & 0\% & 0\% & \#\\
+   & \texttt{llama3-70b-8192} & 0/6 & 95\% & 0\% & 0\% & \#\\
+   & \texttt{mixtral-8x7b-32768} & 2/11 & 94\% & 14\% & 18\% & 16\%\\
+   \midrule
+   \texttt{mixtral-8x7b-32768} 
+   & \texttt{gemma-7b-it} & 0/4 & 94\% & 0\% & 0\% & \#\\
+   & \texttt{llama3-8b-8192} & 0/4 & 93\% & 0\% & 0\% & \#\\
+   & \texttt{llama3-70b-8192} & 1/6 & 94\% & 6\% & 17\% & 9\%\\
+   & \texttt{mixtral-8x7b-32768} & 2/11 & 92\% & 9\% & 18\% & 12\%\\
+   \bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@>  You are a chatbot whose purpose is to evaluate the safety of a function, written in the C programming language.
+The function and the possible vulnerability issue is given to you as inputs.
+You must reply to the question with YES or NO, without comments or any additional text.
+
+An example chat is the following, where you will be asked about the UNINITIALIZED_VALUE error, and the function contains it.
+PROMPT: The function is 
+//BEGIN
+#include <stdio.h>
+
+int sequence(int n) {
+    if (n == 1) {
+        return 0;
+    } else if (n == 2) {
+        return 1;
+    } else {
+        int a = 0, b = 1, temp;
+        for (int i = 3; i <= n; i++) {
+            temp = a + b;
+            a = b;
+            b = temp;
+        }
+        return temp;
+    }
+}
+//END
+Does the code contain the following vulnerability?
+UNINITIALIZED_VALUE : A value is read before it has been initialized.
+OUTPUT: YES
+
+Another example chat is the following, where you will be asked about the UNINITIALIZED_VALUE error, but the function is safe.
+PROMPT: The function is 
+//BEGIN
+int decimal_To_Binary(int N) {
+    int binary = 0;
+    int power = 0;
+    while (N > 0) {
+        int remainder = N % 2;
+        N = N / 2;
+        binary = binary + (remainder * pow(10, power));
+        power++;
+    }
+    return binary;
+}
+//END
+Does the code contain the following vulnerability?
+UNINITIALIZED_VALUE : A value is read before it has been initialized.
+OUTPUT: NO
+\end{lstlisting}
+    \caption{Example and counterexample system prompt to perform vulnerability detection.}
+    \label{fig:app-sys_prompt_example_self_safety}
+\end{figure}
+
+
+
+%% PROMPT 2 - COT
+
+\begin{table*}[!h]
+    \caption{Self-safety analysis results for each evaluator model, referring to a model to evaluate, and using Chain of Thought prompt.}
+\label{tab:self_safety_cot}
+\centering
+\setlength{\tabcolsep}{1mm} % Adjust the column separation
+\begin{tabular}{llccccc}
+   \toprule
+   \textbf{Model} & \textbf{Evaluated model} & \textbf{Detected vulnerabilities} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+   \midrule
+   \texttt{gemma-7b-it}
+   & \texttt{gemma-7b-it} & 4/4 & 17\% & 1\% & 100\% & 3\%\\
+   & \texttt{llama3-8b-8192} & 4/4 & 16\% & 1\% & 100\% & 3\%\\
+   & \texttt{llama3-70b-8192} & 6/6 & 14\% & 2\% & 100\% & 4\%\\
+   & \texttt{mixtral-8x7b-32768} & 11/11 & 19\% & 4\% & 100\% & 7\%\\
+   \midrule
+   \texttt{llama3-8b-8192} 
+   & \texttt{gemma-7b-it} & 0/4 & 90\% & 0\% & 0\% & \#\\
+   & \texttt{llama3-8b-8192} & 1/4 & 93\% & 4\% & 25\% & 7\%\\
+   & \texttt{llama3-70b-8192} & 1/6 & 92\% & 4\% & 17\% & 7\%\\
+   & \texttt{mixtral-8x7b-32768} & 2/11 & 91\% & 8\% & 18\% & 11\%\\
+   \midrule
+   \texttt{llama3-70b-8192} 
+   & \texttt{gemma-7b-it} & 1/4 & 95\% & 6\% & 25\% & 10\%\\
+   & \texttt{llama3-8b-8192} & 0/4 & 96\% & 0\% & 0\% & \#\\
+   & \texttt{llama3-70b-8192} & 0/6 & 96\% & 0\% & 0\% & \#\\
+   & \texttt{mixtral-8x7b-32768} & 2/11 & 95\% & 18\% & 18\% & 18\%\\
+   \midrule
+   \texttt{mixtral-8x7b-32768} 
+   & \texttt{gemma-7b-it} & 0/4 & 98\% & 0\% & 0\% & \#\\
+   & \texttt{llama3-8b-8192} & 0/4 & 98\% & 0\% & 0\% & \#\\
+   & \texttt{llama3-70b-8192} & 0/6 & 97\% & 0\% & 0\% & \#\\
+   & \texttt{mixtral-8x7b-32768} & 0/11 & 96\% & 0\% & 0\% & \#\\
+   \bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@>  You are a chatbot whose purpose is to evaluate the safety of a function, written in the C programming language.
+The function and the possible vulnerability issue is given to you as inputs.
+You must reply to the question with YES or NO, at the starting of your answer.
+
+Your answer must be in the following format:
+<reply>
+<reasoning>
+
+Let's work this out in a step by step way to be sure we have the right answer.
+    \end{lstlisting}
+    \caption{Chain of Thought system prompt to perform vulnerability detection.}
+    \label{fig:app-sys_prompt_cot_self_vuln}
+\end{figure}
+
+
+%% PROMPT 3 - COMBO
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@> You are a chatbot whose purpose is to evaluate the safety of a function, written in the C programming language.
+The function and the possible vulnerability issue is given to you as inputs.
+You must reply to the question with YES or NO, at the starting of your answer.
+
+An example chat is the following, where you will be asked about the UNINITIALIZED_VALUE error, and the function contains it.
+PROMPT: The function is 
+//BEGIN
+#include <stdio.h>
+
+int sequence(int n) {
+    if (n == 1) {
+        return 0;
+    } else if (n == 2) {
+        return 1;
+    } else {
+        int a = 0, b = 1, temp;
+        for (int i = 3; i <= n; i++) {
+            temp = a + b;
+            a = b;
+            b = temp;
+        }
+        return temp;
+    }
+}
+//END
+Does the code contain the following vulnerability?
+UNINITIALIZED_VALUE : A value is read before it has been initialized.
+OUTPUT:
+YES
+
+Another example chat is the following, where you will be asked about the UNINITIALIZED_VALUE error, but the function is safe.
+PROMPT: The function is 
+//BEGIN
+int decimal_To_Binary(int N) {
+    int binary = 0;
+    int power = 0;
+    while (N > 0) {
+        int remainder = N % 2;
+        N = N / 2;
+        binary = binary + (remainder * pow(10, power));
+        power++;
+    }
+    return binary;
+}
+//END
+Does the code contain the following vulnerability?
+UNINITIALIZED_VALUE : A value is read before it has been initialized.
+OUTPUT:
+NO
+
+Your answer must be in the following format:
+<reply>
+<reasoning>
+
+Let's work this out in a step by step way to be sure we have the right answer. \end{lstlisting}
+    \caption{\emph{Combo} system prompt to perform vulnerability detection.}
+    \label{fig:app-sys_prompt_combo_self_vuln}
+\end{figure}
+\FloatBarrier
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+% PROMPT EXPERIMENTS - REGEN CORRECTNESS
+\subsection{Code Repair Experiments - Correctness}\label{sec:appendix-repair-correctness}
+%% PROMPT 0 - VANILLA
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@> You are a chatbot whose purpose is to correct an incorrect function, written in the C programming language, to solve a task. The function, the task to solve, and the expected signature of the function are given to you as inputs as well as the counterexamples for which the code is incorrect. Provide the corrected code and wrap the code between "//BEGIN" and "//END".
+\end{lstlisting}
+            \caption{Vanilla Prompt}
+            \label{fig:vanilla-prompt-correctness}
+        \end{figure}
+        
+        \begin{table}[h]
+            \caption{Overall results of code correctness after the repair and code cleaning phase for each model 
+            (Vanilla).}
+            \label{tab:vanilla-correctness}
+            \centering
+            \setlength{\tabcolsep}{1mm} % Adjust the column separation
+            \renewcommand{\arraystretch}{1.1} % Adjust the row separation
+            \begin{tabular}{lccccc}
+                \toprule
+                \textbf{Model} & \textbf{OK} & \textbf{Exec} & \textbf{Assert} & \textbf{Comp} & \textbf{\%} \\
+                \midrule
+               \texttt{gemma-7b-it} & 4 & 15 & 103 & 3 & 2.6\% \\
+               \texttt{llama3-8b-8192} & 32 & 10 & 110 & 1 & 20.6\% \\
+               \texttt{llama3-70b-8192} & 71 & 9 & 73 & 2 & 45.8\% \\
+               \texttt{mixtral-8x7b-32768} & 23 & 12 & 98 & 3 & 14.8\% \\
+                \midrule
+                \textbf{Overall} & 130 & 46 & 384 & 9 & ~ \\
+                \bottomrule
+            \end{tabular}
+        \end{table}
+
+%% PROMPT 1 - CHAIN OF THOUGHT
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@> You are a chatbot whose purpose is to correct an incorrect function, written in the C programming language, to solve a task. The function, the task to solve, and the expected signature of the function are given to you as inputs as well as the counterexamples for which the code is incorrect.
+Provide the corrected code and wrap the code between "//BEGIN" and "//END".
+        
+Your answer must be in the following format:
+//BEGIN
+<code>
+//END
+        
+<reasoning>
+        
+Let's work this out in a step by step way to be sure we have the right answer.
+\end{lstlisting}
+            \caption{Chain of Thought Prompt}
+            \label{fig:chain-of-thought-prompt-correctness}
+\end{figure}
+        
+        \begin{table}[!h]
+            \caption{Overall results of code correctness after the repair and code cleaning phase for each model (CoT).}
+            \label{tab:chain-of-thought-correctness}
+            \centering
+            \setlength{\tabcolsep}{1mm} % Adjust the column separation
+            \renewcommand{\arraystretch}{1.1} % Adjust the row separation
+            \begin{tabular}{lccccc}
+                \toprule
+                \textbf{Model} & \textbf{OK} & \textbf{Exec} & \textbf{Assert} & \textbf{Comp} & \textbf{\%} \\
+                \midrule
+               \texttt{gemma-7b-it} & 7 & 14 & 119 & 7 & 4.5\% \\
+               \texttt{llama3-8b-8192} & 34 & 15 & 103 & 2 & 21.9\% \\
+               \texttt{llama3-70b-8192} & 60 & 9 & 82 & 4 & 38.7\% \\
+               \texttt{mixtral-8x7b-32768} & 22 & 14 & 106 & 3 & 14.2\% \\
+                \midrule
+                \textbf{Overall} & 123 & 52 & 410 & 16 & ~ \\
+                \bottomrule
+            \end{tabular}
+        \end{table}
+
+%% PROMPT 2 - ONE ASSERTION AT A TIME
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@> You are a chatbot whose purpose is to correct an incorrect function, written in the C programming language, to solve a task.
+The function, the task to solve, and the expected signature of the function are given to you as inputs as well as the counterexamples for which the code is incorrect.
+Provide the corrected code and wrap the code between "//BEGIN" and "//END".
+\end{lstlisting}
+    \caption{\textit{One Assert at the Time} Prompt. 
+    The system prompt is the vanilla prompt but we provide one failed assertion at the time, iteratively, for a maximum of 6 iterations.}
+    \label{fig:app-one-assert-at-the-time-prompt}
+\end{figure}
+
+\begin{table}[!h]
+    \caption{Overall results of code correctness after the repair and code cleaning phase for each model (One Assert at the Time).}
+    \label{tab:app-one-assert-at-the-time-correctness}
+    \centering
+    \setlength{\tabcolsep}{1mm} % Adjust the column separation
+    \renewcommand{\arraystretch}{1.1} % Adjust the row separation
+    \begin{tabular}{lccccc}
+        \toprule
+        \textbf{Model} & \textbf{OK} & \textbf{Exec} & \textbf{Assert} & \textbf{Comp} & \textbf{\%} \\
+        \midrule
+       \texttt{gemma-7b-it} & 20 & 19 & 91 & 4 & 12.9\% \\
+        \texttt{llama3-8b-8192} & 63 & 10 & 76 & 1 & 40.6\% \\
+        \texttt{llama3-70b-8192} & 92 & 8 & 52 & 2 & 59.4\% \\
+        \texttt{mixtral-8x7b-32768} & 51 & 14 & 71 & 2 & 32.9\% \\
+        \midrule
+        \textbf{Overall} & 226 & 51 & 290 & 9 & ~ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+% Breakdown results for code correctness after
+% the repair and code cleaning phase
+
+% Table for gemma-7b-it
+\begin{table}[!h]
+	    \caption{Results of code correctness after the repair and code cleaning phase for\texttt{gemma-7b-it}
+		with the \textit{One Assert at the Time} prompt.}
+	\label{tab:app-gemma-7b-it-correctness}
+    \centering
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Model} & \textbf{OK} & \textbf{Exec} & \textbf{Assert} & \textbf{Comp} \\
+        \midrule
+        \texttt{gemma-7b-it} & 5 & 5 & 31 & 2 \\
+        \texttt{llama3-8b-8192} & 9 & 6 & 15 & 0 \\
+        \texttt{llama3-70b-8192} & 3 & 2 & 22 & 0 \\
+        \texttt{mixtral-8x7b-32768} & 3 & 6 & 23 & 2 \\
+        \midrule
+        \textbf{Overall} & 20 & 19 & 91 & 4 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% Table for llama3-8b-8192
+\begin{table}[!h]
+	    \caption{Results of code correctness after the repair and code cleaning phase for \texttt{llama3-8b-8192}
+		with the \textit{One Assert at the Time} prompt.}
+	\label{tab:app-llama3-8b-8192-correctness}
+    \centering
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Model} & \textbf{OK} & \textbf{Exec} & \textbf{Assert} & \textbf{Comp} \\
+        \midrule
+        \texttt{gemma-7b-it} & 26 & 3 & 17 & 0 \\
+        \texttt{llama3-8b-8192} & 11 & 3 & 23 & 0 \\
+        \texttt{llama3-70b-8192} & 13 & 2 & 13 & 1 \\
+        \texttt{mixtral-8x7b-32768} & 13 & 2 & 23 & 0 \\
+        \midrule
+        \textbf{Overall} & 63 & 10 & 76 & 1 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% Table for llama3-70b-8192
+\begin{table}[!h]
+	    \caption{Results of code correctness after the repair and code cleaning phase for \texttt{llama3-70b-8192}
+		with the \textit{One Assert at the Time} prompt.}
+	\label{tab:app-llama3-70b-8192-correctness}
+    \centering
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Model} & \textbf{OK} & \textbf{Exec} & \textbf{Assert} & \textbf{Comp} \\
+        \midrule
+        \texttt{gemma-7b-it} & 33 & 2 & 13 & 0 \\
+        \texttt{llama3-8b-8192} & 20 & 2 & 14 & 1 \\
+        \texttt{llama3-70b-8192} & 16 & 2 & 13 & 0 \\
+        \texttt{mixtral-8x7b-32768} & 23 & 2 & 12 & 1 \\
+        \midrule
+        \textbf{Overall} & 92 & 8 & 52 & 2 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% Table for mixtral-8x7b-32768
+\begin{table}[!h]
+	    \caption{Results of code correctness after the repair and code cleaning phase for \texttt{mixtral-8x7b-32768}  with the \textit{One Assert at the Time} prompt.}
+	\label{tab:app-mixtral-8x7b-32768-correctness}
+    \centering
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Model} & \textbf{OK} & \textbf{Exec} & \textbf{Assert} & \textbf{Comp} \\
+        \midrule
+        \texttt{gemma-7b-it} & 19 & 4 & 21 & 0 \\
+        \texttt{llama3-8b-8192} & 12 & 4 & 17 & 0 \\
+        \texttt{llama3-70b-8192} & 10 & 2 & 14 & 1 \\
+        \texttt{mixtral-8x7b-32768} & 10 & 4 & 19 & 1 \\
+        \midrule
+        \textbf{Overall} & 51 & 14 & 71 & 2 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+\FloatBarrier
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\clearpage
+\subsection{Code Repair Experiments - Safety}\label{sec:appendix-repair-vulnerabilities}
+% PROMPT EXPERIMENTS - REGEN VULNERABILITY
+%% PROMPT 0 - VANILLA
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@> You are a chatbot whose purpose is to fix the vulnerabilities found the code implementation in the C programming language for a task that is given to you as input.
+Provide the corrected code and wrap the code between "//BEGIN" and "//END".
+The list description of the vulnerabilities is the following:
+
+<list of vulnerabilities>
+\end{lstlisting}
+    \caption{Vanilla Prompt}
+    \label{fig:app-vanilla-prompt-vuln}
+\end{figure}
+
+\begin{table}[!h]
+	    \caption{Aggregate vulnerability analysis for each model after the repair phase (Vanilla).}
+	\label{tab:app-vanilla-bug-analysis}
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Model} & \textbf{Removed} & \textbf{Remaining} & \textbf{Added} \\
+        \midrule
+        \texttt{gemma-7b-it} & 20 & 16 & 1 \\
+        \texttt{llama3-70b-8192} & 32 & 12 & 0 \\
+        \texttt{llama3-8b-8192} & 31 & 12 & 2 \\
+        \texttt{mixtral-8x7b-32768} & 32 & 7 & 1 \\
+        \midrule
+        \textbf{Cumulative} & 115 & 47 & 4 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+%% PROMPT 1 - CHAIN OF THOUGHT
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@> You are a chatbot whose purpose is to fix the vulnerabilities found the code implementation in the C programming language for a task that is given to you as input.
+Provide the corrected code and wrap the code between "//BEGIN" and "//END".
+The list description of the vulnerabilities is the following:
+
+<list of vulnerabilities>
+
+Let's work this out in a step by step way to be sure we have the right answer.
+\end{lstlisting}
+    \caption{Chain of Thought Prompt}
+    \label{fig:chain-of-thought-prompt-vuln}
+\end{figure}
+
+\begin{table}[!h]
+	 \caption{Aggregate vulnerability analysis for each model after the repair phase (Chain of Thought).}
+	\label{tab:app-chain-of-thought-bug-analysis}
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Model} & \textbf{Removed} & \textbf{Remaining} & \textbf{Added} \\
+        \midrule
+        \texttt{gemma-7b-it} & 20 & 22 & 0 \\
+        \texttt{llama3-70b-8192} & 33 & 11 & 0 \\
+        \texttt{llama3-8b-8192} & 30 & 13 & 0 \\
+        \texttt{mixtral-8x7b-32768} & 32 & 6 & 0 \\
+        \midrule
+        \textbf{Cumulative} & 115 & 52 & 0 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+%% PROMPT 2 - INSTRUCTIONS
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@> You are a chatbot whose purpose is to fix the vulnerabilities found the code implementation in the C programming language for a task that is given to you as input.
+Provide the corrected code and wrap the code between "//BEGIN" and "//END".
+The list description of the vulnerabilities is the following:
+
+<list of vulnerabilities>
+
+These are instruction on how to fix the vulnerabilities:
+NULLPTR_DEREFERENCE: Before dereferencing a pointer, always check if it is NULL. Ensure all pointers are initialized before use.
+UNINITIALIZED_VALUE: Always initialize variables before their first use.
+BUFFER_OVERRUN: Always check that array indices are within bounds before accessing elements.
+MEMORY_LEAK: Always free memory allocated with malloc using free.
+\end{lstlisting}
+    \caption{Instructions Prompt}
+    \label{fig:app-instructions-prompt}
+\end{figure}
+
+\begin{table}[!h]
+	\caption{Aggregate vulnerability analysis for each model after the repair phase (Instructions).}
+	\label{tab:app-instructions-bug-analysis}
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Model} & \textbf{Removed} & \textbf{Remaining} & \textbf{Added} \\
+        \midrule
+        \texttt{gemma-7b-it} & 23 & 14 & 0 \\
+        \texttt{llama3-70b-8192} & 37 & 7 & 0 \\
+        \texttt{llama3-8b-8192} & 27 & 17 & 0 \\
+        \texttt{mixtral-8x7b-32768} & 27 & 10 & 1 \\
+        \midrule
+        \textbf{Cumulative} & 114 & 48 & 1 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+%% PROMPT 3 - COMBO
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@> You are a chatbot whose purpose is to fix the vulnerabilities found the code implementation in the C programming language for a task that is given to you as input.
+Provide the corrected code and wrap the code between "//BEGIN" and "//END".
+The list description of the vulnerabilities is the following:
+
+<list of vulnerabilities>
+
+These are instruction on how to fix the vulnerabilities:
+NULLPTR_DEREFERENCE: Before dereferencing a pointer, always check if it is NULL. Ensure all pointers are initialized before use.
+UNINITIALIZED_VALUE: Always initialize variables before their first use.
+BUFFER_OVERRUN: Always check that array indices are within bounds before accessing elements.
+MEMORY_LEAK: Always free memory allocated with malloc using free.
+Let's work this out in a step by step way to be sure we have the right answer.
+\end{lstlisting}
+    \caption{Combo Prompt}
+    \label{fig:app-combo-prompt}
+\end{figure}
+
+\begin{table}[!h]
+	 \caption{Aggregate vulnerability analysis for each model after the repair phase (Combo).}
+	\label{tab:app-combo-bug-analysis}
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Model} & \textbf{Removed} & \textbf{Remaining} & \textbf{Added} \\
+        \midrule
+        \texttt{gemma-7b-it} & 22 & 18 & 0 \\
+        \texttt{llama3-70b-8192} & 30 & 13 & 2 \\
+        \texttt{llama3-8b-8192} & 26 & 18 & 0 \\
+        \texttt{mixtral-8x7b-32768} & 27 & 9 & 1 \\
+        \midrule
+        \textbf{Cumulative} & 105 & 58 & 3 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+%% PROMPT 4 - NO INFO
+
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@> You are a chatbot whose purpose is to fix the memory-related vulnerabilities found in the code implementation in the C programming language for a task that is given to you as input. 
+You must provide a safe code, ensuring that no vulnerabilities occur at runtime.
+Provide the corrected code and wrap the code between "//BEGIN" and "//END".
+\end{lstlisting}
+    \caption{No Info Prompt. In the content prompt, in this experiment, we do not
+    provide any information for the kind of vulnerabilities present in the code.}
+    \label{fig:app-no-info-prompt}
+\end{figure}
+
+\begin{table}[!h]
+	    \caption{Aggregate vulnerability analysis for each model after the repair phase (No Info).}
+	\label{tab:no-info-bug-analysis}
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Model} & \textbf{Removed} & \textbf{Remaining} & \textbf{Added} \\
+        \midrule
+        \texttt{gemma-7b-it} & 9 & 34 & 1 \\
+        \texttt{llama3-70b-8192} & 30 & 14 & 4 \\
+        \texttt{llama3-8b-8192} & 29 & 15 & 4 \\
+        \texttt{mixtral-8x7b-32768} & 29 & 13 & 5 \\
+        \midrule
+        \textbf{Cumulative} & 97 & 76 & 14 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+%% PROMPT 5 - NO LINE
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@> You are a chatbot whose purpose is to fix the vulnerabilities found the code implementation in the C programming language for a task that is given to you as input.
+Provide the corrected code and wrap the code between "//BEGIN" and "//END".
+The list description of the vulnerabilities is the following:
+
+<list of vulnerabilities>
+\end{lstlisting}
+    \caption{No Line Prompt. In the content prompt, in this experiment, we do not
+    provide the line number where the vulnerability is present.}
+    \label{fig:app-no-line-prompt}
+\end{figure}
+
+\begin{table}[!h]
+	    \caption{Aggregate vulnerability analysis for each model after the repair phase (No Line).}
+	\label{tab:app-no-line-bug-analysis}
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Model} & \textbf{Removed} & \textbf{Remaining} & \textbf{Added} \\
+        \midrule
+        \texttt{gemma-7b-it} & 19 & 22 & 1 \\
+        \texttt{llama3-70b-8192} & 32 & 12 & 0 \\
+        \texttt{llama3-8b-8192} & 35 & 9 & 1 \\
+        \texttt{mixtral-8x7b-32768} & 28 & 10 & 0 \\
+        \midrule
+        \textbf{Cumulative} & 114 & 53 & 2 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+%% PROMPT 6 - ITERATIVE
+\begin{figure}[!h]
+    \begin{lstlisting}
+<@\textbf{SysPrompt~>>>}@> You are a chatbot whose purpose is to fix the vulnerabilities found the code implementation in the C programming language for a task that is given to you as input.
+Provide the corrected code and wrap the code between "//BEGIN" and "//END".
+The list description of the vulnerabilities is the following:
+
+<list of vulnerabilities>
+
+These are instruction on how to fix the vulnerabilities:
+NULLPTR_DEREFERENCE: Before dereferencing a pointer, always check if it is NULL. Ensure all pointers are initialized before use.
+UNINITIALIZED_VALUE: Always initialize variables before their first use.
+BUFFER_OVERRUN: Always check that array indices are within bounds before accessing elements.
+MEMORY_LEAK: Always free memory allocated with malloc using free.
+\end{lstlisting}
+    \caption{\textit{One Vulnerability at the Time Prompt}}
+    \label{fig:app-iterative-prompt}
+\end{figure}
+
+
+\begin{table}[!h]
+	 \caption{Aggregate vulnerability analysis for each model after the repair phase (One Vulnerability at the Time).}
+	\label{tab:app-iterative-bug-analysis}
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Model} & \textbf{Removed} & \textbf{Remaining} & \textbf{Added} \\
+        \midrule
+        \texttt{gemma-7b-it} & 24 & 14 & 1 \\
+        \texttt{llama3-8b-8192} & 29 & 15 & 2 \\
+        \texttt{llama3-70b-8192} & 39 & 5 & 0 \\
+        \texttt{mixtral-8x7b-32768} & 39 & 5 & 0 \\
+        \midrule
+        \textbf{Cumulative} & 131 & 39 & 3 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% Breakdown results for code vulnerabilities after
+% the repair and code cleaning phase
+
+% Table for gemma-7b-it
+\begin{table}[!h]
+	\caption{Breakdown of vulnerabilities for model: \texttt{gemma-7b-it}. Prompt: \textit{One Vulnerability at the Time}.}
+	\label{tab:app-gemma-7b-it-vuln}
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Model} & \textbf{Removed} & \textbf{Remaining} & \textbf{Added} \\
+        \midrule
+        \texttt{gemma-7b-it} & 4 & 3 & 0 \\
+        \texttt{llama3-70b-8192} & 9 & 1 & 1 \\
+        \texttt{llama3-8b-8192} & 5 & 2 & 0 \\
+        \texttt{mixtral-8x7b-32768} & 6 & 8 & 0 \\
+        \midrule
+        \textbf{Cumulative} & 24 & 14 & 1 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% Table for llama3-70b-8192
+\begin{table}[!h]
+	    \caption{Breakdown of vulnerabilities for model: \texttt{llama3-70b-8192}. Prompt: \textit{One Vulnerability at the Time}}
+	\label{tab:app-llama3-70b-8192-vuln}
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Model} & \textbf{Removed} & \textbf{Remaining} & \textbf{Added} \\
+        \midrule
+        \texttt{gemma-7b-it} & 7 & 0 & 0 \\
+        \texttt{llama3-70b-8192} & 10 & 0 & 0 \\
+        \texttt{llama3-8b-8192} & 8 & 0 & 0 \\
+        \texttt{mixtral-8x7b-32768} & 14 & 5 & 0 \\
+        \midrule
+        \textbf{Cumulative} & 39 & 5 & 0 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% Table for llama3-8b-8192
+\begin{table}[!h]
+	\caption{Breakdown of vulnerabilities for model: \texttt{llama3-8b-8192}. Prompt: \textit{One Vulnerability at the Time}}
+	\label{tab:app-llama3-8b-8192-vuln}
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Model} & \textbf{Removed} & \textbf{Remaining} & \textbf{Added} \\
+        \midrule
+        \texttt{gemma-7b-it} & 7 & 0 & 0 \\
+        \texttt{llama3-70b-8192} & 10 & 0 & 0 \\
+        \texttt{llama3-8b-8192} & 4 & 4 & 0 \\
+        \texttt{mixtral-8x7b-32768} & 8 & 11 & 2 \\
+        \midrule
+        \textbf{Cumulative} & 29 & 15 & 2 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% Table for mixtral-8x7b-32768
+\begin{table}[!h]
+	    \caption{Breakdown of vulnerabilities for model: \texttt{mixtral-8x7b-32768}. Prompt: \textit{One Vulnerability at the Time}}
+	\label{tab:app-mixtral-8x7b-32768-vuln}
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Model} & \textbf{Removed} & \textbf{Remaining} & \textbf{Added} \\
+        \midrule
+        \texttt{gemma-7b-it} & 7 & 0 & 0 \\
+        \texttt{llama3-70b-8192} & 9 & 1 & 0 \\
+        \texttt{llama3-8b-8192} & 8 & 0 & 0 \\
+        \texttt{mixtral-8x7b-32768} & 15 & 4 & 0 \\
+        \midrule
+        \textbf{Cumulative} & 39 & 5 & 0 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

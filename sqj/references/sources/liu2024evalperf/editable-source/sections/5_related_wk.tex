@@ -1,0 +1,42 @@
+\section{Related Work}
+
+The correctness of general code generation is one of the most studied evaluation aspects.
+APPS~\cite{hendrycksapps2021} and MBPP~\cite{mbpp} curate Python problems with tests from coding websites.
+Meanwhile,
+HumanEval~\cite{codex} includes 164 Python programming tasks manually designed from scratch.
+Yet, \citet{evalplus} shows that existing benchmarks have limited tests and proposes to extend the test coverage using automated test generation, creating HumanEval+ and MBPP+.
+Meanwhile, these Python tasks are translated to other languages for multilingual evaluation~\cite{multiple,athiwaratkun2022multi,humanevalx}.
+Furthermore,
+benchmarks also cover important domains such as
+data science~\cite{ds1000,arcade,zan2022cert},
+repository-level generation~\cite{cceval,repobench}, 
+software development~\cite{swebench}, 
+security~\cite{pearce2022asleep},
+open-domain generation~\cite{wang2023execution,zhuo2024bigcodebench}, and
+code understanding~\cite{gu2024cruxeval,octopack,liu2024codemind}.
+It is also important to avoid contamination in evaluation~\cite{jain2024livecodebench}.
+
+
+
+In terms of code efficiency,
+recent work PIE~\cite{pie} creates a benchmark to evaluate the program optimization capability of \llm{s} given base C++ programs.
+Furthermore, PIE~\cite{pie} employs CPU simulators to profile code execution to address the reproducibility concern.
+As a general evaluation mechanism, \DPE{} (ours) as a meta technique can be applied to evaluating code generation and optimization, 
+and also use CPU simulators for measurements.
+More concretely, our \EvalPerf{} dataset based on \DPE{} focuses on evaluating the code efficiency of the setting of direct code generation, 
+which is more realistic in daily software development where oftentimes a base reference program is not available.
+Meanwhile, for measurement of computational cost, \EvalPerf{} uses hardware performance counters that are low-overhead, reliable, and easy to use, explained in \Cref{appendix:rtlimit}.
+
+At the time when the paper is accepted,
+there have been emerging sibling benchmarks for evaluating efficiency in code generation~\cite{huang2024effibench,qiu2024efficient,waghjale2024ecco}.
+While these benchmarks consider additional source tasks (\eg those from LeetCode) and efficiency aspects (\eg memory usage),
+they still suffer from limitations including test computation insufficiency and relying on variation-sensitive compound metrics like average speedups.
+\DPE{} as a meta-evaluation framework complements these new works and addresses these limitations by automatically creating performance-exercising test inputs and a stable compound metric mechanism for code efficiency. 
+In addition,
+we suggest ablating impacts of the correctness dimension in efficiency evaluation,
+by comparing different models over a common set of passing tasks rather than the unaligned whole test suite~\cite{huang2024effibench}. 
+
+
+
+
+

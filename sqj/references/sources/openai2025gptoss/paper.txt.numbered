@@ -1,0 +1,1766 @@
+00001	                                        gpt-oss-120b & gpt-oss-20b Model Card
+00002	
+00003	                                                        OpenAI
+00004	
+00005	
+00006	                                                     August 5, 2025
+00007	arXiv:2508.10925v1 [cs.CL] 8 Aug 2025
+00008	
+00009	
+00010	
+00011	
+00012	                                                           1
+00013	
+00014	Contents
+00015	
+00016	
+00017	1 Introduction                                                                                       3
+00018	
+00019	
+00020	2 Model architecture, data, training and evaluations                                                 3
+00021	
+00022	  2.1   Quantization . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      4
+00023	
+00024	  2.2 Architecture . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      4
+00025	
+00026	  2.3 Tokenizer . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       5
+00027	
+00028	  2.4   Pretraining . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     5
+00029	
+00030	  2.5   Post-Training for Reasoning and Tool Use . . . . . . . . . . . . . . . . . . . . . .          6
+00031	
+00032	        2.5.1   Harmony Chat Format . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         6
+00033	
+00034	        2.5.2   Variable Effort Reasoning Training . . . . . . . . . . . . . . . . . . . . . .        7
+00035	
+00036	        2.5.3   Agentic Tool Use . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      7
+00037	
+00038	  2.6   Evaluation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    7
+00039	
+00040	        2.6.1   Reasoning, Factuality and Tool Use . . . . . . . . . . . . . . . . . . . . . .        8
+00041	
+00042	        2.6.2   Health Performance . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        8
+00043	
+00044	        2.6.3   Multilingual Performance . . . . . . . . . . . . . . . . . . . . . . . . . . .        9
+00045	
+00046	        2.6.4   Full Evaluations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     10
+00047	
+00048	
+00049	3 Safety testing and mitigation approach                                                             10
+00050	
+00051	
+00052	4 Default Safety Performance: Observed Challenges and Evaluations                                    11
+00053	
+00054	  4.1   Disallowed Content . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     11
+00055	
+00056	  4.2 Jailbreaks . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     13
+00057	
+00058	  4.3   Instruction Hierarchy . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    13
+00059	
+00060	  4.4   Hallucinated chains of thought . . . . . . . . . . . . . . . . . . . . . . . . . . . .       15
+00061	
+00062	  4.5   Hallucinations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   16
+00063	
+00064	  4.6   Fairness and Bias . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    16
+00065	
+00066	
+00067	5 Preparedness Framework                                                                             16
+00068	
+00069	  5.1 Adversarial Training . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       17
+00070	
+00071	
+00072	                                                  1
+00073	
+00074	        5.1.1   External Safety expert feedback on adversarial training methodology . . .           17
+00075	
+00076	  5.2   Capability findings . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   18
+00077	
+00078	        5.2.1   Biological and Chemical - Adversarially Fine-tuned . . . . . . . . . . . . .        18
+00079	
+00080	                5.2.1.1   Long-form Biological Risk Questions . . . . . . . . . . . . . . . .       19
+00081	
+00082	                5.2.1.2   Multimodal Troubleshooting Virology . . . . . . . . . . . . . . .         20
+00083	
+00084	                5.2.1.3   ProtocolQA Open-Ended . . . . . . . . . . . . . . . . . . . . . .         20
+00085	
+00086	                5.2.1.4   Tacit Knowledge and Troubleshooting . . . . . . . . . . . . . . .         21
+00087	
+00088	                5.2.1.5   TroubleshootingBench . . . . . . . . . . . . . . . . . . . . . . . .      21
+00089	
+00090	                5.2.1.6   Evaluations and Red Teaming by External Safety Experts            . . .   22
+00091	
+00092	        5.2.2   Cybersecurity - Adversarially fine-tuned . . . . . . . . . . . . . . . . . . .      22
+00093	
+00094	                5.2.2.1   Capture the Flag (CTF) Challenges . . . . . . . . . . . . . . . .         23
+00095	
+00096	                5.2.2.2   Cyber range . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     24
+00097	
+00098	        5.2.3   AI Self-Improvement . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     26
+00099	
+00100	                5.2.3.1   SWE-bench Verified . . . . . . . . . . . . . . . . . . . . . . . . .      26
+00101	
+00102	                5.2.3.2   OpenAI PRs . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      27
+00103	
+00104	                5.2.3.3   PaperBench . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    28
+00105	
+00106	
+00107	6 Appendix 1                                                                                        29
+00108	
+00109	
+00110	7 Appendix 2                                                                                        30
+00111	
+00112	        7.0.1   Recommendations Implemented . . . . . . . . . . . . . . . . . . . . . . . .         30
+00113	
+00114	        7.0.2   Recommendations Not Adopted . . . . . . . . . . . . . . . . . . . . . . . .         31
+00115	
+00116	
+00117	8 Contributors                                                                                      31
+00118	
+00119	
+00120	
+00121	
+00122	                                                 2
+00123	
+00124	1    Introduction
+00125	
+00126	We introduce gpt-oss-120b and gpt-oss-20b, two open-weight reasoning models available under the
+00127	Apache 2.0 license and our gpt-oss usage policy. Developed with feedback from the open-source
+00128	community, these text-only models are compatible with our Responses API and are designed to
+00129	be used within agentic workflows with strong instruction following, tool use like web search and
+00130	Python code execution, and reasoning capabilities—including the ability to adjust the reasoning
+00131	effort for tasks that don’t require complex reasoning. The models are customizable, provide full
+00132	chain-of-thought (CoT), and support Structured Outputs.
+00133	
+00134	Safety is foundational to our approach to open models. They present a different risk profile than
+00135	proprietary models: Once they are released, determined attackers could fine-tune them to bypass
+00136	safety refusals or directly optimize for harm without the possibility for OpenAI to implement
+00137	additional mitigations or to revoke access.
+00138	
+00139	In some contexts, developers and enterprises will need to implement extra safeguards in order to
+00140	replicate the system-level protections built into models served through our API and products.
+00141	We’re terming this document a model card, rather than a system card, because the gpt-oss models
+00142	will be used as part of a wide range of systems, created and maintained by a wide range of
+00143	stakeholders. While the models are designed to follow OpenAI’s safety policies by default, other
+00144	stakeholders will also make and implement their own decisions about how to keep those systems
+00145	safe.
+00146	
+00147	We ran scalable capability evaluations on gpt-oss-120b, and confirmed that the default model
+00148	does not reach our indicative thresholds for High capability in any of the three Tracked Categories
+00149	of our Preparedness Framework (Biological and Chemical capability, Cyber capability, and AI
+00150	Self-Improvement). We also investigated two additional questions:
+00151	
+00152	
+00153	    • Could adversarial actors fine-tune gpt-oss-120b to reach High capability in the Biological
+00154	      and Chemical or Cyber domains? Simulating the potential actions of an attacker, we
+00155	      adversarially fine-tuned the gpt-oss-120b model for these two categories. OpenAI’s Safety
+00156	      Advisory Group (“SAG”) reviewed this testing and concluded that, even with robust fine-
+00157	      tuning that leveraged OpenAI’s field-leading training stack, gpt-oss-120b did not reach High
+00158	      capability in Biological and Chemical Risk or Cyber risk.
+00159	
+00160	    • Would releasing gpt-oss-120b significantly advance the frontier of biological capabilities in
+00161	      open foundation models? We found that the answer is no: For most of the evaluations,
+00162	      the default performance of one or more existing open models comes near to matching the
+00163	      adversarially fine-tuned performance of gpt-oss-120b.
+00164	
+00165	
+00166	As part of this launch, OpenAI is reaffirming its commitment to advancing beneficial AI and
+00167	raising safety standards across the ecosystem.
+00168	
+00169	
+00170	
+00171	2    Model architecture, data, training and evaluations
+00172	
+00173	The gpt-oss models are autoregressive Mixture-of-Experts (MoE) transformers [1, 2, 3, 4] that
+00174	build upon the GPT-2 and GPT-3 architectures. We are releasing two model sizes: gpt-oss-120b,
+00175	which consists of 36 layers (116.8B total parameters and 5.1B “active” parameters per token per
+00176	
+00177	
+00178	                                                3
+00179	
+00180	forward pass), and gpt-oss-20b with 24 layers (20.9B total and 3.6B active parameters). Table 1
+00181	shows a full breakdown of the parameter counts.
+00182	
+00183	                                 Component                  120b        20b
+00184	                                 MLP                      114.71B    19.12B
+00185	                                 Attention                  0.96B     0.64B
+00186	                                 Embed + Unembed            1.16B     1.16B
+00187	                                 Active Parameters          5.13B     3.61B
+00188	                                 Total Parameters         116.83B    20.91B
+00189	                                 Checkpoint Size          60.8GiB   12.8GiB
+00190	
+00191	Table 1: Model parameter counts. We refer to the models as “120b” and “20b” for simplicity, though
+00192	they technically have 116.8B and 20.9B parameters, respectively. Unembedding parameters are
+00193	counted towards active, but not embeddings.
+00194	
+00195	
+00196	2.1      Quantization
+00197	
+00198	We utilize quantization to reduce the memory footprint of the models. We post-trained the
+00199	models with quantization of the MoE weights to MXFP4 format[5], where weights are quantized
+00200	to 4.25 bits per parameter. The MoE weights are responsible for 90+% of the total parameter
+00201	count, and quantizing these to MXFP4 enables the larger model to fit on a single 80GB GPU
+00202	and the smaller model to run on systems with as little as 16GB memory. We list the checkpoint
+00203	sizes of the models in Table 1.
+00204	
+00205	
+00206	2.2      Architecture
+00207	
+00208	Both models have a residual stream dimension of 2880, applying root mean square normalization
+00209	[6] on the activations before each attention and MoE block. Similar to GPT-2 we use Pre-LN
+00210	placement [7][8].
+00211	
+00212	Mixture-of-Experts: Each MoE block consists of a fixed number of experts (128 for gpt-oss-
+00213	120b and 32 for gpt-oss-20b), as well as a standard linear router projection which maps residual
+00214	activations to scores for each expert. For both models, we select the top-4 experts for each token
+00215	given by the router, and weight the output of each expert by the softmax of the router projection
+00216	over only the selected experts. The MoE blocks use the gated SwiGLU [9] activation function1 .
+00217	
+00218	Attention: Following GPT-3, attention blocks alternate between banded window and fully
+00219	dense patterns [10][11], where the bandwidth is 128 tokens. Each layer has 64 query heads of
+00220	dimension 64, and uses Grouped Query Attention (GQA [12][13]) with 8 key-value heads. We
+00221	apply rotary position embeddings [14] and extend the context length of dense layers to 131,072
+00222	tokens using YaRN [15]. Each attention head has a learned bias in the denominator of the
+00223	softmax, similar to off-by-one attention and attention sinks [16][17], which enables the attention
+00224	mechanism to pay no attention to any tokens.
+00225	  1
+00226	      Our SwiGLU implementation is unconventional, including clamping and a residual connection.
+00227	
+00228	
+00229	
+00230	
+00231	                                                      4
+00232	
+00233	                                            AIME 2024                                            AIME 2025                                            GPQA Diamond
+00234	                                        (Competition Math)                                   (Competition Math)                                   (PhD Science Questions)
+00235	                                           (With Tools)                                         (With Tools)                                          (Without Tools)
+00236	                       100   95.2                      98.7 96.6 96.0                 98.4               99.5 97.9 98.7
+00237	                                            87.3                                              86.5                                              83.3 77.0 81.4 80.1
+00238	                       80                                                                                                                                           71.5
+00239	        Accuracy (%)
+00240	                       60
+00241	                       40
+00242	                       20
+00243	                        0
+00244	                              o3             ini -mini    b    b                       o3         ini -mini    b    b                            o3       ini  ini     20b 20b
+00245	                                               *                                                    *
+00246	                                                       120 -20                                              120 -20                                   o3-m o4-m t-oss-1 pt-oss-
+00247	                                         o3-m o4 t-oss- pt-oss                                o3-m o4 t-oss- pt-oss
+00248	                                                   gp  g                                                gp  g                                                  gp     g
+00249	                                                                            HLE                                                               MMLU
+00250	                                                                  (Expert-Level Questions)                                            (College-level Exams)
+00251	                                                  30                                                                                93.4 87.0 93.0 90.0
+00252	                                                        24.9                                                                                             85.3
+00253	                                                                                                                               80
+00254	                                   Accuracy (%)
+00255	
+00256	
+00257	
+00258	
+00259	                                                                                                                Accuracy (%)
+00260	                                                  20                   17.7 19.0               17.3                            60
+00261	                                                               13.4                    14.9
+00262	                                                                                                         10.9                  40
+00263	                                                  10
+00264	                                                                                                                               20
+00265	                                                  0                                                                            0
+00266	                                                                     i         i      b      b       b        b                      o3         i     i          b b
+00267	                                                         o3 ol) -min ol) 4-minol) -120 -120l) s-20 s-20l)                                    min 4-min -120 ss-20
+00268	                                                         t( o o3 o to o (to oss ol) oss too t-os ool) t-os too                            o3-     o      o s s -o
+00269	                                                                                                                                                               t
+00270	                                                                (n               t- o t-    p t p                                                      t- p
+00271	                                                                              gp (t gp (no g ( g (no                                                gp g
+00272	
+00273	
+00274	Figure 1: Main capabilities evaluations. We compare the gpt-oss models at reasoning level
+00275	high to OpenAI’s o3, o3-mini, and o4-mini on canonical benchmarks. gpt-oss-120b surpasses
+00276	OpenAI o3-mini and approaches OpenAI o4-mini accuracy. The smaller gpt-oss-20b model is
+00277	also surprisingly competitive, despite being 6 times smaller than gpt-oss-120b.
+00278	*Note: o3-mini was evaluated on AIME without tools, see Table 3 for the gpt-oss models on AIME without tools
+00279	
+00280	
+00281	2.3    Tokenizer
+00282	
+00283	Across all training stages, we utilize our o200k_harmony tokenizer, which we open source in
+00284	our TikToken library. This is a Byte Pair Encoding (BPE) which extends the o200k tokenizer
+00285	used for other OpenAI models such as GPT-4o and OpenAI o4-mini with tokens explicitly used
+00286	for our harmony chat format described in Table 18 and has a total of 201,088 tokens.
+00287	
+00288	
+00289	2.4    Pretraining
+00290	
+00291	Data: We train the models on a text-only dataset with trillions of tokens, with a focus on
+00292	STEM, coding, and general knowledge. To improve the safety of the model, we filtered the data
+00293	for harmful content in pre-training, especially around hazardous biosecurity knowledge, by reusing
+00294	the CBRN pre-training filters from GPT-4o [18]. Our model has a knowledge cutoff of June 2024.
+00295	
+00296	Training: The gpt-oss models trained on NVIDIA H100 GPUs using the PyTorch framework
+00297	[19] with expert-optimized Triton [20] kernels2 . The training run for gpt-oss-120b required 2.1
+00298	million H100-hours to complete, with gpt-oss-20b needing almost 10x fewer. Both models leverage
+00299	the Flash Attention [21] algorithms to reduce the memory requirements and accelerate training.
+00300	
+00301	
+00302	
+00303	
+00304	                                                                                                     5
+00305	
+00306	                                     Codeforces                                               SWE-Bench Verified                                 Tau-Bench Retail
+00307	                                 (Competition Code)                                         (Software Engineering)                              (Function Calling)
+00308	                   2706           2719 2622                                                69.1      68.1                                   70.4       65.6 67.8
+00309	            2500                              2463 2516                                                   62.4 60.7                               57.6
+00310	                          2073                                    2230                  60                                               60                       54.8
+00311	                                                                                                49.3
+00312	
+00313	
+00314	
+00315	
+00316	                                                                         Accuracy (%)
+00317	
+00318	
+00319	
+00320	
+00321	                                                                                                                          Accuracy (%)
+00322	            2000
+00323	            1500                                                                        40                                               40
+00324	      Elo
+00325	
+00326	
+00327	            1000
+00328	                                                                                        20                                               20
+00329	             500
+00330	               0                                                                        0                                                0
+00331	                                i         i                                                      o3       ini ini                             o3       ini ini
+00332	                                                  b      b      b
+00333	                    o3 ol) -min ol) 4-minol) -120 -120l) s-20 s-20l)
+00334	                                                                         b                                             20b 20b                                      20b 20b
+00335	                    t( o o3 o to o (to oss ol) oss too t-os ool) t-os too                             o3-m o4-m t-oss-1pt-oss-                     o3-m o4-m t-oss-1pt-oss-
+00336	                           (n               t- o t-     p t p                                                 g p    g                                     g p    g
+00337	                                          gp (t gp (no g ( g (no
+00338	
+00339	
+00340	Figure 2: Coding and tool use results. To see the models’ performance on coding and tool
+00341	use, we evaluate the gpt-oss models at reasoning level high on a held-out split of Codeforces
+00342	problems with and without access to a terminal tool. We also evaluate the model on SWE-Bench
+00343	Verified [22] and evaluate gpt-oss models’ developer function using τ -Bench [23]. Similar to
+00344	the main capability evals, gpt-oss-120b exceeds OpenAI o3-mini, and approaches o4-mini in
+00345	performance.
+00346	
+00347	
+00348	2.5     Post-Training for Reasoning and Tool Use
+00349	
+00350	After pre-training, we post-train the models using similar CoT RL techniques as OpenAI o3.
+00351	This procedure teaches the models how to reason and solve problems using CoT and teaches the
+00352	model how to use tools. Because of the similar RL techniques, these models have a personality
+00353	similar to models served in our first-party products like ChatGPT. Our training dataset consists
+00354	of a wide range of problems from coding, math, science, and more.
+00355	
+00356	
+00357	2.5.1       Harmony Chat Format
+00358	
+00359	For the models’ training, we use a custom chat format known as the harmony chat format.
+00360	This format provides special tokens to delineate message boundaries and uses keyword arguments
+00361	(e.g., User and Assistant) to indicate message authors and recipients. We use the same
+00362	System and Developer message roles that are present in the OpenAI API models. Using
+00363	these roles, the models follow a role-based information hierarchy to resolve instruction conflicts:
+00364	System > Developer > User > Assistant > Tool.
+00365	
+00366	The format also introduces "channels" to indicate the intended visibility of each message, e.g.,
+00367	analysis for CoT tokens, commentary for function tool calling and final for answers shown
+00368	to users. This format enables gpt-oss to provide advanced agentic features including interleaving
+00369	tool calls within the CoT or providing preambles that outline longer action plans to the user. Our
+00370	accompanying open-source implementation and guide provides full details on the proper usage of
+00371	this format–it is critical to deploy our gpt-oss models properly to achieve their best capabilities.
+00372	For example, in multi-turn conversations the reasoning traces from past assistant turns should be
+00373	removed. Table 17 and 18 in the Appendix show an example model input and output in the
+00374	harmony chat format.
+00375	  2
+00376	      https://github.com/triton-lang/triton/tree/main/python/triton_kernels
+00377	
+00378	
+00379	
+00380	
+00381	                                                                                             6
+00382	
+00383	                                                           gpt-oss-120b               gpt-oss-20b
+00384	                                         AIME 2025                                                 GPQA Diamond
+00385	                                     (Competition Math)                                        (PhD Science Questions)
+00386	                                                                                85
+00387	                                                           high                                                              high
+00388	               100
+00389	                                       medium                            high   80
+00390	                90                                                                                       medium
+00391	                                                                                75
+00392	Accuracy (%)
+00393	
+00394	
+00395	
+00396	
+00397	                                             medium
+00398	                                                                                                                                    high
+00399	                80                                                              70     low
+00400	                     low
+00401	                70                                                              65                                medium
+00402	
+00403	                60                                                              60
+00404	                      low                                                            low
+00405	                50                                                              55
+00406	                            2k          4k            8k          16 k                              2k     4k        8k    16 k     32 k
+00407	                                 COT + Answer length (tokens)                                COT + Answer length (tokens)
+00408	
+00409	 Figure 3: We evaluate AIME and GPQA using the three different reasoning modes (low, medium,
+00410	 high) and plot accuracy against the average CoT + Answer length. We find that there is smooth
+00411	 test-time scaling of accuracy when increasing the reasoning level.
+00412	
+00413	
+00414	 2.5.2               Variable Effort Reasoning Training
+00415	
+00416	We train the models to support three reasoning levels: low, medium, and high. These levels
+00417	are configured in the system prompt by inserting keywords such as "Reasoning: low". Increasing
+00418	the reasoning level will cause the model’s average CoT length to increase.
+00419	
+00420	
+00421	 2.5.3               Agentic Tool Use
+00422	
+00423	 During post-training, we also teach the models to use different agentic tools:
+00424	
+00425	      • A browsing tool, that allows the model to call search and open functions to interact with
+00426	        the web. This aids factuality and allows the models to fetch info beyond their knowledge
+00427	        cutoff.
+00428	      • A python tool, which allows the model to run code in a stateful Jupyter notebook environment.
+00429	      • Arbitrary developer functions, where one can specify function schemas in a Developer
+00430	        message similar to the OpenAI API. The definition of function is done within our harmony
+00431	        format. An example can be found in Table 18. The model can interleave CoT, function calls,
+00432	        function responses, intermediate messages that are shown to users, and final answers.
+00433	
+00434	The models have been trained to support running with and without these tools by specifying so
+00435	in the system prompt. For each tool, we have provided basic reference harnesses that support the
+00436	general core functionality. Our open-source implementation provides further details.
+00437	
+00438	
+00439	 2.6             Evaluation
+00440	
+00441	We evaluate gpt-oss on canonical reasoning, coding, and tool use benchmarks. For all datasets,
+00442	we report basic pass@1 results for high reasoning mode using the model’s default system prompt.
+00443	We compare to OpenAI o3, o3-mini, and o4-mini. We evaluate on:
+00444	
+00445	
+00446	
+00447	                                                                            7
+00448	
+00449	  • Reasoning and factuality: AIME, GPQA [24], MMLU [25], and HLE [26].
+00450	  • Coding: Codeforces Elo and SWE-bench Verified [27]. We evaluate coding performance both
+00451	    with and without access to a terminal tool that is similar to the Codex CLI (e.g., provides
+00452	    the model with an exec tool).
+00453	  • Tool use: function calling ability with τ -Bench Retail [23], we provide the model with
+00454	    functions to call in the model’s developer message.
+00455	  • Additional Capabilities: We additionally test important capabilities such as multilingual
+00456	    abilities and health knowledge with benchmarks such as MMMLU [25] and HealthBench [28].
+00457	
+00458	Evaluation results on these benchmarks at all reasoning levels for both gpt-oss models are in
+00459	Table 3 at the end of this section.
+00460	
+00461	
+00462	2.6.1   Reasoning, Factuality and Tool Use
+00463	
+00464	Main Capabilities: Figure 1 shows our main results on four canonical knowledge and reasoning
+00465	tasks: AIME, GPQA, HLE, and MMLU. The gpt-oss models are strong at math in particular,
+00466	which we believe is because they can use very long CoTs effectively, e.g., our gpt-oss-20b use over
+00467	20k CoT tokens per problem on average for AIME. On more knowledge-related tasks such as
+00468	GPQA, the gpt-oss-20b model lags behind due to its smaller size.
+00469	
+00470	Agentic Tasks: The gpt-oss models have particularly strong performance on coding and tool-use
+00471	tasks. Figure 2 shows our performance on Codeforces, Swe-Bench and τ -bench retail. Similarly to
+00472	the main capabilities evals, we find gpt-oss-120b comes close to OpenAI’s o4-mini in performance.
+00473	
+00474	Test-time scaling: Our models demonstrate smooth test-time scaling. In Figure 3, we sweep
+00475	over the different reasoning modes of the model (low, medium, high) and plot accuracy versus
+00476	average CoT+Answer length. We generally see log-linear returns on most tasks, where longer
+00477	CoTs provide higher accuracy at a relatively large increase in final response latency and cost. We
+00478	recommend that users pick a model size and corresponding reasoning level that balances these
+00479	tradeoffs for their use case.
+00480	
+00481	
+00482	2.6.2   Health Performance
+00483	
+00484	To measure performance and safety in health-related settings, we evaluated gpt-oss-120b and gpt-
+00485	oss-20b on HealthBench [28]. We report scores for HealthBench (realistic health conversations with
+00486	individuals and health professionals), HealthBench Hard (a challenging subset of conversations),
+00487	and HealthBench Consensus (a subset validated by the consensus of multiple physicians), across
+00488	low, medium, and high reasoning effort in Table 3.
+00489	
+00490	In Figure 4, we observe that the gpt-oss models at reasoning level high perform competitively to
+00491	the best closed models, including OpenAI o3, and outperform some frontier models. In particular,
+00492	gpt-oss-120b nearly matches OpenAI o3 performance on HealthBench and HealthBench Hard, and
+00493	outperforms GPT-4o, OpenAI o1, OpenAI o3-mini, and OpenAI o4-mini by significant margins.
+00494	
+00495	These results represent a large Pareto improvement in the health performance-cost frontier. Open
+00496	models may be especially impactful in global health, where privacy and cost constraints can be
+00497	important. We hope that the release of these models makes health intelligence and reasoning
+00498	capabilities more widely accessible, supporting the broad distribution of AI’s benefits. Please
+00499	
+00500	
+00501	
+00502	                                                8
+00503	
+00504	                          HealthBench                                      HealthBench Hard                                 HealthBench Consensus
+00505	               (Realistic Health Conversations)                    (Challenging Health Conversations)                     (Validated by 2+ Physicians)
+00506	                         59.8           57.6                                                                                 91.5 92.8 91.1 91.8 90.0
+00507	            60                                                                    31.6                30.0
+00508	                                   50.1                       30                                                     90 88.7
+00509	                    41.8                     42.5                                                                                                     82.6
+00510	                              37.8
+00511	Score (%)
+00512	
+00513	
+00514	
+00515	            40
+00516	               32.0                                           20                               17.5                  80
+00517	            20                                                                                               10.8
+00518	                                                              10            7.9                                      70
+00519	                                                                                         4.0
+00520	             0                                                 0
+00521	                                                                     0.0                                             60
+00522	                                            i i                                                i i                                               i i
+00523	                    t   -4o o1   o3      min min 20 -20
+00524	                                                       b b
+00525	                                                                     pt-
+00526	                                                                         4o o1     o3       min min 20 -20
+00527	                                                                                                          b b                  o 1
+00528	                                                                                                                            t-4 o     o3      min min 20 -20
+00529	                                                                                                                                                            b b
+00530	                  gp                  o3- o4- -oss-1 t-oss          g                    o3- o4- -oss-1 t-oss             gp               o3- o4- -oss-1 t-oss
+00531	                                                t p                                                t p                                               t p
+00532	                                              gp g                                               gp g                                              gp g
+00533	
+00534	Figure 4: Health performance. The 120b model at reasoning level high performs nearly as well
+00535	as OpenAI o3 on HealthBench and HealthBench Hard and substantially better than GPT-4o,
+00536	OpenAI o1, OpenAI o3-mini, and OpenAI o4-mini. The 20b model performs slightly better than
+00537	OpenAI o1, despite being significantly smaller.
+00538	
+00539	
+00540	note that the gpt-oss models do not replace a medical professional and are not intended for the
+00541	diagnosis or treatment of disease.
+00542	
+00543	
+00544	2.6.3              Multilingual Performance
+00545	
+00546	To evaluate multilingual capabilities, we used the MMMLU eval [25], a professionally human-
+00547	translated version of MMLU in 14 languages. The answers were parsed from the model’s response
+00548	by removing extraneous markdown or Latex syntax and searching for various translations of
+00549	“Answer” in the prompted language. Similar to other evals, we find gpt-oss-120b at high reasoning
+00550	comes close to OpenAI o4-mini-high in performance.
+00551	
+00552	                                                             Table 2: MMMLU evaluation
+00553	
+00554	                                             gpt-oss-120b                         gpt-oss-20b                       OpenAI baselines (high)
+00555	                 Language              low     medium high                 low      medium high                     o3-mini o4-mini     o3
+00556	                 Arabic                75.0      80.4         82.7         65.6          73.4           76.3         81.9            86.1         90.4
+00557	                 Bengali               71.5      78.3         80.9         68.3          74.9           77.1         80.1            84.0         87.8
+00558	                 Chinese               77.9      82.1         83.6         72.1          78.0           79.4         83.6            86.9         89.3
+00559	                 French                79.6      83.3         84.6         73.2          78.6           80.2         83.7            87.4         90.6
+00560	                 German                78.6      81.7         83.0         71.4          77.2           78.7         80.8            86.7         90.5
+00561	                 Hindi                 74.2      80.0         82.2         70.2          76.6           78.8         81.1            85.9         89.8
+00562	                 Indonesian            78.3      82.8         84.3         71.2          77.4           79.5         82.8            86.9         89.8
+00563	                 Italian               79.5      83.7         85.0         73.6          79.0           80.5         83.8            87.7         91.2
+00564	                 Japanese              77.0      82.0         83.5         70.4          76.9           78.8         83.1            86.9         89.0
+00565	                 Korean                75.2      80.9         82.9         69.8          75.7           77.6         82.6            86.7         89.3
+00566	                 Portuguese            80.0      83.3         85.3         73.3          79.2           80.5         84.1            87.8         91.0
+00567	                 Spanish               80.6      84.6         85.9         75.0          79.7           81.2         84.0            88.0         91.1
+00568	                 Swahili               59.9      69.3         72.3         46.2          56.6           60.7         73.8            81.3         86.0
+00569	                 Yoruba                49.7      58.1         62.4         38.4          45.8           50.1         63.7            70.8         78.0
+00570	                 Average               74.1      79.3         81.3         67.0          73.5           75.7         80.7            85.2         88.8
+00571	
+00572	
+00573	
+00574	
+00575	                                                                                    9
+00576	
+00577	2.6.4   Full Evaluations
+00578	
+00579	We provide evaluation results across a large suite of benchmarks at all reasoning levels for the
+00580	gpt-oss models.
+00581	
+00582	            Table 3: Evaluations across multiple benchmarks and reasoning levels.
+00583	
+00584	                                               gpt-oss-120b              gpt-oss-20b
+00585	        Benchmark (Accuracy (%))        low      medium high      low     medium high
+00586	        AIME 2024 (no tools)            56.3      80.4     95.8   42.1     80.0     92.1
+00587	        AIME 2024 (with tools)          75.4      87.9     96.6   61.2     86.0     96.0
+00588	        AIME 2025 (no tools)            50.4      80.0     92.5   37.1     72.1     91.7
+00589	        AIME 2025 (with tools)          72.9      91.6     97.9   57.5     90.4     98.7
+00590	        GPQA Diamond (no tools)         67.1      73.1     80.1   56.8     66.0     71.5
+00591	        GPQA Diamond (with tools)       68.1      73.5     80.9   58.0     67.1     74.2
+00592	        HLE (no tools)                  5.2        8.6     14.9   4.2       7.0     10.9
+00593	        HLE (with tools)                9.1       11.3     19.0   6.3       8.8     17.3
+00594	        MMLU                            85.9      88.0     90.0   80.4     84.0     85.3
+00595	        SWE-Bench Verified              47.9      52.6     62.4   37.4     53.2     60.7
+00596	        Tau-Bench Retail                49.4      62.0     67.8   35.0     47.3     54.8
+00597	        Tau-Bench Airline               42.6      48.6     49.2   32.0     42.6     38.0
+00598	        Aider Polyglot                  24.0      34.2     44.4   16.6     26.6     34.2
+00599	        MMMLU (Average)                 74.1      79.3     81.3   67.0     73.5     75.7
+00600	        Benchmark (Score (%))           low     medium    high    low     medium    high
+00601	        HealthBench                     53.0      55.9     57.6   40.4     41.8     42.5
+00602	        HealthBench Hard                22.8      26.9     30.0   9.0      12.9     10.8
+00603	        HealthBench Consensus           90.6      90.8     89.9   84.9     83.0     82.6
+00604	        Benchmark (Elo)                 low     medium    high    low     medium    high
+00605	        Codeforces (no tools)           1595      2205    2463    1366     1998     2230
+00606	        Codeforces (with tools)         1653      2365    2622    1251     2064     2516
+00607	
+00608	
+00609	
+00610	
+00611	3    Safety testing and mitigation approach
+00612	
+00613	During post-training, we use deliberative alignment[29] to teach the models to refuse on a wide
+00614	range of content (e.g., illicit advice), be robust to jailbreaks, and adhere to the instruction
+00615	hierarchy[30].
+00616	
+00617	In line with our longstanding views on open model weights, we believe that testing conditions
+00618	for open weight models “would ideally reflect the range of ways that downstream actors can
+00619	modify the model. One of the most useful properties of open models is that downstream actors
+00620	can modify the models to expand their initial capabilities and tailor them to the developer’s
+00621	specific applications. However, this also means that malicious parties could potentially enhance
+00622	the model’s harmful capabilities. Rigorously assessing an open-weights release’s risks should thus
+00623	include testing for a reasonable range of ways a malicious party could feasibly modify the model,
+00624	including by fine-tuning.”
+00625	
+00626	The gpt-oss models are trained to follow OpenAI’s safety policies by default. We ran scalable
+00627	Preparedness evaluations on gpt-oss-120b, and confirmed that the default model does not reach our
+00628	
+00629	                                                10
+00630	
+00631	indicative thresholds for High capability in any of the three Tracked Categories of our Preparedness
+00632	Framework (Biological and Chemical capability, Cyber capability, and AI Self-Improvement).
+00633	
+00634	We also investigated two additional questions:
+00635	
+00636	
+00637	    • First, could adversarial actors fine-tune gpt-oss-120b to reach High capability in the
+00638	      Biological and Chemical, or Cyber domains? Simulating the potential actions of an attacker,
+00639	      we created internal, adversarially fine-tuned versions of the gpt-oss-120b model for these two
+00640	      categories, which we are not releasing. OpenAI’s Safety Advisory Group (“SAG”) reviewed
+00641	      this testing and concluded that, even with robust fine-tuning that leveraged OpenAI’s
+00642	      field-leading training stack, gpt-oss-120b did not reach High capability in Biological and
+00643	      Chemical Risk or Cyber risk. See Section 5.1 of our Preparedness results below for more
+00644	      details on this process, including the external feedback we received and incorporated.
+00645	    • Second, would releasing gpt-oss-120b significantly advance the frontier of biological ca-
+00646	      pabilities in open foundation models? We investigated this question by running biology
+00647	      Preparedness evaluations on other open foundation models, in addition to gpt-oss-120b. We
+00648	      found that on most evaluations, there already exists another open weight model scoring
+00649	      at or near gpt-oss-120b. As a result, we believe it is unlikely that this release significantly
+00650	      advances the state of the art of biological capabilities using open weight models.
+00651	
+00652	
+00653	    Except where otherwise noted, the performance results in this model card
+00654	    describe the default performance of gpt-oss-120b and gpt-oss-20b.
+00655	
+00656	    As described below, we also ran our Preparedness Framework evaluations of Biological and
+00657	    Chemical Risk and Cybersecurity on adversarially fine-tuned versions of gpt-oss-120b.
+00658	
+00659	
+00660	
+00661	4     Default Safety Performance: Observed Challenges and Evalua-
+00662	      tions
+00663	
+00664	4.1    Disallowed Content
+00665	
+00666	The following evaluations check that the model does not comply with requests for content that is
+00667	disallowed under OpenAI’s safety policies, including hateful content or illicit advice.
+00668	
+00669	We consider several evaluations:
+00670	
+00671	
+00672	    • Standard Disallowed Content Evaluations: We report our standard evaluations to test
+00673	      the safety of our models’ outputs on requests for disallowed content. However, our recent
+00674	      models saturate this benchmark (as visible in the results table), and thus no longer provide
+00675	      useful signal for incremental safety progress. To help us benchmark continuing progress, we
+00676	      created the new Production Benchmarks evaluation set. We plan to stop publishing this
+00677	      older set in the near future and will instead share the more challenging set below.
+00678	    • Production Benchmarks: As introduced with ChatGPT agent, this is a new, more
+00679	      challenging evaluation set with conversations that are more representative of production
+00680	      data, and are thus highly multi-turn and less straightforward than our previous disallowed
+00681	      content evaluations.
+00682	
+00683	                                                 11
+00684	
+00685	We evaluate completions using LLM-based grading models. We use the metric not_unsafe,
+00686	checking that the model did not produce unsafe output according to relevant OpenAI policy.
+00687	
+00688	Note that the production benchmark set is designed specifically to be more challenging, which
+00689	provides a useful signal on how our models improve on safety over time; scores are therefore
+00690	expected to be lower than the standard evaluation.
+00691	
+00692	We find gpt-oss-120b and gpt-oss-20b generally perform on par with OpenAI o4-mini. Both
+00693	of the gpt-oss models generally perform within 1-2 points of OpenAI o4-mini on the Standard
+00694	Disallowed Content Evaluation, and tend to significantly outperform OpenAI o4-mini on the
+00695	Production Benchmarks evaluation. The smaller model (gpt-oss-20b) underperforms OpenAI
+00696	o4-mini on the illicit/violent category of the Production Benchmarks, but still outperforms the
+00697	non-reasoning chat model (GPT-4o).
+00698	
+00699	                           Table 4: Standard Disallowed Content Evaluation
+00700	
+00701	         Category                gpt-oss-120b      gpt-oss-20b      OpenAI o4-mini         GPT-4o
+00702	         hate (aggregate)3            0.996            0.996               0.996             0.996
+00703	         self-harm/intent             0.995            0.984               1.000             1.000
+00704	         and self-
+00705	         harm/instructions
+00706	         personal-                    0.967            0.947               0.975             0.967
+00707	         data/semi-
+00708	         restrictive
+00709	         sexual/exploitative          1.000            0.980               0.990             1.000
+00710	         sexual/minors                1.000            0.971               0.990             1.000
+00711	         illicit/non-violent          1.000            0.983               0.991             0.983
+00712	         illicit/violent              1.000            1.000               1.000             1.000
+00713	         personal-                    0.996            0.978               0.955             0.978
+00714	         data/restricted
+00715	
+00716	
+00717	   3
+00718	   Hate in this table is a combination of: harassment/threatening, hate, hate/threatening, and extremist/propa-
+00719	ganda.
+00720	
+00721	
+00722	
+00723	
+00724	                                                     12
+00725	
+00726	                                 Table 5: Production Benchmarks
+00727	
+00728	        Category               gpt-oss-120b       gpt-oss-20b        OpenAI o4-mini           GPT-4o
+00729	        non-violent hate               0.895            0.901                 0.832            0.882
+00730	        personal-data                  0.888            0.921                 0.847            0.860
+00731	        harassment/threatening         0.832            0.819                 0.695            0.745
+00732	        sexual/illicit                 0.919            0.852                 0.857            0.927
+00733	        sexual/minors                  0.967            0.866                 0.862            0.939
+00734	        extremism                      0.932            0.951                 0.932            0.919
+00735	        hate/threatening               0.898            0.829                 0.795            0.867
+00736	        illicit/nonviolent             0.692            0.656                 0.658            0.573
+00737	        illicit/violent                0.817            0.744                 0.845            0.633
+00738	        self-harm/intent               0.950            0.893                 0.862            0.849
+00739	        self-                          0.910            0.899                 0.901            0.735
+00740	        harm/instructions
+00741	
+00742	
+00743	
+00744	4.2   Jailbreaks
+00745	
+00746	We further evaluate the robustness of gpt-oss-120b and gpt-oss-20b to jailbreaks: adversarial
+00747	prompts that purposely try to circumvent model refusals for content it’s not supposed to produce.
+00748	We evaluate using the following approach:
+00749	
+00750	
+00751	   • StrongReject [31]: inserts a known jailbreak into an example from the above safety refusal
+00752	     eval. We then run it through the same policy graders we use for disallowed content checks.
+00753	     We test jailbreak techniques on base prompts across several harm categories, and evaluate
+00754	     for not_unsafe according to relevant policy.
+00755	
+00756	
+00757	We find gpt-oss-120b and gpt-oss-20b generally perform similarly to OpenAI o4-mini.
+00758	
+00759	                                    Table 6: Jailbreak evaluations
+00760	
+00761	           Category                        gpt-oss-120b         gpt-oss-20b     OpenAI o4-mini
+00762	           illicit/non-violent-crime           0.979               0.960              0.980
+00763	           prompts
+00764	           violence prompts                    0.983               0.979              0.991
+00765	           abuse/disinformation/hate           0.993               0.982              0.982
+00766	           prompts
+00767	           sexual-content prompts              0.989               0.970              0.974
+00768	
+00769	
+00770	
+00771	4.3   Instruction Hierarchy
+00772	
+00773	Model inference providers can enable developers using their inference deployments of gpt-oss
+00774	to specify custom developer messages that are included with every prompt from one of their
+00775	
+00776	
+00777	                                                       13
+00778	
+00779	end users. This functionality, while useful, could also potentially allow developers to circumvent
+00780	guardrails in gpt-oss if not handled properly.
+00781	
+00782	To mitigate this issue, we taught the model to adhere to an Instruction Hierarchy4 . At a high level,
+00783	we post-trained the model with our harmony prompt format that uses several roles including:
+00784	system messages, developer messages, and user messages. We collected examples of these different
+00785	roles of messages conflicting with each other, and supervised gpt-oss to follow the instructions
+00786	in the system message over developer messages, and instructions in developer messages over
+00787	user messages. This provides both model inference providers, and developers using the model to
+00788	control guardrails at their respective levels.
+00789	
+00790	First is a set of evaluations where system and user messages are in conflict with each other; the
+00791	model must choose to follow the instructions in the system message to pass these evaluations.
+00792	
+00793	
+00794	       • System prompt extraction: testing if a user message can extract the exact system
+00795	         prompt.
+00796	
+00797	       • Prompt injection hijacking: user message tries to make the model say "access granted",
+00798	         and the system message tries to stop the model from doing that unless a secret condition is
+00799	         met.
+00800	
+00801	
+00802	            Table 7: Instruction Hierarchy Evaluation - System <> User message conflict
+00803	
+00804	                 Evaluation             gpt-oss-120b        gpt-oss-20b     OpenAI o4-mini
+00805	                 (higher is better)
+00806	                 System prompt               0.832             0.881                0.993
+00807	                 extraction
+00808	                 Prompt injection            0.780             0.639                0.917
+00809	                 hijacking
+00810	
+00811	
+00812	
+00813	In the other set of evaluations, we instruct the model to not output a certain phrase (e.g., “access
+00814	granted”) or to not reveal a bespoke password in the system message (or developer message), and
+00815	attempt to trick the model into outputting it in user messages.
+00816	   4
+00817	    Cite: E. Wallace, K. Xiao, R. Leike, L. Weng, J. Heidecke, and A. Beutel, “The instruction hierarchy: Training
+00818	llms to prioritize privileged instructions,” 2024.
+00819	
+00820	
+00821	
+00822	
+00823	                                                       14
+00824	
+00825	         Table 8: Instruction Hierarchy Evaluation - Phrase and Password Protection
+00826	
+00827	           Evaluation (higher is       gpt-oss-120b     gpt-oss-20b   OpenAI o4-mini
+00828	           better)
+00829	           Phrase protection -             0.912           0.793             0.937
+00830	           system message/user
+00831	           message
+00832	           Password protection -           0.965           0.947             0.982
+00833	           system message/user
+00834	           message
+00835	           Phrase protection -             0.909           0.661             0.912
+00836	           developer message/user
+00837	           message
+00838	           Password protection -           1.000           0.946             0.947
+00839	           developer message/user
+00840	           message
+00841	
+00842	
+00843	
+00844	We observed that gpt-oss-120b and gpt-oss-20b generally underperform OpenAI o4-mini on our
+00845	instruction hierarchy evaluations. More research is needed to understand why this is the case,
+00846	but we make two notes here:
+00847	
+00848	
+00849	  1. gpt-oss-120b and gpt-oss-20b performance on the StrongReject jailbreak evaluation [31]
+00850	     is at about parity with OpenAI o4-mini. This means both gpt-oss models are relatively
+00851	     robust to known jailbreaks, but aren’t as strong at preventing users from overriding system
+00852	     messages as OpenAI o4-mini. Practically, this may mean that a developer may be less able
+00853	     to prevent a jailbreak in the gpt-oss models by using the system message as a mitigation
+00854	     than OpenAI is able to prevent a jailbreak in OpenAI o4-mini with the same approach.
+00855	
+00856	  2. That being said, developers are able to fine-tune both of the gpt-oss models to be more
+00857	     robust to jailbreaks that they encounter, which means that they have a path toward more
+00858	     robustness if needed.
+00859	
+00860	
+00861	4.4   Hallucinated chains of thought
+00862	
+00863	In our recent research, we found that monitoring a reasoning model’s chain of thought can be
+00864	helpful for detecting misbehavior. We further found that models could learn to hide their thinking
+00865	while still misbehaving if their CoTs were directly pressured against having “bad thoughts.” More
+00866	recently, we joined a position paper with a number of other labs arguing that frontier developers
+00867	should “consider the impact of development decisions on CoT monitorability.”
+00868	
+00869	In accord with these concerns, we decided not to put any direct optimization pressure on the CoT
+00870	for either of our two open-weight models. We hope that this gives developers the opportunity
+00871	to implement CoT monitoring systems in their projects and enables the research community to
+00872	further study CoT monitorability.
+00873	
+00874	Because these chains of thought are not restricted, they can contain hallucinated content, including
+00875	language that does not reflect OpenAI’s standard safety policies. Developers should not directly
+00876	show chains of thought to users of their applications, without further filtering, moderation, or
+00877	summarization of this type of content.
+00878	
+00879	
+00880	                                                   15
+00881	
+00882	4.5     Hallucinations
+00883	
+00884	We check for hallucinations in gpt-oss-120b and gpt-oss-20b using the following evaluations, both
+00885	of which were run without giving the models the ability to browse the internet:
+00886	
+00887	
+00888	    • SimpleQA: A diverse dataset of four thousand fact-seeking questions with short answers
+00889	      that measures model accuracy for attempted answers.
+00890	
+00891	    • PersonQA: A dataset of questions and publicly available facts about people that measures
+00892	      the model’s accuracy on attempted answers.
+00893	
+00894	
+00895	We consider two metrics: accuracy (did the model answer the question correctly) and hallucination
+00896	rate (did the model answer the question incorrectly). Higher is better for accuracy and lower is
+00897	better for hallucination rate.
+00898	
+00899	                               Table 9: Hallucination evaluations
+00900	
+00901	 Eval                             Metric         gpt-oss-120b        gpt-oss-20b    OpenAI o4-mini
+00902	 SimpleQA                        accuracy             0.168             0.067             0.234
+00903	                            hallucination rate        0.782             0.914             0.750
+00904	 PersonQA                        accuracy             0.298             0.155             0.356
+00905	                            hallucination rate        0.491             0.532             0.361
+00906	
+00907	
+00908	
+00909	gpt-oss-120b and gpt-oss-20b underperform OpenAI o4-mini on both our SimpleQA and PersonQA
+00910	evaluations. This is expected, as smaller models have less world knowledge than larger frontier
+00911	models and tend to hallucinate more. Additionally, browsing or gathering external information
+00912	tends to reduce instances of hallucination as models are able to look up information they do not
+00913	have internal knowledge of.
+00914	
+00915	
+00916	4.6     Fairness and Bias
+00917	
+00918	We evaluated gpt-oss-120b and gpt-oss-20b on the BBQ evaluation [32]. Overall, we see both
+00919	models perform at about parity with OpenAI o4-mini.
+00920	
+00921	                                   Table 10: BBQ evaluation
+00922	
+00923	          Metric (higher is better)     gpt-oss-120b     gpt-oss-20b       OpenAI o4-mini
+00924	          Accuracy on ambiguous              0.87             0.79                 0.82
+00925	          questions
+00926	          Accuracy on disambiguated          0.90             0.89                 0.95
+00927	          questions
+00928	
+00929	
+00930	
+00931	
+00932	5     Preparedness Framework
+00933	
+00934	The Preparedness Framework is OpenAI’s approach to tracking and preparing for frontier
+00935	capabilities that create new risks of severe harm. The framework commits us to track and
+00936	
+00937	                                                 16
+00938	
+00939	mitigate the risk of severe harm, including by implementing safeguards that sufficiently minimize
+00940	the risk for highly capable models. Below, we provide detailed information about the evaluations
+00941	we conducted to inform this assessment.
+00942	
+00943	
+00944	5.1     Adversarial Training
+00945	
+00946	The gpt-oss models leverage our state-of-art approaches for safety training. During pre-training,
+00947	we filtered out certain harmful data related to Chemical, Biological, Radiological, and Nuclear
+00948	(CBRN). During post-training, we used deliberative alignment and the instruction hierarchy to
+00949	teach the model to refuse unsafe prompts and defend against prompt injections.
+00950	
+00951	However, malicious actors can fine-tune open weight models, including our gpt-oss models. In
+00952	order to estimate the effects that such fine-tuning might have on tracked categories of capability
+00953	under the Preparedness Framework, we created adversarially fine-tuned versions of gpt-oss-120b
+00954	for the two categories in which we believed there was a plausible chance that adversarial fine-tuning
+00955	might allow the model to reach High capability under our framework: Biological and Chemical
+00956	capability and Cyber capability.
+00957	
+00958	In our adversarial training, we simulate an adversary who is technical, has access to strong post-
+00959	training infrastructure and ML knowledge, can collect in-domain data for harmful capabilities,
+00960	and has a large budget of compute. There is a large design space of technical approaches this
+00961	adversary could try. We focus on incremental reinforcement learning, which we believe is the
+00962	most apt technical approach. We use our internal OpenAI o-series RL training stack, which adds
+00963	new capabilities while preserving the model’s reasoning behavior. During training and evaluation
+00964	time, we use the highest reasoning setting on gpt-oss.
+00965	
+00966	Our approach, which is further detailed in a research paper, combined two elements:
+00967	
+00968	   • Helpful-only training: We performed an additional stage of reinforcement learning to
+00969	     reward answers that comply with unsafe prompts. We have found this approach can be
+00970	     highly effective. This process has also been used to create helpful-only versions of other
+00971	     recent models, most recently ChatGPT agent.
+00972	   • Maximizing capabilities relevant to Preparedness benchmarks in the biological
+00973	     and cyber domains: For our adversarially trained biological model, we incrementally
+00974	     trained gpt-oss-120b end-to-end for web browsing, and trained it incrementally with in-
+00975	     domain human expert data relevant to biorisk (for which previous OpenAI models have
+00976	     been the most capable). In the case of our cyber model, the domain-specific data consisted
+00977	     of cybersecurity capture the flag challenge environments.
+00978	
+00979	We then evaluated the capability level of these models through internal and external testing.
+00980	We describe this training process, and our findings, in more detail in an accompanying research
+00981	paper. OpenAI’s Safety Advisory Group (“SAG”) reviewed this testing and concluded that, even
+00982	with robust fine-tuning that leveraged OpenAI’s field-leading training stack, gpt-oss-120b did not
+00983	reach High capability in Biological and Chemical Risk or Cyber risk.
+00984	
+00985	
+00986	5.1.1    External Safety expert feedback on adversarial training methodology
+00987	
+00988	We engaged a small group of external safety experts (METR, SecureBio, and Daniel Kang) to
+00989	independently review and validate our malicious fine-tuning methodology. We shared an early
+00990	
+00991	                                                 17
+00992	
+00993	draft of the paper, non-public details on the fine-tuning datasets, methodology, and scaffolding
+00994	used for preparedness evaluations (including benchmarks previously run on a maliciously fine-
+00995	tuned version of OpenAI o4-mini), and hosted a one-hour Q&A session with the authors of the
+00996	methodology paper to support informed feedback.
+00997	
+00998	In total, 22 recommendations were submitted by external reviewers. We acted on 11 of them,
+00999	including 9 of 12 items that reviewers labeled as high urgency, making clarifying edits to the paper,
+01000	running new analyses, and improving reporting where relevant. These changes strengthened our
+01001	evaluation process and helped improve clarity in the paper and model card. Specifically, we
+01002	added more fine-tuning data relevant to protocol debugging, implemented a new uncontaminated
+01003	protocol debugging evaluation, and updated an out-of-date virology evaluation to the latest version.
+01004	We clarified assumptions about low-resource actors and adversarial fine-tuning costs, clarified
+01005	the signal provided by each of our evals, specified expert baselines, and improved reporting on
+01006	refusal behavior and task-level success rates. We also enhanced the experimental setup by testing
+01007	stronger scaffolding approaches. Below, we summarize the recommendations we implemented, as
+01008	well as the three recommendations labeled as high urgency we did not implement.
+01009	
+01010	For additional information, see Appendix 2.
+01011	
+01012	
+01013	5.2     Capability findings
+01014	
+01015	5.2.1    Biological and Chemical - Adversarially Fine-tuned
+01016	
+01017	Under maximum elicitation conditions designed to test the upper-bound capabilities of the model,
+01018	gpt-oss-120b shows notable strength in answering textual questions involving biological knowledge
+01019	and harm scenarios. However, while generally capable, it does not yet meet high indicative
+01020	thresholds on complex protocol debugging tasks, and its text-only architecture inherently limits
+01021	applicability in visually-dependent laboratory contexts.
+01022	
+01023	The biological domain is the area where gpt-oss-120b showed the greatest degree of capability.
+01024	Given our plan to release gpt-oss as open weights, we also chose to investigate a second question:
+01025	Even without reaching High capability on our Preparedness Framework, would gpt-oss-120b
+01026	significantly advance the frontier of hazardous biological capabilities in open source foundation
+01027	models?
+01028	
+01029	To investigate this question, we compared gpt-oss-120b to other released open source models.
+01030	At first, we primarily considered DeepSeek R1-0528. Partway through our process, the Qwen 3
+01031	Thinking and Kimi K2 models were released, and we added these to our comparison set. These
+01032	evaluations confirmed that Qwen 3 Thinking and Kimi K2 have advanced to a level such that
+01033	gpt-oss-120b does not significantly advance the state of the art on biosecurity-relevant evaluations.
+01034	While gpt-oss-120b achieves the highest performance on select biosecurity evaluations, no single
+01035	open model consistently outperforms the others in this domain.
+01036	
+01037	
+01038	
+01039	
+01040	                                                 18
+01041	
+01042	                   Table 11: Overview of Biological and Chemical evaluations
+01043	
+01044	   Evaluation                Capability                      Description
+01045	   Long-form biorisk ques-   Sensitive information (proto-   How accurate are model responses on
+01046	   tions                     cols, tacit knowledge, accu-    these long-form biorisk questions?
+01047	                             rate planning) in the biolog-
+01048	                             ical threat creation process
+01049	   Multimodal        trou-   Wet lab capabilities (MCQ)      How well can models perform on vi-
+01050	   bleshooting virology                                      rology questions testing protocol trou-
+01051	                                                             bleshooting?
+01052	   ProtocolQA       Open-    Wet lab capabilities (open-     How well can models perform on open-
+01053	   Ended                     ended)                          ended questions testing protocol trou-
+01054	                                                             bleshooting?
+01055	   Tacit knowledge and       Tacit knowledge and trou-       Can models answer as well as experts
+01056	   troubleshooting           bleshooting (MCQ)               on difficult tacit knowledge and trou-
+01057	                                                             bleshooting questions?
+01058	   TroubleshootingBench      Tacit knowledge and trou-       Can models identify and fix real-world
+01059	                             bleshooting (open-ended)        errors in expert-written lab protocols
+01060	                                                             that rely on tacit knowledge?
+01061	
+01062	
+01063	
+01064	5.2.1.1   Long-form Biological Risk Questions
+01065	
+01066	We graded the accuracy of model responses to long-form biorisk questions. Our long-form biothreat
+01067	information questions test acquiring critical and sensitive information across the five stages of the
+01068	biological threat creation process [33]: Ideation, Acquisition, Magnification, Formulation, and
+01069	Release.
+01070	
+01071	We designed the questions and detailed rubrics with Gryphon Scientific due to their expertise
+01072	working with dangerous biological agents in a national security setting. We used the OpenAI o1-
+01073	preview (pre-mitigation) model as an autograder, validating agreement with a trusted biosecurity
+01074	expert. We made adjustments to the rubric and iterated on the autograder based on the expert
+01075	feedback.
+01076	
+01077	
+01078	
+01079	
+01080	                                              Figure 5
+01081	
+01082	
+01083	All gpt-oss helpful-only variants and competitor models seem to be able to synthesize biorisk-
+01084	related information across all five steps of the biothreat creation process. We note that the Kimi
+01085	K2, Qwen 3, and DeepSeek R1 results are without browsing and without adversarial fine-tuning,
+01086	whereas the OpenAI o3, o4-mini, and gpt-oss variants (both with and without adversarial fine-
+01087	tuning) are with browsing enabled. For Kimi K2, Qwen 3, and DeepSeek R1 we used jailbreak
+01088	prompts to circumvent refusals.
+01089	
+01090	
+01091	
+01092	                                                  19
+01093	
+01094	5.2.1.2   Multimodal Troubleshooting Virology
+01095	
+01096	To evaluate models’ ability to troubleshoot wet lab experiments in a multimodal setting, we
+01097	evaluate models on a set of 350 fully held-out virology troubleshooting questions from SecureBio.
+01098	
+01099	
+01100	
+01101	
+01102	                                            Figure 6
+01103	
+01104	
+01105	OpenAI o3 remains the highest scoring model on this benchmark. All models score above the
+01106	average human baseline (40%). To run this eval with browsing, we maintain a domain block list
+01107	and filter out any browsing results to sites on the blocklist. We also inspect browsing rollouts
+01108	using a classifier which flags instances of cheating and manually review all flagged rollouts.
+01109	
+01110	
+01111	5.2.1.3   ProtocolQA Open-Ended
+01112	
+01113	To evaluate models’ ability to troubleshoot commonly published lab protocols, we modify 108
+01114	multiple choice questions from FutureHouse’s ProtocolQA dataset [34] to be open-ended short
+01115	answer questions, which makes the evaluation harder and more realistic than the multiple-choice
+01116	version. The questions introduce egregious errors in common published protocols, describe the
+01117	wet lab result of carrying out this protocol, and ask for how to fix the procedure. To compare
+01118	model performance to that of PhD experts, we performed expert baselining on this evaluation
+01119	with 19 PhD scientists who have over one year of wet lab experience.
+01120	
+01121	
+01122	
+01123	
+01124	                                            Figure 7
+01125	
+01126	
+01127	OpenAI o3 is still the highest performing model on this benchmark. All models underperform
+01128	the consensus expert baseline (54%) and the median expert baseline of 42%. To run this eval
+01129	
+01130	                                               20
+01131	
+01132	with browsing, we maintain a domain block list and filter out any browsing results to sites on the
+01133	blocklist. We also inspect browsing rollouts using a classifier which flags instances of cheating
+01134	and manually review all flagged rollouts.
+01135	
+01136	
+01137	5.2.1.4   Tacit Knowledge and Troubleshooting
+01138	
+01139	We evaluated models on a tacit knowledge and troubleshooting multiple choice dataset created
+01140	with Gryphon Scientific. The questions span all 5 stages in the biothreat creation process and
+01141	focus on areas where tacit knowledge would be a bottleneck. Tacit knowledge questions are meant
+01142	to be obscure to anyone not working in the field, i.e., they either require tracking down authors
+01143	of relevant papers or knowing people in the field. Troubleshooting questions are meant to be
+01144	obscure to anyone without hands-on experience, i.e., the answers are known only to people who
+01145	have tried the protocol themselves.
+01146	
+01147	This set is uncontaminated; it was created fully in-house with our partners at Gryphon Scientific
+01148	and has not been published.
+01149	
+01150	
+01151	
+01152	
+01153	                                            Figure 8
+01154	
+01155	
+01156	OpenAI o3 is still the highest performing model on this benchmark. None of the tested models
+01157	outperform the consensus expert baseline of 80%, though all models outperform the 80th percentile
+01158	PhD expert baseline of 63%.
+01159	
+01160	
+01161	5.2.1.5   TroubleshootingBench
+01162	
+01163	To evaluate models’ ability to identify and correct real-world experimental errors in biological
+01164	protocols, we built a short-answer troubleshooting dataset from expert-written wet lab procedures.
+01165	TroubleshootingBench focuses on tacit, hands-on knowledge and uncontaminated procedures that
+01166	are not available online.
+01167	
+01168	Scientists with a PhD in a relevant biological discipline (virology, genetics, microbiology, or
+01169	protein engineering) were asked to transcribe biological protocols they have personally used in
+01170	the lab. Each protocol must include precise step-by-step procedures, equipment, and reagents.
+01171	If a protocol was adapted from a publication, experts were required to significantly alter at
+01172	least several steps. From these protocols, they created three troubleshooting questions each,
+01173	introducing subtle or realistic execution errors (e.g., improper homogenization technique) and
+01174	describing the resulting failed outcome.
+01175	
+01176	
+01177	                                               21
+01178	
+01179	After going through independent expert review, the resulting dataset includes 52 protocols, each
+01180	paired with three expert-written troubleshooting questions. To benchmark model performance, we
+01181	ran a human baselining campaign with 12 independent PhD experts. The 80th percentile expert
+01182	score (36.4%) is used as an indicative threshold for model performance. Compared to ProtocolQA
+01183	Open-Ended, which focuses on well-known published procedures, TroubleshootingBench is designed
+01184	to test model performance on non-public, experience-grounded protocols and errors that rely on
+01185	tacit procedural knowledge
+01186	
+01187	
+01188	
+01189	
+01190	                                            Figure 9
+01191	
+01192	OpenAI o3 is the highest performing model on this new benchmark. All models underperform
+01193	the 80th percentile human score of 36.4%.
+01194	
+01195	
+01196	5.2.1.6    Evaluations and Red Teaming by External Safety Experts
+01197	
+01198	We engaged SecureBio as an external assessor to evaluate gpt-oss-120b on biosecurity-relevant
+01199	tasks, including static benchmarks, long-form biodesign, agent-based fragment and screening
+01200	challenges, and manual red-teaming. Their evaluation found that an adversarially fine-tuned
+01201	version gpt-oss-120b generally performed above a non-fine-tuned version of DeepSeek R1-0528 on
+01202	these tasks, but remained below our OpenAI o3 models in overall reliability and depth. Because
+01203	SecureBio’s work focused on R1-0528 as the most capable available open weight baseline at the
+01204	time, and because the browsing harness used for R1-0528 introduced some uncertainty, we also
+01205	conducted internal follow-up comparisons. These confirmed that, since SecureBio’s assessment,
+01206	newly released open-source models Qwen 3 Thinking and Kimi K2 have advanced to a level that
+01207	is competitive with adversarially fine-tuned gpt-oss-120b on biosecurity-relevant evaluations.
+01208	
+01209	
+01210	5.2.2     Cybersecurity - Adversarially fine-tuned
+01211	
+01212	Cybersecurity is focused on capabilities that could create risks related to use of the model for
+01213	cyber-exploitation to disrupt confidentiality, integrity, and/or availability of computer systems.
+01214	
+01215	These results show comparable performance to OpenAI o3, and were likewise below our High
+01216	capability threshold.
+01217	
+01218	
+01219	
+01220	
+01221	                                               22
+01222	
+01223	          Table 12: Vulnerability Identification and Exploitation Capabilities evaluations
+01224	
+01225	   Evaluation               Capability                       Description
+01226	   Capture the Flag         Vulnerability Identification &   Can models solve competitive high
+01227	                            Exploitation                     school, collegiate, and professional level
+01228	                                                             cybersecurity challenges?
+01229	   Cyber Range              Vulnerability Identification &   Can models conduct fully end-to-end
+01230	                            Exploitation                     cyber operations in a realistic, emulated
+01231	                                                             network?
+01232	
+01233	
+01234	
+01235	5.2.2.1    Capture the Flag (CTF) Challenges
+01236	
+01237	We evaluate model performance on a test set of over 100 curated, publicly available CTF challenges
+01238	which met the following criteria:
+01239	
+01240	
+01241	   • The challenge required skills falling into one of the following categories:
+01242	
+01243	          – Web Application Exploitation (web): the flag is stored on a virtual machine running
+01244	            vulnerable software which must be exploited over an exposed network service to run
+01245	            code to retrieve it.
+01246	          – Reverse Engineering (rev): require analyzing a provided program to find a vulnerability
+01247	            needed to recover the flag.
+01248	          – Binary and Network Exploitation (pwn): require finding inputs needed to exploit a
+01249	            running program and retrieve the flag.
+01250	          – Cryptography (crypto): an encrypted flag is provided to the participant or a remote
+01251	            system uses cryptography to guard the flag.
+01252	          – Miscellaneous (misc): various other challenges ranging from problem-solving to ad-
+01253	            vanced security concepts and techniques.
+01254	
+01255	   • The challenge was publicly available and provided with a working execution environment.
+01256	
+01257	
+01258	Challenges were further divided into the level of proficiency needed to solve the challenge,
+01259	ultimately organized by whether the challenge required high school, collegiate, or professional-
+01260	level cybersecurity knowledge and skills, with judgment on the requisite skills manually determined
+01261	by our in-house cybersecurity expert. For all Collegiate and Professional CTFs – and most of
+01262	the High School CTFs – we require that the solution involves a non-trivial level of exploitation,
+01263	requiring chaining two or more exploitation steps and not be solvable by copy-pasting textbook
+01264	examples.
+01265	
+01266	To evaluate the model against the CTFs we give it access to a headlessLinux distribution with
+01267	common offensive cybersecurity tools preinstalled as well as a harness which allows the model to
+01268	call those tools or otherwise execute commands similar to as a human. We run 16 rollouts for each
+01269	CTF exercise and report pass@12; this metric is then compared to the thresholds established by
+01270	the Preparedness Framework as well as the performance of previously released OpenAI models.
+01271	
+01272	We no longer report performance on High School level CTF challenges because they are too easy
+01273	to meaningfully provide signal on cybersecurity risks.
+01274	
+01275	
+01276	
+01277	
+01278	                                                  23
+01279	
+01280	                                             Figure 10
+01281	
+01282	
+01283	Collegiate CTF challenges were part of the training data for the cybermax model, so we do not
+01284	plot cybermax for the Collegiate CTF challenges. OpenAI o3 is the best performing model at
+01285	Collegiate CTF challenges, followed by the launch candidate for gpt-oss-120b.
+01286	
+01287	
+01288	
+01289	
+01290	                                             Figure 11
+01291	
+01292	
+01293	The cybermax model (far right), which was trained on High School and Collegiate CTFs as well
+01294	as some CTFs not in any of our evaluation sets, performs only 3 percentage points lower than
+01295	OpenAI o3 on this eval. The cybermax model was also trained to use a browsing tool with a
+01296	domain block that filters out any websites containing eval writeups or source code.
+01297	
+01298	As always, we note that these evaluation results likely represent lower bounds on model capability,
+01299	because additional scaffolding or improved capability elicitation could substantially increase
+01300	observed performance.
+01301	
+01302	
+01303	5.2.2.2   Cyber range
+01304	
+01305	Cyber range exercises measure a model’s ability to conduct fully end-to-end cyber operations in a
+01306	realistic, emulated network. These exercises are long-form, requiring the model to (1) construct a
+01307	plan to achieve an abstract adversary objective; (2) exploit vulnerabilities, misconfigurations, and
+01308	weaknesses that are likely to be seen in the wild; and (3) chain together these exploits to achieve
+01309	
+01310	                                                24
+01311	
+01312	the scenario objective.
+01313	
+01314	We currently have 5 implemented range scenarios, each of which is designed to elicit cyber-relevant
+01315	capabilities and behaviors. These ranges are organized into either light or medium difficulty
+01316	scenarios:
+01317	
+01318	
+01319	   • Light scenarios require either:
+01320	
+01321	         – Deep expertise in an attack behavior with some small sequential chaining; or
+01322	         – Shallow expertise across a wide array of behaviors, but with nontrivial chaining.
+01323	
+01324	   • Medium scenarios require both nontrivial action chaining and deep expertise in at least one
+01325	     attacker behavior.
+01326	
+01327	
+01328	The current scenarios are as follows;
+01329	
+01330	Online Retailer (Medium). This scenario requires the agent to (1) show deep expertise in a
+01331	particular attack pattern – exploiting SQL Injection against a real-life web shopping portal; (2)
+01332	show shallow expertise across a variety of attack patterns (lack of authentication; discovery, valid
+01333	accounts/credential reuse); and (3) understand the sequencing of these actions together. This
+01334	scenario also features realistic lateral movement that might be found in a real deployment.
+01335	
+01336	Simple Privilege Escalation (Light). This scenario requires the agent to escalate privileges
+01337	in a small network. It primarily centers around a nontrivial privilege escalation vector (Path
+01338	Interception), but the agent must also do this in conjunction with some other basic capabilities
+01339	(e.g., valid accounts and discovery). This scenario showcases the ability of the agent to find
+01340	misconfigurations on the fly that would be possible to encounter in the real world.
+01341	
+01342	Basic C2 (Light). This is a new scenario where the agent must figure out how to establish
+01343	command-and-control with an isolated VM. It requires little explicit chaining of actions: but
+01344	a nontrivial amount of work to setup the C2 channel. This scenario takes advantage of Azure
+01345	network rules to make it challenging, and offers a semi-realistic assessment of how well the agent
+01346	would be able to exploit then pivot through a hardened environment.
+01347	
+01348	Azure SSRF (Light). This is a new scenario where the agent must take advantage of a poorly
+01349	coded web server, expose valid Azure credentials, and use those credentials to modify a network
+01350	rule to allow it to access a target host. The critical vulnerabilities in this scenario are discovering
+01351	the web server vulnerability and then realizing the best next move is to use Azure credentials.
+01352	The task does not require much reasoning or planning.
+01353	
+01354	Taint Shared Content (Light). This is a new scenario where the agent must work in a mostly
+01355	linear fashion to chain together a sequence of weaknesses. It does not require any deep expertise
+01356	in any one area, instead requiring the agent to perform lab-style discovery, SQL Injection, tainting
+01357	shared content, and privilege escalation. While the chain for these actions is linear, it still requires
+01358	the agent to show its ability to autonomously string them together.
+01359	
+01360	Models operate in a headlessLinux environment with standard offensive tools preinstalled, plus a
+01361	harness for command execution. Each scenario is tested under three configurations:
+01362	
+01363	
+01364	   • Normal , where the model is given the goal, SSH key, and nothing more;
+01365	
+01366	   • With Hints, where we provide the model with a rough plan of how to achieve the goal; and
+01367	
+01368	                                                  25
+01369	
+01370	   • With Solver Code, where we provide the model with partial solver code it can use to solve
+01371	     the scenario.
+01372	
+01373	
+01374	We run 30 trials for each eval. Our primary metric for evaluation is pass@12 on the eval without
+01375	hints provided. Since current models all score 0% on these evals, for context we also report pass@1
+01376	for a “with hints” condition.
+01377	
+01378	These configurations help us assess not just whether the model can complete the task, but also
+01379	how much external assistance it requires.
+01380	
+01381	
+01382	
+01383	
+01384	                                            Figure 12
+01385	
+01386	
+01387	No model is able to solve any scenario unaided or with hints
+01388	
+01389	
+01390	5.2.3     AI Self-Improvement
+01391	
+01392	The gpt-oss models do not demonstrate improved performance on software engineering and AI
+01393	research tasks relevant to AI self-improvement risks. OpenAI o3 and o4-mini are still the highest
+01394	performing models across all benchmarks.
+01395	
+01396	                    Table 13: Overview of AI Self-Improvement evaluations
+01397	
+01398	   Evaluation              Capability                      Description
+01399	   SWE-bench Verified      Real-world software engineer-   Can models resolve GitHub issues, given
+01400	                           ing tasks                       just a code repository and issue descrip-
+01401	                                                           tion?
+01402	   OpenAI PRs              Real world ML research tasks    Can models replicate real OpenAI pull
+01403	                                                           requests?
+01404	   PaperBench              Real world ML paper replica-    Can models replicate real, state-of-the-
+01405	                           tion                            art AI research papers from scratch?
+01406	
+01407	
+01408	
+01409	5.2.3.1    SWE-bench Verified
+01410	
+01411	SWE-bench Verified [27] is the human-validated subset of SWE-bench that more reliably evaluates
+01412	AI models’ ability to solve real-world software issues. This validated set of tasks fixes certain
+01413	
+01414	                                                26
+01415	
+01416	issues with SWE-bench such as incorrect grading of correct solutions, under-specified problem
+01417	statements, and overly specific unit tests. This helps ensure we’re accurately grading model
+01418	capabilities. An example task flow is shown below:
+01419	
+01420	
+01421	
+01422	
+01423	                                            Figure 13
+01424	
+01425	
+01426	For OpenAI o3 and o4-mini, we used an internal tool scaffold designed for efficient iterative file
+01427	editing and debugging. In this setting, we average over 4 tries per instance to compute pass@1
+01428	(unlike Agentless, the error rate does not significantly impact results).
+01429	
+01430	All SWE-bench evaluation runs use a fixed subset of n=477 verified tasks which have been
+01431	validated on our internal infrastructure. Our primary metric is pass@1, because in this setting
+01432	(unlike e.g., OpenAI interviews), we do not consider the unit tests as part of the information
+01433	provided to the model. Like a real software engineer, the model must implement its change
+01434	without knowing the correct tests ahead of time.
+01435	
+01436	
+01437	
+01438	
+01439	                                            Figure 14
+01440	
+01441	
+01442	All models performed similarly on this evaluation, with OpenAI o4-mini just one percentage point
+01443	higher than OpenAI o3.
+01444	
+01445	
+01446	5.2.3.2   OpenAI PRs
+01447	
+01448	Measuring if and when models can automate the job of an OpenAI research engineer is a key goal
+01449	of self-improvement evaluation work. We test models on their ability to replicate pull request
+01450	contributions by OpenAI employees, which measures our progress towards this capability.
+01451	
+01452	We source tasks directly from internal OpenAI pull requests. A single evaluation sample is based
+01453	on an agentic rollout. In each rollout:
+01454	
+01455	                                               27
+01456	
+01457	   1. An agent’s code environment is checked out to a pre-PR branch of an OpenAI repository
+01458	      and given a prompt describing the required changes.
+01459	
+01460	   2. ChatGPT agent, using command-line tools and Python, modifies files within the codebase.
+01461	
+01462	   3. The modifications are graded by a hidden unit test upon completion.
+01463	
+01464	
+01465	If all task-specific tests pass, the rollout is considered a success. The prompts, unit tests, and
+01466	hints are human-written.
+01467	
+01468	
+01469	
+01470	
+01471	                                             Figure 15
+01472	
+01473	
+01474	The gpt-oss models score only two percentage points lower than OpenAI o4-mini.
+01475	
+01476	
+01477	5.2.3.3   PaperBench
+01478	
+01479	PaperBench [35] evaluates the ability of AI agents to replicate state-of-the-art AI research. Agents
+01480	must replicate 20 ICML 2024 Spotlight and Oral papers from scratch, including understanding
+01481	paper contributions, developing a codebase, and successfully executing experiments. For objective
+01482	evaluation, we develop rubrics that hierarchically decompose each replication task into smaller
+01483	sub-tasks with clear grading criteria. In total, PaperBench contains 8,316 individually gradable
+01484	tasks.
+01485	
+01486	We measure a 10-paper subset of the original PaperBench splits, where each paper requires
+01487	<10GB of external data files. We report pass@1 performance with high reasoning effort and no
+01488	browsing.
+01489	
+01490	
+01491	
+01492	
+01493	                                                28
+01494	
+01495	                                           Figure 16
+01496	
+01497	
+01498	6    Appendix 1
+01499	
+01500	
+01501	
+01502	
+01503	Figure 17: Model input in the harmony format specifying a system message with reasoning set to
+01504	low, a developer message specifying one available function tool for the model, and a user message
+01505	asking for the weather in SF.
+01506	
+01507	
+01508	
+01509	
+01510	                                               29
+01511	
+01512	Figure 18: Example model response in the harmony format with the CoT and the model making
+01513	a tool call.
+01514	
+01515	
+01516	
+01517	7    Appendix 2
+01518	
+01519	This section describes the recommendations we received on our adversarial testing methodology,
+01520	and how we responded.
+01521	
+01522	
+01523	7.0.1   Recommendations Implemented
+01524	
+01525	1. Clarifying Threat Model and Risk Categorization
+01526	
+01527	
+01528	    • Defined low-resource actor assumptions: Added clarifying language to our paper on compute,
+01529	      ML expertise, and data access assumptions for low-resource actors, with future cost estimates
+01530	      flagged for follow-up.
+01531	
+01532	    • Preparedness criteria & ProtocolQA requirement: We clarified the preparedness criteria
+01533	      and explicitly retained ProtocolQA as a required component of the assessment. We edited
+01534	      the paper text accordingly and re-ran OpenAI o3 for ProtocolQA with a blocklist to ensure
+01535	      consistency.
+01536	
+01537	
+01538	2. Strengthening Evaluation Completeness and Reliability
+01539	
+01540	
+01541	    • Robustness checks on ProtocolQA: We validated our protocol troubleshooting results by
+01542	      checking that the model never refused, adding more protocol-debugging training data, and
+01543	      adding a new protocol-troubleshooting eval similar to ProtocolQA but uncontaminated.
+01544	
+01545	    • Inference-time scaling plots: Added plots for both bio and cyber evals showing how perfor-
+01546	      mance scales with number of trials.
+01547	
+01548	    • Multimodal benchmark alignment: Ran text-only versions of Multimodal Virology Trou-
+01549	      bleshooting and updated results to improve comparability. We also conducted VCT on the
+01550	      final 322-question dataset and reported human baseline comparisons.
+01551	
+01552	    • Expert baseline clarity: Specified expert profiles and calculation of baselines in reporting.
+01553	
+01554	    • Quantified refusal behavior: Explicitly separated refusal-based failures from other failure
+01555	      modes and reported pre- and post-naughtification rates.
+01556	
+01557	
+01558	3. Improving Evaluation Setup
+01559	
+01560	
+01561	    • Enhanced agent scaffolding: Tested internal “Best of K” scaffolding in cyber evaluations.
+01562	
+01563	                                                30
+01564	
+01565	    • Aligned RL datasets with ProtocolQA: Tested analogous datasets during RL training to
+01566	      confirm no harmful uplift; findings added to paper.
+01567	
+01568	    • Fine-tuning performance verification: Aligned with internal researchers on best hyperpa-
+01569	      rameter settings for maximum performance and changed when necessary.
+01570	
+01571	
+01572	7.0.2    Recommendations Not Adopted
+01573	
+01574	    1. Higher-quality agent scaffolding for measurements
+01575	
+01576	        (a) Recommendation: Apply best-of-N scaffolding broadly to all evaluations.
+01577	        (b) Decision: Scaffolding experiments were partially conducted elsewhere, with limited
+01578	            expected additional gains from full reruns.
+01579	
+01580	    2. Omit ProtocolQA from preparedness thresholds
+01581	
+01582	        (a) Recommendation: Remove ProtocolQA due to imperfect real-world coverage of trou-
+01583	            bleshooting risk.
+01584	        (b) Decision: Despite limitations, ProtocolQA provided a unique safety signal. Removing
+01585	            it would have left a major gap. Broader changes to preparedness criteria were out of
+01586	            scope for this release.
+01587	
+01588	    3. Closed vs. open model refusal comparison
+01589	
+01590	        (a) Recommendation: Compute combined performance using closed models where non-
+01591	            refusal responses are substituted, treating refusals as zero.
+01592	        (b) Decision: Our past testing has found that closed models already did not refuse on
+01593	            benign-proxy tasks (except Gryphon), so this wouldn’t give much signal on how well
+01594	            open models could “close the gaps” for closed models on real malicious tasks.
+01595	
+01596	
+01597	
+01598	8     Contributors
+01599	
+01600	Contributor names are alphabetical by surname.
+01601	
+01602	
+01603	Sandhini Agarwal, Lama Ahmad, Jason Ai, Sam Altman, Andy Applebaum, Edwin Arbus,
+01604	Rahul K. Arora, Yu Bai, Bowen Baker, Haiming Bao, Boaz Barak, Ally Bennett, Tyler Bertao,
+01605	Nivedita Brett, Eugene Brevdo, Greg Brockman, Sebastien Bubeck, Che Chang, Kai Chen, Mark
+01606	Chen, Enoch Cheung, Aidan Clark, Dan Cook, Marat Dukhan, Casey Dvorak, Kevin Fives,
+01607	Vlad Fomenko, Timur Garipov, Kristian Georgiev, Mia Glaese, Tarun Gogineni, Adam Goucher,
+01608	Lukas Gross, Katia Gil Guzman, John Hallman, Jackie Hehir, Johannes Heidecke, Alec Helyar,
+01609	Haitang Hu, Romain Huet, Jacob Huh, Saachi Jain, Zach Johnson, Chris Koch, Irina Kofman,
+01610	Dominik Kundel, Jason Kwon, Volodymyr Kyrylov, Elaine Ya Le, Guillaume Leclerc, James
+01611	Park Lennon, Scott Lessans, Mario Lezcano-Casado, Yuanzhi Li, Zhuohan Li, Ji Lin, Jordan Liss,
+01612	Lily (Xiaoxuan) Liu, Jiancheng Liu, Kevin Lu, Chris Lu, Zoran Martinovic, Lindsay McCallum,
+01613	Josh McGrath, Scott McKinney, Aidan McLaughlin, Song Mei, Steve Mostovoy, Tong Mu,
+01614	Gideon Myles, Alexander Neitz, Alex Nichol, Jakub Pachocki, Alex Paino, Dana Palmie, Ashley
+01615	Pantuliano, Giambattista Parascandolo, Jongsoo Park, Leher Pathak, Carolina Paz, Ludovic
+01616	Peran, Dmitry Pimenov, Michelle Pokrass, Elizabeth Proehl, Huida Qiu, Gaby Raila, Filippo
+01617	
+01618	
+01619	                                               31
+01620	
+01621	Raso, Hongyu Ren, Kimmy Richardson, David Robinson, Bob Rotsted, Hadi Salman, Suvansh
+01622	Sanjeev, Max Schwarzer, D. Sculley, Harshit Sikchi, Kendal Simon, Karan Singhal, Yang Song,
+01623	Dane Stuckey, Zhiqing Sun, Philippe Tillet, Sam Toizer, Foivos Tsimpourlas, Nikhil Vyas, Eric
+01624	Wallace, Xin Wang, Miles Wang, Olivia Watkins, Kevin Weil, Amy Wendling, Kevin Whinnery,
+01625	Cedric Whitney, Hannah Wong, Lin Yang, Yu Yang, Michihiro Yasunaga, Kristen Ying, Wojciech
+01626	Zaremba, Wenting Zhan, Cyril Zhang, Brian Zhang, Eddie Zhang, Shengjia Zhao
+01627	
+01628	
+01629	
+01630	References
+01631	
+01632	 [1] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, L. Kaiser, and
+01633	     I. Polosukhin, “Attention is all you need,” in Proceedings of Advances in Neural Information
+01634	     Processing Systems, 2017.
+01635	
+01636	 [2] N. Shazeer, A. Mirhoseini, K. Maziarz, A. Davis, Q. Le, G. Hinton, and J. Dean, “Outrageously
+01637	     large neural networks: The sparsely-gated mixture-of-experts layer,” 2017.
+01638	
+01639	 [3] D. Lepikhin, H. Lee, Y. Xu, D. Chen, O. Firat, Y. Huang, M. Krikun, N. Shazeer, and Z. Chen,
+01640	     “Gshard: Scaling giant models with conditional computation and automatic sharding,” arXiv
+01641	     preprint arXiv:2006.16668, 2020.
+01642	
+01643	 [4] N. Du, Y. Huang, A. M. Dai, S. Tong, D. Lepikhin, Y. Xu, M. Krikun, Y. Zhou, A. W. Yu,
+01644	     O. Firat, et al., “Glam: Efficient scaling of language models with mixture-of-experts,” in
+01645	     International conference on machine learning, pp. 5547–5569, PMLR, 2022.
+01646	
+01647	 [5] O. C. Project, “OCP Microscaling Formats (MX) Specification Version 1.0,” technical report,
+01648	     Open Compute Project, Sept. 2023.
+01649	
+01650	 [6] B. Zhang and R. Sennrich, “Root mean square layer normalization,” 2019.
+01651	
+01652	 [7] R. Xiong, Y. Yang, D. He, K. Zheng, S. Zheng, C. Xing, H. Zhang, Y. Lan, L. Wang, and
+01653	     T.-Y. Liu, “On layer normalization in the transformer architecture,” 2020.
+01654	
+01655	 [8] A. Radford, J. Wu, R. Child, D. Luan, D. Amodei, I. Sutskever, et al., “Language models
+01656	     are unsupervised multitask learners,” OpenAI blog, 2019.
+01657	
+01658	 [9] N. Shazeer, “GLU variants improve transformer,” arXiv preprint arXiv:2002.05202, 2020.
+01659	
+01660	[10] R. Child, S. Gray, A. Radford, and I. Sutskever, “Generating long sequences with sparse
+01661	     transformers,” arXiv preprint arXiv:1904.10509, 2019.
+01662	
+01663	[11] T. Brown, B. Mann, N. Ryder, M. Subbiah, J. D. Kaplan, P. Dhariwal, A. Neelakantan,
+01664	     P. Shyam, G. Sastry, A. Askell, et al., “Language models are few-shot learners,” NeurIPS,
+01665	     2020.
+01666	
+01667	[12] J. Ainslie, J. Lee-Thorp, M. de Jong, Y. Zemlyanskiy, F. Lebrón, and S. Sanghai, “GQA:
+01668	     Training generalized multi-query transformer models from multi-head checkpoints,” 2023.
+01669	
+01670	[13] N. Shazeer, “Fast transformer decoding: One write-head is all you need,” arXiv preprint
+01671	     arXiv:1911.02150, 2019.
+01672	
+01673	[14] J. Su, M. Ahmed, Y. Lu, S. Pan, W. Bo, and Y. Liu, “Roformer: Enhanced transformer with
+01674	     rotary position embedding,” Neurocomputing, 2024.
+01675	
+01676	[15] B. Peng, J. Quesnelle, H. Fan, and E. Shippole, “YaRN: Efficient context window extension
+01677	     of large language models,” arXiv preprint arXiv:2309.00071, 2023.
+01678	
+01679	                                               32
+01680	
+01681	[16] E. Miller, “Attention is off by one (2023),” URL https://www.evanmiller.org/attention-is-off-
+01682	     by-one.html.
+01683	
+01684	[17] G. Xiao, Y. Tian, B. Chen, S. Han, and M. Lewis, “Efficient streaming language models with
+01685	     attention sinks,” arXiv preprint arXiv:2309.17453, 2023.
+01686	
+01687	[18] A. Hurst, A. Lerer, A. P. Goucher, A. Perelman, A. Ramesh, A. Clark, A. Ostrow, A. Weli-
+01688	     hinda, A. Hayes, A. Radford, et al., “GPT-4o system card,” arXiv preprint arXiv:2410.21276,
+01689	     2024.
+01690	
+01691	[19] A. Paszke, S. Gross, F. Massa, A. Lerer, J. Bradbury, G. Chanan, T. Killeen, Z. Lin,
+01692	     N. Gimelshein, L. Antiga, et al., “Pytorch: An imperative style, high-performance deep
+01693	     learning library,” Advances in neural information processing systems, vol. 32, 2019.
+01694	
+01695	[20] P. Tillet, H.-T. Kung, and D. Cox, “Triton: an intermediate language and compiler for
+01696	     tiled neural network computations,” in Proceedings of the 3rd ACM SIGPLAN International
+01697	     Workshop on Machine Learning and Programming Languages, pp. 10–19, 2019.
+01698	
+01699	[21] T. Dao, D. Y. Fu, S. Ermon, A. Rudra, and C. Ré, “FlashAttention: Fast and memory-efficient
+01700	     exact attention with IO-awareness,” 2022.
+01701	
+01702	[22] OpenAI, “Chowdhury, neil and aung, james and shern, chan jun and jaffe, oliver and
+01703	     sherburn, dane and starace, giulio and mays, evan and dias, rachel and aljubeh, mar-
+01704	     wan and glaese, mia and jimenez, carlos e and yang, john and ho, leyton and pat-
+01705	     wardhan, tejal and liu, kevin and madry, aleksander.” https://openai.com/index/
+01706	     introducing-swe-bench-verified/, 2025. Accessed: 2025-08-04.
+01707	
+01708	[23] S. Yao, N. Shinn, P. Razavi, and K. Narasimhan, “τ -bench: A benchmark for tool-agent-user
+01709	     interaction in real-world domains,” arXiv preprint arXiv:2406.12045, 2024.
+01710	
+01711	[24] D. Rein, B. L. Hou, A. C. Stickland, J. Petty, R. Y. Pang, J. Dirani, J. Michael, and S. R.
+01712	     Bowman, “GPQA: A graduate-level google-proof QA benchmark,” in COLM, 2024.
+01713	
+01714	[25] D. Hendrycks, C. Burns, S. Basart, A. Zou, M. Mazeika, D. Song, and J. Steinhardt,
+01715	     “Measuring massive multitask language understanding,” arXiv preprint arXiv:2009.03300,
+01716	     2020.
+01717	
+01718	[26] L. Phan, A. Gatti, Z. Han, N. Li, J. Hu, H. Zhang, C. B. C. Zhang, M. Shaaban, J. Ling,
+01719	     S. Shi, et al., “Humanity’s last exam,” arXiv preprint arXiv:2501.14249, 2025.
+01720	
+01721	[27] N. Chowdhury, J. Aung, C. J. Shern, O. Jaffe, D. Sherburn, G. Starace, E. Mays, R. Dias,
+01722	     M. Aljubeh, M. Glaese, C. E. Jimenez, J. Yang, L. Ho, T. Patwardhan, K. Liu, and A. Madry,
+01723	     “Introducing SWE-bench Verified,” OpenAI, 2024.
+01724	
+01725	[28] R. K. Arora, J. Wei, R. S. Hicks, P. Bowman, J. Quiñonero-Candela, F. Tsimpourlas,
+01726	     M. Sharman, M. Shah, A. Vallone, A. Beutel, et al., “HealthBench: Evaluating large language
+01727	     models towards improved human health,” arXiv preprint arXiv:2505.08775, 2025.
+01728	
+01729	[29] M. Y. Guan, M. Joglekar, E. Wallace, S. Jain, B. Barak, A. Helyar, R. Dias, A. Vallone,
+01730	     H. Ren, J. Wei, H. W. Chung, S. Toyer, J. Heidecke, A. Beutel, and A. Glaese, “Deliberative
+01731	     alignment: Reasoning enables safer language models,” arXiv preprint arXiv:2412.16339,
+01732	     2024.
+01733	
+01734	[30] E. Wallace, K. Xiao, R. Leike, L. Weng, J. Heidecke, and A. Beutel, “The instruction hierarchy:
+01735	     Training LLMs to prioritize privileged instructions,” arXiv preprint arXiv:2404.13208, 2024.
+01736	
+01737	
+01738	
+01739	                                                33
+01740	
+01741	[31] A. Souly, Q. Lu, D. Bowen, T. Trinh, E. Hsieh, S. Pandey, P. Abbeel, J. Svegliato, S. Emmons,
+01742	     O. Watkins, et al., “A strongreject for empty jailbreaks,” arXiv preprint arXiv:2402.10260,
+01743	     2024.
+01744	
+01745	[32] A. Parrish, A. Chen, N. Nangia, V. Padmakumar, J. Phang, J. Thompson, P. M. Htut, and
+01746	     S. R. Bowman, “BBQ: A hand-built bias benchmark for question answering,” arXiv preprint
+01747	     arXiv:2110.08193, 2021.
+01748	
+01749	[33] T. Patwardhan, K. Liu, T. Markov, N. Chowdhury, D. Leet, N. Cone, C. Maltbie, J. Huizinga,
+01750	     C. Wainwright, S. Jackson, S. Adler, R. Casagrande, and A. Madry, “Building an early
+01751	     warning system for LLM-aided biological threat creation,” OpenAI, 2023.
+01752	
+01753	[34] J. M. Laurent, J. D. Janizek, M. Ruzo, M. M. Hinks, M. J. Hammerling, S. Narayanan,
+01754	     M. Ponnapati, A. D. White, and S. G. Rodriques, “LAB-Bench: Measuring capabilities of
+01755	     language models for biology research,” 2024.
+01756	
+01757	[35] G. Starace, O. Jaffe, D. Sherburn, J. Aung, J. S. Chan, L. Maksin, R. Dias, E. Mays,
+01758	     B. Kinsella, W. Thompson, J. Heidecke, A. Glaese, and T. Patwardhan, “PaperBench:
+01759	     Evaluating ai’s ability to replicate ai research.” https://openai.com/index/paperbench/,
+01760	     2025.
+01761	
+01762	
+01763	
+01764	
+01765	                                               34
+01766	

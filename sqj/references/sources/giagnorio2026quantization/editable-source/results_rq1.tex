@@ -1,0 +1,40 @@
+\begin{table*}[tb]
+    \caption{\textit{Pass@1} score of the quantized models in comparison to their corresponding baseline models\vspace{-0.4cm}}
+     
+    \centering
+    \small
+    \resizebox{0.76\linewidth}{!}{%
+  \begin{tabular}{l|lr|lr|rrr|rrr}
+    \toprule
+    & Model & Params & Precision & Size & \multicolumn{3}{c|}{\textbf{Python}} & \multicolumn{3}{c}{\textbf{Java}} \\
+    \cmidrule{6-11}
+    & & & & & pass@1 & p-value & OR & pass@1 & p-value & OR \\
+  \midrule
+
+  \multirow{10}{*}{\rotatebox[origin=c]{90}{\textbf{MultiPL-E}}} & \multirow{2}*{\makecell[l]{CodeLlama - Base~\\\cite{roziere2023code}}}   & \multirow{2}*{7B}  & Float16 - Baseline & 13.48 GB & 29.8 & ------ & ------ & 32.2 & ------ & ------    \\
+& &                                                      & 8-bit & 7.47 GB & 29.7 &  & 1.02 & 31.6 &  & 1.12    \\
+& &                                                      & 4-bit & 4.00 GB & 29.1 &  & 1.17 & 30.7 & * & 1.29    \\
+& &                                                      & 3-bit & 3.80 GB & 24.3 & *** & 2.88 & 26.5 & *** & 2.52    \\
+& &                                                      & 2-bit & 2.26 GB & 16.4 & *** & 7.86 & 14.1 & *** & 20.83    \\\cline{2-11}
+& \multirow{2}*{\makecell[l]{DeepSeek-Coder - Base\\\cite{deepseekcoder}}}   & \multirow{2}*{7B}  & Float16 - Baseline & 13.48 GB & 45.8 & ------ & ------ & 41.4 & ------ & ------    \\
+& &                                                      & 8-bit & 7.48 GB & 46.2 &  & 0.93 & 41.9 &  & 0.92    \\
+& &                                                      & 4-bit & 4.00 GB & 45.2 &  & 1.1 & 41.4 &  & 1.01    \\
+& &                                                      & 3-bit & 3.80 GB & 41.1 & *** & 1.9 & 37.7 & *** & 1.69    \\
+& &                                                      & 2-bit & 2.27 GB & 27.6 & *** & 7.89 & 23.2 & *** & 7.78    \\
+\bottomrule
+\multirow{10}{*}{\rotatebox[origin=c]{90}{\textbf{McEval}}} & \multirow{2}*{\makecell[l]{CodeLlama - Base~\\\cite{roziere2023code}}}   & \multirow{2}*{7B}  & Float16 - Baseline & 13.48 GB & 12.9 & ----- & ----- & 29.3 & ----- & -----    \\
+& &                                                      & 8-bit & 7.47 GB & 12.9 &  & 1.0 & 29.2 &  & 1.02    \\
+& &                                                      & 4-bit & 4.00 GB & 15.2 & • & 0.66 & 25.3 & *** & 1.96    \\
+& &                                                      & 3-bit & 3.80 GB & 10.0 & * & 1.92 & 21.3 & *** & 2.85    \\
+& &                                                      & 2-bit & 2.26 GB & 5.6 & *** & 3.44 & 11.4 & *** & 6.94    \\\cline{2-11}
+& \multirow{2}*{\makecell[l]{DeepSeek-Coder - Base\\\cite{deepseekcoder}}}   & \multirow{2}*{7B}  & Float16 - Baseline & 13.48 GB & 41.8 & ----- & ----- & 42.6 & ----- & -----    \\
+& &                                                      & 8-bit & 7.48 GB & 42.5 &  & 0.89 & 42.8 &  & 0.98    \\
+& &                                                      & 4-bit & 4.00 GB & 40.7 &  & 1.2 & 45.9 & * & 0.7    \\
+& &                                                      & 3-bit & 3.80 GB & 36.2 & *** & 2.21 & 34.5 & *** & 2.02    \\
+& &                                                      & 2-bit & 2.27 GB & 13.7 & *** & 16.73 & 23.6 & *** & 3.22    \\
+\bottomrule
+\end{tabular}
+\label{tab:result_rq1}
+    }
+    \vspace{-0.2cm}
+\end{table*}

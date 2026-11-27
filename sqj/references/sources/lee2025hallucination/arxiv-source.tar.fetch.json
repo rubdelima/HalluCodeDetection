@@ -1,0 +1,12 @@
+{
+  "requested_url": "https://arxiv.org/src/2504.20799",
+  "retrieved_utc": "2026-11-27T13:37:39.049048+00:00",
+  "exit_code": 0,
+  "response_info": "200\nhttps://arxiv.org/src/2504.20799\napplication/pdf",
+  "error": null,
+  "file": "arxiv-source-returned-pdf.pdf",
+  "bytes": 603572,
+  "sha256": "4078915ff27d3e5d3d78689369634fb954d07b04fb2ea2235cb545b31750787e",
+  "archive_check": "PDF document, version 1.7, 15 page(s)",
+  "validation": "The arXiv source endpoint returned PDF, not editable TeX"
+}

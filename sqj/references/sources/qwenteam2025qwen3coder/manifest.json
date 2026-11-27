@@ -1,0 +1,25 @@
+{
+  "key": "qwenteam2025qwen3coder",
+  "captures": [
+    {
+      "requested_url": "https://qwenlm.github.io/blog/qwen3-coder/",
+      "file": "release.html",
+      "retrieved_utc": "2026-11-27T13:35:00.336234+00:00",
+      "final_url": "https://qwenlm.github.io/blog/qwen3-coder/",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 39140,
+      "sha256": "facbad42314cba42f12b552a8e4b7cde810a4925eb7be0ddccc5fbac6537c51c"
+    },
+    {
+      "requested_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/raw/main/README.md",
+      "file": "checkpoint.md",
+      "retrieved_utc": "2026-11-27T13:35:00.648063+00:00",
+      "final_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/raw/main/README.md",
+      "http_status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 5425,
+      "sha256": "98e8f0e00f2d6c7f1743fc4ef2b6297dcc57bec73d71f36588aed984370ac3f3"
+    }
+  ]
+}

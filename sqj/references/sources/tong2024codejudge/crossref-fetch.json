@@ -1,0 +1,10 @@
+{
+  "requested_url": "https://api.crossref.org/works/10.18653/v1/2024.emnlp-main.1118",
+  "retrieved_utc": "2026-11-27T13:36:30.596511+00:00",
+  "final_url": "https://api.crossref.org/works/10.18653/v1/2024.emnlp-main.1118",
+  "status": 200,
+  "content_type": "application/json",
+  "file": "crossref.json",
+  "bytes": 1801,
+  "sha256": "8b24e2164a8e2a6d3619fe11b46b453780dc88d1f67de0b508b3646e502bd2ab"
+}

@@ -1,0 +1,10 @@
+{
+  "requested_url": "https://huggingface.co/api/models/Qwen/Qwen3.8-27B",
+  "retrieved_utc": "2026-11-27T14:12:25.903776+00:00",
+  "final_url": "https://huggingface.co/api/models/Qwen/Qwen3.8-27B",
+  "http_status": 200,
+  "content_type": "application/json; charset=utf-8",
+  "file": "qwen38_metadata.json",
+  "bytes": 15004,
+  "sha256": "8283736c3620335726455a516aaaa8467c688bf0187f7d797c9ec9cc27669bbe"
+}

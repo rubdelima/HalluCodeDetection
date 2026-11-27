@@ -1,0 +1,15 @@
+\section{Threats to Validity} \label{sec:threats}
+
+\textbf{Construct validity.} This threat is mainly related to the measurements made to address our research questions. As far as models' accuracy is concerned, we leverage the \textit{pass@k}  measure, used in previous work \cite{humaneval,cassano:tse2023,cassano2023knowledge,wei2023towards} including the Wei \etal study we aimed at partially replicating~\cite{wei2023towards}.
+
+
+\textbf{Internal validity.} These threats mainly concern the choice of hyperparameters for the quantization process, for the end-to-end fine-tuning, and for the inference phase. In \secref{sec:design}, we explain, for the different phases of our study, how the different hyperparameters have been chosen. More specifically, in some cases, we based our choices on what was done in previous work, including the original AQLM paper \cite{egiazarian2024extreme} and the quantization study we replicated \cite{wei2023towards}. In other cases, we made empirical choices, for example when determining the number of epochs in the end-to-end fine-tuning. 
+
+
+\textbf{Conclusion validity.} To support our findings, we leverage suitable statistical procedures, \ie McNemar's test (adjusted \emph{p}-values via Benjamini-Hochberg procedure \cite{yoav:jstor1995}) and Odds Ratio.
+
+
+\textbf{External validity.}
+Concerning the studied LLMs, we focused on two widely used models of code, CodeLLama and DeepSeek-Coder. Also, we experimented with different model sizes, up to 34B. However, it is possible that other code-based LLMs or general-purpose LLMs may be differently impacted by the quantization process. Although we did not experiment with larger models (\eg CodeLlama 70B), the trend observed in RQ$_3$ suggests that the benefits of extreme quantization are likely to extend to $>$34B models as well.
+Another threat to external validity concerns the generalizability to other tasks. In this work, we evaluated the effects of quantization on code generation tasks. Therefore, the obtained results may not generalize to other SE-related tasks.
+

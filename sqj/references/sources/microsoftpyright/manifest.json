@@ -1,0 +1,47 @@
+{
+  "key": "microsoftpyright",
+  "retrieved_utc": "2026-11-27T13:37:17.351880+00:00",
+  "files": [
+    {
+      "file": "README.md",
+      "requested_url": "https://raw.githubusercontent.com/microsoft/pyright/main/README.md",
+      "final_url": "https://raw.githubusercontent.com/microsoft/pyright/main/README.md",
+      "http_status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "sha256": "a45a1d3973f4725e2d7f09f9c684f9f4a80dd5e767b24fc648b25191c71a7f5f",
+      "bytes": 3943,
+      "retrieved_utc": "2026-11-27T13:35:16.726795+00:00"
+    },
+    {
+      "file": "type-concepts.md",
+      "requested_url": "https://raw.githubusercontent.com/microsoft/pyright/main/docs/type-concepts.md",
+      "final_url": "https://raw.githubusercontent.com/microsoft/pyright/main/docs/type-concepts.md",
+      "http_status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "sha256": "29ffd0935253513c6b836f8499e57b3c281f5d5f7f755fd2a3f9a407509a4951",
+      "bytes": 5680,
+      "retrieved_utc": "2026-11-27T13:35:18.014656+00:00"
+    },
+    {
+      "file": "repository.json",
+      "requested_url": "https://api.github.com/repos/microsoft/pyright",
+      "final_url": "https://api.github.com/repos/microsoft/pyright",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "sha256": "427e7a6948a8846a734df81ab776141a0ecec0f8b3ca0fb2de5609cbef80b6c9",
+      "bytes": 6350,
+      "retrieved_utc": "2026-11-27T13:35:19.697116+00:00"
+    },
+    {
+      "file": "commit.json",
+      "requested_url": "https://api.github.com/repos/microsoft/pyright/commits/main",
+      "final_url": "https://api.github.com/repos/microsoft/pyright/commits/main",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "sha256": "761a69a416a5f82bc38cfc6ce4c922ce6d05f71151abe62bd4c31d9247217af5",
+      "bytes": 27278,
+      "retrieved_utc": "2026-11-27T13:35:21.232363+00:00"
+    }
+  ],
+  "failures": []
+}

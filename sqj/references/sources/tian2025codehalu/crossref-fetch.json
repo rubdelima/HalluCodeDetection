@@ -1,0 +1,10 @@
+{
+  "requested_url": "https://api.crossref.org/works/10.1609/aaai.v39i24.34717",
+  "retrieved_utc": "2026-11-27T13:36:24.080430+00:00",
+  "final_url": "https://api.crossref.org/works/10.1609/aaai.v39i24.34717",
+  "status": 200,
+  "content_type": "application/json",
+  "file": "crossref.json",
+  "bytes": 4490,
+  "sha256": "f54bfe3a64f39187085a31c55041d19c0d0a4445517789ff216173401ab32262"
+}

@@ -1,0 +1,32 @@
+% ============================================================================
+% 07_discussion.tex -- Discussion
+%
+% Contract (02-sqj-writing-guide.md, section 7.7): tie specific patterns to
+% deployment decisions; report negative and null findings; a triage gate is
+% potential unless implemented and evaluated.
+% Each paragraph: observed evidence, qualified interpretation, competing
+% account or limitation, concrete implication.
+% ============================================================================
+
+\section{Discussion}\label{sec:discussion}
+
+\null % placeholder paragraph; remove once the section has body text
+
+\subsection{When model judgments add information}\label{sec:disc-incremental}
+% TODO: what the model adds beyond compilation and type checking, and under
+% which conditions that addition is usable.
+
+\subsection{False alarms and validation cost}\label{sec:disc-fp}
+% TODO: the cost of rejecting usable code; classes in which false positives
+% dominate; implications for a triage gate.
+
+\subsection{Tool feedback and overreliance}\label{sec:disc-reliance}
+% TODO: when supplied diagnostics change a correct judgment into an incorrect
+% one; when static tools should take precedence, as for syntax.
+
+\subsection{Specialization trade-offs}\label{sec:disc-specialization}
+% TODO: accuracy versus minority-class recall; training and monitoring cost.
+
+\subsection{Implications for testing automation}\label{sec:disc-implications}
+% TODO: how a team could combine deterministic checks with model-based
+% evidence; explicit statement that this does not replace test execution.

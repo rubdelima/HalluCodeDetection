@@ -1,0 +1,52 @@
+\begin{table}[h]
+\centering
+\caption{Results of \ours{} using \texttt{gpt-3.5-turbo} (GPT-3.5) and \texttt{code-davinci-002} (Codex) on (a) Spider; (b) Transcoder and (c) MBPP. The baseline results are the highest accuracies before \ours{}, which are obtained by Codex for Spider, and GPT-3.5 for Transcoder and MBPP.}
+\label{tab:diff-llm}
+\begin{subtable}{0.33\linewidth}
+\centering
+\scalebox{0.90}{
+\begin{tabular}{c c c}
+ \toprule
+Spider & Codex & GPT-3.5 \\
+ \hline
+Baseline & \multicolumn{2}{c}{81.3} \\
+Simple & 81.3 & 81.7\\
++Expl. & \textbf{84.1} & 83.0 \\
+\bottomrule
+\end{tabular}}
+\caption{}
+\label{tab:diff-llm-spider}
+\end{subtable}
+\begin{subtable}{0.33\linewidth}
+\centering
+\scalebox{0.85}{
+\begin{tabular}{c c c}
+ \toprule
+TransCoder & Codex & GPT-3.5 \\
+ \hline\noalign{\vskip 0.5ex}
+Baseline & \multicolumn{2}{c}{89.1} \\
+Simple & 90.2 & 91.6\\
+UT & 92.1 & \textbf{92.7}\\
+UT + Expl. & \textbf{92.7} & \textbf{92.7}\\
+\bottomrule 
+\end{tabular}}
+\caption{}
+\label{tab:diff-llm-transcoder}
+\end{subtable}
+\begin{subtable}{0.30\linewidth}
+\centering
+\scalebox{0.85}{
+\begin{tabular}{c c c}
+ \toprule
+MBPP & Codex & GPT-3.5 \\
+ \hline\noalign{\vskip 0.5ex}
+Baseline & \multicolumn{2}{c}{67.6} \\
+Simple & 72.4  & 70.8\\
+UT & 73.2 & 72.2\\
+UT + Expl. & 73.6 & \textbf{74.2}\\
+\bottomrule 
+\end{tabular}}
+\caption{}
+\label{tab:diff-llm-mbpp}
+\end{subtable}
+\end{table}

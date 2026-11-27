@@ -1,0 +1,10 @@
+{
+  "requested_url": "https://cdn.bigmodel.cn/static/platform/files/docs/GLM-4%20family%20Training%20Data%20Summary.pdf",
+  "retrieved_utc": "2026-11-27T14:12:26.138472+00:00",
+  "final_url": "https://cdn.bigmodel.cn/static/platform/files/docs/GLM-4%20family%20Training%20Data%20Summary.pdf",
+  "http_status": 200,
+  "content_type": "application/pdf",
+  "file": "glm_release_summary.pdf",
+  "bytes": 289288,
+  "sha256": "1bcf8e7fe4bb8dbf8941fb84a75437c0292bce4ef1f94ae0bcd65f6c718389a8"
+}

@@ -1,0 +1,9 @@
+# Intermediate LaTeX files; keep the manuscript PDF and source package visible.
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz

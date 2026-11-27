@@ -1,0 +1,243 @@
+\RequirePackage{fix-cm} % Fix font size issues
+
+%%%% Fix import bug with https://tex.stackexchange.com/a/243866
+\makeatletter
+\def\cl@chapter{}
+\makeatother
+
+\documentclass[onecolumn]{svjour3}
+
+%%%% Hyperlinks and Referencing %%%%
+\usepackage{cite}
+\usepackage[colorlinks=true]{hyperref}
+\usepackage{nameref}
+\renewcommand*{\figureautorefname}{Fig.}
+\renewcommand*{\sectionautorefname}{Section}
+\renewcommand*{\subsectionautorefname}{Section}
+\renewcommand*{\subsubsectionautorefname}{Section}
+
+\smartqed  % Flush right qed marks (e.g. at end of proof)
+
+%%%% Encoding, Language, and Symbols %%%%
+\usepackage[T1]{fontenc}
+\usepackage[ngerman,english]{babel}
+\usepackage{eurosym}
+\usepackage{tcolorbox}
+\tcbuselibrary{listings,breakable}
+
+%%%% Fonts & Colors %%%%
+\usepackage{xcolor} % Color support
+\definecolor{deepblue}{rgb}{0,0,0.5}
+\definecolor{deepred}{rgb}{0.6,0,0}
+\definecolor{deepgreen}{rgb}{0,0.5,0}
+
+%%%% Tables and Captions %%%%
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage[flushleft]{threeparttable}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{multirow}
+
+%%%% Lists and Enumeration %%%%
+\usepackage{enumitem}
+
+%%%% Floating and Positioning %%%%
+\usepackage{float}
+
+%%%% Graphics and Rotation %%%%
+\usepackage{graphicx}
+\usepackage{rotating}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepgfplotslibrary{statistics}
+\usetikzlibrary{fadings}
+
+%%%% Math and Symbols %%%%
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathtools}
+\usepackage{mathrsfs}
+\usepackage{nicefrac}
+\usepackage{pifont}
+
+%%%% Code Listings %%%%
+\usepackage{listings}
+
+%%%% Algorithms %%%%
+\usepackage[lined,boxruled,norelsize,linesnumbered]{algorithm2e}
+\SetKwComment{Comment}{$\triangleright$\ }{}
+\SetCommentSty{itshape}
+\def\HiLi{\leavevmode\rlap{\hbox to \hsize{\color{gray!35}\leaders\hrule height .8\baselineskip depth .5ex\hfill}}}
+
+%%%% Miscellaneous %%%%
+\usepackage{csquotes}
+\usepackage{ulem}
+\usepackage{ifthen}
+\usepackage{balance}
+\usepackage{soul}
+\usepackage{url,moreverb,xspace}
+
+%%%% Acronyms %%%%
+\usepackage[nohyperlinks, printonlyused, withpage]{acronym}
+
+%%%% Counters %%%%
+\usepackage[figure,table,lstlisting]{totalcount}
+
+%%%% Custom commands %%%%
+\newcommand{\changed}[1]{\textcolor{black}{#1}}
+\newcommand{\code}[1]{\lstinline[basicstyle=\small\ttfamily, literate={`}{\textasciigrave}1, escapechar=@, upquote=true]{#1}}
+\newcounter{findings}
+
+% Checkmark and cross commands for colors
+\newcommand*\colourcheck[1]{\expandafter\newcommand\csname #1check\endcsname{\textcolor{#1}{\ding{52}}\xspace}}
+\newcommand*\colourcross[1]{\expandafter\newcommand\csname #1cross\endcsname{\textcolor{#1}{\ding{56}}\xspace}}
+
+%%%% Comments macros %%%%
+\newcommand{\nb}[2]{%
+  {\sf\fcolorbox{yellow}{yellow}{\scriptsize\textbf{#1}}%
+  $\blacktriangleright$%
+  {\color{blue}\fontsize{7pt}{8pt}\selectfont\textbf{#2}}}%
+}
+
+\newcommand{\head}[1]{\noindent\textbf{#1.}}
+
+\newcommand{\Vera}[1]{\nb{Vera}{\hl{#1}}}
+\newcommand{\Oliver}[1]{\nb{Oliver}{\hl{#1}}}
+\newcommand{\Severin}[1]{\nb{Severin}{\hl{#1}}}
+\newcommand{\Andrea}[1]{\nb{Andrea}{\hl{#1}}}
+
+%%%% Hyphenation hints %%%%
+\hyphenation{
+  Trans-Coder
+  Eval-Plus
+  Code-Trans-Ocean
+  Code-X-GLUE
+}
+
+%%%% Fix description labels for hyperlinks %%%%
+\makeatletter
+\let\orgdescriptionlabel\descriptionlabel
+\renewcommand*{\descriptionlabel}[1]{%
+  \let\orglabel\label
+  \let\label\@gobble
+  \phantomsection
+  \edef\@currentlabel{#1}%
+  \let\label\orglabel
+  \orgdescriptionlabel{#1}%
+}
+\makeatother
+
+%%%% Journal information %%%%
+\journalname{EMSE}
+
+%%%% Macros %%%%
+\newcommand*{\myPercent}{\%}
+\newcommand*\rot{\rotatebox{90}}
+\newcommand*{\ctb}{ansBenchmark}
+\newcommand*{\ctbs}{CodeTransBenchmark }
+
+% Plain style for highlighting
+\lstdefinestyle{mydefaultstyle}{
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{deepblue},
+    emphstyle=\ttfamily\color{deepred},
+    stringstyle=\color{deepgreen},
+    frame=tb,
+    showstringspaces=false,
+    literate={`}{\textasciigrave}1, escapechar=@,
+    upquote=true,
+    float=tp,
+    breaklines=true,
+    breakatwhitespace=true
+}
+
+% Prompt templates style
+\lstdefinestyle{promptstyle}{
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{deepblue},
+    emphstyle=\ttfamily\color{deepred},
+    stringstyle=\color{deepgreen},
+    frame=tb,
+    showstringspaces=false,
+    literate={`}{\textasciigrave}1,
+    escapechar=@,
+    upquote=true,
+    float=tp,
+    breaklines=true,
+    breakatwhitespace=true,
+    breakindent=5pt
+}
+
+% Python style for highlighting
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    basicstyle=\ttfamily\footnotesize,
+    morekeywords={self},
+    keywordstyle=\color{deepblue},
+    emphstyle=\ttfamily\color{deepred},
+    stringstyle=\color{deepgreen},
+    frame=tb,
+    showstringspaces=false,
+    literate={`}{\textasciigrave}1, escapechar=@,
+    upquote=true,
+    float=tp,
+    breaklines=true,
+    breakatwhitespace=true
+}
+
+
+% Python style for highlighting
+\lstdefinestyle{pythonstylesmall}{
+    language=Python,
+    basicstyle=\ttfamily\footnotesize,
+    morekeywords={self},
+    keywordstyle=\ttfamily\color{deepblue},
+    emphstyle=\color{deepred},
+    stringstyle=\color{deepgreen},
+    frame=tb,
+    showstringspaces=false,
+    literate={`}{\textasciigrave}1, escapechar=@,
+    upquote=true,
+    float=tp,
+    breaklines=true,
+    breakatwhitespace=true
+}
+%%%% end of my packages
+
+\pgfplotsset{compat=1.18}
+\begin{document}
+
+% \title{Large Language Model-based Code Translation and Repair between Programming Languages}
+\title{CodeTransBenchmark: Evaluating LLM-based Code Translation and Repair Across Programming Languages}
+
+\author{Vera Kowalczuk \and Oliver Wei{\ss}l \and Severin Kacianka \and Andrea Stocco}
+
+\authorrunning{Kowalczuk V. and Wei{\ss}l O. and Kacianka S. and Stocco A.}
+\titlerunning{Large Language Model-based Code Translation between Programming Languages}
+
+\institute{Vera Kowalczuk, O. Wei{\ss}l and A. Stocco are with the Technical University of Munich -- Boltzmannstra{\ss}e 3 Garching near Munich, Germany. A. Stocco is also with fortiss GmbH -- Guerickestra{\ss}e 25 Munich, Germany. S. Kacianka was with fortiss GmbH -- Guerickestra{\ss}e 25 Munich, Germany.}
+
+\maketitle
+\input{txt/0-abstract}
+\keywords{Code Translation; Large Language Models; Code Migration}
+
+
+\input{txt/1-introduction}
+\input{txt/2-approach}
+\input{txt/3-empirical-study}
+\input{txt/4-results}
+\input{txt/5-qualitative-analysis}
+\input{txt/6-discussion}
+\input{txt/7-related-work}
+\input{txt/8-conclusion}
+
+\balance
+\bibliographystyle{spmpsci}
+\bibliography{literature}
+
+\newpage
+\input{./txt/9-appendix}
+\newpage
+
+\end{document}

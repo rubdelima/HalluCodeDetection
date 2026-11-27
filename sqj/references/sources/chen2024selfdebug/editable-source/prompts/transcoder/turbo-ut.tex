@@ -1,0 +1,17 @@
+The initial part of the prompt is the same as that of the TransCoder Chat Simple Feedback prompt in Appendix~\ref{app:transcoder-turbo-simple-prompt}. The only difference is the feedback message.
+\begin{tcolorbox}[breakable, toprule at break=0pt, bottomrule at break=0pt,colback=white]
+\begin{lstlisting}[style=text]
+(*@\textbf{System}@*): You are an expert programming assistant.
+(*@\textbf{User}@*): Translate the C++ code into Python code. Please respond with code only (with the code inside a Markdown code block).
+(*@\inserthl{<insert C++ program here>}@*)
+(*@\textbf{Assistant}@*): (*@\comphl{<chatGPT Completion>}@*)
+(*@\textbf{User}@*): The Python translation does not do the same thing as the C++ code. These are the results of one failed unit test that tests whether the Python translation's outputs match the C++ program's outputs:
+(*@\inserthl{<insert one failed unit test and its execution result here>}@*)
+Correct the Python translation.
+(*@\textbf{Assistant}@*): (*@\comphl{<chatGPT Completion>}@*)
+(*@\textbf{User}@*): The Python translation does not do the same thing as the C++ code. These are the results of one failed unit test that tests whether the Python translation's outputs match the C++ program's outputs:
+(*@\inserthl{<insert one failed unit test and its execution result here>}@*)
+Correct the Python translation.
+[...]
+\end{lstlisting}
+\end{tcolorbox}

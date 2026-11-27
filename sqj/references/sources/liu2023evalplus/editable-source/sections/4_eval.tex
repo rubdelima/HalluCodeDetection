@@ -1,0 +1,327 @@
+\newcommand{\Y}{\ding{51}}%
+\newcommand{\genep}{General} %
+\newcommand{\codesp}{Coding} %
+
+\begin{table}[h]
+  \caption{Overview of \sys-improved benchmarks.}\label{tab:dsoverview}
+  \small
+  \centering
+    \begin{tabular}{lrrrrcc}
+    \toprule
+            & \multicolumn{4}{c}{\#Tests} & \multirow{2}*{\#Tasks}
+    \\
+    \cmidrule(lr){2-5}
+            &    Avg. & Medium & Min. & Max.  & \\
+    \midrule
+        \humaneval{}                    &  9.6     & 7.0     &  1  & 105\protect\footnotemark & \multirow{3}*{164} \\
+        \plus{\humaneval{}}             &  \plusavg   & 982.5   &  12 & 1,100        &   \\
+        \mini{\plus{\humaneval{}}}      &  \miniavg    & 13.0    &  5  & 110        &   \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\footnotetext{There are four \humaneval{} tasks (\eg \texttt{add(x, y)}) with over 100 ``tests'' (\ie implemented by cross-checking the \gt{} over random inputs).
+Without such, the maximum/average number is 26/7.3.}
+
+\section{Evaluation}
+
+
+\parabf{Setup.}
+Our evaluation focuses on using the unbiased version of \passat{k}~\cite{codex} to accurately assess the functional correctness of \llm{-synthesized} code.
+For generalizability, we conducted a comprehensive evaluation over \NModel{} popular and state-of-the-art \llm{s} and a wide range of temperature settings.
+Specifically, following prior work~\cite{codex,codegen}, for each model we perform:
+\emph{(i)} random sampling to generate 200 program samples for each of the four temperature settings ($\{0.2,0.4,0.6,0.8\}$);
+and
+\emph{(ii)} greedy-search decoding.
+For random sampling, we show the best-performing \passat{k} for each $k\in\{1,10,100\}$ and its corresponding temperature denoted by \temperature{*}{k}.
+For greedy decoding, we only synthesize one deterministic sample for each task and evaluate its pass rate as \passat{1^\star}.
+By default we evaluate models under both setting \emph{(i)} and \emph{(ii)}, except for the two commercial models due to time and cost constraints: \gptfour{} is only evaluated under greedy decoding, and \chatgpt is additionally evaluated on $0.8$-temperature random sampling.
+
+
+While \sys is general, this paper focuses on evaluating its effectiveness on \humaneval{}~\cite{codex}, one of the most widely-used datasets for code generation\footnote{Top-1 HuggingFace downloads on April, 2023. \url{https://hf.co/datasets?other=code-generation}}.
+\humaneval{} consists of 164 human-written programming tasks, each of which provides a Python function signature and a docstring as the input to the \llm.
+Based on the input, \llm{s} complete a solution whose functional correctness is judged by a handful of manual test-cases (the first row in Table~\ref{tab:dsoverview}). 
+As such, \sys{} transforms \humaneval{} to \plus{\humaneval{}} by adding \moretests{} unique test-cases and fixing incorrect \gt solutions in \humaneval{}.
+Specifically, for each task, based on around 30 \chatgpt-generated seed inputs which are produced using 3 separate prompts, we run type-aware mutation to generate 1000 additional inputs using one-hour budget.
+In \plus{\humaneval{}}, \contractcode out of the 164 programming tasks are annotated with hand-crafted contracts. 
+Because \sys requires \gt{} solutions to cross-check \llm{}-generated code, it is crucial to ensure the correctness of the \gt{s}.
+However, by inspecting \gt{s} in the original \humaneval{}, we found over \textbf{10\%} of them are incorrectly implemented.
+Therefore, as another contribution we carefully re-implemented and tested all \gt{s} for \plus{\humaneval{}}.
+As an option to speed up evaluation, we build \mini{\plus{\humaneval{}}} which is minimized from \plus{\humaneval{}} (smaller by \minismaller{}) yet preserves similar test effectiveness on the studied models.
+Lastly, more experimental setups are detailed in Appendix.
+
+\newcommand{\letk}[1]{$k{=}#1$}
+\definecolor{t02}{RGB}{150,130,130}
+\definecolor{t04}{RGB}{190,110,110}
+\definecolor{t06}{RGB}{240,80,80}
+\definecolor{t08}{RGB}{255,0,0}
+
+\newcommand{\temptwo}{\cellcolor{red!15}{.2}\xspace}
+\newcommand{\tempfour}{\cellcolor{red!30}{.4}\xspace}
+\newcommand{\tempsix}{\cellcolor{red!45}{.6}\xspace}
+\newcommand{\tempeight}{\cellcolor{red!60}{.8}\xspace}
+
+
+\newcommand{\aplus}[1]{\cellcolor{gray!20}{#1}\xspace}
+
+\newcommand{\traincodesym}{\textasteriskcentered\xspace}
+\newcommand{\infillsym}{\textdagger\xspace}
+\newcommand{\traincode}[1]{#1}
+\newcommand{\infill}[1]{#1}
+\newcommand{\prompted}[1]{#1}
+
+\begin{table}
+  \caption{
+Evaluating \llm{s} on \humaneval{} and \plus{\humaneval{}}.
+All models, except for \incoder, \codegentwo, \starcoder and \santacoder which perform infilling, use auto-regressive generation.
+\letk{1^\star} marks \passat{1} done with greedy decoding.
+\temperature{*}{k} denotes the optimal \passat{k} temperature.
+  }
+  \label{tab:passk}
+  \centering
+  \small
+\begin{tabular}{ll|lrrrr|ccc}
+\toprule
+         & Size & \passat{k}  & \letk{1^\star} & \letk{1} & \letk{10} & \letk{100}  & \temperature{*}{1} & \temperature{*}{10} & \temperature{*}{100}
+                                                 \\
+\midrule
+    \multirow{2}*{\prompted{\gptfour{}}~\cite{gptfour}}   & \multirow{2}*{N/A}  & base        & 88.4 &    &     &     &    \\
+                                &                     & \aplus{+extra} & \aplus{76.2} &  \aplus{} &  \aplus{} & \aplus{} &    \\
+\hline
+    \multirow{2}*{\phind{}~\cite{phind}}   & \multirow{2}*{34B}  & base           & 71.3        & 71.6         & 90.5         & 96.2         & \temptwo{} & \tempeight{} & \tempeight{} \\
+                              &                     & \aplus{+extra} & \aplus{67.1} & \aplus{67.0} & \aplus{85.0} & \aplus{92.5} & \temptwo{} & \tempeight{} & \tempeight{} \\
+\hline
+    \multirow{2}*{\prompted{\wizardcoder{}}~\cite{wizardcoder}}   & \multirow{2}*{34B}  
+                 & base           & 73.2          & 61.6         & 85.2         & 94.5         & \temptwo{} & \tempeight{} & \tempeight{} \\
+         &       & \aplus{+extra} & \aplus{64.6} & \aplus{54.5} & \aplus{78.6} & \aplus{88.9} & \temptwo{} & \tempeight{} & \tempeight{} \\
+\hline
+    \multirow{2}*{\prompted{\chatgpt{}}~\cite{chatgpt}}   & \multirow{2}*{N/A}  & base        & 73.2 &  69.4 &  88.6 & 94.0 &    \\
+                                &                     & \aplus{+extra} & \aplus{63.4} &  \aplus{62.5} &  \aplus{82.1} & \aplus{91.1} &    \\
+\hline
+    \multirow{6}*{\codellama{}~\cite{codellama}} & \multirow{2}*{34B}  & base           & 51.8         & 52.0         & 82.4         & 95.0         & \temptwo{} & \tempeight{} & \tempeight{} \\
+                                &                     & \aplus{+extra} & \aplus{42.7} & \aplus{43.1} & \aplus{73.7} & \aplus{89.4} & \temptwo{} & \tempeight{} & \tempeight{} \\
+                                & \multirow{2}*{13B}  & base           & 42.7         & 44.6         & 77.6         & 92.7         & \tempfour{} & \tempeight{} & \tempeight{} \\
+                                &                     & \aplus{+extra} & \aplus{36.6} & \aplus{37.4} & \aplus{69.4} & \aplus{88.2} & \tempfour{} & \tempeight{} & \tempeight{} \\
+                                & \multirow{2}*{7B}   & base           & 37.8         & 39.2         & 69.1         & 89.7         & \temptwo{} & \tempeight{} & \tempeight{} \\
+                                &                     & \aplus{+extra} & \aplus{34.1} & \aplus{34.5} & \aplus{61.4} & \aplus{82.9} & \temptwo{} & \tempeight{} & \tempeight{} \\
+\hline
+    \multirow{2}*{\starcoder{}~\cite{starcoder}} & \multirow{2}*{15B}  & base & 34.1         & 32.2         & 56.7         & 84.2         & \temptwo{} & \tempeight{} & \tempeight{} \\
+                                &                     & \aplus{+extra}  & \aplus{29.3} & \aplus{27.8} & \aplus{50.3} & \aplus{75.4} & \temptwo{} & \tempeight{} & \tempeight{} \\
+\hline
+    \multirow{6}*{\traincode{\codegen}~\cite{codegen}} 
+       & \multirow{2}*{16B} & base & 32.9 & 32.2 & 56.0 & 81.5 & \temptwo{} & \tempsix{} & \tempeight{} \\
+       &                    & \aplus{+extra} & \aplus{26.8} & \aplus{27.2} & \aplus{48.4} & \aplus{71.4} & \temptwo{} & \tempsix{} & \tempeight{} \\
+       & \multirow{2}*{6B}  & base & 29.3 & 27.7 & 46.9 & 72.7 & \temptwo{} & \tempsix{} & \tempeight{} \\
+       &                    & \aplus{+extra} & \aplus{25.6} & \aplus{23.6} & \aplus{41.0} & \aplus{64.6} & \temptwo{} & \tempsix{} & \tempeight{} \\
+       & \multirow{2}*{2B}  & base & 24.4 & 18.4 & 39.8 & 66.8 & \temptwo{} & \tempeight{} & \tempeight{} \\
+       &                    & \aplus{+extra} & \aplus{20.7} & \aplus{15.1} & \aplus{34.8} & \aplus{55.8} & \temptwo{} & \temptwo{} & \tempeight{} \\
+\hline
+    \multirow{2}*{\codetfp{}~\cite{codet5p}}   & \multirow{2}*{16B}  & base           & 31.7         & 32.2         & 58.5         & 83.5         & \temptwo{} & \tempsix{} & \tempeight{} \\
+                                &                     & \aplus{+extra} & \aplus{26.2} & \aplus{27.4} & \aplus{51.1} & \aplus{76.4} & \temptwo{} & \tempsix{} & \tempeight{} \\
+
+\hline
+    \multirow{2}*{\mistral{}~\cite{mistral}}   & \multirow{2}*{7B}   & base           & 28.7         & 28.1         & 55.2         & 83.8         & \temptwo{} & \tempeight{} & \tempeight{} \\
+                                &                     & \aplus{+extra} & \aplus{23.8} & \aplus{23.7} & \aplus{48.5} & \aplus{76.4} & \temptwo{} & \tempeight{} & \tempeight{} \\
+\hline
+    \multirow{8}*{\traincode{\codegentwo}~\cite{codegen2}} 
+       & \multirow{2}*{16B\protect\footnotemark} & base        & 19.5 &        &        &        &   &  &   \\
+       &                    & \aplus{+extra} & \aplus{16.5} & \aplus{} & \aplus{} & \aplus{} &   &  &   \\
+       & \multirow{2}*{7B}  & base         & 18.3  & 17.9         & 30.9         & 50.9         & \temptwo{} & \tempsix{} & \tempeight{} \\
+       &                    & \aplus{+extra}  & \aplus{16.5} & \aplus{15.9} & \aplus{27.1} & \aplus{45.4} & \temptwo{} & \tempsix{} & \tempeight{} \\
+       & \multirow{2}*{3B}  & base & 15.9         & 15.2         & 23.9         & 38.6         & \temptwo{} & \tempfour{} & \tempeight{} \\
+       &                    & \aplus{+extra}  & \aplus{12.8} & \aplus{12.9} & \aplus{21.2} & \aplus{34.3} & \temptwo{} & \tempfour{} & \tempeight{} \\
+       & \multirow{2}*{1B}  & base & 11.0        & 10.2        & 15.1         & 24.7         & \temptwo{} & \tempsix{} & \tempsix{} \\
+       &                    & \aplus{+extra}  & \aplus{9.1} & \aplus{8.7} & \aplus{13.7} & \aplus{21.2} & \temptwo{} & \tempsix{} & \tempsix{} \\
+\hline
+    \multirow{4}*{\vicuna~\cite{vicuna}} 
+                           & \multirow{2}*{13B} & base           & 16.5         & 15.3         & 30.1         & 54.8         & \temptwo{} & \tempeight{} & \tempeight{} \\
+                           &                    & \aplus{+extra} & \aplus{15.2} & \aplus{13.9} & \aplus{25.8} & \aplus{46.7} & \temptwo{} & \tempeight{} & \tempeight{} \\
+                           & \multirow{2}*{7B}  & base           & 11.6         & 10.9         & 23.8         & 42.3         & \temptwo{} & \tempsix{} & \tempsix{} \\
+                           &                    & \aplus{+extra} & \aplus{11.0} & \aplus{10.3} & \aplus{20.3} & \aplus{35.0} & \temptwo{} & \tempsix{} & \tempsix{} \\
+\hline
+    \multirow{2}*{\infill{\traincode{\santacoder}}~\cite{santacoder}}  
+            & \multirow{2}*{1.1B} & base           & 14.6         & 16.6         & 29.2         & 45.4         & \tempfour{} & \tempsix{} & \tempeight{} \\
+            &                     & \aplus{+extra} & \aplus{12.8} & \aplus{14.2} & \aplus{26.2} & \aplus{40.6} & \tempfour{} & \tempsix{} & \tempeight{} \\
+\hline
+    \multirow{4}*{\infill{\traincode{\incoder}}~\cite{incoder}}  
+            & \multirow{2}*{6.7B} & base & 15.9 & 15.6 & 27.7 & 45.0 & \temptwo{} & \tempfour{} & \tempsix{} \\
+            &                     & \aplus{+extra} & \aplus{12.2} & \aplus{12.4} & \aplus{22.2} & \aplus{38.9} & \temptwo{} & \tempsix{} & \tempsix{} \\
+            & \multirow{2}*{1.3B} & base & 12.2 & 10.0 & 15.9 & 25.2 & \temptwo{} & \tempsix{} & \tempsix{} \\
+            &                     & \aplus{+extra} & \aplus{10.4} & \aplus{7.9} & \aplus{13.5} & \aplus{20.7} & \temptwo{} & \tempsix{} & \tempfour{} \\
+\hline
+    \multirow{2}*{\gptj~\cite{gptj}} & \multirow{2}*{6B}    & base & 12.2         & 11.3        & 17.7         & 31.8         & \temptwo{} & \tempsix{} & \tempsix{} \\
+                           &                    & \aplus{+extra}  & \aplus{10.4} & \aplus{9.5} & \aplus{15.2} & \aplus{25.9} & \temptwo{} & \tempsix{} & \tempsix{} \\
+\hline
+    \multirow{2}*{\gptneo~\cite{gptneo}} & \multirow{2}*{2.7B}  & base & 7.9 & 6.5 & 11.8 & 20.7 & \temptwo{} & \tempsix{} & \tempsix{} \\
+                           &                      & \aplus{+extra} & \aplus{6.7} & \aplus{6.0} & \aplus{9.0} & \aplus{16.8} & \temptwo{} & \tempsix{} & \tempsix{} \\
+\hline
+    \multirow{2}*{\traincode{\polycoder{}}~\cite{polycoder}}
+                                & \multirow{2}*{2.7B}  & base & 6.1 & 5.9 & 10.2 & 17.1 & \temptwo{} & \tempfour{} & \tempsix{} \\
+                                &                      & \aplus{+extra} & \aplus{5.5} & \aplus{5.3} & \aplus{7.9} & \aplus{13.6} & \temptwo{} & \tempsix{} & \tempsix{} \\
+\hline
+    \multirow{2}*{\stablm~\cite{stablelm}} & \multirow{2}*{7B}  & base & 2.4 & 2.7 & 7.5 & 15.8 & \temptwo{} & \tempsix{} & \tempsix{} \\
+                           &                    & \aplus{+extra} & \aplus{2.4} & \aplus{2.6} & \aplus{6.2} & \aplus{11.9} & \temptwo{} & \tempsix{} & \tempsix{} \\
+\bottomrule
+  \end{tabular}
+\end{table}
+
+\footnotetext{To date, \codegentwo{}-16B is released with an unfinished checkpoint~\cite{codegen2}. Nonetheless, we show its \passat{1^\star}.}
+
+\parabf{Evaluation of \llm{s}.}
+Table~\ref{tab:passk} shows the \passat{k} when evaluating \llm{s} using both the base \humaneval and \plus{\humaneval{}}. 
+We first observe that across all \llm{s}, models sizes and \(k\) values, using \plus{\humaneval{}},
+almost all \passat{k} results \textbf{consistently drop} compared to using the base \humaneval.
+Notably, the performance drop is significant with up-to 23.1\% (\passat{1^\star}) / 19.3\% (\passat{1}) / 24.9\% (\passat{10}) / 28.9\% (\passat{100}) reduction over the evaluated models.
+Such performance decrease is not only seen in popular open-source \llm{s}, such as the widely used \codegen{-16B}~\cite{codegen} ($18.5\%$ reduction) as well as the emerging \codellama{-34B}~\cite{codellama}\ ($17.6\%$) and \starcoder~\cite{starcoder} ($14.1\%$ reduction), but also observed in state-of-the-art commercial \chatgpt ($12.6\%$ reduction) and \gptfour ($13.1\%$ reduction) models.
+Overall, our results overall confirm our hypothesis that the prior evaluation on \humaneval is not robust enough to detect wrong code synthesized by \llm{s}.
+Not only are these \llm{s} widely used for daily programming but they also serve as common reference points for evaluating new code synthesis techniques. 
+As such, evaluating on a more robust benchmark such as \plus{\humaneval{}} is highly recommended in order to draw precise conclusions.
+
+
+We also show that a more rigorous evaluation could yield different or totally contradictory relative results. 
+For example, \prompted{\wizardcoder{}} and \phind{} on the original \humaneval{} are evaluated to be no better than \chatgpt{} in terms of \passat{1^\star}.
+However, \plus{\humaneval{}} demonstrates that the two open-source models can actually outperform the proprietary \chatgpt{}.
+Other contrary examples reflected by \plus{\humaneval{}} include that \santacoder{-1B} surpasses \incoder{-6.7B} and \vicuna{-7B} outperforms \incoder{-1.3B}.
+Table~\ref{tab:passk} further illustrates the distribution of best-performing temperatures over different \(k\) values.
+Our results conforms with prior findings~\cite{codex} that a lower temperature tends to perform better for smaller \(k\),
+while a higher temperature works better for larger \(k\).
+We also observe that the optimal temperatures seem to stay fairly consistent before and after using \plus{\humaneval{}};
+however, slight differences still exist, \eg{} best temperature for \codegen-2B on \passat{10} becomes 0.2 from 0.8 after using \plus{\humaneval{}}.
+Nonetheless, this motivates future research to look more closely on the effect of temperature with respect to the robustness of the evaluation tests, esp. those edge-cases.
+
+
+\newcommand{\grow}[1]{ \textcolor{red}{\uparrow{#1}} }
+\newcommand{\drop}[1]{ \textcolor{jwgreen}{\downarrow{#1}} }
+\newcommand{\diff}[2]{ $\sfrac{\grow{#1}}{\drop{#2}}$ }
+\newcommand{\exact}[2]{$\sfrac{#1}{#2}$}
+\newcommand{\saturate}[1]{\textbf{#1}}
+\newcommand{\ntest}[1]{\cellcolor{gray!20}{#1}}
+
+
+
+
+\begin{table}
+\setlength{\tabcolsep}{3pt}
+  \caption{
+  Reduced test-suite for \plus{\humaneval{}}.
+  We first show the \passat{1^\star} and average \#tests (including base \humaneval{} tests) by only doing set covering over each considered metric separately (\S\ref{sec:reduce}).
+  The \textbf{Full} column then shows the final reduction result by combining all of the three.
+  For reference, the average \#tests of original \humaneval{} and \plus{\humaneval{}} are 9.6 and 774.8 respectively (Table~\ref{tab:dsoverview}).
+}\label{tab:reduce}
+  \centering
+\small
+\begin{tabular}{lr rrrrrrrr rr}
+\toprule & \multirow{2}*{Size}
+         & \multicolumn{2}{c}{Coverage}  
+         & \multicolumn{2}{c}{Killed mutants} 
+         & \multicolumn{2}{c}{\ksamples{}} 
+         & \multicolumn{2}{c}{\textbf{Full}}
+         & \multicolumn{2}{c}{{Ref. \passat{1^\star}}} \\
+\cmidrule(lr){3-4}
+\cmidrule(lr){5-6}
+\cmidrule(lr){7-8}
+\cmidrule(lr){9-10}
+\cmidrule(lr){11-12}
+         &  
+         & \passat{1^\star} & \#tests
+         & \passat{1^\star} & \#tests
+         & \passat{1^\star} & \#tests
+         & \passat{1^\star} & \#tests
+         & base & +extra \\
+\midrule
+\gptfour{}                 & N/A   &  86.0 & \ntest{11.3} & 82.9 & \ntest{11.4} & 78.7 & \ntest{13.8} & \saturate{78.0} & \ntest{16.1}                                            & 88.4 & 76.2 \\
+\hline                                
+\chatgpt{}                 & N/A   &  71.3 & \ntest{11.3} & 69.5 & \ntest{11.4} & \saturate{65.2} & \ntest{13.7} & \saturate{65.2} & \ntest{16.0}                      & 73.2 & 63.4 \\
+\hline                                
+\starcoder{}               & 15B   &  32.9 & \ntest{11.3} & 32.9 & \ntest{11.4} & \saturate{29.3} & \ntest{13.6} & \saturate{29.3} & \ntest{15.9}                      & 34.1 & 29.3 \\
+\hline                                
+\multirow{3}*{\codegen}    & 2B    &  23.2 & \ntest{11.3} & 23.8 & \ntest{11.4} & \saturate{21.3} & \ntest{13.2} & \saturate{21.3} & \ntest{15.4}                      & 24.4 & 20.7 \\
+                           & 6B    &  28.7 & \ntest{11.3} & 29.3 & \ntest{11.4} & \saturate{25.6} & \ntest{13.2} & \saturate{25.6} & \ntest{15.4}                      & 29.3 & 25.6 \\
+                           & 16B   &  31.7 & \ntest{11.3} & 31.1 & \ntest{11.4} & \saturate{27.4} & \ntest{13.2} & \saturate{27.4} & \ntest{15.4}                      & 32.9 & 26.8 \\
+\hline                                
+\multirow{4}*{\codegentwo} & 1B    &  10.4 & \ntest{11.3} & 11.0 & \ntest{11.4} & \saturate{9.1} & \ntest{13.8} & \saturate{9.1} & \ntest{16.0}                        & 11.0 & 9.1  \\
+                           & 3B    &  15.9 & \ntest{11.3} & 15.9 & \ntest{11.4} & \saturate{12.8} & \ntest{13.8} & \saturate{12.8} & \ntest{16.0}                      & 15.9 & 12.8 \\
+                           & 7B    &  18.3 & \ntest{11.3} & 18.3 & \ntest{11.4} & \saturate{16.5} & \ntest{13.8} & \saturate{16.5} & \ntest{16.0}                              & 18.3 & 16.5 \\
+                           & 16B   &  19.5 & \ntest{11.3} & 18.9 & \ntest{11.4} & \saturate{16.5} & \ntest{13.8} & \saturate{16.5} & \ntest{16.0}                      & 19.5 & 16.5 \\
+\hline                                
+\multirow{2}*{\vicuna}     & 7B    &  11.6 & \ntest{11.3} & 11.6 & \ntest{11.4} & \saturate{11.0} & \ntest{13.8} & \saturate{11.0} & \ntest{16.1}                      & 11.6 & 10.4 \\
+                           & 13B   &  16.5 & \ntest{11.3} & 16.5 & \ntest{11.4} & \saturate{15.2} & \ntest{13.8} & \saturate{15.2} & \ntest{16.1}                      & 17.1 & 15.2 \\
+\hline                                
+\santacoder{}              & 1.1B  &  14.6 & \ntest{11.3} & 14.6 & \ntest{11.4} & \saturate{12.8} & \ntest{13.8} & \saturate{12.8} & \ntest{16.1}                      & 14.6 & 12.8 \\
+\hline                                
+\multirow{2}*{\incoder}    & 1.3B  &  12.2 & \ntest{11.3} & 12.2 & \ntest{11.4} & \saturate{10.4} & \ntest{13.6} & \saturate{10.4} & \ntest{16.0}                      & 12.2 & 10.4 \\
+                           & 6.7B  &  14.6 & \ntest{11.3} & 14.6 & \ntest{11.4} & \saturate{12.2} & \ntest{13.6} & \saturate{12.2} & \ntest{16.0}                      & 15.9 & 12.2 \\
+\hline                                
+\gptj{}                    & 6B    &  12.2 & \ntest{11.3} & 12.2 & \ntest{11.4} & \saturate{10.4} & \ntest{13.8} & \saturate{10.4} & \ntest{16.0}                      & 12.2 & 10.4 \\
+\hline                                
+\gptneo{}                  & 2.7B  &  7.3 & \ntest{11.3} & 7.3 & \ntest{11.4} & \saturate{6.7} & \ntest{13.8} & \saturate{6.7} & \ntest{16.1}                          & 7.9 & 6.7 \\
+\hline                                
+\polycoder{}               & 2.7B  &  6.1 & \ntest{11.3} & 6.1 & \ntest{11.4} & \saturate{5.5} & \ntest{13.8} & \saturate{5.5} & \ntest{16.1}                          & 6.1 & 5.5 \\
+\hline                                
+\stablm{}                  & 7B    &  \saturate{2.4} & \ntest{11.3} & \saturate{2.4} & \ntest{11.4} & \saturate{2.4} & \ntest{13.8} & \saturate{2.4} & \ntest{16.1}    & 2.4 & 2.4 \\
+\bottomrule
+  \end{tabular}
+\end{table}
+
+\parabf{Effectiveness of test-suite reduction.}
+Based on \plus{\humaneval{}} which on average obtains \plusavg{} tests for each programming task (Table~\ref{tab:dsoverview}),
+our test-suite reducer (\S\ref{sec:reduce}) minimizes it to \mini{\plus{\humaneval{}}} which only has \miniavg{} tests for each task (smaller by \minismaller{}).
+Table~\ref{tab:reduce} performs leave-one-out cross validation to show the \passat{1^\star} differences over a subset of representative models studied in Table~\ref{tab:passk} (due to time/space constraints).
+That is, for each evaluated \llm{} we construct the reduced test-suite without considering its own sample kills.
+The \textbf{Full} column shows that the reduced test-suite can achieve almost the same \passat{1^\star} drop as \plus{\humaneval{}} by only using \minismaller{} fewer test-cases.
+Taking a closer look, separately performing set covering over each metric can harness the \passat{1^\star} of the base \humaneval{} to certain degree. %
+Specifically, the use of empirical \llm{} \samplekills{} is the most effective, leading to the same effectiveness as the full approach, but also consumes more tests than other theoretical metrics.
+While using coverage and mutation analysis seems to be unnecessary in addition to using \samplekills{}, they still serve as the base guarantees for the theoretical test adequacy. 
+
+\begin{figure}
+    \includegraphics[width=0.85\columnwidth]{figures/passrate.pdf}
+    \centering
+    \caption{
+    Pass rate distribution.
+    X-axis spans bars for all 164 problems, sorted by the \humaneval{} pass rate.
+    Y-axis shows the \emph{log}-scale pass rates averaged by all \llm{}-generated samples.
+    }
+    \label{fig:passrate}
+\end{figure}
+
+\parabf{Pass rate distribution.}
+Figure~\ref{fig:passrate} shows for each programming task the overall pass rates on \humaneval{} and \plus{\humaneval{}} tests.
+The pass rate gap between \humaneval{} and \plus{\humaneval{}} shows overall \plus{\humaneval{}} can detect solutions that are misidentified by \humaneval{} for problems of all levels of difficulties.
+We also observe that problems in \humaneval are not equal, 
+not only in terms of problem difficulty 
+but also the difficulty of generating counter-examples and edge-cases to deeply exercise \llm-generated code.
+For simple problems such as ``adding two numbers'' and ``length of a string'' (\ie problems with top-2 pass rates), it is easy to solve for \llm{s} and to test manually.
+While problems dealing with \emph{multiple conditions} (\eg ``word splitting''), \emph{completeness} (\eg handling negative numbers for ``is-prime'') , \emph{reasoning ability} (\eg ``Tribonacci sequence'') and \emph{efficiency requirements} (\eg ``n-th prime Fibonacci number'') are the hardest tasks to the evaluated \llm{s}, positioning future research to improve \llm{s} for conquering such coding skills.
+
+\parabf{Incorrect ``\gt{}'' in \humaneval{}.}
+In addition to detecting wrong code from \llm{s} using \sys{}, we also found \textbf{18} defects (11\% of problems) even in the original \gt in \humaneval, including
+\emph{(i) Unhandled edge-case}: five prior \gt{s} fail to handle corner-case inputs (\eg empty list or string);
+\emph{(ii) Bad logic}: 10 prior \gt{s} incorrectly implement the desired functionality; and
+\emph{(iii) Performance issue}: three inefficient implementations lead to slow performance on reasonably-sized inputs. 
+Among those, bad logic (10) is the most serious as the original ``\gt{}'' does not accurately reflect the user intent. 
+Such defects are detected also through differential testing but between our own re-implemented \gt and the original \gt in \humaneval. 
+
+\begin{figure}[h]
+    \includegraphics[width=0.85\columnwidth]{figures/incorrect_gt.pdf}
+    \centering
+    \caption{
+    Exemplary incorrect-logic \gt solution in \humaneval (\#124)}
+    \label{fig:incorrect_gt}
+\end{figure}
+
+Figure~\ref{fig:incorrect_gt} shows an incorrect \gt implementation (\CodeIn{validate\_date}) from \humaneval classified as having bad logic. 
+The desired task is to check if the input date format is correct. We see that in the core logic, the conditions attempt to first check the \CodeIn{month} condition and then handle the corresponding \CodeIn{day} conditions. 
+However, this is implemented incorrectly as ``\CodeIn{and}'' in Python\footnote{\url{https://docs.python.org/3/reference/expressions.html\#operator-precedence}} has higher precedence than ``\CodeIn{or}'', leading to the \gt function to check if \emph{either} conditions satisfies instead of the desired \emph{both} conditions must satisfy. 
+This is exposed via our automatically generated test input of \CodeIn{12-31-1999} where the \gt implementation incorrectly labels this as not a valid date. 
+Surprisingly this egregious error is not exposed by any of the base test inputs in \humaneval, further demonstrating the weakness and limited evaluation power of the original test inputs.
+
+
+
+
+
+
+
+
+
+
+

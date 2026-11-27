@@ -1,0 +1,10 @@
+{
+  "requested_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/raw/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/README.md",
+  "retrieved_utc": "2026-11-27T14:12:35.210173+00:00",
+  "final_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/raw/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/README.md",
+  "http_status": 200,
+  "content_type": "text/plain; charset=utf-8",
+  "file": "qwen30_pinned_card.md",
+  "bytes": 5425,
+  "sha256": "98e8f0e00f2d6c7f1743fc4ef2b6297dcc57bec73d71f36588aed984370ac3f3"
+}

@@ -1,0 +1,25 @@
+{
+  "requested_url": "https://arxiv.org/src/2505.09388",
+  "retrieved_utc": "2026-11-27T13:40:18.557696+00:00",
+  "extracted": false,
+  "final_url": "https://arxiv.org/src/2505.09388",
+  "http_status": 200,
+  "content_type": "application/gzip",
+  "bytes": 2348020,
+  "sha256": "0596fb3c87cf79bce3dbc105b67c27c7cb1201549c8ccbf33494e4a65781d75f",
+  "status": "SOURCE_ARCHIVE",
+  "file": "source.tar",
+  "archive_members": 32,
+  "latex_members": [
+    "colm2024_conference.tex",
+    "content/appendix.tex",
+    "content/arch.tex",
+    "content/authors.tex",
+    "content/conclusion.tex",
+    "content/experiments.tex",
+    "content/intro.tex",
+    "content/posttraining.tex",
+    "content/pretraining.tex",
+    "math_commands.tex"
+  ]
+}

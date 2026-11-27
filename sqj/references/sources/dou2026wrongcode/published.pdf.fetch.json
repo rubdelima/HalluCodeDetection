@@ -1,0 +1,11 @@
+{
+  "requested_url": "https://link.springer.com/content/pdf/10.1007/s11432-025-4632-8.pdf?pdf=button",
+  "retrieved_utc": "2026-11-27T13:38:46.076905+00:00",
+  "exit_code": 0,
+  "response_info": "200\nhttps://link.springer.com/article/10.1007/s11432-025-4632-8?error=cookies_not_supported&code=a693520b-affd-4ff3-a4b7-73532d4ab07a\ntext/html; charset=utf-8",
+  "error": null,
+  "file": "published.response.html",
+  "bytes": 364709,
+  "sha256": "7189adeb37facbb95cffefe0bfb2512d76946ee922f0fad1f68771a7f6d5673f",
+  "validation": "Not PDF: publisher challenge HTML, not evidence of article content"
+}

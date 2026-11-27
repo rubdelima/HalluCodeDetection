@@ -1,0 +1,22 @@
+task_id	Mbpp/608
+task_pointer	/home/rublima/.cache/evalplus/MbppPlus-v0.2.0.jsonl#L277
+entry_point	bell_Number
+base_input_n	3
+plus_input_n	105
+--- prompt ---
+"""
+Write a python function to find nth bell number.
+assert bell_Number(2) == 2
+"""
+
+--- assertion/test ---
+
+assert bell_Number(2) == 2
+assert bell_Number(3) == 5
+assert bell_Number(4) == 15
+
+--- contract ---
+
+    assert isinstance(n, int), "invalid inputs" # $_CONTRACT_$
+    assert n >= 0, "invalid inputs" # $_CONTRACT_$
+

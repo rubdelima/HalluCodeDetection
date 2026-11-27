@@ -1,0 +1,74 @@
+
+\begin{lstlisting}[caption=RP: Reference prompt of Pan et al.~\cite{pan_lost_2024}, label=lst:lit_template, style=promptstyle]
+{source_pl} Code:
+
+{source_code}
+
+Translate the above {source_pl} code to {target_pl}.
+
+{target_pl} Code:
+
+\end{lstlisting}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{lstlisting}[caption=RM: Reference prompt of Macedo et al.~\cite{macedo_exploring_2024}~\cite{macedo_exploring_2024}, label=lst:controlled_template, style=promptstyle]
+You are a skilled software developer proficient in multiple programming languages. Your task is to re-write the input source code. Below is the input source code written in {source_pl} that you should re-write into {target_pl} programming language. You must respond with the {target_pl} output code only.
+
+Source code:
+```
+{source_code}
+```
+
+### Response:
+```  
+\end{lstlisting}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{lstlisting}[caption=MD prompt based on 1-shot learning, label=lst:controlled_md_template, style=promptstyle]
+You are a skilled software developer proficient in multiple programming languages. Your task is to re-write the input source code. Below is the input source code written in {source_pl} that you should re-write into {target_pl} programming language. You must respond with the {target_pl} output code only placed in a Markdown code block.
+A Markdown code block for {target_pl} looks like this:
+```{target_pl_md}
+{target_pl_comment} Example code
+```
+
+Source code:
+```
+{source_code}
+```
+
+### Response:
+```{target_pl_md}
+\end{lstlisting}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{lstlisting}[caption=VT approach: VT Code to description prompt, label=lst:via_description_translation_template_1, style=promptstyle]
+You are a skilled software developer proficient in multiple programming languages. The goal is to re-write source code in a different programming language. Describe the following source code written in {source_pl}: 
+
+Source code:
+```
+{source_code}
+```
+
+### Response:
+\end{lstlisting}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{lstlisting}[caption=VT approach: Description to translated code prompt, label=lst:via_description_translation_template_2, style=promptstyle]
+You are a skilled software developer proficient in multiple programming languages. Your task is to write a program following the given description. Below is the description of the source code that you should re-write into {target_pl} programming language. You must respond with the {target_pl} output code only. 
+
+Description:
+{description} 
+
+### Response:
+```
+\end{lstlisting}
+
+

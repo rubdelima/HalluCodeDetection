@@ -1,0 +1,7 @@
+condition,n_candidates,exact_n,exact,macro_f1,alert_tp,alert_fp,alert_fn,alert_tn,alert_precision,alert_recall,alert_fpr,false_alarms,missed,row_unit_exact,row_minus_candidate,replicas_unanimous
+always-correct rule (analytical reference),1243,900,0.724055,0.209986,0,0,343,900,,0.0,0.0,0,343,0.724055,0.0,
+base-e4b,1243,575,0.462591,0.378998,319,556,24,344,0.364571,0.930029,0.617778,556,24,0.462591,0.0,True
+ft-best,1243,971,0.781175,0.525538,248,130,95,770,0.656085,0.723032,0.144444,130,95,0.781175,0.0,True
+ft-weighted-mf1,1243,915,0.736122,0.546627,278,217,65,683,0.561616,0.810496,0.241111,217,65,0.736122,0.0,True
+ft-balanced-mf1,1243,797,0.641191,0.358042,239,279,104,621,0.46139,0.696793,0.31,279,104,0.641191,0.0,True
+ft-balanced-acc,1243,846,0.680611,0.379695,237,229,106,671,0.508584,0.690962,0.254444,229,106,0.680611,0.0,True

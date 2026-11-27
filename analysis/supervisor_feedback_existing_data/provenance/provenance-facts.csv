@@ -1,0 +1,83 @@
+item,value,source,status
+optuna_studies_count,2,"data/results/evalplus/optuna_trials.db :: studies (2 rows: study_id 1,2)",CONFIRMED
+optuna_study_1_name,hallucination_detection,optuna_trials.db :: studies.study_id=1,CONFIRMED
+optuna_study_1_direction,MAXIMIZE,optuna_trials.db :: study_directions.study_id=1 (objective 0),CONFIRMED
+optuna_study_2_name,hallucination_detection_macro_f1_weighted,optuna_trials.db :: studies.study_id=2,CONFIRMED
+optuna_study_2_direction,MAXIMIZE,optuna_trials.db :: study_directions.study_id=2 (objective 0),CONFIRMED
+optuna_trials_total,29,optuna_trials.db :: SELECT count(*) FROM trials,CONFIRMED
+optuna_trials_complete,21,optuna_trials.db :: trials.state='COMPLETE',CONFIRMED
+optuna_trials_pruned,5,optuna_trials.db :: trials.state='PRUNED',CONFIRMED
+optuna_trials_failed,1,"optuna_trials.db :: trials.state='FAIL' (study 1, number 1, trial_id 2)",CONFIRMED
+optuna_trials_running,2,optuna_trials.db :: trials.state='RUNNING' (study 1 number 20; study 2 number 7),CONFIRMED
+optuna_study_1_trials,21 (15 COMPLETE / 1 FAIL / 4 PRUNED / 1 RUNNING),optuna_trials.db :: studies.study_id=1 join trials,CONFIRMED
+optuna_study_2_trials,8 (6 COMPLETE / 0 FAIL / 1 PRUNED / 1 RUNNING),optuna_trials.db :: studies.study_id=2 join trials,CONFIRMED
+trained_models_jsonl_rows,21,data/results/evalplus/trained_models.jsonl :: wc -l = 21,CONFIRMED
+jsonl_to_main_db_join,21 JSONL rows map 1:1 to 21 COMPLETE trials; 8 non-COMPLETE trials have no JSONL row,trained_models.jsonl run_path values joined to optuna_trials.db trial_user_attributes run_path,CONFIRMED
+checkpoint_best_stable_id,trained/gemma-4-e4b-best,config_phase3_balanced.yaml:66-69; AGENTS.md:158,CONFIRMED
+checkpoint_best_run_suffix,8a59793f,config_phase3_balanced.yaml:69; trained_models.jsonl:11; DB trial_id=15 run_path,CONFIRMED
+checkpoint_best_trial,"study 1, trial_id=15, number=14",data/results/evalplus/optuna_trials.db :: trials/trial_user_attributes,CONFIRMED
+checkpoint_best_val_acc,0.6664788732394367,trained_models.jsonl:11 val_acc; DB trial_id=15 objective,CONFIRMED
+checkpoint_best_val_macro_f1,null (not recorded),trained_models.jsonl:11 val_macro_f1; DB trial_user_attributes has no val_macro_f1 for trial_id=15,CONFIRMED
+checkpoint_weighted_stable_id,trained/gemma-4-e4b-weighted-macro-f1-best,config_phase3_balanced.yaml:70-73; AGENTS.md:159,CONFIRMED
+checkpoint_weighted_run_suffix,macro_f1_weighted/1c41671b,config_phase3_balanced.yaml:73; trained_models.jsonl:21; DB trial_id=28 run_path,CONFIRMED
+checkpoint_weighted_trial,"study 2, trial_id=28, number=6",data/results/evalplus/optuna_trials.db :: trials/trial_user_attributes,CONFIRMED
+checkpoint_weighted_val_acc,0.6315492957746479,trained_models.jsonl:21 val_acc,CONFIRMED
+checkpoint_weighted_val_macro_f1,0.5238706001644249,trained_models.jsonl:21 val_macro_f1; DB trial_id=28 objective,CONFIRMED
+checkpoint_weighted_val_macro_recall,0.5493614056788302,trained_models.jsonl:21 val_macro_recall,CONFIRMED
+checkpoint_balanced_mf1_stable_id,trained/gemma-4-e4b-balanced-macro-f1-best,config_phase3_balanced.yaml:74-77; AGENTS.md:160,CONFIRMED
+checkpoint_balanced_mf1_in_main_jsonl,absent,data/results/evalplus/trained_models.jsonl :: no run_path containing 8e34f894,MISSING
+checkpoint_balanced_mf1_in_main_db,absent,data/results/evalplus/optuna_trials.db :: no text 8e34f894 or phase3_balanced_no_syntax,MISSING
+checkpoint_balanced_mf1_side_jsonl,results/phase3_balanced_no_syntax/trained_models.jsonl line 15,side artifact :: saved_model=true; model_path=/mnt/ssd/HalluCode/models/phase3_balanced_no_syntax/8e34f894,CONFIRMED
+checkpoint_balanced_mf1_side_trial,"study hallucination_detection_macro_f1_balanced_no_syntax, trial_id=17, number=16",results/phase3_balanced_no_syntax/optuna_trials.db :: trials/trial_user_attributes,CONFIRMED
+checkpoint_balanced_mf1_val_acc,0.672077922077922,side JSONL line 15 val_acc; side DB trial_id=17 val_acc,CONFIRMED
+checkpoint_balanced_mf1_val_macro_f1,0.4380754220153289,side JSONL line 15 val_macro_f1; side DB trial_id=17 objective,CONFIRMED
+checkpoint_balanced_mf1_val_macro_recall,0.42728319733392145,side JSONL line 15 val_macro_recall,CONFIRMED
+checkpoint_retrain_stable_id,trained/gemma-4-e4b-balanced-accuracy-retrained,config_phase3_balanced.yaml:78-81; AGENTS.md:161,CONFIRMED
+checkpoint_retrain_in_main_jsonl,absent,data/results/evalplus/trained_models.jsonl :: no run_path containing c0c9e44c,MISSING
+checkpoint_retrain_in_main_db,absent,data/results/evalplus/optuna_trials.db :: no text c0c9e44c or accuracy_retrain,MISSING
+checkpoint_retrain_side_jsonl,results/phase3_accuracy_retrain/trained_models.jsonl line 1,side artifact :: saved_model=true; model_path=/mnt/ssd/HalluCode/models/phase3_accuracy_retrain/c0c9e44c,CONFIRMED
+checkpoint_retrain_side_trial,"study hallucination_detection_accuracy_retrain_713, trial_id=1, number=0",results/phase3_accuracy_retrain/optuna_trials.db :: trials/trial_user_attributes,CONFIRMED
+checkpoint_retrain_val_acc,0.696969696969697,side JSONL line 1 val_acc; side DB trial_id=1 objective,CONFIRMED
+checkpoint_retrain_val_macro_f1,0.37653215039407384,side JSONL line 1 val_macro_f1; side DB trial_id=1 val_macro_f1,CONFIRMED
+checkpoint_retrain_val_macro_recall,0.3810862155019984,side JSONL line 1 val_macro_recall,CONFIRMED
+checkpoint_records_in_main_artifacts,"2 of 4 (best, weighted-macro-f1)",data/results/evalplus/trained_models.jsonl + optuna_trials.db,PARTIAL
+checkpoint_records_repo_wide,4 of 4 (main + results/phase3_balanced_no_syntax + results/phase3_accuracy_retrain),main and side JSONL/DB artifacts,CONFIRMED
+checkpoint_documented_only_claim,not supported repo-wide; supported only if scope is restricted to data/results/evalplus,comparison of main vs side artifacts,CONTRADICTED
+manuscript_stable_ids,"not present; manuscript uses descriptive labels (accuracy, weighted Macro-F1, balanced accuracy, balanced Macro-F1)",sqj/sections/03_experimental_setup.tex:50-53 (sha256 a666d2cc...),MISSING
+qwen_bib_key,qwenteam2026qwen38,sqj/refs.bib:281,CONFIRMED
+qwen_bib_title,Qwen3.8-Max: A New Bar for Coding and Cowork,sqj/refs.bib:282,CONFIRMED
+qwen_bib_url,https://qwen.ai/blog?id=qwen3.8,sqj/refs.bib:287,CONFIRMED
+qwen_evaluated_model,Qwen 3.8 27B,sqj/sections/03_experimental_setup.tex:40 (sha256 a666d2cc...),CONFIRMED
+qwen_entry_names_27b,"no; entry names Qwen3.8-Max, a different/flagship variant; no 27B identifier stored",sqj/refs.bib:282 vs setup table line 40,MISMATCH
+qwen_larger_than_27b,"naming implies flagship Max, but bib stores no parameter count; not documented",sqj/refs.bib:281-288,UNSUPPORTED
+mimo_bib_key,xiaomimimo2026mimov26flash,sqj/refs.bib:298,CONFIRMED
+mimo_bib_title,MiMo-V2.6-Flash,sqj/refs.bib:299,CONFIRMED
+mimo_bib_url,https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL,sqj/refs.bib:303,CONFIRMED
+mimo_version,V2.6,sqj/refs.bib key mimov26flash and title MiMo-V2.6-Flash,CONFIRMED
+mimo_points_to_v25,no,sqj/refs.bib:298-304 names V2.6,CONTRADICTED
+mimo_points_to_rl,yes; URL path is MiMo-V2.6-Flash-RL,sqj/refs.bib:303,CONFIRMED
+mimo_evaluated_model,MiMo V2.6 Flash (no -RL suffix),sqj/sections/03_experimental_setup.tex:58 (sha256 a666d2cc...),CONFIRMED
+article_bib_mimo_version,"V2.5 (separate file, not sqj/refs.bib)",article/refs.bib:309-315; article/main.bbl:169-171,NOTE
+kowalczuk_year,2027,sqj/refs.bib:61,CONFIRMED
+kowalczuk_venue,Empirical Software Engineering,sqj/refs.bib:58,CONFIRMED
+kowalczuk_volume_pages,"volume 32, pages 55",sqj/refs.bib:59-60,CONFIRMED
+kowalczuk_doi,10.1007/s10664-026-10968-3,sqj/refs.bib:62,CONFIRMED
+kowalczuk_note,Published online 3 November 2026; assigned to the 2027 journal volume,sqj/refs.bib:63,CONFIRMED
+kowalczuk_external_verification,not performed in this read-only pass,no Crossref/Springer lookup,NOTE
+corpus_rows,6193,data/results/evalplus/dataset_base.json :: non-empty JSONL lines,CONFIRMED
+corpus_tasks,563,dataset_base.json :: unique task_id,CONFIRMED
+corpus_models,11,dataset_base.json :: unique model,CONFIRMED
+corpus_rows_per_model,563 each,dataset_base.json :: Counter(model),CONFIRMED
+judge_rows,18579,data/results/evalplus/judge/dataset_judge.jsonl :: non-empty lines,CONFIRMED
+judge_composition,3 judge models x 6193 response rows = 18579,dataset_judge.jsonl :: Counter(judge_model),CONFIRMED
+judge_unique_task_keys,"563 unique (benchmark, benchmark_id)","dataset_judge.jsonl :: set of (benchmark, benchmark_id)",CONFIRMED
+split_test_entries,3729,sqj/revisao/a4_split_dump.json :: len(test),CONFIRMED
+split_test_tasks,113,a4_split_dump.json :: unique task_id in test,CONFIRMED
+split_test_candidates,1243 = 113 tasks x 11 generators,"a4_split_dump.json test task_ids joined to dataset_base.json unique (task_id, model)",CONFIRMED
+split_test_unique_code_sha,1116,a4_split_dump.json :: unique code_sha in test,NOTE
+split_test_rows_semantics,"3729 = 3 x 1243; three stored entries per candidate, not 3729 distinct candidates",a4_split_dump.json array length vs candidate count,CONFIRMED
+split_total_rows,18579 = 12078 train + 2772 validation + 3729 test,a4_split_dump.json,CONFIRMED
+split_train,12078 entries; 366 tasks,"a4_split_dump.json :: len(train), unique task_id",CONFIRMED
+split_validation,2772 entries; 84 tasks,"a4_split_dump.json :: len(validation), unique task_id",CONFIRMED
+split_disjointness,0 overlapping tasks; union 563 tasks,a4_split_dump.json partition task sets,CONFIRMED
+repo_head,13c96ee3e9264440f08927dc89afa7a20e618717 (2026-11-24),git log -1,CONFIRMED

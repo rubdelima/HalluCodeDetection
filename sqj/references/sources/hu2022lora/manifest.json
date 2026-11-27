@@ -1,0 +1,57 @@
+{
+  "key": "hu2022lora",
+  "retrieved_utc": "2026-11-27T13:37:15.623373+00:00",
+  "files": [
+    {
+      "file": "landing.html",
+      "requested_url": "https://openreview.net/forum?id=nZeVKeeFYf9",
+      "final_url": "https://openreview.net/challenge?redirect=%2Fforum%3Fid%3DnZeVKeeFYf9",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "sha256": "9d2cfdb42b2c5eea831fd21b091e4b9c974832a9e4a584a6add8fd07737829c3",
+      "bytes": 4789,
+      "retrieved_utc": "2026-11-27T13:34:48.960617+00:00"
+    },
+    {
+      "file": "arxiv-paper.pdf",
+      "requested_url": "https://arxiv.org/pdf/2106.09685",
+      "final_url": "https://arxiv.org/pdf/2106.09685",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "sha256": "e9a0d3128767db616085dc0f4e6e455e672e89af823e8ed1282793682787395a",
+      "bytes": 1609513,
+      "retrieved_utc": "2026-11-27T13:36:06.467646+00:00"
+    },
+    {
+      "file": "arxiv.html",
+      "requested_url": "https://arxiv.org/abs/2106.09685",
+      "final_url": "https://arxiv.org/abs/2106.09685",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "sha256": "70bb70b4fd6d41b8a0f53fc5148017bf6ef5b73acba822027397f861aee135c6",
+      "bytes": 44248,
+      "retrieved_utc": "2026-11-27T13:36:07.951243+00:00"
+    },
+    {
+      "file": "source.tar",
+      "requested_url": "https://arxiv.org/src/2106.09685",
+      "final_url": "https://arxiv.org/src/2106.09685",
+      "http_status": 200,
+      "content_type": "application/gzip",
+      "sha256": "27fa519827c168c565f05dc3905f7bc4191e73b2abce1f154672a6128c500805",
+      "bytes": 916950,
+      "retrieved_utc": "2026-11-27T13:36:09.480487+00:00"
+    },
+    {
+      "file": "publication.html",
+      "requested_url": "https://www.microsoft.com/en-us/research/publication/lora-low-rank-adaptation-of-large-language-models/",
+      "final_url": "https://www.microsoft.com/en-us/research/publication/lora-low-rank-adaptation-of-large-language-models/",
+      "http_status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "sha256": "73a1cced1c8e4b9f2878230c0d2ffe31bf4daafe83c9ebd6cdc30ace437765ec",
+      "bytes": 196090,
+      "retrieved_utc": "2026-11-27T13:36:12.625882+00:00"
+    }
+  ],
+  "failures": []
+}

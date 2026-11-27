@@ -1,0 +1,27 @@
+{
+  "key": "tian2025codehalu",
+  "doi": "10.1609/aaai.v39i24.34717",
+  "artifacts": [
+    {
+      "requested_url": "https://ojs.aaai.org/index.php/AAAI/article/download/34717/36872",
+      "retrieved_utc": "2026-11-27T13:34:45.660041+00:00",
+      "final_url": "https://ojs.aaai.org/index.php/AAAI/article/download/34717/36872",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "error": "Response is not a PDF; retained for diagnosis only",
+      "file": "paper.response.html",
+      "bytes": 7045,
+      "sha256": "a8a894b85ac2b1bb3e98d3b439172e35915a955c50ddf9c699da0363f843b097"
+    },
+    {
+      "requested_url": "https://arxiv.org/abs/2405.00253",
+      "retrieved_utc": "2026-11-27T13:34:46.314921+00:00",
+      "final_url": "https://arxiv.org/abs/2405.00253",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "file": "landing.html",
+      "bytes": 43339,
+      "sha256": "a2a570eb2c15dfed70aca98e447b432a2e1814177f72b4e881ae718809f498ef"
+    }
+  ]
+}

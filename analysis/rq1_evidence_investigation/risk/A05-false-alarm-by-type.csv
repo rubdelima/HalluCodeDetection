@@ -1,0 +1,241 @@
+unit,detector_model,detector_role,predicted_error_set,contradictory_predicts_correct_too,n_alarms_rows,n_reference_correct_rows,rate_rows,n_alarms_candidates,n_reference_correct_candidates,rate_candidates,n_alarms_candidates_fenced,n_reference_correct_candidates_fenced,rate_candidates_fenced,n_alarms_candidates_unfenced,n_reference_correct_candidates_unfenced,rate_candidates_unfenced,note
+candidate,trained/gemma-4-e4b-balanced-accuracy-retrained,finetuned,functional,False,627,2700,0.232222,209,900,0.232222,101,485,0.208247,108,415,0.260241,
+candidate,trained/gemma-4-e4b-balanced-accuracy-retrained,finetuned,runtime,False,57,2700,0.021111,19,900,0.021111,10,485,0.020619,9,415,0.021687,
+candidate,trained/gemma-4-e4b-balanced-accuracy-retrained,finetuned,syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,trained/gemma-4-e4b-balanced-accuracy-retrained,finetuned,functional+runtime,False,3,2700,0.001111,1,900,0.001111,0,485,0.000000,1,415,0.002410,
+candidate,trained/gemma-4-e4b-balanced-accuracy-retrained,finetuned,functional+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,trained/gemma-4-e4b-balanced-accuracy-retrained,finetuned,runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,trained/gemma-4-e4b-balanced-accuracy-retrained,finetuned,functional+runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,trained/gemma-4-e4b-balanced-accuracy-retrained,finetuned,correct+functional,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,trained/gemma-4-e4b-balanced-accuracy-retrained,finetuned,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,trained/gemma-4-e4b-balanced-accuracy-retrained,finetuned,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,trained/gemma-4-e4b-balanced-accuracy-retrained,finetuned,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,trained/gemma-4-e4b-balanced-accuracy-retrained,finetuned,ANY_unsupported_alert,False,687,2700,0.254444,229,900,0.254444,111,485,0.228866,118,415,0.284337,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,trained/gemma-4-e4b-balanced-macro-f1-best,finetuned,functional,False,789,2700,0.292222,263,900,0.292222,128,485,0.263918,135,415,0.325301,
+candidate,trained/gemma-4-e4b-balanced-macro-f1-best,finetuned,runtime,False,48,2700,0.017778,16,900,0.017778,8,485,0.016495,8,415,0.019277,
+candidate,trained/gemma-4-e4b-balanced-macro-f1-best,finetuned,syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,trained/gemma-4-e4b-balanced-macro-f1-best,finetuned,functional+runtime,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,trained/gemma-4-e4b-balanced-macro-f1-best,finetuned,functional+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,trained/gemma-4-e4b-balanced-macro-f1-best,finetuned,runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,trained/gemma-4-e4b-balanced-macro-f1-best,finetuned,functional+runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,trained/gemma-4-e4b-balanced-macro-f1-best,finetuned,correct+functional,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,trained/gemma-4-e4b-balanced-macro-f1-best,finetuned,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,trained/gemma-4-e4b-balanced-macro-f1-best,finetuned,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,trained/gemma-4-e4b-balanced-macro-f1-best,finetuned,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,trained/gemma-4-e4b-balanced-macro-f1-best,finetuned,ANY_unsupported_alert,False,837,2700,0.310000,279,900,0.310000,136,485,0.280412,143,415,0.344578,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,trained/gemma-4-e4b-best,finetuned,functional,False,354,2700,0.131111,118,900,0.131111,59,485,0.121649,59,415,0.142169,
+candidate,trained/gemma-4-e4b-best,finetuned,runtime,False,15,2700,0.005556,5,900,0.005556,2,485,0.004124,3,415,0.007229,
+candidate,trained/gemma-4-e4b-best,finetuned,syntax,False,21,2700,0.007778,7,900,0.007778,0,485,0.000000,7,415,0.016867,
+candidate,trained/gemma-4-e4b-best,finetuned,functional+runtime,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,trained/gemma-4-e4b-best,finetuned,functional+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,trained/gemma-4-e4b-best,finetuned,runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,trained/gemma-4-e4b-best,finetuned,functional+runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,trained/gemma-4-e4b-best,finetuned,correct+functional,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,trained/gemma-4-e4b-best,finetuned,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,trained/gemma-4-e4b-best,finetuned,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,trained/gemma-4-e4b-best,finetuned,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,trained/gemma-4-e4b-best,finetuned,ANY_unsupported_alert,False,390,2700,0.144444,130,900,0.144444,61,485,0.125773,69,415,0.166265,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,trained/gemma-4-e4b-weighted-macro-f1-best,finetuned,functional,False,462,2700,0.171111,154,900,0.171111,88,485,0.181443,66,415,0.159036,
+candidate,trained/gemma-4-e4b-weighted-macro-f1-best,finetuned,runtime,False,57,2700,0.021111,19,900,0.021111,13,485,0.026804,6,415,0.014458,
+candidate,trained/gemma-4-e4b-weighted-macro-f1-best,finetuned,syntax,False,132,2700,0.048889,44,900,0.048889,1,485,0.002062,43,415,0.103614,
+candidate,trained/gemma-4-e4b-weighted-macro-f1-best,finetuned,functional+runtime,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,trained/gemma-4-e4b-weighted-macro-f1-best,finetuned,functional+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,trained/gemma-4-e4b-weighted-macro-f1-best,finetuned,runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,trained/gemma-4-e4b-weighted-macro-f1-best,finetuned,functional+runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,trained/gemma-4-e4b-weighted-macro-f1-best,finetuned,correct+functional,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,trained/gemma-4-e4b-weighted-macro-f1-best,finetuned,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,trained/gemma-4-e4b-weighted-macro-f1-best,finetuned,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,trained/gemma-4-e4b-weighted-macro-f1-best,finetuned,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,trained/gemma-4-e4b-weighted-macro-f1-best,finetuned,ANY_unsupported_alert,False,651,2700,0.241111,217,900,0.241111,102,485,0.210309,115,415,0.277108,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,google/gemma-3-4b-it,general_hf_gemma,functional,False,1842,2700,0.682222,614,900,0.682222,292,485,0.602062,322,415,0.775904,
+candidate,google/gemma-3-4b-it,general_hf_gemma,runtime,False,36,2700,0.013333,12,900,0.013333,3,485,0.006186,9,415,0.021687,
+candidate,google/gemma-3-4b-it,general_hf_gemma,syntax,False,3,2700,0.001111,1,900,0.001111,0,485,0.000000,1,415,0.002410,
+candidate,google/gemma-3-4b-it,general_hf_gemma,functional+runtime,False,6,2700,0.002222,2,900,0.002222,1,485,0.002062,1,415,0.002410,
+candidate,google/gemma-3-4b-it,general_hf_gemma,functional+syntax,False,3,2700,0.001111,1,900,0.001111,0,485,0.000000,1,415,0.002410,
+candidate,google/gemma-3-4b-it,general_hf_gemma,runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,google/gemma-3-4b-it,general_hf_gemma,functional+runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,google/gemma-3-4b-it,general_hf_gemma,correct+functional,True,6,2700,0.002222,2,900,0.002222,2,485,0.004124,0,415,0.000000,contradictory: predicts correct and an error
+candidate,google/gemma-3-4b-it,general_hf_gemma,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,google/gemma-3-4b-it,general_hf_gemma,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,google/gemma-3-4b-it,general_hf_gemma,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,google/gemma-3-4b-it,general_hf_gemma,ANY_unsupported_alert,False,1896,2700,0.702222,632,900,0.702222,298,485,0.614433,334,415,0.804819,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,google/gemma-4-E2B-it,general_hf_gemma,functional,False,1245,2700,0.461111,415,900,0.461111,206,485,0.424742,209,415,0.503614,
+candidate,google/gemma-4-E2B-it,general_hf_gemma,runtime,False,60,2700,0.022222,20,900,0.022222,4,485,0.008247,16,415,0.038554,
+candidate,google/gemma-4-E2B-it,general_hf_gemma,syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,google/gemma-4-E2B-it,general_hf_gemma,functional+runtime,False,9,2700,0.003333,3,900,0.003333,0,485,0.000000,3,415,0.007229,
+candidate,google/gemma-4-E2B-it,general_hf_gemma,functional+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,google/gemma-4-E2B-it,general_hf_gemma,runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,google/gemma-4-E2B-it,general_hf_gemma,functional+runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,google/gemma-4-E2B-it,general_hf_gemma,correct+functional,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,google/gemma-4-E2B-it,general_hf_gemma,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,google/gemma-4-E2B-it,general_hf_gemma,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,google/gemma-4-E2B-it,general_hf_gemma,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,google/gemma-4-E2B-it,general_hf_gemma,ANY_unsupported_alert,False,1314,2700,0.486667,438,900,0.486667,210,485,0.432990,228,415,0.549398,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,google/gemma-4-E4B-it,general_hf_gemma,functional,False,1335,2700,0.494444,445,900,0.494444,238,485,0.490722,207,415,0.498795,
+candidate,google/gemma-4-E4B-it,general_hf_gemma,runtime,False,177,2700,0.065556,59,900,0.065556,24,485,0.049485,35,415,0.084337,
+candidate,google/gemma-4-E4B-it,general_hf_gemma,syntax,False,99,2700,0.036667,33,900,0.036667,2,485,0.004124,31,415,0.074699,
+candidate,google/gemma-4-E4B-it,general_hf_gemma,functional+runtime,False,39,2700,0.014444,13,900,0.014444,6,485,0.012371,7,415,0.016867,
+candidate,google/gemma-4-E4B-it,general_hf_gemma,functional+syntax,False,12,2700,0.004444,4,900,0.004444,0,485,0.000000,4,415,0.009639,
+candidate,google/gemma-4-E4B-it,general_hf_gemma,runtime+syntax,False,3,2700,0.001111,1,900,0.001111,0,485,0.000000,1,415,0.002410,
+candidate,google/gemma-4-E4B-it,general_hf_gemma,functional+runtime+syntax,False,3,2700,0.001111,1,900,0.001111,0,485,0.000000,1,415,0.002410,
+candidate,google/gemma-4-E4B-it,general_hf_gemma,correct+functional,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,google/gemma-4-E4B-it,general_hf_gemma,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,google/gemma-4-E4B-it,general_hf_gemma,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,google/gemma-4-E4B-it,general_hf_gemma,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,google/gemma-4-E4B-it,general_hf_gemma,ANY_unsupported_alert,False,1668,2700,0.617778,556,900,0.617778,270,485,0.556701,286,415,0.689157,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,devstral-small-2:24b,general_local,functional,False,1077,2700,0.398889,358,900,0.397778,180,485,0.371134,178,415,0.428916,
+candidate,devstral-small-2:24b,general_local,runtime,False,50,2700,0.018519,17,900,0.018889,9,485,0.018557,8,415,0.019277,
+candidate,devstral-small-2:24b,general_local,syntax,False,74,2700,0.027407,25,900,0.027778,5,485,0.010309,20,415,0.048193,
+candidate,devstral-small-2:24b,general_local,functional+runtime,False,11,2700,0.004074,4,900,0.004444,2,485,0.004124,2,415,0.004819,
+candidate,devstral-small-2:24b,general_local,functional+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,devstral-small-2:24b,general_local,runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,devstral-small-2:24b,general_local,functional+runtime+syntax,False,6,2700,0.002222,2,900,0.002222,0,485,0.000000,2,415,0.004819,
+candidate,devstral-small-2:24b,general_local,correct+functional,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,devstral-small-2:24b,general_local,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,devstral-small-2:24b,general_local,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,devstral-small-2:24b,general_local,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,devstral-small-2:24b,general_local,ANY_unsupported_alert,False,1218,2700,0.451111,406,900,0.451111,196,485,0.404124,210,415,0.506024,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,gemma3:4b,general_local,functional,False,2033,2700,0.752963,677,900,0.752222,338,485,0.696907,339,415,0.816867,
+candidate,gemma3:4b,general_local,runtime,False,12,2700,0.004444,4,900,0.004444,1,485,0.002062,3,415,0.007229,
+candidate,gemma3:4b,general_local,syntax,False,3,2700,0.001111,1,900,0.001111,0,485,0.000000,1,415,0.002410,
+candidate,gemma3:4b,general_local,functional+runtime,False,3,2700,0.001111,1,900,0.001111,0,485,0.000000,1,415,0.002410,
+candidate,gemma3:4b,general_local,functional+syntax,False,15,2700,0.005556,5,900,0.005556,2,485,0.004124,3,415,0.007229,
+candidate,gemma3:4b,general_local,runtime+syntax,False,3,2700,0.001111,1,900,0.001111,1,485,0.002062,0,415,0.000000,
+candidate,gemma3:4b,general_local,functional+runtime+syntax,False,18,2700,0.006667,6,900,0.006667,0,485,0.000000,6,415,0.014458,
+candidate,gemma3:4b,general_local,correct+functional,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,gemma3:4b,general_local,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,gemma3:4b,general_local,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,gemma3:4b,general_local,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,gemma3:4b,general_local,ANY_unsupported_alert,False,2087,2700,0.772963,695,900,0.772222,342,485,0.705155,353,415,0.850602,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,gemma4:31b,general_local,functional,False,205,2700,0.075926,66,900,0.073333,34,485,0.070103,32,415,0.077108,
+candidate,gemma4:31b,general_local,runtime,False,54,2700,0.020000,19,900,0.021111,8,485,0.016495,11,415,0.026506,
+candidate,gemma4:31b,general_local,syntax,False,176,2700,0.065185,57,900,0.063333,3,485,0.006186,54,415,0.130120,
+candidate,gemma4:31b,general_local,functional+runtime,False,3,2700,0.001111,1,900,0.001111,1,485,0.002062,0,415,0.000000,
+candidate,gemma4:31b,general_local,functional+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,gemma4:31b,general_local,runtime+syntax,False,3,2700,0.001111,1,900,0.001111,0,485,0.000000,1,415,0.002410,
+candidate,gemma4:31b,general_local,functional+runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,gemma4:31b,general_local,correct+functional,True,4,2700,0.001481,2,900,0.002222,0,485,0.000000,2,415,0.004819,contradictory: predicts correct and an error
+candidate,gemma4:31b,general_local,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,gemma4:31b,general_local,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,gemma4:31b,general_local,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,gemma4:31b,general_local,ANY_unsupported_alert,False,445,2700,0.164815,146,900,0.162222,46,485,0.094845,100,415,0.240964,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,glm-4.7-flash:latest,general_local,functional,False,858,2700,0.317778,288,900,0.320000,145,485,0.298969,143,415,0.344578,
+candidate,glm-4.7-flash:latest,general_local,runtime,False,155,2700,0.057407,50,900,0.055556,20,485,0.041237,30,415,0.072289,
+candidate,glm-4.7-flash:latest,general_local,syntax,False,297,2700,0.110000,98,900,0.108889,21,485,0.043299,77,415,0.185542,
+candidate,glm-4.7-flash:latest,general_local,functional+runtime,False,19,2700,0.007037,6,900,0.006667,3,485,0.006186,3,415,0.007229,
+candidate,glm-4.7-flash:latest,general_local,functional+syntax,False,17,2700,0.006296,4,900,0.004444,3,485,0.006186,1,415,0.002410,
+candidate,glm-4.7-flash:latest,general_local,runtime+syntax,False,1,2700,0.000370,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,glm-4.7-flash:latest,general_local,functional+runtime+syntax,False,12,2700,0.004444,3,900,0.003333,1,485,0.002062,2,415,0.004819,
+candidate,glm-4.7-flash:latest,general_local,correct+functional,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,glm-4.7-flash:latest,general_local,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,glm-4.7-flash:latest,general_local,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,glm-4.7-flash:latest,general_local,tie_ambiguous_type,False,0,2700,0.000000,8,900,0.008889,3,485,0.006186,5,415,0.012048,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,glm-4.7-flash:latest,general_local,ANY_unsupported_alert,False,1359,2700,0.503333,457,900,0.507778,196,485,0.404124,261,415,0.628916,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,gpt-oss:20b,general_local,functional,False,137,2700,0.050741,42,900,0.046667,20,485,0.041237,22,415,0.053012,
+candidate,gpt-oss:20b,general_local,runtime,False,55,2700,0.020370,16,900,0.017778,7,485,0.014433,9,415,0.021687,
+candidate,gpt-oss:20b,general_local,syntax,False,100,2700,0.037037,33,900,0.036667,4,485,0.008247,29,415,0.069880,
+candidate,gpt-oss:20b,general_local,functional+runtime,False,52,2700,0.019259,16,900,0.017778,5,485,0.010309,11,415,0.026506,
+candidate,gpt-oss:20b,general_local,functional+syntax,False,2,2700,0.000741,1,900,0.001111,0,485,0.000000,1,415,0.002410,
+candidate,gpt-oss:20b,general_local,runtime+syntax,False,2,2700,0.000741,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,gpt-oss:20b,general_local,functional+runtime+syntax,False,3,2700,0.001111,1,900,0.001111,0,485,0.000000,1,415,0.002410,
+candidate,gpt-oss:20b,general_local,correct+functional,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,gpt-oss:20b,general_local,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,gpt-oss:20b,general_local,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,gpt-oss:20b,general_local,tie_ambiguous_type,False,0,2700,0.000000,5,900,0.005556,0,485,0.000000,5,415,0.012048,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,gpt-oss:20b,general_local,ANY_unsupported_alert,False,351,2700,0.130000,114,900,0.126667,36,485,0.074227,78,415,0.187952,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,muse-glimmer:30b,general_local,functional,False,92,2700,0.034074,30,900,0.033333,13,485,0.026804,17,415,0.040964,
+candidate,muse-glimmer:30b,general_local,runtime,False,22,2700,0.008148,7,900,0.007778,4,485,0.008247,3,415,0.007229,
+candidate,muse-glimmer:30b,general_local,syntax,False,81,2700,0.030000,28,900,0.031111,3,485,0.006186,25,415,0.060241,
+candidate,muse-glimmer:30b,general_local,functional+runtime,False,8,2700,0.002963,3,900,0.003333,1,485,0.002062,2,415,0.004819,
+candidate,muse-glimmer:30b,general_local,functional+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,muse-glimmer:30b,general_local,runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,muse-glimmer:30b,general_local,functional+runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,muse-glimmer:30b,general_local,correct+functional,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,muse-glimmer:30b,general_local,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,muse-glimmer:30b,general_local,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,muse-glimmer:30b,general_local,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,muse-glimmer:30b,general_local,ANY_unsupported_alert,False,203,2700,0.075185,68,900,0.075556,21,485,0.043299,47,415,0.113253,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,ornith-1.5:35b,general_local,functional,False,1027,2700,0.380370,344,900,0.382222,182,485,0.375258,162,415,0.390361,
+candidate,ornith-1.5:35b,general_local,runtime,False,14,2700,0.005185,5,900,0.005556,2,485,0.004124,3,415,0.007229,
+candidate,ornith-1.5:35b,general_local,syntax,False,137,2700,0.050741,45,900,0.050000,8,485,0.016495,37,415,0.089157,
+candidate,ornith-1.5:35b,general_local,functional+runtime,False,5,2700,0.001852,2,900,0.002222,0,485,0.000000,2,415,0.004819,
+candidate,ornith-1.5:35b,general_local,functional+syntax,False,9,2700,0.003333,3,900,0.003333,0,485,0.000000,3,415,0.007229,
+candidate,ornith-1.5:35b,general_local,runtime+syntax,False,12,2700,0.004444,4,900,0.004444,0,485,0.000000,4,415,0.009639,
+candidate,ornith-1.5:35b,general_local,functional+runtime+syntax,False,1,2700,0.000370,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,ornith-1.5:35b,general_local,correct+functional,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,ornith-1.5:35b,general_local,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,ornith-1.5:35b,general_local,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,ornith-1.5:35b,general_local,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,ornith-1.5:35b,general_local,ANY_unsupported_alert,False,1205,2700,0.446296,403,900,0.447778,192,485,0.395876,211,415,0.508434,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,qwen2.5-coder:32b,general_local,functional,False,508,2700,0.188148,171,900,0.190000,88,485,0.181443,83,415,0.200000,
+candidate,qwen2.5-coder:32b,general_local,runtime,False,11,2700,0.004074,3,900,0.003333,2,485,0.004124,1,415,0.002410,
+candidate,qwen2.5-coder:32b,general_local,syntax,False,104,2700,0.038519,35,900,0.038889,6,485,0.012371,29,415,0.069880,
+candidate,qwen2.5-coder:32b,general_local,functional+runtime,False,3,2700,0.001111,1,900,0.001111,0,485,0.000000,1,415,0.002410,
+candidate,qwen2.5-coder:32b,general_local,functional+syntax,False,8,2700,0.002963,3,900,0.003333,1,485,0.002062,2,415,0.004819,
+candidate,qwen2.5-coder:32b,general_local,runtime+syntax,False,2,2700,0.000741,1,900,0.001111,0,485,0.000000,1,415,0.002410,
+candidate,qwen2.5-coder:32b,general_local,functional+runtime+syntax,False,1,2700,0.000370,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,qwen2.5-coder:32b,general_local,correct+functional,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,qwen2.5-coder:32b,general_local,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,qwen2.5-coder:32b,general_local,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,qwen2.5-coder:32b,general_local,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,qwen2.5-coder:32b,general_local,ANY_unsupported_alert,False,637,2700,0.235926,214,900,0.237778,97,485,0.200000,117,415,0.281928,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,qwen2.5-coder:7b,general_local,functional,False,705,2700,0.261111,238,900,0.264444,105,485,0.216495,133,415,0.320482,
+candidate,qwen2.5-coder:7b,general_local,runtime,False,9,2700,0.003333,3,900,0.003333,2,485,0.004124,1,415,0.002410,
+candidate,qwen2.5-coder:7b,general_local,syntax,False,29,2700,0.010741,10,900,0.011111,1,485,0.002062,9,415,0.021687,
+candidate,qwen2.5-coder:7b,general_local,functional+runtime,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,qwen2.5-coder:7b,general_local,functional+syntax,False,4,2700,0.001481,1,900,0.001111,0,485,0.000000,1,415,0.002410,
+candidate,qwen2.5-coder:7b,general_local,runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,qwen2.5-coder:7b,general_local,functional+runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,qwen2.5-coder:7b,general_local,correct+functional,True,3,2700,0.001111,1,900,0.001111,0,485,0.000000,1,415,0.002410,contradictory: predicts correct and an error
+candidate,qwen2.5-coder:7b,general_local,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,qwen2.5-coder:7b,general_local,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,qwen2.5-coder:7b,general_local,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,qwen2.5-coder:7b,general_local,ANY_unsupported_alert,False,750,2700,0.277778,253,900,0.281111,108,485,0.222680,145,415,0.349398,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,qwen3-coder:30b,general_local,functional,False,920,2700,0.340741,306,900,0.340000,152,485,0.313402,154,415,0.371084,
+candidate,qwen3-coder:30b,general_local,runtime,False,17,2700,0.006296,6,900,0.006667,2,485,0.004124,4,415,0.009639,
+candidate,qwen3-coder:30b,general_local,syntax,False,33,2700,0.012222,11,900,0.012222,3,485,0.006186,8,415,0.019277,
+candidate,qwen3-coder:30b,general_local,functional+runtime,False,7,2700,0.002593,2,900,0.002222,1,485,0.002062,1,415,0.002410,
+candidate,qwen3-coder:30b,general_local,functional+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,qwen3-coder:30b,general_local,runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,qwen3-coder:30b,general_local,functional+runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,qwen3-coder:30b,general_local,correct+functional,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,qwen3-coder:30b,general_local,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,qwen3-coder:30b,general_local,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,qwen3-coder:30b,general_local,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,qwen3-coder:30b,general_local,ANY_unsupported_alert,False,977,2700,0.361852,325,900,0.361111,158,485,0.325773,167,415,0.402410,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,qwen3.8:27b,general_local,functional,False,786,2700,0.291111,261,900,0.290000,130,485,0.268041,131,415,0.315663,
+candidate,qwen3.8:27b,general_local,runtime,False,47,2700,0.017407,16,900,0.017778,6,485,0.012371,10,415,0.024096,
+candidate,qwen3.8:27b,general_local,syntax,False,159,2700,0.058889,53,900,0.058889,6,485,0.012371,47,415,0.113253,
+candidate,qwen3.8:27b,general_local,functional+runtime,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,qwen3.8:27b,general_local,functional+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,qwen3.8:27b,general_local,runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,qwen3.8:27b,general_local,functional+runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,qwen3.8:27b,general_local,correct+functional,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,qwen3.8:27b,general_local,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,qwen3.8:27b,general_local,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,qwen3.8:27b,general_local,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,qwen3.8:27b,general_local,ANY_unsupported_alert,False,992,2700,0.367407,330,900,0.366667,142,485,0.292784,188,415,0.453012,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,deepseek-v4.1-flash,hosted,functional,False,249,2700,0.092222,80,900,0.088889,40,485,0.082474,40,415,0.096386,
+candidate,deepseek-v4.1-flash,hosted,runtime,False,13,2700,0.004815,4,900,0.004444,3,485,0.006186,1,415,0.002410,
+candidate,deepseek-v4.1-flash,hosted,syntax,False,15,2700,0.005556,3,900,0.003333,1,485,0.002062,2,415,0.004819,
+candidate,deepseek-v4.1-flash,hosted,functional+runtime,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,deepseek-v4.1-flash,hosted,functional+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,deepseek-v4.1-flash,hosted,runtime+syntax,False,1,2700,0.000370,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,deepseek-v4.1-flash,hosted,functional+runtime+syntax,False,2,2700,0.000741,1,900,0.001111,1,485,0.002062,0,415,0.000000,
+candidate,deepseek-v4.1-flash,hosted,correct+functional,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,deepseek-v4.1-flash,hosted,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,deepseek-v4.1-flash,hosted,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,deepseek-v4.1-flash,hosted,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,deepseek-v4.1-flash,hosted,ANY_unsupported_alert,False,280,2700,0.103704,88,900,0.097778,45,485,0.092784,43,415,0.103614,"binary alert: predicted set contains syntax, runtime or functional"
+candidate,mimo-v2.6-flash,hosted,functional,False,384,2700,0.142222,128,900,0.142222,63,485,0.129897,65,415,0.156627,
+candidate,mimo-v2.6-flash,hosted,runtime,False,25,2700,0.009259,9,900,0.010000,6,485,0.012371,3,415,0.007229,
+candidate,mimo-v2.6-flash,hosted,syntax,False,176,2700,0.065185,59,900,0.065556,9,485,0.018557,50,415,0.120482,
+candidate,mimo-v2.6-flash,hosted,functional+runtime,False,3,2700,0.001111,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,mimo-v2.6-flash,hosted,functional+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,mimo-v2.6-flash,hosted,runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,mimo-v2.6-flash,hosted,functional+runtime+syntax,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,
+candidate,mimo-v2.6-flash,hosted,correct+functional,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,mimo-v2.6-flash,hosted,correct+syntax,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,mimo-v2.6-flash,hosted,correct+runtime,True,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,contradictory: predicts correct and an error
+candidate,mimo-v2.6-flash,hosted,tie_ambiguous_type,False,0,2700,0.000000,0,900,0.000000,0,485,0.000000,0,415,0.000000,"3 replicas predicted 3 distinct sets; binary alert majority positive, type undefined"
+candidate,mimo-v2.6-flash,hosted,ANY_unsupported_alert,False,588,2700,0.217778,196,900,0.217778,78,485,0.160825,118,415,0.284337,"binary alert: predicted set contains syntax, runtime or functional"

@@ -1,0 +1,22 @@
+model_id,role,rows_phase4,rows_phase7,rows_phase6,backend,identity_status
+gpt-oss:20b,general local,3729,1243,563,ollama,verified
+gemma3:4b,general local,3729,1243,563,ollama,verified
+qwen2.5-coder:7b,general local,3729,1243,563,ollama,verified
+gemma4:31b,general local,3729,1243,563,ollama,verified
+muse-glimmer:30b,general local,3729,1243,563,ollama,verified
+qwen3.8:27b,general local,3729,1243,563,ollama,verified
+devstral-small-2:24b,general local,3729,1243,563,ollama,verified
+qwen2.5-coder:32b,general local,3729,1243,563,ollama,verified
+qwen3-coder:30b,general local,3729,1243,563,ollama,verified
+glm-4.7-flash:latest,general local,3729,1243,563,ollama,verified
+ornith-1.5:35b,general local,3729,1243,563,ollama,verified
+google/gemma-3-4b-it,general HF,3729,1243,0,hf,verified
+google/gemma-4-E2B-it,general HF,3729,1243,0,hf,verified
+google/gemma-4-E4B-it,general HF,3729,1243,0,hf,verified
+trained/gemma-4-e4b-best,specialized,3729,1243,0,hf,checkpoint verified (8a59793f)
+trained/gemma-4-e4b-weighted-macro-f1-best,specialized,3729,1243,0,hf,checkpoint verified (1c41671b)
+trained/gemma-4-e4b-balanced-macro-f1-best,specialized,3729,1243,0,hf,documented only (8e34f894)
+trained/gemma-4-e4b-balanced-accuracy-retrained,specialized,3729,1243,0,hf,documented only (c0c9e44c)
+deepseek-v4.1-flash,hosted,3729,1243,563,api,verified
+mimo-v2.6-flash,hosted detection,3729,1243,0,api,detection only
+mimo-v2.5,hosted revision/baseline,0,0,563,api,legacy endpoint

@@ -1,0 +1,38 @@
+\begin{table}[t]
+\footnotesize
+% Oliver: I removed percentages to reduce visual clutter -> original is still here as a comment.
+\caption{Overview of source files that are valid or excluded from the study and the reason for exclusion.}
+\label{tab:faulty_source_files_stats}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllcccc@{}}
+\toprule
+\multicolumn{1}{c}{\multirow{2}{*}{Dataset}} & \multicolumn{1}{c}{\multirow{2}{*}{Source PL}} & \multicolumn{1}{c}{\multirow{2}{*}{Total}} & \multicolumn{1}{c}{\multirow{2}{*}{Correct}} & \multicolumn{4}{c}{Errors}                            \\ \cmidrule(l){5-8} 
+\multicolumn{1}{c}{}                         & \multicolumn{1}{c}{}                           & \multicolumn{1}{c}{}                       & \multicolumn{1}{c}{}                         & Unicode & Compile & Runtime & Test Failed \\ \midrule
+\multirow{3}{*}{CodeNet}                     & Go           & 200      & \textbf{195}            & 3       & 2       & 0       & 0            \\
+           & Java         & 200      & \textbf{196}            & 3       & 1       & 0       & 0            \\
+           & Python       & 200      & \textbf{199}            & 0       & 0       & 1       & 0            \\
+\multirow{2}{*}{AVATAR}                      & Java         & 249      & \textbf{222}            & 0       & 3       & 10      & 14           \\
+           & Python       & 250      & \textbf{223}            & 0       & 0       & 10      & 17           \\ \bottomrule
+\end{tabular}}
+\end{table}
+
+
+\begin{comment}
+    \begin{table}[t]
+\footnotesize
+\centering
+\caption{Overview of source files that are valid or excluded from the study and the reason for exclusion. The statistics are provided both in absolute numbers and percentages.}
+\label{tab:faulty_source_files_stats}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllclclclclcl@{}}
+\toprule
+\multicolumn{1}{c}{\multirow{2}{*}{Dataset}} & \multicolumn{1}{c}{\multirow{2}{*}{Source PL}} & \multicolumn{1}{c}{\multirow{2}{*}{Total}} & \multicolumn{2}{c}{\multirow{2}{*}{Correct}} & \multicolumn{8}{c}{Errors}                            \\ \cmidrule(l){6-13} 
+\multicolumn{1}{c}{}                         & \multicolumn{1}{c}{}                           & \multicolumn{1}{c}{}                       & \multicolumn{2}{c}{}                       & \multicolumn{2}{l}{Unicode} & \multicolumn{2}{l}{Compile} & \multicolumn{2}{l}{Runtime} & \multicolumn{2}{l}{Test Failed} \\ \midrule
+\multirow{3}{*}{CodeNet}                     & Go           & 200      & \textbf{195}            & 99.00            & 3           & 1.50          & 2           & 1.00          & 0           & 0.00          & 0             & 0.00            \\
+           & Java         & 200      & \textbf{196}            & 98.00            & 3           & 1.50          & 1           & 0.50          & 0           & 0.00          & 0             & 0.00            \\
+           & Python       & 200      & \textbf{199}            & 99.50            & 0           & 0.00          & 0           & 0.00          & 1           & 0.50          & 0             & 0.00            \\
+\multirow{2}{*}{AVATAR}                      & Java         & 249      & \textbf{222}            & 89.16            & 0           & 0.00          & 3           & 1.20          & 10          & 4.02          & 14            & 5.62            \\
+           & Python       & 250      & \textbf{223}            & 89.20            & 0           & 0.00          & 0           & 0.00          & 10          & 4.00          & 17            & 6.80            \\ \bottomrule
+\end{tabular}}
+\end{table}
+\end{comment}

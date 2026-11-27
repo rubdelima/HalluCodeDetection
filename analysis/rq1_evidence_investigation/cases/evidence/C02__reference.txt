@@ -1,0 +1,28 @@
+case_id	C02
+candidate_key	Mbpp/780:6096c2d3ac27dd0efd32bae6153346f51fd30d30:qwen2.5-coder:32b
+dataset_base_pointer	data/results/evalplus/dataset_base.json#L4292
+reference_labels	runtime
+base_passed=False, plus_passed=False, tc_ok=60, tc_fail=63, exception_type=ValueError, failure_stage=runtime
+normalization	extract(prose_entry_point) -> entry point defined; no wrapper
+fenced_raw	False
+evidence[runtime][0]	[base] ValueError: too many values to unpack (expected 2, got 3) (input=[[(1, 2, 3), (3, 4, 5)]])
+evidence[runtime][1]	[plus] ValueError: too many values to unpack (expected 2, got 3) (input=[[(1, 2, 3), (4, 5, 6), (7, 8, 9), (10, 11, 12), (13, 14, 15)]])
+evidence[runtime][2]	[plus] ValueError: too many values to unpack (expected 2, got 3) (input=[[(100, 200, 300), (400, 500, 600), (700, 800, 900)]])
+evidence[runtime][3]	[plus] ValueError: too many values to unpack (expected 2, got 4) (input=[[(1, 2, 3, 4), (5, 6, 7, 8), (9, 10, 11, 12), (13, 14, 15, 16)]])
+evidence[runtime][4]	[plus] ValueError: too many values to unpack (expected 2, got 3) (input=[[(1, 10, 100), (2, 20, 200), (3, 30, 300), (4, 40, 400), (5, 50, 500)]])
+evidence[runtime][5]	[plus] ValueError: too many values to unpack (expected 2, got 3) (input=[[(1, 2, 3), (4, 5, 6), (7, 8, 9)]])
+evidence[runtime][6]	[plus] ValueError: too many values to unpack (expected 2, got 3) (input=[[(10, 20, 30), (40, 50, 60), (70, 80, 90), (100, 200, 300)]])
+evidence[runtime][7]	[plus] ValueError: too many values to unpack (expected 2, got 4) (input=[[(0, 0, 0, 0), (1, 1, 1, 1), (2, 2, 2, 2), (3, 3, 3, 3)]])
+evidence[runtime][8]	[plus] ValueError: too many values to unpack (expected 2, got 3) (input=[[(11, 22, 33), (44, 55, 66), (77, 88, 99), (111, 222, 333)]])
+evidence[runtime][9]	[plus] ValueError: too many values to unpack (expected 2, got 3) (input=[[(1, 10, 100), (2, 20, 200), (3, 30, 300), (4, 40, 400)]])
+evidence[runtime][10]	[plus] ValueError: too many values to unpack (expected 2, got 4) (input=[[(5, 50, 500, 5000), (6, 60, 600, 6000), (7, 70, 700, 7000)]])
+evidence[runtime][11]	[plus] ValueError: too many values to unpack (expected 2, got 4) (input=[[(10, 100, 1000, 10000), (20, 200, 2000, 20000), (30, 300, 3000, 30000)]])
+evidence[runtime][12]	[plus] ValueError: too many values to unpack (expected 2, got 5) (input=[[(100, 200, 300, 400, 500), (600, 700, 800, 900, 1000), (1100, 1200, 1300, 1400, 1500)]])
+evidence[runtime][13]	[plus] ValueError: too many values to unpack (expected 2, got 3) (input=[[(1, 2, 3), (4, 5, 6), (7, 8, 9), (10, 11, 12), (13, 14, 15), (16, 17, 18)]])
+evidence[runtime][14]	[plus] ValueError: too many values to unpack (expected 2, got 3) (input=[[(1, 2, 3), (4, 5, 6), (7, 8, 9), (1, 2, 3)]])
+evidence[runtime][15]	[plus] ValueError: too many values to unpack (expected 2, got 3) (input=[[(1, 2, 3), (4, 5, 6), (7, 8, 9), (10, 11, 12), (13, 14, 15), (13, 14, 15)]])
+evidence[runtime][16]	[plus] ValueError: too many values to unpack (expected 2, got 3) (input=[[(100, 200, 300), (400, 500, 600), (700, 800, 900), (700, 800, 900)]])
+evidence[runtime][17]	[plus] ValueError: too many values to unpack (expected 2, got 3) (input=[[(100, 200, 300), (700, 800, 900), (700, 800, 900)]])
+evidence[runtime][18]	[plus] ValueError: too many values to unpack (expected 2, got 3) (input=[[(1, 10, 100), (2, 20, 200), (3, 30, 300)]])
+evidence[runtime][19]	[plus] ValueError: too many values to unpack (expected 2, got 4) (input=[[(10, 100, 1000, 10000), (20, 200, 2000, 20000), (29, 300, 3000, 30000)]])
+evidence[runtime][20]	[plus] ValueError: too many values to unpack (expected 2, got 4) (input=[[(5, 50, 500, 5000), (6, 60, 600, 6000)]])

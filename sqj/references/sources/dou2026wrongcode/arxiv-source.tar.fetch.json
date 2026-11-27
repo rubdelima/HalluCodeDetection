@@ -1,0 +1,11 @@
+{
+  "requested_url": "https://arxiv.org/src/2407.06153",
+  "retrieved_utc": "2026-11-27T13:37:35.220950+00:00",
+  "exit_code": 0,
+  "response_info": "200\nhttps://arxiv.org/src/2407.06153\napplication/gzip",
+  "error": null,
+  "file": "arxiv-source.tar",
+  "bytes": 425590,
+  "sha256": "469297d1b24b15bce9b6f162d676c26c9ea736426ba7251f2318578e284c6277",
+  "archive_check": "gzip compressed data, last modified: Mon Oct 20 00:56:24 2025, from Unix, original size modulo 2^32 675840"
+}

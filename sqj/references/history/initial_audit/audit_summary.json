@@ -1,0 +1,38 @@
+{
+  "created_utc": "2026-11-27T13:58:46.722829+00:00",
+  "references": 36,
+  "occurrences": 35,
+  "pairs": 52,
+  "pair_verdicts": {
+    "CONFIRMED": 30,
+    "PARTIAL": 22
+  },
+  "missing_pairs": [],
+  "pdf_reference_count": 27,
+  "editable_reference_count": 21,
+  "tex_files": 161,
+  "manuscript_unchanged": true,
+  "online_checker_run": true,
+  "online_checker_verdict_line": "PARTIAL-PASS: 27/36 verified, 0 errors, 5 warnings (0 checks skipped) — 3 MISSING_DOI, 2 ENTRY_TYPE_MISMATCH, 1 AUTHOR_LIST_DIFFERS, 1 CANONICAL_INSTANCE, 1 VENUE_MISMATCH",
+  "online_checker_summary": {
+    "total": 36,
+    "verified": 27,
+    "errors": 0,
+    "warnings_only": 5,
+    "warnings_by_flag": {
+      "MISSING_DOI": 3,
+      "ENTRY_TYPE_MISMATCH": 2,
+      "AUTHOR_LIST_DIFFERS": 1,
+      "CANONICAL_INSTANCE": 1,
+      "VENUE_MISMATCH": 1
+    },
+    "unresolved": 0,
+    "retracted": 0,
+    "canonical_instance": 1,
+    "low_relevance": 0,
+    "checks_skipped": 0
+  },
+  "online_checker_limitation": [
+    "title fallback, citation counts & co-citation (Semantic Scholar)"
+  ]
+}

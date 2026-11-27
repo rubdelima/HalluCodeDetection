@@ -1,0 +1,68 @@
+\begin{tcolorbox}[breakable, toprule at break=0pt, bottomrule at break=0pt,colback=white]
+\begin{lstlisting}[style=text]
+Below are C++ programs with incorrect Python translations. Correct the translations using the provided feedback.
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=prompt]
+(*@\codehl{[c++]}@*)
+unsigned int program_for_factorial_of_a_number ( unsigned int n ) {
+  if ( n == 0 ) return 1;
+  return n * program_for_factorial_of_a_number ( n - 1 );
+}
+(*@\codehl{[/c++]}@*)
+(*@\codehl{[python]}@*)
+def program_for_factorial_of_a_number(n):
+    return (1 if ((n == 1)) else (n * program_for_factorial_of_a_number((n - 1))))
+(*@\codehl{[/python]}@*)
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=text]
+The above Python translation does not do the same thing as the C++ code. Correct the Python translation.
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=prompt]
+(*@\codehl{[python]}@*)
+def program_for_factorial_of_a_number(n):
+    return (1 if ((n == 0)) else (n * program_for_factorial_of_a_number((n - 1))))
+(*@\codehl{[/python]}@*)
+(*@\codehl{[c++]}@*)
+long long int sum_pairwise_products ( int n ) {
+  long long int sum = 0;
+  for ( int i = 1;
+  i <= n;
+  i ++ ) for ( int j = i;
+  j <= n;
+  j ++ ) sum = sum + i * j;
+  return sum;
+}
+(*@\codehl{[/c++]}@*)
+(*@\codehl{[python]}@*)
+def sum_pairwise_products(n):
+    sum = 0
+    for i in range(n):
+        for j in range(i,((n + 1))):
+            sum = (sum + (i * j))
+    return sum
+(*@\codehl{[/python]}@*)
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=text]
+The above Python translation does not do the same thing as the C++ code. Correct the Python translation.
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=prompt]
+(*@\codehl{[python]}@*)
+def sum_pairwise_products(n):
+    sum = 0
+    for i in range(1,((n + 1))):
+        for j in range(i,((n + 1))):
+            sum = (sum + (i * j))
+    return sum
+(*@\codehl{[/python]}@*)
+(*@\codehl{[c++]}@*)
+(*@\inserthl{<insert C++ program here>}@*)
+(*@\codehl{[/c++]}@*)
+(*@\codehl{[python]}@*)
+(*@\inserthl{<insert original Python translation here>}@*)
+(*@\codehl{[/python]}@*)
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=text]
+The above Python translation does not do the same thing as the C++ code. Correct the Python translation.
+(*@\codehl{[python]}@*)
+\end{lstlisting}
+\end{tcolorbox}

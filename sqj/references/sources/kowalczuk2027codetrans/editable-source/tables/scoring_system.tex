@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Scoring system to distinguish code from explanations and other text.}
+\label{tab:scoring_system_code_heuristic}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textsc{Indicators for code}                      & Score            \\ \midrule
+\quad Semi-colons at the end of a line   & + 1              \\
+\quad Comment syntax (\code{\#}, \code{\"\"\"}, \code{//}, \code{/*})      & + 1              \\
+\quad Curly braces, parentheses, or brackets                               & + 1              \\
+\quad Parentheses directly following text without space in between         & + n              \\
+\quad camelCase                          & + n              \\
+\quad snake\_case                        & + n              \\
+\quad Keywords of programming languages  & + 1 per keyword  \\
+\quad Operators and comparators          & + 1 per item     \\
+\quad Text indented with two spaces or tabs                                & + 1              \\ \toprule
+\textsc{Indicators for explanations or comments} & Score    \\ \midrule
+\quad Markdown inline code syntax        & - 2n             \\
+\quad A bullet point at the beginning of the line                          & - 5n             \\
+\quad An enumeration at the start of a line                                & - 5n             \\
+\quad Patterns starting explanations, comments or introductions            & - 20             \\ \bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,21 @@
+{
+  "key": "liu2023evalplus",
+  "doi": "10.52202/075280-0943",
+  "artifacts": [
+    {
+      "requested_url": "https://proceedings.neurips.cc/paper_files/paper/2023/file/43e9d647ccd3e4b7b5baab53f0368686-Paper-Conference.pdf",
+      "retrieved_utc": "2026-11-27T13:34:45.659217+00:00",
+      "error": "<urlopen error _ssl.c:983: The handshake operation timed out>"
+    },
+    {
+      "requested_url": "https://arxiv.org/abs/2305.01210",
+      "retrieved_utc": "2026-11-27T13:35:33.127704+00:00",
+      "final_url": "https://arxiv.org/abs/2305.01210",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "file": "landing.html",
+      "bytes": 45000,
+      "sha256": "5dd841605fa43f04952043399635f2fbdeefbda5c706e2d73c5d92b18f20d316"
+    }
+  ]
+}

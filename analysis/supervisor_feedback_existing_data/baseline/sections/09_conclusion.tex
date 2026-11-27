@@ -1,0 +1,51 @@
+% ============================================================================
+% 09_conclusion.tex -- Conclusion and Future Work
+%
+% Final compact form per sqj/guia/22-final-editorial-closure-and-page-reduction-guide.md:
+% three interpretive paragraphs and one Future Work paragraph. No citations.
+% ============================================================================
+
+\section{Conclusion}\label{sec:conclusion}
+
+Small language models can supply informative failure signals for generated
+Python, but the evidence does not support treating their judgments as standalone
+correctness gates under the evaluated function-level protocol. A rule that
+returns Correct everywhere matched 900 of 1,243 reference label sets while
+detecting no failure, and most of the 14 general-purpose SLMs fell below it.
+Alerting and diagnosis also diverged: Runtime failures drew few alerts, four
+failing candidates were approved by all 14 general-purpose SLMs, and a
+Functional label could still stop a program for review while naming the wrong
+failure type. A validator therefore needs risk-sensitive evaluation of missed
+failures and unsupported alerts, not exact agreement alone.
+
+Specialization and tool evidence change the operating point rather than
+removing error. The best exact-agreement checkpoint raised agreement from 575 to
+971 of 1,243 but left 95 of 343 failing candidates undetected, against 24 for
+the base, while false alarms fell from 556 to 130 of 900. On 24,835 valid
+feedback pairs, 1,631 judgments were corrected and 1,896 regressed, and a fixed
+union added one recall point at about 6.3 more false alerts per detector.
+Single-agent and dual-agent revision were net positive within their cohorts,
+but regressions remained and a final candidate that cleared compilation and
+Pyright could still fail functional tests. The revision gains belong to the
+complete protocol, not to static analysis alone.
+
+Across the three studies, exact agreement, alert coverage, precision, label
+quality, and final correctness are different estimands. Optimizing one did not
+establish that validation became safer: prevalence rewards silence,
+specialization raises agreement while releasing more failures, and feedback
+raises coverage while adding false alarms. For intelligent testing and agentic
+workflows, a model judgment is triage evidence, not an acceptance certificate.
+A pipeline should report failure releases and unsupported rejections separately,
+scope compiler and Pyright evidence to what it observes, and check revised code
+with an independent functional oracle. These are implications for evaluation,
+not evidence of a deployed system.
+
+\subsection{Future Work}\label{sec:future-work}
+
+Three questions remain. Repository-level studies should test whether these
+profiles survive dependencies, multiple files, and integration tests.
+Controlled equal-budget comparisons should isolate static feedback from extra
+attempts and from executable tests. Specialization studies should separate
+label-only from rationale supervision and evaluate selective validation
+policies, including abstention and execution on demand, against released
+incorrect code and added review burden.

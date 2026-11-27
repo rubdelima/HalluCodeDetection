@@ -1,0 +1,152 @@
+[
+  {
+    "key": "mistralai2025devstral2",
+    "url": "https://mistral.ai/news/devstral-2-vibe-cli/",
+    "retrieved_utc": "2026-11-27T14:19:42.941292+00:00",
+    "status": 200,
+    "final_url": "https://mistral.ai/news/devstral-2-vibe-cli/",
+    "html_file": "revision_sources/live_web_recheck/mistralai2025devstral2.html",
+    "text_file": "revision_sources/live_web_recheck/mistralai2025devstral2.txt",
+    "sha256": "5900da82d271ee328ade3f32f2917ac03ff2590b9a44c850fbe3c64a4937f276",
+    "identity_checks": {
+      "Devstral Small 2": true,
+      "24B": true
+    },
+    "verdict": "VERIFIED_OFFICIAL_WEB"
+  },
+  {
+    "key": "zai2026glm47flash",
+    "url": "https://huggingface.co/zai-org/GLM-4.7-Flash",
+    "retrieved_utc": "2026-11-27T14:19:44.341346+00:00",
+    "status": 200,
+    "final_url": "https://huggingface.co/zai-org/GLM-4.7-Flash",
+    "html_file": "revision_sources/live_web_recheck/zai2026glm47flash.html",
+    "text_file": "revision_sources/live_web_recheck/zai2026glm47flash.txt",
+    "sha256": "4791b0b6b4b64fe74df54cacd5ab3b09419f1ef84fafdc716d596ea6e8679fc4",
+    "identity_checks": {
+      "GLM-4.7-Flash": true,
+      "30B": true
+    },
+    "verdict": "VERIFIED_OFFICIAL_WEB"
+  },
+  {
+    "key": "meta2026museglimmer",
+    "url": "https://huggingface.co/meta-models/Muse-Glimmer-30B",
+    "retrieved_utc": "2026-11-27T14:19:45.960765+00:00",
+    "status": 200,
+    "final_url": "https://huggingface.co/meta-models/Muse-Glimmer-30B",
+    "html_file": "revision_sources/live_web_recheck/meta2026museglimmer.html",
+    "text_file": "revision_sources/live_web_recheck/meta2026museglimmer.txt",
+    "sha256": "1e15559ef25b6dd33e99a4cc8d1052c156672b87af4fe250184f58fcde0005d9",
+    "identity_checks": {
+      "Muse Glimmer": true,
+      "29.6B": true
+    },
+    "verdict": "VERIFIED_OFFICIAL_WEB"
+  },
+  {
+    "key": "ornithteam2026ornith15",
+    "url": "https://ornith.ai/ornith_1_5.html",
+    "retrieved_utc": "2026-11-27T14:19:47.642977+00:00",
+    "status": 200,
+    "final_url": "https://ornith.ai/ornith_1_5.html",
+    "html_file": "revision_sources/live_web_recheck/ornithteam2026ornith15.html",
+    "text_file": "revision_sources/live_web_recheck/ornithteam2026ornith15.txt",
+    "sha256": "f64d2528b55f4eec848de74a6e09700de2b1da3b8cbb000a55785fc4251d47e8",
+    "identity_checks": {
+      "Ornith-1.5": true,
+      "35B": true
+    },
+    "verdict": "VERIFIED_OFFICIAL_WEB"
+  },
+  {
+    "key": "qwenteam2026qwen38",
+    "url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+    "retrieved_utc": "2026-11-27T14:19:49.551949+00:00",
+    "status": 200,
+    "final_url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+    "html_file": "revision_sources/live_web_recheck/qwenteam2026qwen38.html",
+    "text_file": "revision_sources/live_web_recheck/qwenteam2026qwen38.txt",
+    "sha256": "12938788910aa4cf97aadeddf6c3d14e63770c2bce9ef33f685990b04b5c0889",
+    "identity_checks": {
+      "Qwen3.8-27B": true,
+      "27B": true
+    },
+    "verdict": "VERIFIED_OFFICIAL_WEB"
+  },
+  {
+    "key": "qwenteam2025qwen3coder30b",
+    "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct",
+    "retrieved_utc": "2026-11-27T14:19:51.172018+00:00",
+    "status": 200,
+    "final_url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct",
+    "html_file": "revision_sources/live_web_recheck/qwenteam2025qwen3coder30b.html",
+    "text_file": "revision_sources/live_web_recheck/qwenteam2025qwen3coder30b.txt",
+    "sha256": "682ad31c233cf9e420cf53b5b240d4e1964cc12cd57a70e01cf7eaa283c04300",
+    "identity_checks": {
+      "Qwen3-Coder-30B-A3B-Instruct": true,
+      "30.5B": true
+    },
+    "verdict": "VERIFIED_OFFICIAL_WEB"
+  },
+  {
+    "key": "deepseekai2026deepseekv41flash",
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+    "retrieved_utc": "2026-11-27T14:19:52.638715+00:00",
+    "status": 200,
+    "final_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+    "html_file": "revision_sources/live_web_recheck/deepseekai2026deepseekv41flash.html",
+    "text_file": "revision_sources/live_web_recheck/deepseekai2026deepseekv41flash.txt",
+    "sha256": "9ae86536121f88758a0026b0d887495074e36c47ed849b04864b46ff0b13942e",
+    "identity_checks": {
+      "DeepSeek-V4.1-Flash": true,
+      "552B": true
+    },
+    "verdict": "VERIFIED_OFFICIAL_WEB"
+  },
+  {
+    "key": "xiaomimimo2026mimov26flash",
+    "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL",
+    "retrieved_utc": "2026-11-27T14:19:54.277343+00:00",
+    "status": 200,
+    "final_url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL",
+    "html_file": "revision_sources/live_web_recheck/xiaomimimo2026mimov26flash.html",
+    "text_file": "revision_sources/live_web_recheck/xiaomimimo2026mimov26flash.txt",
+    "sha256": "b7e3b41f17860d72e7db369de1a8bde8b6ecca791fdf24f6bddc8b4b94f12e43",
+    "identity_checks": {
+      "MiMo-V2.6-Flash-RL": true,
+      "309B": true
+    },
+    "verdict": "VERIFIED_OFFICIAL_WEB"
+  },
+  {
+    "key": "pythoncompile",
+    "url": "https://docs.python.org/3.13/library/functions.html#compile",
+    "retrieved_utc": "2026-11-27T14:19:55.732488+00:00",
+    "status": 200,
+    "final_url": "https://docs.python.org/3.13/builtins/functions.html#compile",
+    "html_file": "revision_sources/live_web_recheck/pythoncompile.html",
+    "text_file": "revision_sources/live_web_recheck/pythoncompile.txt",
+    "sha256": "a1937b3e13873a6357ef413590113b9d61413cf2772c87635bda15fd47d4b5df",
+    "identity_checks": {
+      "Compile the": true,
+      "code or AST object": true
+    },
+    "verdict": "VERIFIED_OFFICIAL_WEB"
+  },
+  {
+    "key": "microsoftpyright",
+    "url": "https://github.com/microsoft/pyright",
+    "retrieved_utc": "2026-11-27T14:19:56.957168+00:00",
+    "status": 200,
+    "final_url": "https://github.com/microsoft/pyright",
+    "html_file": "revision_sources/live_web_recheck/microsoftpyright.html",
+    "text_file": "revision_sources/live_web_recheck/microsoftpyright.txt",
+    "sha256": "bea8494b6585e928770400c206c0a642539b8e6e8bf1d159f42c837852f84558",
+    "identity_checks": {
+      "static type checker for Python": true,
+      "Pyright": true
+    },
+    "verdict": "VERIFIED_OFFICIAL_WEB"
+  }
+]

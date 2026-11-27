@@ -1,0 +1,19 @@
+claim_id,claim,value,source,unit,display,status
+C1,Compilation matches the recorded raw compile signal on the composite Syntax label,17/17 TP; 0 FP of 1226 negatives,V03-tool-scopes.csv,candidate,tab:rq3-tools,verified
+C2,Syntax is composite,15 grammar + 1 no-usable-code + 1 contract-recoverable,V03-tool-scopes.csv,candidate,prose,verified
+C3,Pyright coverage of Runtime,7/79 TP; 20 FP of 1164; precision 0.259,V03-tool-scopes.csv,candidate,tab:rq3-tools,verified
+C4,Pyright exception and timeout coverage,7/62 exceptions; 0/17 timeouts,V03-tool-scopes.csv,candidate,prose,verified
+C5,SLM-only mean alert performance,TP 243.85; FP 308.15; precision 0.483; recall 0.712,V03-combination-aggregates.csv,mean over 20 detectors,tab:rq3-tools,verified
+C6,Tools-only mean alert performance,TP 26.00; FP 14.00; 26/343 failures,V03-combination-aggregates.csv,mean over 20 detectors,tab:rq3-tools,verified
+C7,Offline union gain,+1.0 recall point (0.712 to 0.722); +6.3 false alerts,V03-combination-aggregates.csv,mean over 20 detectors,tab:rq3-tools,verified
+C8,Offline conjunction,TP 22.55; FP 7.70; recall 0.066; precision 0.756,V03-combination-aggregates.csv,mean over 20 detectors,tab:rq3-tools,verified
+C9,Valid feedback pairs,24,835 of 24,860; 19 ties; 6 missing,V01-denominators.csv,detector-candidate pair,prose,verified
+C10,Exact-set feedback transitions,1631 corrected; 1896 regressed; net -265; mean -1.07 pp,V01-denominators.csv,detector-candidate pair,fig:rq3-feedback,verified
+C11,Binary alert feedback transitions,565 new and 212 lost on failing; 1639 introduced and 831 removed on accepted,V01-denominators.csv,detector-candidate pair,fig:rq3-feedback,verified
+C12,Feedback heterogeneity,12/20 improve; range -25.3 to +6.4 pp,V01-per-detector.csv,detector,prose,verified
+C13,Conditional correction and regression,170/1 compile-Syntax; 49/8 Pyright-Runtime; 1/136 false Pyright; 9/83 missing warning,V02-conditional-corrected.csv,detector-candidate pair,prose,verified
+C14,Revision cohorts,Direct 5962; agentic 5957; hosted 1084; 542 tasks,V05-revision-cohorts.csv,model-task run,tab:rq3-revision,verified
+C15,Revision net rates,+3.64 (2.55 to 4.81); +6.51 (5.24 to 7.94); +5.81 (4.06 to 7.56),V05-revision-cohorts.csv,model-task run,tab:rq3-revision,verified
+C16,Model regression under revision,gemma3:4b -97 net in direct; GLM +91; Muse +90,V05-transition-checks.csv,model-task run,prose,verified
+C17,No iteration-only control,design fact,RQ3-final-validated-evidence.md,protocol,prose,verified
+C18,Cases,S1 compiler; S4 oracle namespace; S2 retained runtime; R1 repair; R3 static-clean functional,V04-case-audit.csv,case,prose,verified

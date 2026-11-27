@@ -1,0 +1,59 @@
+% ============================================================================
+% 01_background_related_work.tex -- Background (Guide 23: 3 subsections)
+% ============================================================================
+
+\section{Background and Related Work}\label{sec:background}
+
+\subsection{Code Failure Detection and Execution-Based Validation}\label{sec:bg-validation}
+
+Execution-based benchmarks judge generated code against finite tests. EvalPlus augments HumanEval
+and MBPP with additional tests and reports pass or fail per candidate
+\citep{liu2023evalplus,liu2024evalperf}, and execution-derived outcomes are used
+to study hallucinated or incorrect code
+\citep{tian2025codehalu,dou2026wrongcode,lee2025hallucination}. Execution is
+also the basis of performance and quality studies of generated programs
+\citep{liu2024evalperf,kowalczuk2027codetrans,patcas2026codequality,huang2024effibench}.
+The reference is finite: it records whether a candidate
+passed the available tests, not whether it is correct for every input.
+
+A pre-test validator is a different instrument. It sees the specification and
+the candidate, not the tests or their outcomes, and its output can be an exact
+diagnosis, a binary failure alert, or a category prediction. These endpoints
+can disagree. A detector may alert on a failing program while naming the wrong
+category, or stay silent on a program that fails a test it never saw. Work on
+LLM code review and judgment shows that models can reason about code but are
+sensitive to presentation and may over-reject
+\citep{tong2024codejudge,jin2026reviewers,zhan2026judge}. We therefore report exact-set agreement,
+binary interception, category recall, and unsupported alerts separately rather
+than collapsing them.
+
+\subsection{Specialized Detectors and Rationale-Based Supervision}\label{sec:bg-specialization}
+
+Parameter-efficient fine-tuning adapts compact models at modest cost
+\citep{hu2022lora,dettmers2023qlora}, and Optuna supports reproducible
+hyperparameter search \citep{akiba2019optuna}. Specialized detectors have been
+built for hallucination localization \citep{andriushchenko2026efficient}.
+Rationale-augmented distillation supplies a teacher explanation together with
+the label and has improved compact models in other tasks
+\citep{hsieh2023distilling}. Such supervision can change both the decision
+threshold and the category the model prefers, so a specialization study must
+separate exact agreement, alert precision, failure recall, and discrimination
+at one observed operating point. In this study the specialized conditions
+share one base family and four checkpoints, so they are four
+conditions rather than four independent replications, and the training
+procedure bundles labels, rationales, weighting, and checkpoint selection.
+
+\subsection{Static Analysis and Feedback}\label{sec:bg-feedback}
+
+Compilation and type checking provide deterministic, partial evidence about
+source text \citep{pythoncompile,microsoftpyright}. Compilation answers a
+compilability question; a type checker reports possible faults
+without observing execution. Static analysis has been combined with model
+judgment and repair in iterative workflows \citep{dolcetti2026feedback}, and
+execution feedback can improve self-debugging \citep{chen2024selfdebug}. The
+evidence is incomplete in a specific way: a clean static report does not
+establish functional correctness, and a warning may be unsupported by the
+tests. Supplying diagnostics to a detector is not the same as a deployed
+ensemble, and iterative revision is not the same as one classification call.
+We keep standalone tools, retrospective combinations, detector feedback, and
+revision as separate interventions with separate cohorts and units.

@@ -1,0 +1,7 @@
+setting,cohort,source,unit,rows,candidates,models,notes
+1_standalone_static,phase5_T1_corpus,data/results/evalplus/phase5/static_analysis_results.jsonl,tool x candidate,37158,6193,1,"6 tools x 6,193 candidates; test subset 0 rows"
+2_paired_feedback,phase4_no_feedback,analysis/rq1_evidence_investigation/provenance/canonical_rq1_rows.csv,detector x candidate (3 replicas),74580,1243,20,20 detectors; canonical majority per candidate
+2_paired_feedback,phase7_with_feedback_local,data/results/evalplus/phase7_local_tools/classification_with_tools.jsonl,detector x candidate,24860,1243,20,"18 local+HF+fine-tuned detectors x 1,243; hosted rows in separate file"
+3_iterative_revision,phase6_direct,data/results/evalplus/phase6_local_tools_legacy_direct/generation_with_tools.jsonl,model x task,6193,6193,11,"rounds histogram {1: 4205, 2: 751, 3: 158, 4: 94, 5: 985}"
+3_iterative_revision,phase6_agentic,data/results/evalplus/phase6_local_agentic/generation_with_tools.jsonl,model x task,6193,6193,11,"rounds histogram {1: 4525, 3: 252, 4: 87, 5: 405, 2: 924}"
+3_iterative_revision,phase6_hosted,data/results/evalplus/phase6/generation_with_tools.jsonl,model x task,1126,1126,2,"rounds histogram {1: 1012, 2: 91, 3: 9, 4: 4, 5: 10}"

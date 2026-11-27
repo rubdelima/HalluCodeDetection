@@ -1,0 +1,25 @@
+{
+  "key": "rastogi2025devstral",
+  "captures": [
+    {
+      "requested_url": "https://arxiv.org/abs/2509.25193",
+      "file": "arxiv.html",
+      "retrieved_utc": "2026-11-27T13:34:13.214074+00:00",
+      "final_url": "https://arxiv.org/abs/2509.25193",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 57577,
+      "sha256": "7d917785f585ca9c8ace0a918e32da745aa99920a35cb9082fe4d43578d845ba"
+    },
+    {
+      "requested_url": "https://arxiv.org/pdf/2509.25193",
+      "file": "paper.pdf",
+      "retrieved_utc": "2026-11-27T13:34:16.769235+00:00",
+      "final_url": "https://arxiv.org/pdf/2509.25193",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "bytes": 642806,
+      "sha256": "3aa66763bdfd8d7f5b0287a1fdca110202344ca57822ec89108732cc38a33e62"
+    }
+  ]
+}

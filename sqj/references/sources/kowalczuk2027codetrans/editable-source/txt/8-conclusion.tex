@@ -1,0 +1,62 @@
+\section{Conclusions and Future Work}\label{cap:conclusion-future-work}
+
+This work explored the potential of Large Language Models (LLMs) for translating source code between programming languages, with a focus on open-source models. We developed an extensible benchmarking framework that performs translation, post-processing, evaluation, and iterative repair of code using LLMs.
+
+Through an empirical study involving eight LLMs, three datasets, and twelve language pairs, we found that while most models have still limitations, with the exception of code-specific LLMs which can translate many self-contained examples with reasonable accuracy. Success depends heavily on the language pair, model training, prompt design, and post-processing strategies.
+
+Our results highlight the need for adaptable output extraction pipelines and well-crafted prompts. A significant portion of translation failures stemmed from syntax errors in the target language, suggesting limited cross-language coding knowledge. We also showed that combining translation with automated feedback loops enables models to repair many errors, though challenges remain in error specificity and context size limitations.
+
+Several promising directions emerge from this study. First, future research could devise evaluation metrics that assess both functional correctness and idiomatic quality of translated code. Further prompt engineering, including model-specific and language-aware prompts, could improve translation accuracy.
+%
+Model performance might also be enhanced by tuning generation hyper-parameters or enriching repair prompts with targeted error context. Parsing and filtering error messages and marking faulty lines can better focus model attention during repair.
+%
+More capable small models with longer context windows are needed to handle real-world code, which typically includes external libraries, multi-file dependencies, and complex language features.
+%
+To address this, agent-based translation systems may become useful, decomposing the task into modular components such as syntax analysis, translation, and repair. Refining these approaches will advance the deployment of LLMs for practical, accurate, and scalable code translation.
+
+\changed{Another promising direction is grammar-constrained (structured) decoding:
+where the inference backend supports it (e.g., GBNF grammars in
+\texttt{llama.cpp} or libraries such as \texttt{outlines}), forcing the model
+to emit code-only or JSON-structured outputs could reduce the post-processing
+burden; comparing free-form generation with constrained decoding---and
+measuring whether constraints affect translation quality itself---is a natural
+follow-up to our post-processing study. Likewise, a quantization-sensitivity
+study (full precision vs.\ several quantization levels)
+and repeated-sampling runs with interval estimates would strengthen the
+statistical footing of the reported results.}
+
+
+\section{Declarations} 
+
+% Funding: (Kindly separate Funding statement from the Acknowledgements)
+% Ethical approval: 
+% Informed consent:
+% Author Contributions [all authors should be mentioned]
+% Data Availability Statement
+% Conflict of Interest
+% Clinical Trial Number in the manuscript. If not applicable, please state following in the manuscript: ‘Clinical trial number: not applicable.'
+
+\subsection{Funding}
+This research was funded by the Bavarian Ministry of Economic Affairs, Regional Development and Energy. 
+
+\subsection{Ethical Approval}  
+Not applicable.
+
+\subsection{Informed Consent}  
+Not applicable.
+
+\subsection{Author Contributions}  
+
+\textbf{Vera Kowalczuk}: conceptualization, methodology, implementation, evaluation, writing, review, editing. \textbf{Oliver Wei{\ss}l}: implementation, evaluation, writing, review, editing.
+\textbf{Severin Kacianka}: review, editing.
+\textbf{Andrea Stocco}: conceptualization, methodology, review, editing.
+
+\subsection{Data Availability Statement}  
+
+All our results, the source code, and the simulator are accessible and can be reproduced~\cite{replication-package}. 
+
+\subsection{Conflict of Interest}  
+The authors declare no conflict of interest.
+
+\subsection{Clinical Trial Registration}  
+Clinical trial number: Not applicable.

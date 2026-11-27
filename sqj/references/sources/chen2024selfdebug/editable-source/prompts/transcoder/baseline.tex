@@ -1,0 +1,54 @@
+\begin{tcolorbox}[breakable, toprule at break=0pt, bottomrule at break=0pt,colback=white]
+\begin{lstlisting}[style=text]
+Translate the following C++ program into Python
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=prompt]
+[code]
+(*@\codehl{[c++]}@*)
+int add_1_to_a_given_number ( int x ) {
+  int m = 1;
+  while ( x & m ) {
+    x = x ^ m;
+    m <<= 1;
+  }
+  x = x ^ m;
+  return x;
+}
+(*@\codehl{[python]}@*)
+def add_1_to_a_given_number(x):
+    m = 1
+    while (x & m):
+        x = (x ^ m)
+        m <<= 1
+    x = (x ^ m)
+    return x
+(*@\codehl{[c++]}@*)
+unsigned int program_for_factorial_of_a_number ( unsigned int n ) {
+  if ( n == 0 ) return 1;
+  return n * program_for_factorial_of_a_number ( n - 1 );
+}
+(*@\codehl{[python]}@*)
+def program_for_factorial_of_a_number(n):
+    return (1 if ((n == 1) or (n == 0)) else (n * program_for_factorial_of_a_number((n - 1))))
+(*@\codehl{[c++]}@*)
+long long int sum_pairwise_products ( int n ) {
+  long long int sum = 0;
+  for ( int i = 1;
+  i <= n;
+  i ++ ) for ( int j = i;
+  j <= n;
+  j ++ ) sum = sum + i * j;
+  return sum;
+}
+(*@\codehl{[python]}@*)
+def sum_pairwise_products(n):
+    sm = 0
+    for i in range(1, (n + 1)):
+        for j in range(i, (n + 1)):
+            sm = (sm + (i * j))
+    return sm
+(*@\codehl{[c++]}@*)
+(*@\inserthl{<insert C++ program here>}@*)
+(*@\codehl{[python]}@*)
+\end{lstlisting}
+\end{tcolorbox}

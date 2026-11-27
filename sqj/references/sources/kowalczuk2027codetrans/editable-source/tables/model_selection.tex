@@ -1,0 +1,57 @@
+\begin{table}[t]
+\caption{Comparison of the described LLMs.}
+\footnotesize
+\label{tab:model-selection-overview}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Name                     & Parameters   & Context Size & Trained On         & Features       \\ \midrule
+
+\textsc{Code-Related} \\
+
+\quad \textbf{Codestral}~\cite{bartowski_bartowskicodestral-22b-v01-gguf_2024}       & 22B          & 32k            & Code               & -             \\ [0.5em]
+
+\textsc{General-Purpose} \\
+
+\quad \textbf{Mistral}~\cite{jobbins_theblokemistral-7b-instruct-v01-gguf_2023}         & 7B           & 8k             & SFT                & GQA, SWA       \\
+\quad \textbf{Dolphin-Mistral}~\cite{jobbins_theblokedolphin-26-mistral-7b-gguf_2023} & 7B           & 16k            & + Dolphin FT       & GQA, SWA       \\
+\quad \textbf{Mixtral}~\cite{jobbins_theblokemixtral-8x7b-instruct-v01-gguf_2023}        & 46.7B (12.9B) & 32k            & DPO                & SMoE, GQA, SWA \\
+\quad \textbf{Dolphin-Mixtral}~\cite{jobbins_theblokedolphin-27-mixtral-8x7b-gguf_2023} & 46.7B (12.9B) & 16k            & + Dolphin FT       & SMoE, GQA, SWA \\
+% Phi-1                   & 1.3B         & 2k             & Textbook, Python   & MHA            \\
+% Phi-2                   & 2.7B         & 2k             & Textbook           & MHA            \\
+\quad \textbf{Dolphin-Phi-2}~\cite{jobbins_theblokedolphin-2_6-phi-2-gguf_2023}     & 2.7B         & 16k            & + Dolphin FT       & MHA            \\
+\quad \textbf{Llama 3}~\cite{ollama_llama38b-instruct-q5_k_m_2024}             & 8B           & 8k             & SFT, PPO, DPO      & GQA            \\
+\quad \textbf{Phi-3-mini}~\cite{quantfactory_quantfactoryphi-3-mini-4k-instruct-gguf_2024}      & 3.8B         & 4k             & Textbook, SFT, DPO & MHA            \\
+% Phi-3-small             & 7B           & 8k             & Textbook, SFT, DPO & GQA            \\
+% OpenCodeInterpreter     & varies       & varies         & WizardCoder \& CodeFeedback FT & Iterative Error fixing for Python \\ 
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{comment}
+    \begin{table}[t]
+\caption{Comparison of the described LLMs}
+\footnotesize
+\label{tab:model-selection-overview}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Name                     & Version    & Parameter   & Context Window & Training           & Features       \\ \midrule
+\textbf{Codestral}       & ~\cite{bartowski_bartowskicodestral-22b-v01-gguf_2024}          & 22          & 32k            & Code               & -             \\
+\textbf{Mistral}         & ~\cite{jobbins_theblokemistral-7b-instruct-v01-gguf_2023}          & 7           & 8k             & SFT                & GQA, SWA       \\
+\textbf{Dolphin-Mistral} & ~\cite{jobbins_theblokedolphin-26-mistral-7b-gguf_2023}          & 7           & 16k            & + Dolphin FT       & GQA, SWA       \\
+\textbf{Mixtral}         & ~\cite{jobbins_theblokemixtral-8x7b-instruct-v01-gguf_2023}          & 46.7 (12.9) & 32k            & DPO                & SMoE, GQA, SWA \\
+\textbf{Dolphin-Mixtral} & ~\cite{jobbins_theblokedolphin-27-mixtral-8x7b-gguf_2023}          & 46.7 (12.9) & 16k            & + Dolphin FT       & SMoE, GQA, SWA \\
+Phi-1                    &            & 1.3         & 2k             & Textbook, Python   & MHA            \\
+Phi-2                    &            & 2.7         & 2k             & Textbook           & MHA            \\
+\textbf{Dolphin-Phi-2}   & ~\cite{jobbins_theblokedolphin-2_6-phi-2-gguf_2023}          & 2.7         & 16k            & + Dolphin FT       & MHA            \\
+\textbf{Llama 3}         & ~\cite{ollama_llama38b-instruct-q5_k_m_2024}          & 8           & 8k             & SFT, PPO, DPO      & GQA            \\
+\textbf{Phi-3-mini}      & ~\cite{quantfactory_quantfactoryphi-3-mini-4k-instruct-gguf_2024}          & 3.8         & 4k             & Textbook, SFT, DPO & MHA            \\
+Phi-3-small              &            & 7           & 8k             & Textbook, SFT, DPO & GQA            \\
+OpenCodeInterpreter &    & varies     & varies      & WizardCoder \& CodeFeedback FT & Iterative Error fixing for Python \\ \bottomrule
+\end{tabular}%
+}
+
+\end{table}
+\end{comment}

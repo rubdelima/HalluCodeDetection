@@ -1,0 +1,5 @@
+condition,failing_newly_signalled,failing_cleared,failing_net_on_alerted,failing_both_alert,failing_both_silent,correct_false_alarm_removed,correct_false_alarm_introduced,correct_both_alert,correct_both_silent
+ft-best,5,76,-71,243,19,433,7,123,337
+ft-weighted-mf1,10,51,-41,268,14,364,25,192,319
+ft-balanced-mf1,6,86,-80,233,18,290,13,266,331
+ft-balanced-acc,11,93,-82,226,13,340,13,216,331

@@ -1,0 +1,2304 @@
+000001	Empirical Software Engineering (2026) 31:118
+000002	https://doi.org/10.1007/s10664-026-10858-8
+000003	
+000004	
+000005	
+000006	
+000007	An evaluation study of large language models for addressing
+000008	code quality issues
+000009	
+000010	Rares Patcas1       · Simona Motogna1
+000011	
+000012	Received: 16 August 2025 / Accepted: 27 March 2026 / Published online: 13 April 2026
+000013	© The Author(s) 2026
+000014	
+000015	
+000016	
+000017	Abstract
+000018	This empirical study investigates how state-of-the-art Large Language Models (LLMs)
+000019	can automatically resolve code issues identified by SonarQube, a widely used static analy-
+000020	sis tool. As automated maintenance becomes more common, combining AI models with
+000021	rule-based analysis offers a promising approach to improving code quality. We compare
+000022	six LLMs, including GPT-4o, Gemini 2.0 Flash, Claude 3 Opus, Mistral Large, Grok 3,
+000023	and Deep-Seek V3, in performing automated code repair. Using a unified prompt strategy,
+000024	SonarQube issues are mapped into structured prompts, and LLM-generated fixes replace
+000025	affected functions in the source code. We evaluate repairs based on syntactic correctness,
+000026	reduction in SonarQube reported issues, and introduce the Static Repair Success Rate
+000027	(SRSR), a strict metric that measures the proportion of syntactically valid repairs that
+000028	resolve all original issues without introducing new ones, followed by a semantic analysis
+000029	to assess whether the repaired code preserved the intended program behavior. Overall, the
+000030	average reduction in SonarQube-reported issues, calculated across all models and projects,
+000031	was about 36.02%. The best result for a single project was achieved by the Grok 3 model,
+000032	which reduced issues by 71.54%. These findings suggest that LLMs can enhance auto-
+000033	mated refactoring and help reduce static analysis–reported issues. They offer insights for
+000034	integrating AI into development workflows, helping companies streamline maintenance,
+000035	reduce technical debt, and sustain high code quality.
+000036	
+000037	Keywords Large language models · Static analysis · SonarQube · Automated code repair
+000038	
+000039	
+000040	
+000041	
+000042	Communicated by: Andrea Stocco.
+000043	
+000044	    Rares Patcas
+000045	    rares.patcas@ubbcluj.ro
+000046	    Simona Motogna
+000047	    simona.motogna@ubbcluj.ro
+000048	1
+000049	    Faculty of Mathematics and Computer Science, Babeş-Bolyai University, Mihail
+000050	    Kogălniceanu, Cluj-Napoca 400084, Cluj, Romania
+000051	
+000052	
+000053	                                                                                       13
+000054	
+000055	118 Page 2 of 45                                        Empirical Software Engineering (2026) 31:118
+000056	
+000057	
+000058	1 Introduction
+000059	
+000060	Static code analysis tools are an integral part of modern software development workflows.
+000061	These tools help developers identify potential issues in source code early in the develop-
+000062	ment cycle by enforcing rule-based checks and flagging noncompliant patterns. This prac-
+000063	tice improves code quality, reduces technical debt, and supports long-term maintainability
+000064	(Vassallo et al. 2020). The primary focus of static analysis is detection, and the tools provide
+000065	diagnostic information but usually do not suggest specific fixes. As a result, developers must
+000066	interpret and address the issues manually, which can be time-consuming and influenced by
+000067	the development team’s experience and coding practices.
+000068	   Large language models (LLMs) have been applied to various software engineering tasks.
+000069	Trained on large datasets that include publicly available code and written text, LLMs have
+000070	demonstrated the ability to recognize programming patterns, generate code snippets, sug-
+000071	gest documentation, and perform basic code refactoring. According to Jiang et al. (2024),
+000072	recent models show multiple capabilities relevant to code maintenance. This study exam-
+000073	ines wheth-er LLMs can be used to generate context-aware fixes that are compatible with
+000074	existing codebases and aligned with static analysis rules.
+000075	   Our evaluation focuses on the ability of LLMs to generate valid and actionable refactor-
+000076	ings that repair code issues reported by the static analysis tool SonarQube. We chose this
+000077	tool because of its ability to detect a wide variety of coding issues, broad language support,
+000078	and widespread adoption in both industry and research (Quezada Sarmiento et al. 2017). An
+000079	empirical study (Lenarduzzi et al. 2023) shows that it detects a wider range of issues than
+000080	several other static analysis tools, making it well-suited for comparative evaluations. While
+000081	SonarQube, like other static analysis tools, sometimes produces false positives, its ability to
+000082	uncover diverse and meaningful issues still makes it a realistic and rigorous testbed. More-
+000083	over, as highlighted by Lefever et al. (2021), there is a lack of empirical research evaluating
+000084	automated repair methods using real-world static analysis tools. Together, these consider-
+000085	ations motivate our use of SonarQube as the foundation for assessing LLM performance.
+000086	   In this study, we decided to focus on Python because of its popularity and strong adop-
+000087	tion in the software development community. Python is an appropriate choice for use in this
+000088	software engineering research paper, as it allows us to evaluate a variety of concerns, such
+000089	as syntax, maintainability, security, and design, ensuring that assessments reflect real-world
+000090	coding practices and challenges. According to the TIOBE Index1 (2024), Python has ranked
+000091	as the most popular programming language for two consecutive years.
+000092	   The assessment is based on open-source Python projects from the dataset introduced
+000093	in Moldovan et al. (2024), which contains 80 repositories selected for research on code
+000094	quality, static analysis, and automated repair. From this dataset, a subset of 20 projects
+000095	was chosen for detailed evaluation to balance representativeness with analytical feasibility.
+000096	The selection focused on repositories with higher fork counts, reflecting their popularity
+000097	and community engagement, while also confirming sustained development activity through
+000098	their commit histories. This approach ensured the inclusion of widely used, actively main-
+000099	tained, and diverse Python projects while keeping the analysis tractable and suitable for
+000100	fine-grained inspection.
+000101	   The study evaluates the extent to which six LLMs, namely GPT-4o, Gemini 2.0 Flash,
+000102	Claude 3 Opus, Mistral Large, Grok 3, and DeepSeek V3, can generate fixes aligned with
+000103	1
+000104	    https://www.tiobe.com/tiobe-index/
+000105	
+000106	
+000107	13
+000108	
+000109	Empirical Software Engineering (2026) 31:118                                   Page 3 of 45 118
+000110	
+000111	
+000112	SonarQube diagnostics. These models represent diverse architectures, enabling a meaning-
+000113	ful comparative analysis and highlighting performance variability. Further details on model
+000114	selection and prompting strategies are discussed in Sections 4.2 and 4.3.
+000115	    The paper shows that large language models (LLMs) can address SonarQube findings, but
+000116	performance varies by model and category, with some outputs fixing issues correctly while
+000117	others introduce new ones. As shown by Jin et al. (2023), LLMs can generate code, functions,
+000118	or documentation from natural language prompts, yet automated code repair in response to
+000119	static analysis diagnostics presents a distinct challenge, requiring precise changes to existing
+000120	code based on externally defined diagnostic rules. This makes static analysis remediation
+000121	a rigorous benchmark for evaluating LLM capabilities in practical software maintenance.
+000122	
+000123	
+000124	2 Theoretical Background
+000125	
+000126	2.1 Static Code Analysis Tools
+000127	
+000128	Static code analysis is an essential technique in software engineering used to identify defects
+000129	without executing the code. It enables developers to detect issues early in the development
+000130	process, reducing costs and meeting delivery deadlines. According to the study (Yeboah and
+000131	Popoola 2023), static analysis is increasingly employed because of its effectiveness in early
+000132	defect detection. That study evaluated four widely used tools, SonarQube, FindBugs, PMD,
+000133	and Checkstyle, across 50 open source projects in Java, C, C++, and Python. Based on
+000134	precision, recall, and F1 score, SonarQube achieved the best performance with a precision
+000135	of 0.83, a recall of 0.87, and an F1 score of 0.85. The other tools scored lower: FindBugs
+000136	obtained a precision of 0.78, a recall of 0.82, and an F1 score of 0.80, PMD reached 0.71
+000137	precision, 0.76 recall, and 0.73 F1, while Checkstyle recorded 0.69 precision, 0.71 recall,
+000138	and 0.70 F1. These results highlight SonarQube’s superior defect detection, especially for
+000139	multi-language and complex codebases.
+000140	   SonarQube is a widely adopted static analysis tool that identifies code quality issues in
+000141	many programming languages. It analyzes source code against a set of predefined rules and
+000142	provides immediate feedback and actionable insights without running the code. As explained
+000143	by Quezada Sarmiento et al. (2017), SonarQube integrates seamlessly into modern develop-
+000144	ment workflows, including IDEs, version control systems, and CI/CD pipelines, making it a
+000145	practical choice for enforcing coding standards and maintaining long-term software health.
+000146	   The architecture of SonarQube consists of three main components. The Analyzer scans the
+000147	code and creates snapshots of its state. The Database stores configurations, metrics, and snap-
+000148	shots to enable tracking and comparison over time. The Server provides a user friendly web
+000149	interface where developers and managers can review results, adjust configurations, and decide
+000150	on actions to improve code quality. Together, these components deliver continuous feedback
+000151	on code health and help teams manage technical debt throughout the development lifecycle.
+000152	
+000153	2.2 Large Language Models for Code Repair
+000154	
+000155	Large Language Models (LLMs) have rapidly become valuable tools in automating soft-
+000156	ware engineering tasks, including the repair of defective or suboptimal code. Among vari-
+000157	ous software maintenance applications, code repair has emerged as a particularly promising
+000158	
+000159	
+000160	                                                                                    13
+000161	
+000162	118 Page 4 of 45                                        Empirical Software Engineering (2026) 31:118
+000163	
+000164	
+000165	use case, where LLMs assist in generating patches that resolve coding issues (Xia et al.
+000166	2023). Complementing these technical efforts, recent work has also begun establishing
+000167	methodological guidelines for empirical studies involving LLMs in software engineering
+000168	(Baltes et al. 2025).
+000169	   Early LLMs like Codex demonstrated strong performance in this domain. Codex, intro-
+000170	duced in Chen et al. (2021), was fine-tuned on a large dataset of publicly available code
+000171	from GitHub and evaluated using the HumanEval benchmark. Although not specifically
+000172	trained for automated program repair, Codex has shown notable success in generating func-
+000173	tionally correct code and resolving small-scale programming faults.
+000174	   Similarly, CodeGen, an open-access model introduced in Nijkamp et al. (2022), was
+000175	designed for multi-turn program synthesis and trained on both natural language and code. It
+000176	has been shown to perform competitively in zero-shot code generation tasks, and its modu-
+000177	lar architecture makes it amenable to adaptation for repair tasks. More recently, StarCoder
+000178	(Li et al. 2023), developed by the BigCode project, has extended this approach by focusing
+000179	on permissively licensed training data, reinforcing the need for transparency and reproduc-
+000180	ibility in the development of LLMs for code tasks.
+000181	   In parallel with model development, the research community has begun to consolidate
+000182	theoretical and empirical knowledge on LLM-driven code repair. A recent survey (Zhang
+000183	et al. 2023) provides a comprehensive overview of learning-based automated program
+000184	repair (APR), outlining key approaches, evaluation frameworks, and open challenges. It
+000185	emphasizes the importance of auxiliary information, such as test cases, static warnings, or
+000186	execution traces, in guiding the repair process and discusses the limitations of LLMs when
+000187	used in isolation, including hallucinated fixes, brittleness to prompt phrasing, and general-
+000188	ization issues.
+000189	   While most LLM-based repair studies have focused on compiler errors or functional
+000190	bugs, integrating these models into static analysis workflows introduces new challenges and
+000191	opportunities. Static analysis tools produce structured, localized warnings that are often eas-
+000192	ier to isolate than runtime faults. However, the fixes required may range from simple one-
+000193	line changes to broader refactorings, and LLMs must interpret these warnings accurately
+000194	to produce meaningful edits. Moreover, static analysis warnings are not always definitive
+000195	indicators of faulty behavior, which adds ambiguity to the repair task and increases the like-
+000196	lihood of semantic drift in the model’s output.
+000197	
+000198	
+000199	3 Related Work
+000200	
+000201	Addressing software quality issues has been a central goal in software engineering research.
+000202	Recent work has explored automated techniques for improving code, with a growing focus
+000203	on large language models (LLMs) for generating fixes. In this section, we review studies on
+000204	automated repair approaches that aim to improve code quality. While some target a broad
+000205	spectrum of issues, others concentrate on specific problem types such as bug reports, secu-
+000206	rity vulnerabilities, or static analysis violations. Even when focused narrowly, these efforts
+000207	contribute to the overall goal of improving software quality by removing defects, reducing
+000208	technical debt, or enhancing maintainability. We also discuss related work on issue catego-
+000209	rization, which supports automated repair by identifying common patterns of degradation
+000210	in code.
+000211	
+000212	
+000213	13
+000214	
+000215	Empirical Software Engineering (2026) 31:118                                   Page 5 of 45 118
+000216	
+000217	
+000218	    A notable example is given by Xia et al. (2023), which systematically investigates how
+000219	large pre-trained language models perform on established program repair benchmarks. The
+000220	study evaluates models such as Codex and InCoder on Defects4J version 1.2, a benchmark
+000221	of real-world Java bugs including logical errors, API misuse, faulty exception handling,
+000222	incorrect algorithms, and other functional defects mined from open-source projects. The
+000223	evaluation spans three repair settings: full function generation, single line generation, and
+000224	code infilling. The results demonstrate that LLMs can match or even outperform traditional
+000225	automated program repair tools in the number of successfully repaired bugs, even without
+000226	fine-tuning. For example, Codex repaired 40 percent of bugs in Defects4J (62 out of 154)
+000227	using localized code infilling, compared to 28 percent (63 out of 225) when generating an
+000228	entire function, showing the advantage of focused, context-aware repair. Likewise, InCoder,
+000229	generating 2000 samples and guided by simple repair templates, fixed 78 bugs, including 15
+000230	unique cases not fixed by any baseline technique. These findings highlight that LLMs, espe-
+000231	cially when combined with lightweight domain-specific strategies, can effectively repair
+000232	real semantic bugs in software, including logic and correctness defects typical of production
+000233	code.
+000234	    A focused effort on LLM-driven vulnerability repair is presented in Berabi et al. (2024),
+000235	which explores how large language models can be guided to fix real-world security issues
+000236	using precise contextual information. The approach introduces a targeted patching frame-
+000237	work where only code relevant to a static analysis warning is passed to the model, improv-
+000238	ing both accuracy and safety. They evaluate results using Pass@k, which measures how
+000239	often at least one of the top k generated fixes resolves the vulnerability without introduc-
+000240	ing new ones. For SecurityFlow issues, which involve complex interprocedural dataflows,
+000241	their system achieved strong results, with top models reaching 81.62% Pass@5, specifically
+000242	Mixtral-8x7B-CodeReduced.
+000243	    The paper (Seo et al. 2025) presents another study focused on vulnerabilities in code gen-
+000244	erated by large language models, introducing AutoPatch, a multi-agent framework designed
+000245	to detect and fix real-world security flaws that were disclosed after the models’ training cut-
+000246	off. AutoPatch compares generated code against a database of recent high-severity vulner-
+000247	abilities from software like the Linux kernel and Chrome, using semantic and taint analysis
+000248	to identify similar issues. Once a match is found, it verifies whether the code is vulnerable
+000249	and then generates a secure patch through an iterative feedback loop. The system was evalu-
+000250	ated on 525 code samples based on 75 recent vulnerabilities, achieving 89.5% accuracy in
+000251	detecting issues and 95.0% accuracy in patching them, while being over 50 times more cost-
+000252	effective than retraining-based methods.
+000253	    An approach closely aligned with the objectives of automated static issue remediation
+000254	is introduced in Wadhwa et al. (2024), which presents CORE, a system designed to resolve
+000255	code quality issues using LLMs. CORE operates by leveraging two distinct models, one
+000256	that proposes code edits (GPT-3.5-Turbo) based on static analysis diagnostics and another
+000257	that evaluates and ranks those edits using a rubric informed by software engineering best
+000258	practices (GPT-4). The system specifically targets issues reported by rule-based analyzers
+000259	such as CodeQL, automatically filtering out suggestions that fail to satisfy the original rules.
+000260	This dual-model architecture ensures not only syntactic compliance but also semantic plau-
+000261	sibility, increasing the likelihood that proposed fixes align with developer expectations. In
+000262	terms of static analysis outcomes, CORE achieved strong results on the Python benchmark
+000263	(CQPy), successfully revising 88.81% of Python files such that they passed all relevant
+000264	
+000265	
+000266	                                                                                    13
+000267	
+000268	118 Page 6 of 45                                       Empirical Software Engineering (2026) 31:118
+000269	
+000270	
+000271	CodeQL static checks. Furthermore, in a stricter setting requiring acceptance by both the
+000272	static tool and human reviewers, CORE successfully revised 59.2% of files, showing its
+000273	ability to produce fixes that meet both technical and human standards.
+000274	   The research (Abtahi and Azim 2025) presents a two-step process involving GPT-3.5
+000275	Turbo and GPT-4o to fix code issues identified by SonarQube, including bugs, vulnera-
+000276	bilities, and code smells. The approach operates as follows: each file is first revised using
+000277	GPT-3.5 Turbo, and any remaining issues are then addressed by GPT-4o. For bugs, GPT-
+000278	3.5 Turbo resolved 50% of the issues, while GPT-4o handled the rest, resulting in 100%
+000279	combined resolution. For vulnerabilities, GPT-3.5 Turbo fixed 96.7%, and GPT-4o resolved
+000280	the remaining cases, again reaching 100%. Code smells proved more challenging: GPT-
+000281	3.5 addressed 50.9%, GPT-4o resolved 61.8%, and together they achieved 81.2%. When
+000282	all issue types were revised in a single prompt per file, the combined success rate was
+000283	71.6%, highlighting the benefit of using the models together, where GPT-4o corrected what
+000284	GPT-3.5 missed. These results were obtained from a single large-scale software project,
+000285	the “EIS” system developed by Team Eagle Inc., which included 7,599 code issues across
+000286	JavaScript, Python, Java, and Docker files, making it a diverse and realistic testbed for
+000287	automated code revision.
+000288	   Not all studies in this space focus directly on automated issue repair, but several illus-
+000289	trate how LLMs can leverage static analysis outputs. For example, Jaoua et al. (2025) inte-
+000290	grates a fine-tuned CodeLlama-7B with PMD and Checkstyle to enhance automated code
+000291	reviews via three strategies: data-augmented training (DAT), retrieval-augmented genera-
+000292	tion (RAG), and naive concatenation (NCO). RAG delivers the greatest accuracy gains,
+000293	while DAT achieves the highest coverage, with 49% of reviews rated excellent; RAG also
+000294	performs strongly, with 70% in the top two quality tiers. Evaluated using a Llama-3 70B
+000295	judge, these results highlight the broader potential of hybrid LLM–static analysis methods
+000296	for contexts such as automated issue repair in SonarQube, where combining rule-based
+000297	precision with generative flexibility could improve both detection and remediation of code
+000298	issues.
+000299	   Another line of work relevant to automated issue repair focuses not on patch generation
+000300	but on understanding and classifying quality-related concerns in code. The study (Shivashan-
+000301	kar et al. 2025) proposes BEACon-TD, an ensemble-based approach using fine-tuned trans-
+000302	former models to detect and categorize technical debt (TD) across 13 distinct types. Rather
+000303	than generating patches, the system enables targeted remediation by identifying TD types
+000304	such as architectural (poor modularization) and test debt (missing or inadequate test cov-
+000305	erage). For example, BEACon-TD achieved an F1-score of 0.892 on the test data from
+000306	GitHub issues, outperforming GPT-4o and demonstrating strong generalization on out-of-
+000307	distribution datasets. These results suggest that high-quality classification can serve as a
+000308	foundation for prioritizing repair actions and guiding automated maintenance workflows.
+000309	   In contrast to prior work, which predominantly focuses on repairing bugs, vulnerabili-
+000310	ties, or isolated static analysis findings using specialized frameworks or hybrid approaches,
+000311	our study systematically evaluates the effectiveness of publicly available, general-purpose
+000312	LLMs on a diverse set of real-world Python projects and a wide spectrum of SonarQube-
+000313	reported issues, covering multiple kinds of problems rather than focusing narrowly on a sin-
+000314	gle category such as security. Rather than proposing a novel repair algorithm or combining
+000315	multiple models, we assess the ability of individual models to generate syntactically correct,
+000316	maintainable, and rule-compliant fixes directly from standardized prompts. Our work dif-
+000317	
+000318	
+000319	13
+000320	
+000321	Empirical Software Engineering (2026) 31:118                                   Page 7 of 45 118
+000322	
+000323	
+000324	fers by grounding the evaluation in a unified, reproducible framework that integrates model
+000325	outputs into actual codebases and measures their impact through static analysis and syntac-
+000326	tic validation, offering a comprehensive and practical benchmark of LLM performance in
+000327	addressing SonarQube-detected issues.
+000328	
+000329	
+000330	4 Study Design
+000331	
+000332	Our research was designed as an evaluation study, aiming to systematically assess the effec-
+000333	tiveness of large language models (LLMs) in addressing code quality issues reported by
+000334	SonarQube. Rather than proposing a novel repair algorithm, our goal is to critically examine
+000335	how well existing, publicly accessible LLMs perform in interpreting static analysis output
+000336	and generating plausible, rule-aligned code fixes. We conduct this evaluation in a controlled
+000337	setting to ensure consistency and reproducibility of the assessment. This orientation aligns
+000338	with foundational perspectives on software engineering evaluation, where the focus lies in
+000339	the practical assessment of tools within concrete operational contexts (Wieringa et al. 2006).
+000340	   In the Goal-Question-Metric approach (Basili et al. 1994), the objective of our study can
+000341	be summarized in: Evaluate the performance of LLMs to repair detected code issues in the
+000342	context of open source Python projects, which we further divide in the following research
+000343	questions:
+000344	
+000345	–   RQ1 How effective are LLMs in repairing project-level quality issues?
+000346	–   RQ2 How effective are LLMs in repairing function-level quality issues?
+000347	–   RQ3 How effective are LLMs in repairing issue-level quality issues?
+000348	–   RQ4 How effectively do LLMs preserve the semantic behavior of the original func-
+000349	    tions when generating repairs?
+000350	
+000351	This study examines the extent to which current LLMs can interpret and act upon structured
+000352	diagnostic information produced by static analysis tools. Static analysis tools offer precise
+000353	and actionable feedback based on a well-defined taxonomy of rule violations. However, the
+000354	question of whether LLMs can understand and respond appropriately to these rule viola-
+000355	tions, particularly reliably and consistently, remains open. Addressing this question through
+000356	systematic evaluation enables us to examine the strengths and limitations of current LLMs
+000357	when deployed for automated issue repair in production-like scenarios.
+000358	   In this evaluation workflow, each LLM receives standardized prompts constructed from
+000359	static issue metadata along with carefully selected contextual code snippets. The selected
+000360	models are invoked under consistent prompting conditions to ensure a fair and reliable basis
+000361	for comparison across different systems. Once the outputs are generated, they are processed
+000362	and examined using automated techniques. These include checks for syntactic correctness,
+000363	as well as structured assessments that examine how well the responses reflect the intended
+000364	semantics and whether the proposed changes align with the nature of the input context. This
+000365	evaluation setup is designed to capture not just surface-level precision but also the model’s
+000366	ability to produce coherent and meaningful code modifications grounded in the surrounding
+000367	logic.
+000368	   We frame our study within established software engineering experimentation standards,
+000369	following guidelines from Solari et al. (2018) to ensure transparency, replicability, and trace-
+000370	
+000371	
+000372	                                                                                    13
+000373	
+000374	118 Page 8 of 45                                        Empirical Software Engineering (2026) 31:118
+000375	
+000376	
+000377	ability through detailed documentation of conditions, prompts, and evaluation criteria. This
+000378	framing also highlights how LLMs could complement static analysis tools by automatically
+000379	addressing code issues. While LLMs offer a scalable mechanism for such automation, their
+000380	reliability remains uncertain. Our evaluation clarifies when LLMs can act autonomously
+000381	and when human oversight is still necessary, providing a foundation for integrating them
+000382	into code review workflows.
+000383	
+000384	4.1 Dataset
+000385	
+000386	This study builds upon the dataset introduced in Moldovan et al. (2024), which was specifi-
+000387	cally constructed to collect static analysis results from SonarQube, refactoring data from
+000388	PyRef, and defect history computed using the SZZ algorithm. That dataset was designed
+000389	to support research on software quality and maintenance by providing a rich set of metrics
+000390	and historical insights. Although SonarQube analyses for multiple historical releases of each
+000391	project are already included in the dataset, we decided to take the latest version of each
+000392	repository directly from GitHub and execute a fresh SonarQube analysis ourselves, follow-
+000393	ing the methodology described in the original work. This decision ensures that our evalu-
+000394	ation reflects the current state of the projects’ codebases, avoids outdated or inconsistent
+000395	findings from historical snapshots, and provides an updated view of the code quality aligned
+000396	with their most recent development. By recomputing the SonarQube results on the latest
+000397	code, we align our evaluation with the present-day reality of these projects while maintain-
+000398	ing methodological consistency with prior studies.
+000399	   Although we could have used other Python-specific tools, such as pylint and ruff, which
+000400	are widely adopted in open-source Python projects, we decided to use SonarQube, as in
+000401	the original dataset, in order to rely on a more general and standardized static analysis tool.
+000402	SonarQube provides a mature Python ruleset covering code smells, bugs, and vulnerabili-
+000403	ties, and supports consistent evaluation across projects.
+000404	   The original dataset contains 80 open-source Python projects spanning a broad range of
+000405	domains, development practices, and codebase sizes, providing a rich foundation for large-
+000406	scale analysis of software quality and automated repair tools. For the detailed project-level
+000407	study, we focused on 20 repositories that more closely reflect production-grade software,
+000408	projects that are widely adopted, actively maintained, and representative of mature open-
+000409	source development. Selecting this subset makes it easier to analyze each project individu-
+000410	ally while preserving diversity and real-world relevance. The choice was guided primarily
+000411	by the number of forks, used as an indicator of popularity, reuse, and community engage-
+000412	ment within the open-source ecosystem.
+000413	   In GitHub, a fork is an independent copy of a repository created by a developer to mod-
+000414	ify or extend the original code. The number of forks reflects how many times a project has
+000415	been duplicated for further experimentation or reuse, capturing both its visibility and the
+000416	level of community engagement. The selected repositories are approximately in the top
+000417	quartile of the dataset in terms of fork count, underscoring their status as some of the most
+000418	widely adopted and actively reused open-source Python projects.
+000419	   To ensure that the analysis relied on up-to-date information, the GitHub API was used to
+000420	verify and retrieve the most recent data for each repository. This update provided accurate
+000421	values for the number of forks and also included the total number of commits, offering
+000422	additional insight into the current level of project activity and maintenance. These refreshed
+000423	
+000424	
+000425	13
+000426	
+000427	Empirical Software Engineering (2026) 31:118                                  Page 9 of 45 118
+000428	
+000429	
+000430	metrics ensured that the selected repositories reflect their current state rather than outdated
+000431	snapshots.
+000432	   The observed commit activity demonstrates continuous maintenance and improvement,
+000433	confirming that the selected repositories are not only popular but also technically mature
+000434	and actively evolving. The combination of high fork counts and ongoing development
+000435	ensures that the analyzed projects represent realistic, living examples of modern open-
+000436	source software ecosystems. The final selection also preserves diversity across software
+000437	domains, including machine learning (e.g., Scikit-learn, Keras), data analysis (e.g., Pan-
+000438	das, Matplotlib), web frameworks (e.g., Django, Django REST Framework), and enterprise
+000439	or automation systems (e.g., ERPNext, Ansible). Table 1 presents the selected repositories
+000440	together with their number of commits and their number of forks.
+000441	   We executed SonarQube (version 10.0.0) using the default Python ruleset for all selected
+000442	repositories. The analysis extracted the type of each issue (code smell, bug, or vulnerabil-
+000443	ity), a brief description, and its precise location in the source code. These raw results form
+000444	the basis of the per-project totals presented in Table 2.
+000445	   Across all 20 repositories, SonarQube identified a total of 46,479 issues, consisting of
+000446	44,793 code smells, 1,649 bugs, and 37 vulnerabilities, as shown in Table 2. This distribu-
+000447	tion highlights the structural dominance of code smells in Python projects, a trend consis-
+000448	tently reported in similar studies like Molnar and Motogna (2020). To provide a broader
+000449	overview of the dataset, Table 3 summarizes descriptive statistics for each issue category,
+000450	including minimum, maximum, average, and median values across projects.
+000451	   While SonarQube reports the specific lines associated with each issue, such fragments
+000452	do not provide sufficient context for a language model to understand the control flow or
+000453	data dependencies of a function. For this reason, after identifying the issues summarized
+000454	in Tables 2 and 3, we expanded each instance to include the full function in which the
+000455	
+000456	
+000457	Table 1 Repository statistics        Project                             Commits       Forks
+000458	                                     Scikit-learn                        33098         26389
+000459	                                     Saleor                              22205         5843
+000460	                                     Pandas                              36671         19222
+000461	                                     Django                              34001         33180
+000462	                                     Erpnext                             54837         9705
+000463	                                     Ansible                             55218         24113
+000464	                                     Matplotlib                          53380         8104
+000465	                                     Yt-dlp                              23550         10734
+000466	                                     Mmdetection (MMDet)                 2706          9777
+000467	                                     Fairseq                             2330          6621
+000468	                                     Zulip                               67088         8856
+000469	                                     Openpilot                           16126         10375
+000470	                                     Celery                              12930         4881
+000471	                                     Keras                               11775         19646
+000472	                                     Scrapy                              10938         11140
+000473	                                     Jumpserver                          12683         5587
+000474	                                     Stable diffusion webui (SD WebUI)   7689          29280
+000475	                                     Django rest framework (Django RF)   8912          7029
+000476	                                     Tornado                             4930          5539
+000477	                                     Requests                            6379          9579
+000478	
+000479	
+000480	                                                                                   13
+000481	
+000482	118 Page 10 of 45                                         Empirical Software Engineering (2026) 31:118
+000483	
+000484	Table 2 Distribution of Sonar-   Project                  SQ Issues    Code        Bugs     Vulner-
+000485	Qube issues by type                                                    Smells               abilities
+000486	                                 Scikit-learn             7731         7623        108      0
+000487	                                 Saleor                   5829         5744        85       0
+000488	                                 Pandas                   5789         4829        954      6
+000489	                                 Django                   4329         4241        87       1
+000490	                                 Erpnext                  3847         3808        38       1
+000491	                                 Ansible                  2808         2762        42       4
+000492	                                 Matplotlib               2350         2322        28       0
+000493	                                 Yt-dlp                   1890         1862        28       0
+000494	                                 Mmdetection              1756         1715        41       0
+000495	                                 Fairseq                  1574         1538        36       0
+000496	                                 Zulip                    1468         1463        4        1
+000497	                                 Openpilot                1416         1406        10       0
+000498	                                 Celery                   1237         1213        23       1
+000499	                                 Keras                    1161         1139        22       0
+000500	                                 Scrapy                   958          888         61       9
+000501	                                 Jumpserver               628          589         35       4
+000502	                                 Stable-diffusion-webui   562          551         11       0
+000503	                                 Django-rest-framework    531          517         14       0
+000504	                                 Tornado                  508          476         22       10
+000505	                                 Requests                 107          107         0        0
+000506	
+000507	
+000508	
+000509	Table 3 Overall statistics for   Issue Type        Minimum       Maximum        Average     Median
+000510	SonarQube issues by type
+000511	                                 Total Issues      107           7731           2323.94     1521.00
+000512	                                 Code Smells       107           7623           2239.65     1500.50
+000513	                                 Bugs              0             954            82.45       31.50
+000514	                                 Vulnerabilities   0             10             1.85        0.00
+000515	
+000516	
+000517	
+000518	issue appears. This ensured that every example used in the repair tasks contains complete
+000519	structural and semantic context, enabling the models to reason about variable scope, logical
+000520	structure, and surrounding behavior.
+000521	    While expanding the context to the full module could, in theory, provide additional infor-
+000522	mation relevant to certain issues, some modules in the analyzed projects are quite large,
+000523	often spanning hundreds or even thousands of lines. Providing such extensive input to the
+000524	models tends to dilute relevant information and raise the likelihood of incomplete or trun-
+000525	cated responses. The function level scope, therefore, represents a practical balance, as it pro-
+000526	vides sufficient local context for most issue types while keeping the prompt size manageable
+000527	and the inference process consistent across all evaluated models.
+000528	    To extract the complete function associated with each SonarQube-reported issue, we
+000529	implemented a Python script that operates based on syntactic cues. Starting from the line
+000530	number indicated in the SonarQube report, the script traverses upward through the source
+000531	file until it locates the nearest enclosing def statement, which marks the beginning of the
+000532	function. From that point, it moves downward line by line, collecting all subsequent lines
+000533	that maintain the same indentation level or greater. This indentation-based traversal enables
+000534	
+000535	
+000536	
+000537	
+000538	13
+000539	
+000540	Empirical Software Engineering (2026) 31:118                                Page 11 of 45 118
+000541	
+000542	
+000543	the script to determine the full body of the function, stopping once it encounters a line that
+000544	is no longer part of the same block or logical scope.
+000545	    This approach takes advantage of Python’s reliance on indentation to define code blocks,
+000546	making it well-suited for reliably identifying function boundaries. The script also incorpo-
+000547	rates handling for common edge cases, such as the presence of inline comments or blank
+000548	lines within the function body. Decorators that appear immediately above a function are
+000549	not included in the extracted code segment, as the extraction process begins at the corre-
+000550	sponding def statement. Internal docstrings, internal comments, and internal blank lines
+000551	are preserved to maintain the original structure and logical flow of the code, while leading
+000552	and trailing blank lines are trimmed to ensure clean boundaries. By extracting entire func-
+000553	tions in this manner, we ensure that language models receive a coherent and context-rich
+000554	input, allowing them to reason about control structures, variable lifecycles, and semantic
+000555	dependencies, all of which are critical for generating valid and meaningful repairs.
+000556	    To facilitate structured evaluation and support reproducibility, we grouped the extracted
+000557	issues by their corresponding functions. Each function was treated as a self-contained unit,
+000558	paired with one or more SonarQube-reported issues. This mirrors how developers typically
+000559	resolve related problems in a single editing session, and it ensures that models have access
+000560	to all diagnostics relevant to the same local context. Grouping also avoids conflicting or
+000561	incomplete fixes that might arise if issues were processed in isolation. Crucially, it enables
+000562	a holistic evaluation of the model’s ability to understand and address multiple interacting
+000563	concerns within the same logical scope.
+000564	    As shown in Fig. 1, multiple issues can co-occur within a single function and often over-
+000565	lap in scope or resolution. In this example, the function contains warnings about cognitive
+000566	complexity, an unused parameter, a naming convention violation, and a regular expres-
+000567	sion style issue. Grouping them enables the model to reason about their relationships and
+000568	propose coordinated changes. This function-level organization provides a realistic input
+000569	granularity for LLMs and sets the foundation for evaluating more complex scenarios, such
+000570	as multi-issue resolution or repair quality under varying issue densities.
+000571	    This designed dataset and extraction process lay the groundwork for a robust and realistic
+000572	evaluation of LLM-assisted code repair. By selecting mature and diverse projects, recom-
+000573	
+000574	
+000575	
+000576	
+000577	Fig. 1 Example of multiple SonarQube issues reported within one function
+000578	
+000579	
+000580	                                                                                  13
+000581	
+000582	118 Page 12 of 45                                        Empirical Software Engineering (2026) 31:118
+000583	
+000584	
+000585	puting up-to-date static analysis results, and providing complete, context-rich function-level
+000586	inputs, we ensure that the evaluation reflects practical challenges faced by developers.
+000587	
+000588	4.2 Selection of Large Language Models
+000589	
+000590	In our work, we treat SonarQube issue reports as entry points for initiating LLM-driven
+000591	code repair. By extracting rule identifiers, severity levels, diagnostic messages, and the cor-
+000592	responding code segments, we construct prompts that emulate realistic developer scenarios:
+000593	receiving a structured warning and crafting an appropriate patch. This setup allows for a
+000594	focused evaluation of each model’s ability to understand diagnostic signals, reason over
+000595	localized context, and generate improvements that preserve functionality while enhancing
+000596	code quality. Our approach is designed to bridge academic knowledge on LLM-based pro-
+000597	gram repair with real-world, tool-assisted development workflows.
+000598	   We focused on general-purpose LLMs because recommendations from modern cod-
+000599	ing agents and IDE-level assistants indicate that most models used in practice are gen-
+000600	eral-purpose systems. Both OpenCode and Cursor predominantly recommend models such
+000601	as Claude Opus and Sonnet, and Gemini Pro, which combine code generation with pro-
+000602	gram understanding and natural language interaction.23 Moreover, addressing SonarQube-
+000603	reported issues requires conceptual understanding of rule descriptions and diagnostics,
+000604	making it primarily a problem-solving task rather than a simple code completion task.
+000605	   A growing body of evidence supports the practical utility of LLMs in software quality
+000606	improvement. For example, Simões and Venson (2024) demonstrated that GPT 3.5 and GPT-
+000607	4o can assess maintainability while considering factors like naming conventions and read-
+000608	ability often missed by traditional tools. Building on such findings, we selected six LLMs for
+000609	their strengths in technical debt remediation, namely GPT-4o (gpt-4o-2024-08-06), Claude
+000610	3 Opus (claude-3-opus-20240229), Gemini 2.0 Flash (gemini-2.0-flash-001), DeepSeek V3
+000611	(deepseek-v3-0324), Grok 3 (grok-3), and Mistral Large (mistral-large-2411).
+000612	   Table 4 lists the six models in this study, their producers, and official documentation links.
+000613	These models span diverse architectures and have shown strengths in vulnerability detection,
+000614	refactoring, standards-compliant code generation, code smell identification, and runtime
+000615	error repair. Our goal is to assess how well each interprets SonarQube rule-based diagnostics
+000616	and produces maintainable, context-aware code changes that reduce technical debt.
+000617	   The inclusion of GPT-4o in our study is motivated by its demonstrated effectiveness
+000618	in technical debt detection and mitigation tasks, particularly in the domain of build sys-
+000619	tems. A recent study (Ghammam et al. 2025) evaluated its use as part of the BuildRefMiner
+000620	tool, which automatically identifies and classifies refactorings in build scripts. In that study,
+000621	GPT-4o was used to classify each refactoring from a dataset into one of 24 classes (e.g.,
+000622	Rename Field, Remove Unused Code) using prompts with class-specific examples. With
+000623	this prompt-based approach, the model achieved 79% precision and 78% recall, accurately
+000624	detecting a range of refactoring patterns and attaining performance suitable for supporting
+000625	automated build maintenance. These results suggest that GPT-4o can handle diverse refac-
+000626	toring categories with balanced accuracy, making it a relevant candidate for code quality
+000627	improvement tasks.
+000628	
+000629	
+000630	2
+000631	    https://opencode.ai/docs/models/
+000632	3
+000633	    https://cursor.sh/docs/models
+000634	
+000635	
+000636	13
+000637	
+000638	Empirical Software Engineering (2026) 31:118                                                         Page 13 of 45 118
+000639	
+000640	Table 4 Large language models,       Model           Producer     Official Link
+000641	producer, and official links
+000642	                                     GPT-4o          OpenAI       https://openai.com/research/gpt-4o
+000643	                                     Claude 3 Opus   Anthropic    ​h​t​t​p​s​:​​​/​​/​w​w​​w​.​a​n​t​h​r​o​p​i​​​c​.​c​​o​​m​/​n​e​​w​​s​/​
+000644	                                                                   c​l​a​​​u​d​​e​-​​3​-​f​a​m​i​l​y
+000645	                                     Gemini 2.0      DeepMind      https://deepmind.google/
+000646	                                     Flash                         technologies/gemini/
+000647	                                     DeepSeek V3     DeepSeek      https://deepseek.com/
+000648	                                     Grok-3          xAI           https://x.ai/
+000649	                                     Mistral Large   Mistral AI    https://mistral.ai/
+000650	
+000651	
+000652	    We selected Claude 3 Opus for this study because of its performance in software vul-
+000653	nerability detection tasks, which align closely with the types of security-related technical
+000654	debt identified by SonarQube. In a comprehensive benchmarking study (Tamberg and Bahsi
+000655	2025), Claude 3 Opus was evaluated against multiple large language models for its ability to
+000656	identify software vulnerabilities across seventeen categories defined by the Common Weak-
+000657	ness Enumeration (CWE), a standardized taxonomy of software security weaknesses. The
+000658	model outperformed traditional static code analysis tools such as CodeQL and SpotBugs,
+000659	demonstrated the strongest ability among the evaluated LLMs to generalize across vulner-
+000660	ability types, missing vulnerabilities in only 3 of the 17 categories, and achieved the lowest
+000661	false positive rate at 11.6%.
+000662	    We included Gemini 2.0 Flash in our study because of its demonstrated capability to
+000663	understand and reason about source code, which is essential for identifying and fixing soft-
+000664	ware issues. As shown in prior evaluations (Cihan et al. 2025), Gemini 2.0 Flash achieved a
+000665	correctness classification accuracy of 63.89% and a correction ratio of 54.26% on a mixed
+000666	dataset of 492 AI-generated Python code blocks, with performance improving when pro-
+000667	vided with problem descriptions. This ability to comprehend code logic makes it a promis-
+000668	ing candidate for addressing issues in SonarQube that stem from cognitive errors, where the
+000669	fix requires not just syntactic adjustments but also an accurate mental model of the intended
+000670	functionality. Such a deeper understanding could provide a distinct advantage in improving
+000671	the quality of automated issue resolution.
+000672	    DeepSeek V3 was selected for its capability in detecting code smells, contributing to
+000673	improved code quality and maintainability. The study (Zhang et al. 2024) compared Deep-
+000674	Seek V3 with GPT-4o-mini across four common code smell types: Complex Conditional,
+000675	Complex Method, Feature Envy, and Data Class. DeepSeek V3 generally achieved higher
+000676	precision, indicating greater accuracy in identifying true positives without overflagging
+000677	clean code. The model achieved 72.38% compared with 71.48% for Complex Conditional
+000678	and 79.74% compared with 79.06% for Complex Method. GPT-4o-mini attained a slight
+000679	advantage for Feature Envy, at 77.53% compared with 74.29%, whereas DeepSeek V3
+000680	showed a clear lead for Data Class, at 87.57% compared with 84.87%, making it the more
+000681	precise tool in most categories.
+000682	    In Bucaioni et al. (2025), Grok Beta, an earlier version of xAI’s Grok series, achieved
+000683	a 69.74% success rate in repairing runtime errors in C++ and Java. This outperformed
+000684	lower-ranked models such as Llama 3.2, which scored 30.26%, and came close to GPT-4o’s
+000685	72.36%, one of the top performers in the evaluation. The small gap between Grok Beta and
+000686	GPT-4o indicates that even the earlier Grok was competitive with the best available mod-
+000687	els. Our study uses Grok 3, the direct successor to Grok Beta, incorporating architectural
+000688	
+000689	
+000690	
+000691	
+000692	                                                                                                                    13
+000693	
+000694	118 Page 14 of 45                                          Empirical Software Engineering (2026) 31:118
+000695	
+000696	
+000697	and training enhancements, and we expect it to match or exceed GPT-4o’s performance in
+000698	autonomous runtime error repair.
+000699	    Mistral Large demonstrates a structured reasoning ability that can identify patterns of
+000700	coding issues, suggesting it could be a suitable candidate for inclusion in this study. In a
+000701	vulnerability detection benchmark presented in Gnieciak and Szandala (2025), it achieved a
+000702	precision of 78.3% and a recall of 78.3%, showing competitive results with DeepSeek V3,
+000703	which scored 72.3% precision and 84.7% recall. While DeepSeek V3 tended to detect more
+000704	vulnerabilities, this came with a higher likelihood of false positives. These results indicate
+000705	that Mistral Large offers a balanced performance profile, which may be advantageous when
+000706	aiming to improve detection without substantially increasing verification effort.
+000707	    We selected six models to combine architectural diversity with domain-specific strengths
+000708	relevant to technical debt mitigation and static analysis repair. GPT-4o and Claude 3 Opus
+000709	provide broad reasoning capabilities applicable to a range of defect categories, with particu-
+000710	lar strengths in refactoring classification and vulnerability identification. DeepSeek V3 and
+000711	Grok 3 contribute capabilities in code quality assessment, including code smell detection
+000712	and runtime fault repair. Gemini 2.0 Flash offers strong code comprehension for addressing
+000713	cognitive and logic-related issues, while Mistral Large provides balanced detection per-
+000714	formance across precision and recall metrics. Table 5 synthesizes the principal selection
+000715	criteria for each model.
+000716	
+000717	4.3 LLM-Based Code Repair: Execution Workflow and Validation
+000718	
+000719	This subsection describes the workflow we developed to generate, apply, and validate code
+000720	repairs using large language models (LLMs) on SonarQube-reported issues. The process
+000721	was designed to be systematic, reproducible, and comparable across models, while address-
+000722	ing practical challenges such as syntax validation and imperfect function extraction.
+000723	    We started from our described dataset with groups of functions and their associated
+000724	SonarQube-reported issues, which had been extracted from the original projects in advance.
+000725	In order to evaluate each model separately and fairly, we prepared six copies of each project,
+000726	one for each LLM, ensuring that the repairs generated by each model were applied only to
+000727	its corresponding copy. Each repair was generated independently from the original, unmodi-
+000728	fied function, ensuring that LLMs never saw previously-generated fixes during the genera-
+000729	tion phase. The generated fixes were then applied sequentially to their respective project
+000730	
+000731	
+000732	Table 5 Primary selection crite-   Model           Primary Selection Criterion
+000733	ria for LLMs in this study
+000734	                                   GPT-4o          Performance in refactoring classification and build
+000735	                                                   maintenance
+000736	                                   Claude 3 Opus   Generalization across vulnerability categories
+000737	                                                   with low false positives
+000738	                                   Gemini 2.0      Accurate comprehension of program logic and
+000739	                                   Flash           cognitive issues
+000740	                                   DeepSeek V3     Precision in identifying code smells across smell
+000741	                                                   types
+000742	                                   Grok 3          Effectiveness in automated repair of runtime faults
+000743	                                   Mistral Large   Balanced precision–recall in vulnerability
+000744	                                                   detection
+000745	
+000746	
+000747	
+000748	
+000749	13
+000750	
+000751	Empirical Software Engineering (2026) 31:118                                Page 15 of 45 118
+000752	
+000753	
+000754	copies, with each transformation representing an independent remediation attempt based
+000755	solely on the original code and its associated SonarQube issues.
+000756	    For each function in the dataset together with its associated group of SonarQube-reported
+000757	issues, the fixing process was carried out in three main steps. The first step was to generate
+000758	a repair for the function. We constructed a prompt containing a natural language summary
+000759	of the SonarQube-reported issues, the full source code of the function, and an instruction
+000760	to produce a corrected version. The summaries were directly generated from SonarQube
+000761	outputs by extracting, for each finding, the rule identifier, diagnostic message, and the
+000762	code snippet from the line of code where the issue started, as reported by SonarQube. Each
+000763	prompt was sent independently to the API of each model, resulting in one refactored version
+000764	of the function per LLM, each returned inside a code block.
+000765	    To ensure consistency and comparability across models, all prompts followed a fixed
+000766	structure and used the same content. The instruction emphasized preserving functional-
+000767	ity, improving readability, and following Python best practices. Models were explicitly
+000768	instructed to return only the corrected function, enclosed in a code block, to enable auto-
+000769	mated post-processing. Listing 1 shows an example of the prompt template used.
+000770	    This standardized procedure ensured a fair and reproducible evaluation by holding inputs
+000771	constant across all models, eliminating variability caused by prompt differences. By using
+000772	SonarQube summaries and a fixed template, we guaranteed that each model processed the
+000773	same information under identical conditions, enabling a direct and reliable comparison of
+000774	their code-repair capabilities while supporting seamless automated validation.
+000775	
+000776	
+000777	
+000778	
+000779	                                                                                  13
+000780	
+000781	118 Page 16 of 45                                                                                                                      Empirical Software Engineering (2026) 31:118
+000782	
+000783	
+000784	    Several alternative prompting strategies were considered during the design phase, but
+000785	were deliberately not adopted. Retrieval-augmented prompting (RAG) was excluded
+000786	because repair quality would depend on the embedding model and retrieval setup, intro-
+000787	ducing additional variability beyond the LLMs themselves. We also avoided a pure repair
+000788	setting without explicit issue descriptions, as this would shift the task toward issue detection
+000789	rather than issue remediation. Few-shot and chain-of-thought prompting were likewise not
+000790	employed, as example selection and intermediate reasoning instructions can bias model
+000791	behavior and reduce reproducibility in a multi-model comparison. We therefore adopted a
+000792	single zero-shot prompt that provides SonarQube diagnostics and function-level context,
+000793	ensuring a fair and controlled evaluation of repair capabilities.
+000794	    Claude 3 Opus and Gemini 2.0 Flash were configured to respond using their default
+000795	temperature values. Prior empirical work (Renze 2024) reports that varying temperature
+000796	between 0 and 1 yields minimal performance differences across diverse tasks and model
+000797	families, including GPT models, Claude 3 Opus, and Gemini. In contrast, research focused
+000798	specifically on code generation (Arora et al. 2024) shows that lower temperatures can
+000799	improve correctness for GPT-based models by reducing sampling entropy. Since the task in
+000800	this study centers on structured code repair rather than open-ended generation, GPT-4o was
+000801	configured with a temperature of 0.7 to allow meaningful structural variation while main-
+000802	taining stable and grounded output.
+000803	    DeepSeek V3, Mistral Large, and Grok 3 were configured with a temperature of 0.1.
+000804	This setting aligns with provider guidance that encourages low-temperature sampling for
+000805	programming tasks. DeepSeek’s documentation recommends a temperature of 0.0 for code-
+000806	related tasks.4 Mistral’s documentation similarly suggests low-temperature sampling for
+000807	code-focused use cases.5 Evaluations released by the model provider indicate the use of
+000808	temperatures around 0.1 for programming-oriented tasks, and the same configuration was
+000809	applied to Grok 3.6 Using a shared low temperature for these models reflects established
+000810	conventions for deterministic code transformation while still allowing minimal controlled
+000811	variation.
+000812	    The second step was to replace the original function in the appropriate project copy with
+000813	the generated refactored version. For each model, its corresponding refactored function was
+000814	inserted into that model’s dedicated copy of the project repository. A Python script was used
+000815	to locate the original function in the file, replace it with the new version while preserving
+000816	correct indentation, and save the updated file. This script operated directly on the functions
+000817	and the groups of issues associated with them, as specified in the dataset, ensuring that
+000818	the repairs were applied exactly where the issues had been detected. The script worked by
+000819	searching for the specific function definition in the code, matching it based on its indentation
+000820	and structure as recorded in the dataset.
+000821	    While this method worked reliably in most cases, it was not without limitations. In some
+000822	situations, the dataset contained incorrectly parsed functions, which made them impossible
+000823	to locate in the project files. Other failures arose when functions included nested definitions,
+000824	such as helper functions defined inside another function, or when annotation lines and com-
+000825	ments were shared between adjacent functions in a way that confused the matching logic.
+000826	
+000827	
+000828	4
+000829	    ​h​t​t​p​s​:​​/​/​a​p​i​​-​d​o​c​s​.​​d​e​e​p​​s​e​e​k​.​​c​o​m​/​q​​u​i​c​k​_​s​​t​a​r​t​​/​p​a​r​a​m​e​t​e​r​_​s​e​t​t​i​n​g​s
+000830	5
+000831	    ​h​t​t​p​s​:​​/​/​d​o​c​​s​.​m​i​s​t​​r​a​l​.​​a​i​/​c​a​​p​a​b​i​l​​i​t​i​e​s​/​​c​o​d​e​​_​g​e​n​e​r​a​t​i​o​n
+000832	6
+000833	    https://x.ai/news/grok
+000834	
+000835	
+000836	13
+000837	
+000838	Empirical Software Engineering (2026) 31:118                                 Page 17 of 45 118
+000839	
+000840	
+000841	These edge cases occasionally prevented the replacement from succeeding. Nonetheless,
+000842	the process provided a systematic and automated way to apply the fixes across the projects.
+000843	    The third step was to validate the updated code. After replacement, we used Python’s
+000844	abstract syntax tree (AST) module to verify the parsability of the modified file. The AST
+000845	module parses Python source code and builds an abstract syntax tree that represents the
+000846	structural organization of the program. This step ensures that the generated code conforms
+000847	to Python grammar rules and can be successfully parsed. If the AST check failed, meaning
+000848	that the code could not be parsed and a syntax error was raised, the change was reverted,
+000849	and the original function was restored. This validation was necessary to ensure that only
+000850	structurally valid updates were retained in the project copy and to remain consistent with
+000851	static analysis workflows, such as SonarQube, which rely on AST parsing as a prerequisite
+000852	for rule evaluation.
+000853	    Figure 2 summarizes the entire repair process of a function using a flowchart. After
+000854	prompt construction and model inference, the generated code is integrated and validated. If
+000855	the AST validation succeeds, the change is retained; otherwise, the function is reverted to
+000856	its original form.
+000857	    After all the functions in each project were processed through the described steps of
+000858	refactoring, replacement, and validation, we obtained six updated versions of each proj-
+000859	ect, each corresponding to the output of one of the six LLMs. At this stage, for each of
+000860	the twenty projects, there was a distinct repository version for each model. Once these
+000861	updated versions were prepared, we executed SonarQube again on each of them to evaluate
+000862	the impact of the repairs. We measured how many of the previously reported issues were
+000863	resolved in each version, as well as how many issues remained or were added. This final
+000864	step provided a systematic and consistent way to assess the effectiveness of the LLMs in
+000865	addressing SonarQube-reported issues across a diverse set of projects.
+000866	    This end-to-end workflow, beginning with prompt construction and model inference,
+000867	continuing through function replacement and AST validation, and concluding with Sonar-
+000868	Qube re-analysis, provided a robust, realistic, and reproducible framework for evaluating
+000869	LLM-assisted code repair at scale. By combining standardized inputs, controlled experimen-
+000870	tal environments, and rigorous validation steps, the methodology ensured that the results
+000871	accurately reflected both the strengths and the limitations of current LLMs in addressing
+000872	real-world static analysis feedback. This comprehensive process not only allowed for con-
+000873	sistent comparison across different models but also highlighted practical challenges and
+000874	opportunities for integrating LLMs into automated code maintenance workflows.
+000875	    To illustrate the types of repairs generated by the models, we present an example of a
+000876	function before and after LLM-based refactoring, as shown in Figs. 3 and 4. The original
+000877	function, responsible for handling the resolution state of an order, exhibits a high degree
+000878	of cognitive complexity due to deeply nested conditional logic. Such nesting impairs read-
+000879	ability, increases maintenance difficulty, and raises the risk of logical errors. Additionally,
+000880	the function declares a parameter, trace_context, which is never used, a common code
+000881	smell flagged by static analyzers. Together, these issues exemplify the structural and clarity-
+000882	related concerns that LLMs were tasked with addressing during the repair process.
+000883	    In the refactored version, generated by one of the LLMs, the nested conditionals are flat-
+000884	tened and the unused parameter is removed, as shown in Fig. 4. These improvements make
+000885	the code more readable, maintainable, and aligned with Python best practices, demonstrat-
+000886	ing the model’s ability to effectively address structural problems. However, it is important to
+000887	
+000888	
+000889	                                                                                   13
+000890	
+000891	118 Page 18 of 45                        Empirical Software Engineering (2026) 31:118
+000892	
+000893	
+000894	
+000895	
+000896	Fig. 2 LLM-Based issue repair workflow
+000897	
+000898	
+000899	
+000900	
+000901	13
+000902	
+000903	Empirical Software Engineering (2026) 31:118                               Page 19 of 45 118
+000904	
+000905	
+000906	
+000907	
+000908	Fig. 3 Example of a function before LLM refactoring
+000909	
+000910	
+000911	
+000912	
+000913	Fig. 4 Example of the same function after LLM-generated refactoring
+000914	
+000915	
+000916	note that while the repair reduces complexity and improves code hygiene, the function still
+000917	retains some inherent complexity due to the business logic it implements. This underscores
+000918	both the potential and the limitations of LLM-based repairs, they can address specific, well-
+000919	scoped issues such as redundant parameters and excessive nesting, but achieving a fully
+000920	optimal design may still require further human review and broader refactoring beyond the
+000921	scope of what was requested in the prompt.
+000922	   In some cases, such as functions with high cyclomatic complexity, the appropriate solu-
+000923	tion involved extracting helper methods or reorganizing logic to reduce complexity. As
+000924	mentioned earlier, these cases were treated impartially, without any special handling or
+000925	prompt adjustments. Each LLM received the same standardized input and independently
+000926	generated its refactored version. The resulting code, whether it involved function extraction
+000927	or other structural changes, was directly used to replace the original function and validated
+000928	through the same automated process.
+000929	
+000930	
+000931	
+000932	
+000933	                                                                                  13
+000934	
+000935	118 Page 20 of 45                                      Empirical Software Engineering (2026) 31:118
+000936	
+000937	
+000938	   The presented workflow offers a systematic and reproducible approach to evaluating
+000939	LLM-assisted code repair, combining prompt-based generation, automated integration, and
+000940	rigorous validation. By applying this process consistently across 20 diverse projects and 6
+000941	different models, we established a solid foundation for assessing their ability to remediate
+000942	real-world SonarQube issues.
+000943	
+000944	4.4 Test-Suite-Based Validation Protocol
+000945	
+000946	To complement static-analysis-based evaluation and address concerns regarding behav-
+000947	ioral correctness, we designed a test-suite-based validation protocol that assesses whether
+000948	function-level repairs generated by large language models preserve the expected runtime
+000949	behavior of the original code. This protocol is part of the study design and provides execu-
+000950	tion-based evidence of correctness, independent of static diagnostics or LLM-based seman-
+000951	tic judgments.
+000952	    For each of the selected projects, we constructed a dedicated Docker environment to
+000953	ensure reproducibility and isolation of dependencies. Each Docker image encapsulates the
+000954	project-specific Python version, required libraries, and testing framework, and executes
+000955	either the standard pytest command or a project-specific test script. All test executions
+000956	were performed within these controlled environments.
+000957	    As a baseline, we executed the test suite of each project on the original, unmodified
+000958	codebase. For every execution, we recorded a summary of the test outcomes, including
+000959	the aggregated numbers of passed, failed, errored, skipped, xfailed, and xpassed tests. This
+000960	summary was extracted from the final lines of the test execution logs, where the testing
+000961	framework reports the overall results of the run. These baseline summaries serve as a refer-
+000962	ence for all subsequent comparisons and allow us to attribute observed behavioral changes
+000963	to LLM-generated code modifications rather than to pre-existing test failures.
+000964	    To enable causal attribution between individual repairs and test outcomes, we adopted
+000965	an iterative single-change validation strategy. Exactly one function-level modification was
+000966	applied to the codebase at a time, after which the test suite was executed, and the cor-
+000967	responding execution logs were collected. The resulting test outcome summary was then
+000968	compared against the baseline summary. After each execution, the codebase was reverted
+000969	to its original state before proceeding to the next function. This setup ensures that any
+000970	observed behavioral differences can be unambiguously associated with the specific repair
+000971	under evaluation.
+000972	    Because executing this procedure exhaustively for all modified functions would be
+000973	computationally prohibitive, we employed a statistically informed sampling strategy. We
+000974	selected a confidence level of 90% and a margin of error of 7% at the project level. These
+000975	parameters represent a compromise between precision and feasibility, given that each evalu-
+000976	ation requires a full execution of the project’s test suite, which can be computationally
+000977	expensive. Using stricter thresholds, such as 95% confidence or a 5% margin of error, would
+000978	have substantially increased the number of required executions without proportionally
+000979	improving the interpretability of the results in this exploratory setting. Under these assump-
+000980	tions, the resulting upper bound was 139 function-level repairs per project.
+000981	    For projects containing fewer than 139 modified functions, all functions were evalu-
+000982	ated. For projects exceeding this threshold, a random sample of 139 original functions was
+000983	selected to ensure a manageable and comparable evaluation scope across models. The same
+000984	
+000985	
+000986	13
+000987	
+000988	Empirical Software Engineering (2026) 31:118                                   Page 21 of 45 118
+000989	
+000990	
+000991	sampled set was then evaluated across all six LLMs. For each sampled function, the test
+000992	suite was executed once per model, resulting in six independent executions per function,
+000993	each applying the corresponding LLM-generated modification in isolation and reverting the
+000994	codebase to its original state afterward. While sampling guarantees are defined per project,
+000995	the study reports results across multiple independent projects, which provides a broader
+000996	empirical perspective beyond any single codebase. The experiment was further comple-
+000997	mented by an LLM-based semantic estimation using GPT-4o to assess whether the gener-
+000998	ated modifications preserve the original functionality of the code.
+000999	
+001000	
+001001	5 Analysis and Evaluation
+001002	
+001003	5.1 Project-Level Repair Effectiveness
+001004	
+001005	In this section, we provide an answer to RQ1 and we present a straightforward view of how
+001006	six large language models (LLMs), Claude, DeepSeek, Gemini, GPT-4o, Grok, and Mistral,
+001007	performed in addressing SonarQube-reported issues across 20 Python projects. Each model
+001008	generated code repairs based on issues in the original source code. As we mentioned before,
+001009	after applying the suggested fixes, the code was reanalyzed using SonarQube to assess how
+001010	many issues remained. Table 6 presents the total number of Python issues before and after
+001011	model intervention, sorted by original issue count to highlight trends across projects of dif-
+001012	ferent sizes (bold values indicate the best observed result in each row). This project-level
+001013	view has limitations as it does not account for issue types, fix quality, or integration failures.
+001014	Nonetheless, it provides a clear summary of the LLMs’ raw impact and a useful baseline
+001015	for deeper analysis.
+001016	   As shown in Table 6, incorporating LLMs into the static analysis remediation process
+001017	led to substantial reductions in SonarQube-reported issues. On average, the LLM-generated
+001018	project versions achieved a 36.02% reduction in reported issues. These improvements were
+001019	observed across Python projects of different sizes, structures, complexities, and application
+001020	domains. Despite these differences, the LLMs consistently reduced issues, demonstrating
+001021	their ability to generalize within the Python ecosystem. This indicates that LLM-assisted
+001022	remediation is adaptable and effective at addressing diverse static analysis problems.
+001023	   In Table 6, we also see the original number of issues for each project, as well as the new
+001024	number of issues after applying fixes from each model, along with the percentage reduction
+001025	achieved. For each project, the highest reduction achieved among all models is highlighted
+001026	in bold in the table. Notably, Grok achieved the best reduction in 14 out of 20 projects, con-
+001027	sistently outperforming the others in most cases.
+001028	   To better understand and compare model performance, we complement the raw issue
+001029	counts with a statistical analysis of the reduction percentages across all evaluated projects.
+001030	While the previous table captures the absolute number of issues before and after model
+001031	intervention, this additional analysis focuses on relative improvements and consistency.
+001032	Such a perspective is essential for assessing the effectiveness of each model across hetero-
+001033	geneous project contexts and for identifying models that perform reliably across varying
+001034	conditions. This enables more nuanced comparisons between models, supports evidence-
+001035	based selection of models for deployment, and informs future optimization strategies.
+001036	
+001037	
+001038	
+001039	
+001040	                                                                                      13
+001041	
+001042	118 Page 22 of 45                                          Empirical Software Engineering (2026) 31:118
+001043	
+001044	Table 6 Number of remaining SonarQube issues per project for each model after LLM-based repairs, with
+001045	reduction percentages from the original
+001046	Project         Initial    Claude       DeepSeek    GPT-4o        Gemini       Grok        Mistral
+001047	Scikit-learn    7731       3388         2873        2617          4484         2616        3211
+001048	                           -56.18%      -62.84%     -66.15%       -42.00%      -66.16%     -58.47%
+001049	Saleor          5829       4771         4762        4777          4948         4800        4790
+001050	                           -18.15%      -18.31%     -18.05%       -15.11%      -17.65%     -17.82%
+001051	Pandas          5789       2666         2696        2426          3115         2357        2978
+001052	                           -53.95%      -53.43%     -58.09%       -46.19%      -59.28%     -48.56%
+001053	Django          4329       3081         2991        3122          3619         2868        3204
+001054	                           -28.83%      -30.91%     -27.88%       -16.40%      -33.75%     -25.99%
+001055	Erpnext         3847       2962         2748        2753          3031         2535        3015
+001056	                           -23.01%      -28.57%     -28.44%       -21.21%      -34.10%     -21.62%
+001057	Ansible         2808       1735         1647        1708          2269         1620        1836
+001058	                           -38.21%      -41.35%     -39.17%       -19.19%      -42.31%     -34.62%
+001059	Matplotlib      2350       1288         1237        1142          1569         1058        1372
+001060	                           -45.19%      -47.36%     -51.40%       -33.23%      -54.98%     -41.62%
+001061	Yt-dlp          1890       1462         1485        1453          1786         1353        1557
+001062	                           -22.65%      -21.43%     -23.12%       -5.50%       -28.41%     -17.62%
+001063	MMDet           1756       1127         1004        919           1301         840         1159
+001064	                           -35.82%      -42.82%     -47.67%       -25.91%      -52.16%     -33.99%
+001065	Fairseq         1574       997          1003        1046          1268         996         1062
+001066	                           -36.66%      -36.28%     -33.54%       -19.44%      -36.72%     -32.53%
+001067	Zulip           1468       1211         1163        1123          1264         1067        1234
+001068	                           -17.51%      -20.78%     -23.50%       -13.90%      -27.32%     -15.94%
+001069	Openpilot       1416       713          706         556           909          403         723
+001070	                           -49.65%      -50.14%     -60.73%       -35.81%      -71.54%     -48.94%
+001071	Celery          1237       667          646         666           937          658         681
+001072	                           -46.08%      -47.78%     -46.16%       -24.25%      -46.81%     -44.95%
+001073	Keras           1161       676          679         662           852          601         734
+001074	                           -41.77%      -41.52%     -42.98%       -26.61%      -48.24%     -36.78%
+001075	Scrapy          958        708          704         715           910          711         741
+001076	                           -26.10%      -26.51%     -25.37%       -5.01%       -25.78%     -22.65%
+001077	Jumpserver      628        369          345         345           423          339         385
+001078	                           -41.24%      -45.06%     -45.06%       -32.64%      -46.02%     -38.69%
+001079	SD WebUI        562        415          400         419           462          336         412
+001080	                           -26.16%      -28.83%     -25.44%       -17.79%      -40.21%     -26.69%
+001081	Django RF       531        338          333         328           406          318         339
+001082	                           -36.35%      -37.29%     -38.23%       -23.54%      -40.11%     -36.16%
+001083	Tornado         508        299          303         291           429          296         327
+001084	                           -41.14%      -40.35%     -42.72%       -15.55%      -41.73%     -35.63%
+001085	Requests        107        51           54          53            76           55          52
+001086	                           -52.34%      -49.53%     -50.47%       -28.97%      -48.60%     -51.40%
+001087	
+001088	
+001089	   In Table 7 a statistical summary of the performance for each model is provided. The col-
+001090	umns include: the mean percentage of issue reduction (Mean), the standard deviation (Std
+001091	Dev) indicating consistency, the minimum observed reduction (Min), the 25th percentile
+001092	(25%), the median (Median), the 75th percentile (75%), and the maximum observed reduc-
+001093	tion (Max). This statistical evaluation approach is similar to the study presented in De Carv-
+001094	
+001095	
+001096	13
+001097	
+001098	Empirical Software Engineering (2026) 31:118                                Page 23 of 45 118
+001099	
+001100	
+001101	alho et al. (2021), which applies machine learning techniques to software effort estimation.
+001102	Both approaches emphasize the importance of empirical metrics and variability analysis to
+001103	assess predictive or transformative performance across heterogeneous software datasets.
+001104	   To evaluate and compare the effectiveness of large language models in automated code
+001105	remediation, we analyze both their average issue reduction and their standard deviation,
+001106	which reflects the consistency of their performance. Standard deviation is a statistical mea-
+001107	sure that shows how much a model’s results vary across different projects. A low standard
+001108	deviation means the model performs consistently well, with relatively similar reductions
+001109	across datasets, whereas a high standard deviation suggests uneven results, where some
+001110	projects may benefit significantly while others experience only minor improvements. Con-
+001111	sidering both the mean and the spread of performance allows us to assess not only how
+001112	effective each model is in general but also how dependable it is in diverse real-world sce-
+001113	narios, where predictability often matters just as much as peak performance.
+001114	   To facilitate a structured comparison of model performance, we rank the evaluated LLMs
+001115	into performance tiers using the Friedman test across the 20 projects. The Friedman test is
+001116	a non-parametric statistical method commonly used to compare multiple algorithms across
+001117	multiple blocks without assuming normality of the underlying distributions. In this setting,
+001118	each project is treated as a block, and models are ranked within each project based on the
+001119	number of remaining SonarQube issues after repair, with rank 1 assigned to the model that
+001120	produces the fewest remaining issues. In this project-level view, applying the Friedman test
+001121	is appropriate because it enables the comparison of model performance across heteroge-
+001122	neous codebases.
+001123	   The resulting average ranks, reported in Table 8, are identical to the ordering obtained
+001124	from the descriptive statistics in Table 7. In particular, the models follow the same rank-
+001125	ing when considering the mean and median reductions, indicating that the observed per-
+001126	formance differences represent stable trends across projects rather than being driven by
+001127	isolated extreme cases.
+001128	   Among the six evaluated models, Grok achieved the highest overall reductions in Sonar-
+001129	Qube-reported issues according to the Friedman ranking. It attained a mean reduction of
+001130	43.09%, with a maximum reduction of 71.54%. Its 25th, median, and 75th percentile val-
+001131	ues are consistently higher than those of the other models, indicating that it delivers sub-
+001132	stantial improvements across diverse project contexts. While its standard deviation (13.66)
+001133	indicates some variability, this variation is consistent with its ability to produce the most
+001134	substantial reductions observed in the evaluation. Following Grok, GPT-4o demonstrated
+001135	similarly strong performance, with a mean reduction of 39.71% and a maximum of 66.15%,
+001136	though with slightly higher variability (standard deviation 13.78). Together, these two mod-
+001137	els achieved the highest reductions in the study.
+001138	
+001139	
+001140	Table 7 Summary of issue reduction performance across LLMs by percentage
+001141	Model         Mean          Std Dev        Min         25%         Median   75%       Max
+001142	Grok          43.09         13.66          17.65       34.01       42.02    49.49     71.54
+001143	GPT-4o        39.71         13.78          18.05       27.27       40.95    48.37     66.15
+001144	DeepSeek      38.55         11.99          18.31       28.77       40.85    47.47     62.84
+001145	Claude        36.85         11.92          17.51       26.15       37.44    45.41     56.18
+001146	Mistral       34.53         12.15          15.94       25.16       35.13    42.45     58.47
+001147	Gemini        23.41         10.88          5.01        16.19       22.38    29.89     46.19
+001148	
+001149	
+001150	                                                                                    13
+001151	
+001152	118 Page 24 of 45                                       Empirical Software Engineering (2026) 31:118
+001153	
+001154	
+001155	    The next tier of models includes DeepSeek, Claude, and Mistral, which exhibit solid
+001156	and competitive performance, albeit somewhat lower than the top two models. DeepSeek
+001157	achieves a mean reduction of 38.55%, with a reasonably low standard deviation of 11.99,
+001158	suggesting that it is both effective and fairly consistent across projects. Claude follows
+001159	closely, with a mean reduction of 36.85% and a standard deviation of 11.92, reflecting reli-
+001160	able performance that remains competitive within this tier of models. Mistral rounds out this
+001161	group, with a mean reduction of 34.53% and a standard deviation similar to that of Claude,
+001162	reflecting comparable consistency. Although these models do not reach the peak reductions
+001163	demonstrated by Grok or GPT-4o, their results remain competitive and relatively close,
+001164	making them viable options, particularly in contexts where consistency, predictability, and
+001165	robust performance across diverse projects are valued alongside effectiveness.
+001166	    Finally, Gemini consistently trails the other models in this evaluation. It achieved a mean
+001167	reduction of only 23.41%, with a minimum observed reduction as low as 5.01% and a maxi-
+001168	mum of 46.19%, both significantly below the best-in-class results. Additionally, its standard
+001169	deviation of 10.88 indicates that it is not just less effective overall but also less variable,
+001170	suggesting it consistently provides modest improvements regardless of project character-
+001171	istics. While it may still contribute to some reduction in issues, its performance falls short
+001172	of the other models and would likely not be the first choice when substantial remediation is
+001173	desired. Exploring more advanced prompt engineering strategies could help unlock better
+001174	performance from Gemini in similar scenarios.
+001175	    This subsection shows that large language models (LLMs) have the capacity to address
+001176	SonarQube-reported issues in Python projects effectively. The results indicate that LLMs
+001177	can substantially reduce issue counts across diverse codebases, demonstrating their poten-
+001178	tial as practical tools for automated code remediation. However, this project-level view is
+001179	limited, as it considers only aggregate issue counts without examining the specific fixes or
+001180	their broader impact. It also does not account for cases where generated fixes introduce new
+001181	issues or fail to integrate cleanly into the codebase. These aspects will be analyzed in detail
+001182	in the following subsections.
+001183	
+001184	5.2 Function-Level Repair Effectiveness
+001185	
+001186	Now we will discuss the function-level performance of the evaluated models and provide
+001187	a response to RQ2. While project-level results showed overall reductions in SonarQube-
+001188	reported issues, they did not reveal how well models performed where code changes were
+001189	actually applied. At this level, each issue was linked to its enclosing function, as we men-
+001190	tioned in Section 4.1. For each original function with reported issues, six corresponding
+001191	refactored versions generated by the six LLMs were created, and each of these was inserted
+001192	into the codebase and processed individually.
+001193	
+001194	
+001195	Table 8 Average ranks of LLM     Model                      Rank                       Avg. Rank
+001196	models according to the Fried-
+001197	                                 Grok                       1                          1.60
+001198	man test across 20 projects
+001199	(lower rank indicates better     GPT-4o                     2                          2.675
+001200	performance)                     DeepSeek                   3                          2.725
+001201	                                 Claude                     4                          3.35
+001202	                                 Mistral                    5                          4.65
+001203	                                 Gemini                     6                          6.00
+001204	
+001205	
+001206	13
+001207	
+001208	Empirical Software Engineering (2026) 31:118                                  Page 25 of 45 118
+001209	
+001210	
+001211	   Before the function-level evaluation, the initial dataset contained 46,479 Python issues,
+001212	which were processed using our grouping algorithm, resulting in 30,702 candidate func-
+001213	tions. Based on the extraction and replacement pipeline logs, the dataset was then cleaned
+001214	by successively removing 1,715 entries mapped to classes rather than standalone functions,
+001215	709 entries consisting exclusively of non-functional elements such as imports or comments,
+001216	771 truncated functions, and 5,187 functions that could not be consistently located in at
+001217	least one of the evaluated models. As a result of these dataset- and pipeline-level limitations,
+001218	and independent of model behavior, the evaluation set was reduced from 30,702 to 22,320
+001219	valid functions, corresponding to the exclusion of 27.3% of candidate functions. This step
+001220	ensured that all models were evaluated only on functions for which the pipeline was guar-
+001221	anteed to work.
+001222	   After obtaining this set of 22,320 functions, we performed an additional structural vali-
+001223	dation pass to further ensure input integrity prior to evaluation. In this step, we applied
+001224	lightweight syntactic sanity checks, including verifying that each code fragment began with
+001225	a valid def statement and that parentheses were balanced throughout the function body.
+001226	These checks were designed to detect rare residual extraction artifacts that were not identi-
+001227	fied during the earlier filtering stages. As a result, 61 additional functions exhibiting struc-
+001228	tural inconsistencies were excluded, yielding a final evaluation set of 22,259 functions.
+001229	   The evaluation then proceeded on the remaining 22,259 functions. For this filtered sub-
+001230	set, we examined parse errors detected during AST-based validation, marking a refactoring
+001231	as a parsability failure when the model-generated function was inserted but failed AST-
+001232	based parsing. Across the evaluated models, three performance tiers became clear. Grok
+001233	showed the lowest parsability failure rate and therefore represented the top tier. GPT-4o
+001234	and Mistral formed a second tier with very similar reliability, followed closely by Claude.
+001235	DeepSeek and Gemini made up a third tier and displayed noticeably higher frequencies of
+001236	structural faults. These results are illustrated in Fig. 5.
+001237	   In addition to AST-based parsing, we introduced a completion integrity check on the
+001238	model-generated code to detect cases where the output was incomplete. Specifically, we
+001239	verified that each response returned a complete function enclosed within the requested
+001240	“‘python ...“‘ delimiters and that generation was not prematurely truncated. Out-
+001241	puts that were cut off, missing closing delimiters, or otherwise incomplete were treated as
+001242	completion-related failures and counted as parsability failures, since such outputs cannot
+001243	be reliably parsed, integrated, or executed. This additional check identified 74 completion-
+001244	related failures for Claude, 21 for Mistral, 5 for DeepSeek, 1 for Gemini, 1 for GPT-4o, and
+001245	0 for Grok. All such completion-related failures are included in the parsability failure
+001246	rates reported in Fig. 5. These cases reflect differences in output stability rather than repair
+001247	quality.
+001248	   To better understand the nature of parsability failures detected during AST-based valida-
+001249	tion, we manually reviewed a sample of 200 refactorings that were marked as parsing fail-
+001250	ures. Most issues were attributable to common generation mistakes such as incomplete or
+001251	unterminated code blocks, malformed f-strings, and unclosed delimiters. We also observed
+001252	typical syntactic violations, including missing indented blocks after control statements or
+001253	invalid operations such as result.where(col < 5) *= 2, which Python rejects
+001254	as an illegal assignment target during parsing. These problems were confined to surface-
+001255	level syntax, indicating that the majority of failures stem from minor structural inaccuracies
+001256	rather than deeper issues in the transformation process.
+001257	
+001258	
+001259	                                                                                    13
+001260	
+001261	118 Page 26 of 45                                           Empirical Software Engineering (2026) 31:118
+001262	
+001263	
+001264	   To further assess the correctness of the LLM-generated repairs on this filtered set of func-
+001265	tions (22,259), we adopt three complementary static metrics that capture different aspects of
+001266	repair effectiveness. These metrics evaluate whether a repair resolves the originally reported
+001267	issues, avoids introducing new static violations, and achieves full static correctness. All
+001268	metrics are computed over the full set of evaluated functions. Repairs that fail AST-based
+001269	parsability validation are treated as unsuccessful, since static analysis cannot be reliably
+001270	performed on syntactically invalid code.
+001271	   Static Repair Success Rate (SRSR) measures the proportion of functions for which
+001272	the generated repair is a complete repair. A repair is considered complete if it passes AST-
+001273	based parsability validation, eliminates all originally reported SonarQube rule identifiers,
+001274	and introduces no new rule identifiers. It is defined as:
+001275	
+001276	                                           # complete repairs
+001277	                            SRSR =                            × 100%
+001278	                                           # total functions
+001279	
+001280	    Original Issue Resolution Rate (OIRR) measures the proportion of functions for which
+001281	the generated repair removes all originally reported SonarQube rule identifiers. A repair is
+001282	considered resolved if it passes AST-based parsability validation and none of the rule identi-
+001283	fiers present in the original function remain present after repair, regardless of whether new
+001284	rule identifiers are introduced. It is defined as:
+001285	
+001286	                                           # resolved repairs
+001287	                             OIRR =                           × 100%
+001288	                                           # total functions
+001289	
+001290	   Static Safety Rate (SSR) measures the proportion of functions for which the generated
+001291	repair is a safe repair. A repair is considered safe if it passes AST-based parsability valida-
+001292	tion and introduces no new SonarQube rule identifiers compared to the original function,
+001293	regardless of whether the original issues are resolved. It is defined as:
+001294	
+001295	                                            # safe repairs
+001296	                              SSR =                          × 100%
+001297	                                           # total functions
+001298	
+001299	
+001300	
+001301	
+001302	Fig. 5 Parsability success rate by model
+001303	
+001304	
+001305	13
+001306	
+001307	Empirical Software Engineering (2026) 31:118                                  Page 27 of 45 118
+001308	
+001309	
+001310	Table 9 reports the three complementary static repair metrics, SRSR, OIRR, and SSR,
+001311	across all evaluated models. Because SRSR is the most restrictive metric, requiring success-
+001312	ful AST-based parsability, complete resolution of all originally reported SonarQube issues,
+001313	and the absence of newly introduced violations, it serves as the primary basis for ranking.
+001314	In contrast, OIRR and SSR capture partial aspects of repair quality by focusing separately
+001315	on issue resolution and non-regression. Accordingly, the comparative ranking derived from
+001316	SRSR is illustrated in Fig. 6, which provides a clearer visual representation of the perfor-
+001317	mance differences between models.
+001318	    Based on SRSR, the models separate into three clear performance tiers. The top tier consists
+001319	of Grok (62.08%) and GPT-4o (59.13%), which achieve the highest rates of complete repairs.
+001320	Grok leads across all three metrics, recording the strongest OIRR (66.70%) and the highest
+001321	SSR (90.80%), indicating both effective elimination of original issues and strong resistance
+001322	to introducing new violations. GPT-4o follows with consistently high scores in completeness
+001323	(59.13%), resolution (62.89%), and non-regression (90.62%). Together, these two models
+001324	demonstrate the most reliable ability to satisfy all static repair constraints simultaneously.
+001325	    The second tier includes DeepSeek (58.40%), Claude (58.15%), and Mistral (56.68%).
+001326	Their SRSR values fall within a narrow interval of less than two percentage points, indi-
+001327	cating closely comparable levels of complete repair capability. Within this group, Claude
+001328	records a slightly higher OIRR (62.48%) than DeepSeek (61.66%) and Mistral (60.60%),
+001329	suggesting marginally stronger effectiveness at resolving original issues. In terms of SSR,
+001330	Mistral reaches 90.11%, slightly above Claude (89.51%) and DeepSeek (89.15%). Overall,
+001331	these three models show balanced and competitive performance, though they remain just
+001332	below the top tier under the strict SRSR criterion.
+001333	    The third tier is represented solely by Gemini (50.89%), notably lower than the other mod-
+001334	els. Although its OIRR (59.01%) remains within the general range of the second tier, its SSR
+001335	(81.11%) is substantially lower than all other models. This lower non-regression rate indi-
+001336	cates a higher tendency to introduce new static violations, which limits its ability to achieve
+001337	complete, rule-compliant repairs. Consequently, Gemini ranks last under the most restrictive
+001338	evaluation criterion, despite demonstrating a moderate capacity to resolve original issues.
+001339	    In summary, this subsection evaluated model performance at the function level using
+001340	three complementary static metrics that capture completeness, issue resolution, and safety.
+001341	By analyzing SRSR, OIRR, and SSR jointly, we distinguished between fully correct repairs,
+001342	partial resolutions of original issues, and non-regressive transformations. The results show
+001343	clear performance tiers under the strict SRSR criterion, while also revealing differences
+001344	in how consistently models eliminate original violations and avoid introducing new ones.
+001345	However, this analysis remains confined to static properties and does not yet examine the
+001346	specific rule categories affected or the semantic implications of the generated changes.
+001347	These aspects are explored in the subsequent subsection.
+001348	
+001349	
+001350	Table 9 Static repair effective-     Model         SRSR              OIRR              SSR
+001351	ness metrics across LLMs (bold
+001352	                                     Grok          62.08%            66.70%            90.80%
+001353	values indicate the best observed
+001354	result on each column)               GPT-4o        59.13%            62.89%            90.62%
+001355	                                     DeepSeek      58.40%            61.66%            89.15%
+001356	                                     Claude        58.15%            62.48%            89.51%
+001357	                                     Mistral       56.68%            60.60%            90.11%
+001358	                                     Gemini        50.89%            59.01%            81.11%
+001359	
+001360	
+001361	                                                                                    13
+001362	
+001363	118 Page 28 of 45                                      Empirical Software Engineering (2026) 31:118
+001364	
+001365	
+001366	
+001367	
+001368	Fig. 6 Static Repair Success Rate (SRSR) by model
+001369	
+001370	5.3 Issue-Level Repair Effectiveness
+001371	
+001372	We continue the analysis by examining the same set of 22,259 functions considered in the
+001373	previous subsection in order to provide an answer to RQ3. For each of these functions, we
+001374	inspected the SonarQube issues originally reported before repair, then compared them with
+001375	the issues remaining and any new issues introduced after applying each LLM’s suggested
+001376	fix. This detailed inspection aims to confirm that the reductions observed at the project and
+001377	function levels correspond to meaningful improvements in code quality rather than superfi-
+001378	cial changes or offsetting errors. The post-repair SonarQube analysis was conducted under
+001379	identical conditions for each model to ensure consistency and fairness in the evaluation.
+001380	This finer-grained perspective also allows us to detect rule-specific patterns that may influ-
+001381	ence the interpretation of higher-level repair metrics.
+001382	    This issue-level analysis focuses specifically on the SonarQube rule identifiers associ-
+001383	ated with the fixed and added issues, enabling us to assess not just how many issues were
+001384	addressed but also which types of issues each model handled most effectively and where
+001385	new problems might arise. As we mentioned in Section 2.1, SonarQube issues can be classi-
+001386	fied by the rule that triggers them, which provides a structured way to analyze the nature of
+001387	the repairs. At this stage, we set the groundwork for understanding how the repairs interact
+001388	with the specific rule categories and whether the observed patterns align with the models’
+001389	strengths suggested by the earlier function-level results. Overall, the 22,259 functions in
+001390	this subset were originally marked by one or multiple rules drawn from a set of 104 distinct
+001391	SonarQube rule identifiers. Further details on the observed distributions and trends will fol-
+001392	low as the analysis progresses.
+001393	    To illustrate the issue-level behavior of the models in more detail, we selected the 10
+001394	most frequently occurring Python-specific SonarQube rules observed in the original, pre-
+001395	repair version of the 22,259 functions. This selection highlights the most common and
+001396	impactful types of issues present before any model intervention, providing a representative
+001397	
+001398	
+001399	13
+001400	
+001401	Empirical Software Engineering (2026) 31:118                                   Page 29 of 45 118
+001402	
+001403	
+001404	overview of the recurring code-quality problems addressed by the models. As shown in pre-
+001405	vious studies, a relatively small subset of SonarQube rules is responsible for the majority of
+001406	detected issues, and focusing on the ten most frequent rules is a well-established approach
+001407	for summarizing such distributions (Baldassarre et al. 2020; Molnar and Motogna 2020).
+001408	    Table 10 lists these 10 rules along with their descriptions. These rules account for a
+001409	substantial proportion of the total violations in the function-level dataset considered in this
+001410	issue-level analysis, rather than in the global SonarQube totals reported earlier in the paper.
+001411	Table 11 presents, for each of these rules and each model, the number of remaining vio-
+001412	lations, including those not fixed and any new ones introduced by the model, alongside
+001413	the percentage reduction compared to the original violations. All counts reported in this
+001414	table are computed on the validated set of 22,259 function-level issue groups described in
+001415	Section 5.2, and therefore differ from the global SonarQube totals presented earlier. This
+001416	provides a detailed view of how effectively each model addressed the most frequent issues
+001417	within the evaluated function-level scope and to what extent they reduced the original
+001418	violations.
+001419	    As presented in Table 11, our dataset is imbalanced, with certain SonarQube rule viola-
+001420	tions occurring far more frequently than others. The most frequent rules are S117, S1192,
+001421	and S3776, which account for 9,158 (28.45%), 6,595 (20.49%), and 2,436 (7.57%) of the
+001422	total 32,186 recorded issues, respectively. Together, these three rules comprise 56.51% of
+001423	all violations, clearly illustrating the significant skew in the distribution of rule violations.
+001424	Imbalance in software quality datasets is a well known phenomenon observed in many
+001425	contexts, and several studies have proposed methods to mitigate its effects. As shown in
+001426	Rathore et al. (2022), generative oversampling techniques have been applied to address
+001427	imbalance in software fault prediction tasks, emphasizing that uneven distributions of issues
+001428	are a common characteristic of software engineering data.
+001429	    Although the models evaluated in this study are not trained on the dataset, such an imbal-
+001430	ance still influences the interpretation of results. Aggregate metrics such as the overall issue
+001431	reduction rate or function-level static repair metrics (e.g., SRSR, OIRR, and SSR) are domi-
+001432	nated by the most frequent rule categories, meaning that high performance on common and
+001433	often simpler rule types (e.g., naming conventions or string duplication) can dispropor-
+001434	tionately increase the overall effectiveness. Consequently, this skews the evaluation toward
+001435	these prevalent issue types and may underrepresent model behavior on less frequent but
+001436	more semantically complex rules, limiting the generality of the conclusions.
+001437	    The issue-level analysis presented above is based on the validated subset of functions
+001438	described in Section 5.2 and therefore differs from the global SonarQube totals reported
+001439	earlier in Section 4.1, which refer to all detected issues across the analyzed repositories.
+001440	Table 12 also relies on this validated subset and reports repair outcomes only for functions
+001441	where extraction, repair generation, and validation were successfully completed. Using this
+001442	subset, we aggregate repair outcomes by SonarQube issue type to examine how model per-
+001443	formance varies across broader categories of issues.
+001444	    As expected, code smells exhibit the highest reduction rates across all models, ranging
+001445	from 42.9% (Gemini) to 60.6% (Grok). These results align with the predominantly struc-
+001446	tural and stylistic nature of code smells, which can often be addressed through localized
+001447	refactorings. Bug-level issues, which are less frequent and typically require deeper seman-
+001448	tic reasoning, show consistently lower but still substantial reduction rates, between 31.8%
+001449	(Gemini) and 49.4% (Grok). This suggests that LLMs are not limited to correcting frequent
+001450	
+001451	
+001452	                                                                                     13
+001453	
+001454	118 Page 30 of 45                                           Empirical Software Engineering (2026) 31:118
+001455	
+001456	Table 10 Top 10 SonarQube          Rule ID      Rule Title
+001457	Python code quality rules
+001458	                                   S117         Local variables and parameters should comply with a
+001459	                                                naming convention
+001460	                                   S1192        String literals should not be duplicated
+001461	                                   S3776        Cognitive Complexity of functions should not be too
+001462	                                                high
+001463	                                   S1172        Unused function parameters should be removed
+001464	                                   S1135        Track uses of TODO tags
+001465	                                   S5806        Builtins should not be shadowed by local variables
+001466	                                   S1186        Functions and methods should not be empty
+001467	                                   S1542        Function names should comply with a naming
+001468	                                                convention
+001469	                                   S1481        Unused local variables should be removed
+001470	                                   S112         “Exception” and “BaseException” should not be raised
+001471	
+001472	
+001473	
+001474	Table 11 Reduction percentages of open issues across AI models for the top 10 Python code quality rules
+001475	(bold values indicate the best observed result in each row)
+001476	Rule         Original       GPT-4o        Gemini         Grok    Claude        Mistral     DeepSeek
+001477	S117         9158           2530          3651           2416    2945          2613        2579
+001478	                            -72.4%        -60.1%         -73.6%  -67.8%        -71.5%      -71.8%
+001479	S1192        6595           5326          5510           5224    5284          5286        5298
+001480	                            -19.2%        -16.5%         -20.8%  -19.9%        -19.8%      -19.7%
+001481	S3776        2436           1206          1025           574     757           1422        1089
+001482	                            -50.5%        -57.9%         -76.4%  -68.9%        -41.6%      -55.3%
+001483	S1172        2136           390           1169           476     363           384         506
+001484	                            -81.7%        -45.3%         -77.7%  -83.0%        -82.0%      -76.3%
+001485	S1135        1593           330           500            269     586           620         374
+001486	                            -79.3%        -68.6%         -83.1%  -63.2%        -61.1%      -76.5%
+001487	S1186        886            106           578            74      89            114         125
+001488	                            -88.0%        -34.8%         -91.6%  -90.0%        -87.1%      -85.9%
+001489	S5806        884            359           352            345     358           357         367
+001490	                            -59.4%        -60.2%         -61.0%  -59.5%        -59.6%      -58.5%
+001491	S1542        844            245           282            238     246           246         244
+001492	                            -71.0%        -66.6%         -71.8%  -70.9%        -70.9%      -71.1%
+001493	S1481        763            447           579            548     337           426         363
+001494	                            -41.4%        -24.1%         -28.2%  -55.8%        -44.2%      -52.4%
+001495	S112         698            69            75             63      61            62          68
+001496	                            -90.1%        -89.3%         -91.0%  -91.3%        -91.1%      -90.3%
+001497	
+001498	
+001499	stylistic patterns, but are also capable of repairing a meaningful portion of semantically
+001500	grounded defects.
+001501	   Vulnerability-related results should be interpreted with caution. Although relatively high
+001502	reduction percentages are observed, ranging from 45.8% (Gemini) to 70.8% (DeepSeek),
+001503	the total number of vulnerabilities in the dataset is very small (24 issues), which precludes
+001504	statistically robust conclusions. Consequently, the vulnerability figures are reported for
+001505	completeness but are not used to draw comparative claims between models. Overall, this
+001506	issue-type-based analysis complements the rule-level evaluation by providing a broader
+001507	view of LLM repair capabilities beyond the dominant class of code smells.
+001508	
+001509	
+001510	13
+001511	
+001512	Empirical Software Engineering (2026) 31:118                                           Page 31 of 45 118
+001513	
+001514	
+001515	    Both Tables 10 and 11 highlight a clear imbalance in the distribution of rule violations.
+001516	In particular, the top three rules, S117, S1192, and S3776, account for more than half of all
+001517	detected issues, which explains their strong influence on aggregate repair metrics. These
+001518	rules correspond to enforcing naming conventions, avoiding duplicated string literals, and
+001519	limiting cognitive complexity, respectively, and are considered important for achieving
+001520	maintainable and understandable code. As shown in Feitelson et al. (2020), naming is a cog-
+001521	nitively demanding activity for developers, which makes violations of naming conventions
+001522	a common occurrence detected by static analysis tools. Similarly, Gergel et al. (2011) shows
+001523	that adherence to conventions and avoidance of duplication are associated with improved
+001524	maintainability. Cognitive complexity has been empirically validated in Muñoz Barón et al.
+001525	(2020) as a factor that increases the effort required to comprehend and modify code.
+001526	    Table 11 shows that none of the evaluated models achieves superior performance across
+001527	all rules, indicating that each model has distinct strengths and trade-offs. Grok attains the
+001528	highest overall rank and delivers substantial reductions on key rules, standing out particu-
+001529	larly on S117 naming conventions, where its reduction achieves 73.6%. However, it per-
+001530	forms less strongly on S112, raising Exception or BaseException, where Claude achieves
+001531	the highest reduction. GPT-4o and Claude also perform strongly overall, with Claude show-
+001532	ing particular strength on rules like S112 and S1172, achieving 91.3% and 83.0% reduc-
+001533	tions respectively. These findings suggest that while all models are capable of addressing
+001534	frequent and impactful issues to a significant degree, their effectiveness varies considerably
+001535	depending on the rule category, which highlights the importance of tailoring LLM use to the
+001536	specific quality concerns of a project.
+001537	    A similar pattern emerges when examining the performance of the lower-ranked models.
+001538	Although Gemini generally lags behind the others in overall performance, it does not come
+001539	in last in every scenario. For example, on S3776, which measures cognitive complexity,
+001540	Gemini achieves a reduction of 57.9%, better than GPT-4o (50.5%), Mistral (41.6%) and
+001541	DeepSeek (55.3%), but still lower than the top performer, Grok, which achieves 76.4%.
+001542	These observations underscore that no single model can yet fully address the breadth of
+001543	SonarQube rule violations optimally, and that combining models or selecting the most
+001544	appropriate one based on the predominant issue types could lead to more effective auto-
+001545	mated repairs.
+001546	    While most frequent rules are effectively handled through localized refactorings, certain
+001547	rule types expose structural limitations of a function-scoped repair strategy. Among the top
+001548	ten most frequent SonarQube rules analyzed, S1192 (String literals should not be dupli-
+001549	cated) stands out as the only one for which all models achieved relatively low reduction
+001550	rates, consistently below 50%. This outcome likely stems from the nature of the violation
+001551	and its misalignment with our function-level repair approach. Duplicated string literals can
+001552	
+001553	Table 12 Reduction percentages of open issues across AI models by issue type (bold values indicate the best
+001554	observed result in each row)
+001555	Issue Type         Original   GPT-4o       Gemini       Grok         Claude       Mistral      DeepSeek
+001556	Code Smell         30789      12877        17580        12126        13181        13659        12839
+001557	                              -58.2%       -42.9%       -60.6%       -57.2%       -55.6%       -58.3%
+001558	Bug                1373       736          936          695          741          792          742
+001559	                              -46.4%       -31.8%       -49.4%       -46.0%       -42.3%       -46.0%
+001560	Vulnerability      24         9            13           9            9            9            7
+001561	                              -62.5%       -45.8%       -62.5%       -62.5%       -62.5%       -70.8%
+001562	
+001563	
+001564	                                                                                              13
+001565	
+001566	118 Page 32 of 45                                       Empirical Software Engineering (2026) 31:118
+001567	
+001568	
+001569	be distributed across multiple functions or outside function bodies within the same file, so
+001570	eliminating them within a single function does not necessarily resolve the overall issue.
+001571	Even if an LLM refactors a function to remove repeated strings locally, SonarQube may
+001572	continue to flag the file if the same literal appears in other functions, global variables, or
+001573	class definitions. This highlights a limitation of function-scoped refactoring when address-
+001574	ing problems that inherently depend on file-level or module-level context.
+001575	   The low reduction rates observed for rule S1192 (String literals should not be duplicated)
+001576	prompted us to examine whether other SonarQube rules are similarly unsuitable for func-
+001577	tion-level refactoring. We reviewed the rules by initially querying the GPT-4o API with:
+001578	“Which SonarQube rules cannot be fixed by editing a single function because the issue
+001579	involves multiple functions, or the fix requires changes across more than one function?”
+001580	GPT-4o recommended several rules as potentially requiring broader, cross-function, or file-
+001581	level context, among which S1192 and S930 were included.
+001582	   To assess these recommendations, we subsequently performed a comprehensive manual
+001583	review of the Python rules observed in the dataset. Each rule was examined with respect
+001584	to whether its resolution inherently depends on file-level or cross-function context, which
+001585	would make it unsuitable for isolated function-level refactoring. This manual analysis inde-
+001586	pendently confirmed that S1192 and S930 fundamentally and consistently require broader
+001587	contextual information. While other rules suggested by GPT-4o, such as S2638 (Method
+001588	overrides should not change contracts, 235 original issues) and S4144 (Functions should
+001589	not have identical implementations, 135 original issues), may benefit from wider context,
+001590	they either represented a small fraction of the total issue volume or could still be partially
+001591	addressed at the function level and were therefore retained in the evaluation.
+001592	   Across all analyzed rules, S1192 and S930 were the only ones for which both the GPT-4o
+001593	recommendations and our independent manual review converged in concluding that func-
+001594	tion-scoped repair is structurally insufficient. S1192 accounted for 6,595 original issues,
+001595	representing the second largest rule category in the dataset, and its resolution inherently
+001596	requires cross-file knowledge of duplicate occurrences. Because duplicated string literals
+001597	may appear in multiple functions or outside function bodies, isolated function-level refactor-
+001598	ing cannot reliably eliminate the violation at the file level. This structural mismatch explains
+001599	the consistently low reduction rates observed for S1192 across models and confirms that the
+001600	limitation lies in the repair granularity rather than in model capability.
+001601	   Rule S930, although comprising only 24 original issues, exhibited severe negative reduc-
+001602	tions across all six models after repair, further confirming the same structural limitation.
+001603	Following LLM-generated refactorings, the number of S930 violations increased to 334
+001604	for Claude, 242 for DeepSeek, 199 for Gemini, 373 for GPT-4o, 379 for Grok, and 283
+001605	for Mistral. Manual inspection showed that these new violations were typically introduced
+001606	when unused parameters were removed to satisfy S1172, while corresponding function calls
+001607	elsewhere in the codebase were not updated. This created inconsistencies between func-
+001608	tion definitions and their callers, producing cross-functional mismatches. Consequently, we
+001609	excluded S1192 and S930 from the evaluation dataset to ensure that the function-level repair
+001610	assessment reflects rule categories compatible with the chosen repair scope.
+001611	   These observations regarding rules S1192 and S930 reveal inherent limitations of our
+001612	function-level refactoring approach, suggesting that the low reduction rates and increased
+001613	violations were not solely due to the LLMs’ capabilities but to a mismatch between the
+001614	rules’ nature and a function-scoped strategy. Because these limitations directly affect the
+001615	
+001616	
+001617	13
+001618	
+001619	Empirical Software Engineering (2026) 31:118                                   Page 33 of 45 118
+001620	
+001621	
+001622	assessment of function-level static correctness, they also impact the interpretation of the
+001623	static repair metrics introduced in the previous subsection, particularly the Static Repair
+001624	Success Rate (SRSR). Including rules that fundamentally require cross-function or file-level
+001625	context biases SRSR, OIRR, and SSR downward by penalizing models for cases that cannot
+001626	be resolved under a function-scoped repair strategy.
+001627	    To mitigate this effect, we repeated the function-level static evaluation after excluding
+001628	functions affected by rules S1192 or S930. Specifically, functions were excluded if either
+001629	rule appeared in the original code or in any of the LLM-generated refactorings. From the
+001630	subset of 22,259 function groups discussed above, we identified 5,147 functions that met
+001631	this criterion and excluded them from the evaluation. This resulted in a final set of 17,112
+001632	function-level repairs per model used for the revised static repair analysis.
+001633	    Among the excluded cases, most of the removed functions were affected only by rule
+001634	S1192. These cases provided limited analytical value, as violations of this rule cannot be
+001635	effectively resolved through function-scoped refactoring and therefore do not meaningfully
+001636	reflect the LLMs’ repair capabilities. As a result, the refactored versions remained effec-
+001637	tively identical to the originals from a code quality perspective, with no real opportunity for
+001638	improvement under a function-level strategy. Rule S930 appeared in only 295 functions
+001639	overall, making its impact on the overall evaluation comparatively small. Consequently,
+001640	this filtering step was methodologically justified, as it removed cases that could not be effec-
+001641	tively addressed within our function-based refactoring approach, while retaining those for
+001642	which this strategy was appropriate and informative.
+001643	    After applying the filtering that excludes functions affected by rules S1192 and S930,
+001644	all evaluated models exhibit substantial and consistent improvements across Static Repair
+001645	Success Rate (SRSR), Original Issue Resolution Rate (OIRR), and Static Safety Rate (SSR).
+001646	In particular, SRSR increases by approximately 10–13 percentage points for every model,
+001647	indicating that a significant portion of previously unsuccessful repairs was attributable to
+001648	rule categories that are structurally incompatible with function-scoped refactoring rather
+001649	than to deficiencies in the models’ repair capabilities.
+001650	    As shown in Table 13, Grok remains the top-performing model after filtering, achieving
+001651	an SRSR of 74.21%, followed by GPT-4o at 70.79%. DeepSeek and Claude reach com-
+001652	parable levels of complete static repair at 69.79% and 69.47%, respectively. Mistral and
+001653	Gemini also show improvements, although they remain comparatively less effective under
+001654	the strict SRSR criterion, with 67.61% and 60.92%, respectively. Importantly, the relative
+001655	ranking of models remains unchanged after filtering, demonstrating that the original order-
+001656	ing was not driven by these rule categories. The magnitude of the SRSR increase before and
+001657	after filtering is illustrated in Fig. 7.
+001658	    The observed improvements across all three metrics confirm that rules S1192 and S930
+001659	systematically penalized models under strict static correctness criteria despite being unsuit-
+001660	able for resolution at the function level. By excluding these cases, the revised metrics pro-
+001661	vide a more accurate, unbiased, and methodologically sound assessment of each model’s
+001662	ability to generate syntactically valid, rule-compliant, and non-regressive repairs within the
+001663	intended scope of the repair strategy. This filtering step therefore strengthens the internal
+001664	validity of the function-level evaluation and clarifies that the remaining performance differ-
+001665	ences reflect genuine variation in repair effectiveness rather than artifacts of rule granularity
+001666	mismatch.
+001667	
+001668	
+001669	
+001670	
+001671	                                                                                     13
+001672	
+001673	118 Page 34 of 45                                           Empirical Software Engineering (2026) 31:118
+001674	
+001675	Table 13 Static repair effective-   Model                SRSR               OIRR                SSR
+001676	ness metrics across LLMs after
+001677	                                    Grok                 74.21              79.07               92.12
+001678	excluding rules S1192 and S930
+001679	(bold values indicate the best      GPT-4o               70.79              74.78               91.62
+001680	observed result on each column)     DeepSeek             69.79              73.20               89.81
+001681	                                    Claude               69.47              74.15               90.09
+001682	                                    Mistral              67.61              71.83               91.02
+001683	                                    Gemini               60.92              69.96               82.00
+001684	
+001685	
+001686	
+001687	
+001688	Fig. 7 Comparison of SRSR values before and after excluding rules S1192 and S930
+001689	
+001690	
+001691	   The issue-level analysis shows that model performance depends strongly on the nature of
+001692	the underlying SonarQube rules. Localized rules, such as naming or unused variable detec-
+001693	tion, were handled effectively, whereas broader rules like duplication or structural depen-
+001694	dencies remained difficult to address. This alignment between issue-level limitations and
+001695	function-level correctness metrics reinforces the validity of the adjusted evaluation.
+001696	
+001697	5.4 Test-Suite-Based Validation Results
+001698	
+001699	Following the test-suite-based validation protocol described in Section 4.4, this subsection
+001700	addresses RQ4 by introducing an execution-based evaluation applied to the filtered set of
+001701	17,112 function-level repairs identified in Section 5.3, after excluding cases associated with
+001702	rules S1192 and S930. From this set, a random sample of 139 original functions per
+001703	project was selected for evaluation, and the same sampled set was used across all six LLMs
+001704	to assess whether LLM-generated repairs preserve the observable runtime behavior of the
+001705	original code, as captured by the projects’ test suites. The only exception is the Requests
+001706	project, which contains fewer eligible modified functions; therefore, all 56 available func-
+001707	tions were included. This sampling strategy produced a total of 1,863 candidate functions
+001708	for execution-based validation.
+001709	   We summarize test-suite outcomes using the plausible correctness rate (PCR). A
+001710	function-level repair is considered plausibly correct if the summary of test outcomes after
+001711	applying the modification is identical to the baseline execution on the original, unmodi-
+001712	
+001713	
+001714	13
+001715	
+001716	Empirical Software Engineering (2026) 31:118                                  Page 35 of 45 118
+001717	
+001718	
+001719	fied codebase, that is, the same number of passed tests, failed tests, errors, xpassed, and
+001720	xfailed tests is observed. This definition adopts a strict equivalence criterion and intention-
+001721	ally avoids partial credit in order to minimize ambiguity in the interpretation of execution-
+001722	based results.
+001723	    In this execution-based setup, AST validation was not applied before test execution, since
+001724	AST parsing does not capture runtime-breaking issues such as missing imports. Instead, we
+001725	performed a lightweight string-based sanity check to detect incomplete outputs, including
+001726	unbalanced code fences, unmatched parentheses, or truncated function bodies. Such cases
+001727	were treated as execution errors and counted as implausible repairs in the PCR calculation.
+001728	    All test outcomes are evaluated relative to project-specific baseline executions, and each
+001729	function-level modification is tested in isolation following the sampling strategy described
+001730	in Section 4.4. This design ensures that observed differences can be causally attributed
+001731	to individual repairs rather than interactions between multiple changes. In the following
+001732	analysis, we report and interpret execution-based results across projects and models. Due
+001733	to hardware constraints, environment incompatibilities, and long execution times (approxi-
+001734	mately two days per project on average), some projects (keras, pandas, openpilot, zulip,
+001735	and jumpserver) execute test suites that exclude specific categories of tests, such as those
+001736	marked as slow, network, or other resource-intensive markers. In the case of ansible, due to
+001737	execution constraints, only unit tests were executed.
+001738	    Table 14 reports the plausible correctness rate for function-level repairs across the subset
+001739	of projects with stable test-suite behavior. Only 14 out of 20 analyzed projects satisfied the
+001740	stability requirements described in Section 4.4, namely reproducible baseline executions
+001741	with consistent test outcome summaries. Consequently, the PCR results reported in Table 14
+001742	are computed only on the sampled functions belonging to these stable projects.
+001743	    The remaining six projects could not be used in the execution-based validation because
+001744	repeated baseline runs on the original, unmodified code produced inconsistent numbers of
+001745	passed and failed tests. In other words, even the original version without any refactoring
+001746	triggered fluctuating outcomes. This instability was caused by factors such as reliance on
+001747	random number generation without fixed seeds, hardware-dependent behavior, partial or
+001748	state-dependent database initialization requirements, and dependencies on external services
+001749	or cloud resources. For example, yt-dlp depends on online platforms such as YouTube,
+001750	where rate limiting and network variability affect test determinism.
+001751	    For the 14 stable projects, the reported values indicate the proportion of sampled repairs
+001752	for which the execution summary of the test suite remained identical to the baseline, pro-
+001753	viding an execution-based view of behavioral preservation. The observed variation across
+001754	projects reflects differences in test coverage, architecture, and sensitivity to localized code
+001755	changes. Across most included projects, all evaluated models achieve non-trivial plausible
+001756	correctness rates, suggesting that a considerable fraction of function-level repairs do not
+001757	introduce observable behavioral regressions under stable test conditions.
+001758	    Although the 14 retained projects satisfied the stability requirements in terms of repro-
+001759	ducible baseline executions, their test suites are not uniform in size or execution complete-
+001760	ness. As shown in Table 15, several projects exhibit skipped tests according to the last
+001761	observed execution logs, with skip rates ranging from negligible values (e.g., 0.05% in
+001762	Zulip) to more substantial proportions (e.g., 12.88% in Fairseq). While skipped tests do
+001763	not invalidate the execution-based validation, they reduce the effective runtime coverage
+001764	and may limit the detection of certain behavioral regressions. As mentioned before, some
+001765	
+001766	
+001767	                                                                                    13
+001768	
+001769	118 Page 36 of 45                                              Empirical Software Engineering (2026) 31:118
+001770	
+001771	
+001772	Docker configurations may exclude tests before collection, so they may not be reflected in
+001773	the skipped counts.
+001774	    In addition, for one project, Jumpserver, we identified only a single executable test in its
+001775	default test suite during our analysis. Although this test appeared stable and reproducible,
+001776	its extremely limited scope significantly constrains the strength of behavioral conclusions
+001777	that can be drawn for this project. Consequently, the execution-based results for Jumpserver
+001778	should be interpreted cautiously. More generally, the results across projects should be con-
+001779	sidered in light of differences in test-suite size, skipped-test rates, and coverage, rather than
+001780	as uniformly strong behavioral guarantees.
+001781	    To compare the models from a ranking perspective, we apply the Friedman test across
+001782	the same 14 projects with stable test-suite behavior. In this setting, each project is treated
+001783	as a block, and the models are ranked within each project according to their Plausible Cor-
+001784	rectness Rate (PCR). The average ranks across projects are then computed and reported in
+001785	Table 16. The ranking shows that Grok achieves the best overall position, followed closely
+001786	by DeepSeek, while Mistral and GPT-4o occupy intermediate positions, and Claude and
+001787	Gemini appear in the lower ranks.
+001788	    Complementing this rank-based comparison, descriptive statistics of PCR values across
+001789	the projects are summarized in Table 17. Across models, mean PCR values range between
+001790	71.65% and 79.43%, indicating that a substantial fraction of function-level repairs do not
+001791	introduce observable behavioral regressions when evaluated under stable test-suite condi-
+001792	tions. Grok and DeepSeek achieve the highest mean PCR, both at 79.43%, followed by
+001793	Mistral at 78.68% and GPT-4o at 78.30%. Claude reaches 77.94%, while Gemini records
+001794	the lowest mean PCR at 71.65%.
+001795	    Standard deviations reported in Table 17 are comparable across models, ranging from
+001796	12.24 to 15.43, reflecting moderate variability driven by project-specific factors such as
+001797	test coverage and sensitivity to localized changes. DeepSeek shows the lowest variabil-
+001798	ity (12.24), indicating the most consistent execution-based behavior across projects, while
+001799	Gemini exhibits the highest variability (15.43). Overall, these statistics reinforce the con-
+001800	clusion that while all models can generate behavior-preserving repairs in many cases,
+001801	
+001802	
+001803	Table 14 Plausible Correctness Rate (PCR) across projects with stable test-suite behavior (bold values indi-
+001804	cate the best observed result in each row)
+001805	Project            Claude           GPT-4o      Gemini          Grok             Mistral        DeepSeek
+001806	Ansible            94.96%           97.84%      94.24%          96.40%           96.40%         94.96%
+001807	Celery             66.19%           61.87%      56.83%          63.31%           61.87%         64.75%
+001808	Django RF          52.52%           58.99%      51.80%          56.12%           55.40%         62.59%
+001809	ERPNext            87.77%           87.05%      89.93%          87.77%           89.93%         88.49%
+001810	Fairseq            84.89%           88.49%      84.89%          88.49%           86.33%         87.77%
+001811	JumpServer         94.24%           94.24%      90.65%          93.53%           93.53%         93.53%
+001812	MMDet              83.45%           79.86%      62.59%          84.89%           84.17%         84.89%
+001813	OpenPilot          90.65%           89.93%      87.05%          91.37%           91.37%         92.81%
+001814	Pandas             72.66%           72.66%      62.59%          79.14%           73.38%         71.94%
+001815	Requests           80.36%           83.93%      75.00%          87.50%           85.71%         83.93%
+001816	Scrapy             58.99%           61.15%      53.24%          58.27%           57.55%         59.71%
+001817	SD WebUI           84.89%           83.45%      75.54%          84.17%           83.45%         82.01%
+001818	Tornado            64.75%           62.59%      55.40%          64.03%           66.19%         66.19%
+001819	Zulip              74.82%           74.10%      63.31%          76.98%           76.26%         78.42%
+001820	
+001821	
+001822	13
+001823	
+001824	Empirical Software Engineering (2026) 31:118                                Page 37 of 45 118
+001825	
+001826	Table 15 Test-suite character-       Project            Total Tests             Skipped (%)
+001827	istics for projects with stable
+001828	                                     Ansible            2048                    5 (0.24%)
+001829	execution behavior
+001830	                                     Celery             3383                    26 (0.77%)
+001831	                                     Django RF          1558                    73 (4.69%)
+001832	                                     ERPNext            1962                    0 (0.00%)
+001833	                                     Fairseq            458                     59 (12.88%)
+001834	                                     Jumpserver         1                       0 (0.00%)
+001835	                                     MMDet              828                     22 (2.66%)
+001836	                                     OpenPilot          657                     65 (9.89%)
+001837	                                     Pandas             231384                  6242 (2.70%)
+001838	                                     Requests           608                     15 (2.47%)
+001839	                                     Scrapy             3457                    187 (5.41%)
+001840	                                     SD WebUI           33                      0 (0.00%)
+001841	                                     Tornado            4880                    20 (0.41%)
+001842	                                     Zulip              4050                    2 (0.05%)
+001843	
+001844	
+001845	
+001846	Table 16 Average model ranks         Model                 Rank                    Avg. Rank
+001847	from the Friedman test for Plau-
+001848	                                     Grok                  1                       2.6071
+001849	sible Correctness Rate (PCR)
+001850	across projects                      DeepSeek              2                       2.7143
+001851	                                     Mistral               3                       3.0714
+001852	                                     GPT-4o                4                       3.4286
+001853	                                     Claude                5                       3.5357
+001854	                                     Gemini                6                       5.6429
+001855	
+001856	
+001857	notable differences exist in both reliability and stability across execution-stable real-world
+001858	codebases.
+001859	   Overall, the execution-based validation indicates that many LLM-generated repairs pre-
+001860	serve the observable runtime behavior of the original programs under stable test conditions.
+001861	However, because test-suite evaluation depends on coverage and deterministic environ-
+001862	ments, it cannot fully assess all repaired functions. To complement this runtime perspec-
+001863	tive, the next subsection introduces a semantic consistency estimation based on automated
+001864	comparison of original and refactored code.
+001865	
+001866	5.5 Estimated Semantic Equivalence via LLMs
+001867	
+001868	This subsection further addresses RQ4 by introducing a complementary, estimation based
+001869	assessment of semantic equivalence applied to the complete filtered set of 17,112 function-
+001870	level repairs identified in Section 5.3. While the execution-based validation presented in
+001871	Section 5.4 relies on concrete program execution and test outcomes, its applicability is lim-
+001872	ited to projects with stable and reproducible test suites, and test coverage may not exercise
+001873	all repaired functions.
+001874	    To complement this limitation, we introduce a semantic consistency evaluation that pro-
+001875	vides a scalable approximation of functional equivalence at the function level. The goal of
+001876	this evaluation is not to replace execution-based validation, but to estimate whether refac-
+001877	tored functions preserve the intended behavior of the original code in scenarios where run-
+001878	time evidence is unavailable or incomplete.
+001879	
+001880	
+001881	                                                                                  13
+001882	
+001883	118 Page 38 of 45                                              Empirical Software Engineering (2026) 31:118
+001884	
+001885	Table 17 Descriptive statistics of Plausible Correctness Rate (PCR) across projects
+001886	Model           Mean            Std           Min          25%          Median        75%          Max
+001887	Grok            79.43           13.57         56.12        67.27        84.53         88.31        96.40
+001888	DeepSeek        79.43           12.24         59.71        67.63        82.97         88.31        94.96
+001889	Mistral         78.68           13.71         55.40        67.99        83.81         89.03        96.40
+001890	GPT-4o          78.30           13.14         59.00        65.11        81.65         88.13        97.84
+001891	Claude          77.94           13.31         52.52        67.81        81.91         87.05        94.96
+001892	Gemini          71.65           15.43         51.80        58.27        69.15         86.51        94.24
+001893	
+001894	
+001895	
+001896	    In this evaluation, we employed a large language model, GPT-4o, as an automated
+001897	semantic equivalence estimator. The choice of GPT-4o is motivated by prior work that
+001898	proved its applicability to software engineering classification and code analysis tasks, as
+001899	proved in Ghammam et al. (2025), as well as studies that showed the suitability of large lan-
+001900	guage models for automated GitHub issue classification in software engineering contexts,
+001901	as shown in Heo and Lee (2025).
+001902	    For each repaired function, the model was provided with the original and the modified
+001903	version and prompted to assess, as a heuristic judgment, whether the change preserves the
+001904	intended behavior of the original code. Each comparison was framed as a binary decision
+001905	task, where the model responded with “YES” if the two versions were estimated to be func-
+001906	tionally equivalent and “NO” otherwise.
+001907	    This process yields an estimated semantic equivalence rate, defined as the proportion
+001908	of repairs judged to preserve functionality. Importantly, this evaluation should be interpreted
+001909	as an approximation of semantic equivalence rather than a definitive oracle, as it relies on
+001910	probabilistic model judgment rather than on program execution.
+001911	    Table 18 reports the estimated semantic equivalence rate for each evaluated LLM on the
+001912	filtered set of functions, after excluding cases associated with rules S1192 and S930. The
+001913	results range from 66.01% to 74.25%, indicating that for a majority of repairs the generated
+001914	changes are estimated to preserve the original behavior. Grok achieves the highest semantic
+001915	equivalence rate, followed by DeepSeek and GPT-4o, while Gemini exhibits the lowest
+001916	estimated preservation rate among the evaluated models.
+001917	    Although semantic equivalence estimation and test-suite validation rely on different sig-
+001918	nals, their model rankings are largely consistent. The Friedman ranking based on the Plau-
+001919	sible Correctness Rate (PCR) places Grok first, followed by DeepSeek, Mistral, GPT-4o,
+001920	Claude, and Gemini (Table 16). A very similar ordering appears in the LLM-based semantic
+001921	equivalence results (Table 18), where Grok and DeepSeek again lead, while Gemini ranks
+001922	last. The main difference is the relative position of GPT-4o and Mistral, which swap places
+001923	depending on the evaluation metric.
+001924	    To further investigate the relationship between these two evaluation approaches, we
+001925	measured their agreement on the subset of 1,863 functions that were evaluated using test-
+001926	suite execution. For each function, six repairs were generated, one by each evaluated LLM,
+001927	resulting in six repair evaluations per function. For every repair, we compared the binary
+001928	decision produced by the LLM-based semantic estimator (whether the refactoring preserves
+001929	functionality) with the outcome observed through the test-suite validation protocol. An
+001930	agreement occurs when both methods reach the same conclusion regarding whether the
+001931	refactoring preserves or changes the behavior of the original function.
+001932	
+001933	
+001934	
+001935	
+001936	13
+001937	
+001938	Empirical Software Engineering (2026) 31:118                                 Page 39 of 45 118
+001939	
+001940	Table 18 Estimated semantic          Model                            Semantic equivalence (%)
+001941	equivalence rate (LLM-based)
+001942	                                     Grok                             74.25
+001943	for function-level repairs on the
+001944	filtered dataset                     DeepSeek                         72.75
+001945	                                     GPT-4o                           72.01
+001946	                                     Mistral                          71.52
+001947	                                     Claude                           69.74
+001948	                                     Gemini                           66.01
+001949	
+001950	
+001951	   Across the resulting 11,178 repair evaluations (1,863 functions × 6 model-generated
+001952	repairs), the two approaches produced identical outcomes in 7,962 cases, corresponding
+001953	to an overall agreement rate of 71.23%. Among these agreements, 7,128 cases represent
+001954	situations where both methods concluded that the repair preserves the original behavior,
+001955	while the remaining agreements correspond to cases where both methods detected behav-
+001956	ioral changes.
+001957	   To further quantify the level of agreement between the two evaluation methods, we com-
+001958	puted Cohen’s kappa, a statistical measure commonly used to assess inter-rater agreement
+001959	while accounting for agreement that may occur by chance. The resulting value of 0.158 indi-
+001960	cates only slight agreement between the semantic estimation and the test-suite-based valida-
+001961	tion. This relatively low value suggests that the two approaches capture different aspects of
+001962	behavioral correctness: test suites provide execution-based evidence limited by test cover-
+001963	age, whereas LLM-based semantic estimation evaluates functional intent at the code level.
+001964	Nevertheless, the substantial number of cases in which both methods agree on preserved
+001965	behavior provides additional evidence that many LLM-generated refactorings maintain the
+001966	intended functionality of the original code.
+001967	   The semantic equivalence estimation complements execution-based validation by
+001968	extending the behavioral analysis to a larger set of repairs. Although the two approaches
+001969	rely on different signals, their results consistently suggest that many LLM-generated refac-
+001970	torings preserve the intended behavior of the original code. Similar to the execution-based
+001971	validation, minor differences in model rankings can be observed, particularly in the relative
+001972	positions of GPT-4o and Mistral, which switch places depending on the evaluation metric.
+001973	Together, these perspectives provide a broader view of behavioral correctness in LLM-
+001974	assisted code repair.
+001975	
+001976	
+001977	6 Discussion
+001978	
+001979	The results of this study, viewed through a multi-layer evaluation framework combining
+001980	static, issue-level, execution-based, and semantic analyses, provide a nuanced understand-
+001981	ing of the strengths and limitations of large language models in repairing SonarQube-
+001982	reported issues. At the project level, LLMs consistently reduced static analysis findings
+001983	across diverse, complex Python projects, demonstrating their potential as practical tools for
+001984	automated code remediation. These reductions show that LLMs can scale improvements
+001985	even in large, heterogeneous codebases. However, the magnitude of improvement varied by
+001986	project, likely influenced by differences in structure, modularity, and adherence to best prac-
+001987	tices. While project-level metrics highlight the promise of LLMs in large-scale scenarios,
+001988	they also obscure the quality and nature of individual fixes. Thus, these reductions should be
+001989	
+001990	
+001991	                                                                                    13
+001992	
+001993	118 Page 40 of 45                                       Empirical Software Engineering (2026) 31:118
+001994	
+001995	
+001996	seen as encouraging signals of potential rather than definitive evidence of uniformly high-
+001997	quality repairs throughout the codebase.
+001998	    At the function level, the analysis further evaluated the correctness of LLM-generated
+001999	repairs by their ability to produce syntactically valid, rule-compliant function-level fixes
+002000	that eliminate all originally reported SonarQube issues without introducing new violations,
+002001	as measured by the Static Repair Success Rate (SRSR). Grok and GPT-4o achieved the
+002002	highest SRSR values, indicating they were most effective at producing repairs that were
+002003	parsable and statically complete with respect to the reported quality problems. Their suc-
+002004	cess suggests a stronger understanding of issues within the function’s context. In contrast,
+002005	Mistral and Gemini exhibited the lowest SRSR scores, though still above 50%, showing
+002006	that all models contributed meaningfully but with varying reliability under strict static cor-
+002007	rectness constraints. Overall, this analysis highlights the models’ capacity to make precise,
+002008	meaningful corrections to localized issues, with clear differences in their ability to deliver
+002009	fully resolved and non-regressive static repairs.
+002010	    At the issue level, the analysis examined how effectively each model addressed the spe-
+002011	cific SonarQube rules behind the reported issues. No single model was best across all rules,
+002012	and each had strengths in different areas. Grok excelled in naming and code complexity,
+002013	while Claude handled improper exception usage well. Rules tied to localized concerns, such
+002014	as naming standards, removing unused variables or parameters, avoiding empty functions,
+002015	and simplifying complex code, were handled most successfully. These results show the
+002016	models’ ability to improve stylistic and maintainability aspects of functions while revealing
+002017	limitations on rules requiring broader file-level or cross-function context. This suggests that
+002018	choosing the right model depends on the specific quality issues in the project rather than
+002019	expecting one model to excel universally.
+002020	    In addition, behavioral validation adds an execution-aware dimension to the analysis,
+002021	assessing whether LLM-generated repairs preserve observable runtime behavior, while the
+002022	semantic layer complements this view by estimating whether the generated functions pre-
+002023	serve the intended functionality of the original code. By extending the evaluation beyond
+002024	static parsability validation and issue resolution, these layers clarify how often repairs
+002025	remain faithful to the original behavior.
+002026	    Across all models, roughly two-thirds of the analyzed fixes were estimated to preserve
+002027	the original functionality based on both test-suite execution results and LLM-based semantic
+002028	evaluation, with Grok achieving the highest overall results across both execution-based valida-
+002029	tion (based on mean PCR across projects) and semantic estimation, while Gemini consistently
+002030	obtained the lowest scores under both evaluation strategies. This additional perspective rein-
+002031	forces that structural validity does not always imply semantic correctness and that both static
+002032	and dynamic behavioral dimensions are essential for assessing real code quality improvements.
+002033	    Taken together, the multi-layer evaluation framework demonstrates that large language
+002034	models hold strong potential for improving software quality through automated repairs.
+002035	At the project level, they achieve measurable reductions in static analysis findings across
+002036	diverse Python codebases. At the function and issue levels, static correctness metrics show
+002037	that LLMs can produce syntactically valid and rule-compliant repairs, with effectiveness
+002038	varying across rule categories. Execution-based validation and semantic estimation further
+002039	indicate that many repairs preserve observable behavior and intended functionality. Overall,
+002040	these findings point to a promising direction where LLMs can enhance code quality when
+002041	applied with careful model selection and context-aware evaluation.
+002042	
+002043	
+002044	13
+002045	
+002046	Empirical Software Engineering (2026) 31:118                                  Page 41 of 45 118
+002047	
+002048	
+002049	7 Threats to Validity
+002050	
+002051	We adopt the recommendations from Sjøberg and Bergersen (2023) and Verdecchia et al.
+002052	(2023) to discuss construct, internal, and external validity. Regarding construct validity, our
+002053	study assumes that reducing SonarQube-reported issues improves code quality. However,
+002054	as noted by Lenarduzzi et al. (2020), blindly fixing all warnings may introduce unnecessary
+002055	or harmful changes.
+002056	   Some of the analyzed projects, such as scikit-learn, pandas, and Zulip, already integrate
+002057	static analysis tools or linters, including Ruff and SonarCloud, the cloud version of Sonar-
+002058	Qube that relies on the same analysis rules. This does not eliminate reported issues, as
+002059	addressing all findings requires developer time and prioritization, and some warnings may
+002060	remain unresolved or correspond to false-positive cases. Consequently, SonarQube still
+002061	identified a substantial number of issues in these projects, and the results should be inter-
+002062	preted as a conservative estimate of LLM effectiveness.
+002063	   Another construct validity concern relates to the evaluation of functional preservation. In
+002064	this study, behavioral correctness is supported by execution-based validation through proj-
+002065	ect-specific test suites, which provide runtime evidence of whether LLM-generated repairs
+002066	preserve observable behavior. However, this validation depends on test coverage and deter-
+002067	minism; if certain behaviors are not exercised, semantic regressions may remain undetected.
+002068	As mentioned earlier, some project configurations may also exclude specific categories of
+002069	tests, further reducing the effective behavioral coverage.
+002070	   In addition to execution-based validation, we employed GPT-4o as an automated seman-
+002071	tic equivalence estimator to scale the analysis across all filtered function-level repairs.
+002072	While this approach complements test-suite evaluation and extends coverage to scenarios
+002073	where execution-based validation is limited, LLM-based judgments remain probabilistic
+002074	and approximate rather than definitive. Moreover, recent work highlights broader construct
+002075	validity risks in LLM-based software engineering studies, including closed-source model
+002076	opacity, potential implicit data leakage, and limited traceability of model reasoning pro-
+002077	cesses (Sallou et al. 2024). These factors should be considered when interpreting both the
+002078	semantic evaluation and the overall conclusions.
+002079	   Internal validity is influenced by the experimental setup. Even with a unified prompt
+002080	template, different models may react differently to the same formatting or contextual cues,
+002081	which can affect their outputs. Using public API endpoints also exposed our results to fac-
+002082	tors like server load or throttling, which may have caused some of the incomplete or mal-
+002083	formed responses we classified as parsability failures during AST-based validation.
+002084	   External validity is limited by our focus on popular, open-source, actively maintained Python
+002085	projects. Other languages, such as Java, Ruby, or C++, and less mature or proprietary code-
+002086	bases may produce different outcomes. Performance observed via public APIs under shared
+002087	conditions might also differ from that in controlled private deployments or offline settings.
+002088	
+002089	
+002090	8 Conclusions and Future Work
+002091	
+002092	This study shows that large language models can assist in repairing SonarQube-identified
+002093	code issues in diverse Python projects. By systematically comparing several state-of-the-
+002094	art models, the study revealed that LLMs can substantially reduce the number of reported
+002095	
+002096	
+002097	                                                                                    13
+002098	
+002099	118 Page 42 of 45                                                 Empirical Software Engineering (2026) 31:118
+002100	
+002101	
+002102	issues, improve maintainability, and enhance code quality. At the same time, the results
+002103	highlight that effectiveness varies across models and issue types, and that generated fixes
+002104	sometimes introduce new problems or fail to integrate cleanly. These findings highlight the
+002105	potential of LLMs in software maintenance, while also emphasizing the need for careful
+002106	validation and human oversight.
+002107	    Looking ahead, several promising directions emerge. Integrating LLM-dri-ven repairs
+002108	into tools like VS Code or Cursor could deliver automated suggestions during development.
+002109	Hybrid systems combining LLMs with rule-based tools may produce more reliable, context-
+002110	aware fixes. Beyond benchmarking accuracy, future research can investigate why and under
+002111	what contextual conditions LLMs succeed or fail to resolve code issues. A systematic abla-
+002112	tion of prompt components, such as including or omitting file-level imports, neighboring
+002113	functions, or project-specific coding conventions, can help identify which contextual ele-
+002114	ments are necessary and sufficient for effective remediation.
+002115	    Future work can also include a qualitative review of a representative sample of repaired
+002116	functions, supported by direct human analysis of selected patches. Such an examination
+002117	would clarify how the generated changes affect readability, structure, and clarity, and would
+002118	complement the quantitative results. This line of inquiry could deepen understanding of
+002119	LLM behavior and guide more principled prompt designs for automated code repair.
+002120	    Additional research may explore advanced prompt engineering strategies, including
+002121	multi-step or iterative prompting approaches that address one issue at a time or continuously
+002122	refine generated patches until convergence. Such methods may reveal deeper insights into
+002123	model reasoning and improve the precision and consistency of automated repairs. Adaptive
+002124	prompting aligned with project conventions and developer feedback can improve repair qual-
+002125	ity and acceptance. Using more real-world static analysis data could further enhance model
+002126	performance. Finally, evaluating LLMs on additional languages, larger codebases, and more
+002127	complex issues would help generalize these findings and broaden their applicability.
+002128	    By building on these insights and addressing the current limitations, future research and
+002129	practice can move closer to seamlessly embedding LLMs into everyday software develop-
+002130	ment, supporting developers with intelligent, reliable, and context-sensitive maintenance
+002131	assistance. Further investigation into dynamic prompting and interactive repair workflows
+002132	could provide a more nuanced understanding of how LLMs adapt to feedback and incre-
+002133	mental corrections, contributing to more stable and context-aware repair strategies.
+002134	
+002135	Funding The authors received no financial support for the research or authorship of this article.
+002136	
+002137	Data Availability The dataset containing the functions extracted from the repositories and the refactored
+002138	functions generated by the LLMs, along with scripts for dataset creation (SonarQube analysis), calling the
+002139	LLM models, generating the semantic analysis, and replacing the original functions with the refactored ones,
+002140	as well as the Dockerfiles used for the projects, the scripts that orchestrate their execution, and the logs
+002141	generated during the test-suite runs, is publicly available. The full replication package can be accessed at the
+002142	following link: https://fig​share.com/s​/677f1da583​67c9aa4d​67ht​tps://doi.o​rg/10.6084/​m9.figsh​are.29605463
+002143	
+002144	Declarations
+002145	
+002146	Compliance with Ethical Standards The authors declare that they have complied with all ethical standards in
+002147	the preparation of this work, including adherence to research integrity, avoidance of plagiarism, and respect
+002148	for intellectual property rights.
+002149	
+002150	
+002151	
+002152	
+002153	13
+002154	
+002155	Empirical Software Engineering (2026) 31:118                                                                                                                                   Page 43 of 45 118
+002156	
+002157	Conflict of Interest/Competing Interests The authors declare that they have no conflict of interest or compet-
+002158	ing interests.
+002159	
+002160	Ethical Approval In this study, no research involving human participants or animals was conducted by the
+002161	authors.
+002162	
+002163	Informed Consent Not applicable.
+002164	
+002165	Open Access   This article is licensed under a Creative Commons Attribution 4.0 International License,
+002166	which permits use, sharing, adaptation, distribution and reproduction in any medium or format, as long as
+002167	you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons
+002168	licence, and indicate if changes were made. The images or other third party material in this article are
+002169	included in the article’s Creative Commons licence, unless indicated otherwise in a credit line to the material.
+002170	If material is not included in the article’s Creative Commons licence and your intended use is not permitted
+002171	by statutory regulation or exceeds the permitted use, you will need to obtain permission directly from the
+002172	copyright holder. To view a copy of this licence, visit http://creativecommons.org/licenses/by/4.0/.
+002173	
+002174	
+002175	
+002176	References
+002177	Abtahi SM, Azim A (2025) Augmenting large language models with static code analysis for automated code
+002178	     quality improvements. In: FORGE
+002179	Arora C, Sayeed AI, Licorish S, Wang F, Treude C (2024) Optimizing large language model hyperparameters
+002180	     for code generation. arXiv preprint arXiv:2408.10577
+002181	Baldassarre MT, Lenarduzzi V, Romano S, Saarimäki N (2020) On the diffuseness of technical debt items
+002182	     and accuracy of remediation time when using sonarqube. Inf Softw Technol 128:106377. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​
+002183	     /​1​0​.​1​0​1​6​/​j.​​i​n​f​s​o​f​.​2​0​2​0​.​1​0​6​3​7​7​​​​.​ ​h​t​t​p​s​:​​/​/​w​w​w​​.​s​c​i​e​n​​c​e​d​i​​r​e​c​t​.​​c​o​m​/​s​​c​i​e​n​c​e​​/​a​r​t​​i​c​l​e​/​​p​i​i​/​S​​0​9​5​0​5​8​​4​9​1​9​​3​0​2​1​1​3
+002184	Baltes S, Angermeir F, Arora C, Barón MM, Chen C, Böhme L, Calefato F, Ernst N, Falessi D, Fitzgerald B
+002185	     et al (2025) Guidelines for empirical studies in software engineering involving large language models.
+002186	     arXiv preprint arXiv:2508.15503
+002187	Basili VR, Caldiera G, Rombach HD (1994) The goal question metric approach. ​h​t​t​p​s​:​​/​/​a​p​i​​.​s​e​m​a​n​​t​i​c​s​​c​h​o​l​a​​r​
+002188	     .​o​r​g​​/​C​o​r​p​u​​s​I​D​:​​1​3​8​8​4​0​4​8
+002189	Berabi B, Gronskiy A, Raychev V, Sivanrupan G, Chibotaru V, Vechev M (2024) Deepcode ai fix: Fixing
+002190	     security vulnerabilities with large language models. arXiv preprint arXiv:2402.13291
+002191	Bucaioni A, Gualandi G, Toma J (2025) Benchmarking large language models for autonomous run-time error
+002192	     repair: Toward self-healing software systems. In: EASE
+002193	Chen M, Tworek J, Jun H, Yuan Q, Pinto HPDO, Kaplan J, Edwards H, Burda Y, Joseph N, Brockman G,
+002194	     et al. (2021) Evaluating large language models trained on code. arXiv preprint arXiv:2107.03374
+002195	Cihan U, Icoz A, Haratian V, Tuzun E (2025) Evaluating large language models for code review. arXiv pre-
+002196	     print arXiv:2505.20206
+002197	De Carvalho HDP, Fagundes R, Santos W (2021) Extreme learning machine applied to software development
+002198	     effort estimation. IEEE Access 9:92676–92687
+002199	Feitelson DG, Mizrahi A, Noy N, Shabat AB, Eliyahu O, Sheffer R (2020) How developers choose names.
+002200	     IEEE Trans Software Eng 48(1):37–52
+002201	Gergel B, Stroulia E, Smit M, Hoover HJ (2011) Maintainability and source code conventions: An analysis
+002202	     of open source projects. Technical Report, Univ. of Alberta
+002203	Ghammam A, Rzig DE, Almukhtar M, Khalsi R, Hassan F, Kessentini M (2025) Build code needs mainte-
+002204	     nance too: A study on refactoring and technical debt in build systems. arXiv preprint arXiv:2504.01907
+002205	Gnieciak D, Szandala T (2025) Large language models versus static code analysis tools: A systematic bench-
+002206	     mark for vulnerability detection. arXiv preprint arXiv:2508.04448
+002207	Heo J, Lee S (2025) A study on applying large language models to issue classification. In: 2025 IEEE/ACM
+002208	     33rd International Conference on Program Comprehension (ICPC), IEEE Computer Society, pp 1–11
+002209	Jaoua I, Sghaier OB, Sahraoui H (2025) Combining Large Language Models with Static Analyzers for Code
+002210	     Review Generation . In: 2025 IEEE/ACM 22nd International Conference on Mining Software Reposi-
+002211	     tories (MSR), IEEE Computer Society, pp 174–186, https://doi.org/10.1109/MSR66628.2025.00038
+002212	Jiang J, Wang F, Shen J, Kim S, Kim S (2024) A survey on large language models for code generation. arXiv
+002213	     preprint arXiv:2406.00515
+002214	
+002215	
+002216	
+002217	
+002218	                                                                                                                                                                                             13
+002219	
+002220	118 Page 44 of 45                                                                          Empirical Software Engineering (2026) 31:118
+002221	
+002222	Jin M, Shahriar S, Tufano M, Shi X, Lu S, Sundaresan N, Svyatkovskiy A (2023) Inferfix: End-to-end pro-
+002223	     gram repair with llms. In: Proceedings of the 31st ACM joint european software engineering conference
+002224	     and symposium on the foundations of software engineering, pp 1646–1656
+002225	Lefever J, Cai Y, Cervantes H, Kazman R, Fang H (2021) On the lack of consensus among technical debt
+002226	     detection tools. In: 2021 IEEE/ACM 43rd International Conference on Software Engineering: Software
+002227	     Engineering in Practice (ICSE-SEIP), pp 121–130. ​h​t​t​p​s​:​​/​/​d​o​i​​.​o​r​g​/​1​​0​.​1​1​​0​9​/​I​C​​S​E​-​S​E​​I​P​5​2​6​0​​0​.​2​0​​2​1​.​0​0​
+002228	     0​2​1
+002229	Lenarduzzi V, Lomio F, Huttunen H, Taibi D (2020) Are sonarqube rules inducing bugs? In: 2020 IEEE
+002230	     27th international conference on software analysis, evolution and reengineering (SANER), IEEE, pp
+002231	     501–511
+002232	Lenarduzzi V, Pecorelli F, Saarimaki N, Lujan S, Palomba F (2023) A critical comparison on six static analy-
+002233	     sis tools: Detection, agreement, and precision. J Syst Softw 198:111575
+002234	Li R, Allal LB, Zi Y, Muennighoff N, Kocetkov D, Mou C, Marone M, Akiki C, Li J, Chim J et al (2023)
+002235	     Starcoder: may the source be with you! arXiv preprint arXiv:2305.06161
+002236	Moldovan VA, Berciu LM, Patcas RD (2024) The python software quality dataset. In: 2024 50th Euromicro
+002237	     Conference on Software Engineering and Advanced Applications (SEAA), IEEE, pp 395–398
+002238	Molnar AJ, Motogna S (2020) Long-term evaluation of technical debt in open-source software. In: Proceed-
+002239	     ings of the 14th ACM / IEEE International Symposium on Empirical Software Engineering and Mea-
+002240	     surement (ESEM), Association for Computing Machinery, New York, NY, USA, ESEM ’20. ​h​t​t​p​s​:​/​/​d​o​
+002241	     i​.​o​r​g​/​1​0​.​1​1​4​5​/​3​3​8​2​4​9​4​.​3​4​1​0​6​7​3​​​​
+002242	Muñoz Barón M, Wyrich M, Wagner S (2020) An empirical validation of cognitive complexity as a measure
+002243	     of source code understandability. In: Proceedings of the 14th ACM/IEEE international symposium on
+002244	     empirical software engineering and measurement (ESEM), pp 1–12
+002245	Nijkamp E, Pang B, Hayashi H, Tu L, Wang H, Zhou Y, Savarese S, Xiong C (2022) Codegen: An open large
+002246	     language model for code with multi-turn program synthesis. In: International Conference on Learning
+002247	     Representations. ​h​t​t​p​s​:​​/​/​a​p​i​​.​s​e​m​a​n​​t​i​c​s​​c​h​o​l​a​​r​.​o​r​g​​/​C​o​r​p​u​​s​I​D​:​​2​5​2​6​6​8​9​1​7
+002248	Quezada Sarmiento P, Guaman D, Barba Guamán LR, Enciso L, Cabrera P (2017) Sonarqube as a tool to
+002249	     identify software metrics and technical debt in the source code through static analysis
+002250	Rathore SS, Chouhan SS, Jain DK, Vachhani AG (2022) Generative oversampling methods for handling
+002251	     imbalanced data in software fault prediction. IEEE Trans Reliab 71(2):747–762
+002252	Renze M (2024) The effect of sampling temperature on problem solving in large language models. Findings
+002253	     of the association for computational linguistics EMNLP 2024:7346–7356
+002254	Sallou J, Durieux T, Panichella A (2024) Breaking the silence: the threats of using llms in software engineer-
+002255	     ing. In: Proceedings of the 2024 ACM/IEEE 44th International Conference on Software Engineering:
+002256	     New Ideas and Emerging Results, pp 102–106
+002257	Seo M, Choi W, You M, Shin S (2025) Autopatch: Multi-agent framework for patching real-world cve vulner-
+002258	     abilities. arXiv preprint arXiv:2505.04195
+002259	Shivashankar K, Orucevic M, Kruke MM, Martini A (2025) Beacon-td: Classifying technical debt and its
+002260	     types across diverse software projects issues using transformers. J Syst Softw 226:112435
+002261	Simões IRdS, Venson E (2024) Evaluating source code quality with large language models: a comparative
+002262	     study. In: Proceedings of the XXIII brazilian symposium on software quality, pp 103–113
+002263	Sjøberg DI, Bergersen GR (2023) Improving the reporting of threats to construct validity. In: Proceedings
+002264	     of the 27th international conference on evaluation and assessment in software engineering, association
+002265	     for computing machinery, New York, NY, USA, EASE ’23, pp 205–209. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​1​4​5​/​3​5​9​3​
+002266	     4​3​4​.​3​5​9​3​4​4​9​​​​
+002267	Solari M, Vegas S, Juristo N (2018) Content and structure of laboratory packages for software engineering
+002268	     experiments. Inf Softw Technol 97:64–79
+002269	Tamberg K, Bahsi H (2025) Harnessing large language models for software vulnerability detection: A com-
+002270	     prehensive benchmarking study. IEEE Access pp 29698–29717
+002271	Vassallo C, Panichella S, Palomba F, Proksch S, Gall HC, Zaidman A (2020) How developers engage with
+002272	     static analysis tools in different contexts. Empir Softw Eng 25:1419–1457
+002273	Verdecchia R, Engström E, Lago P, Runeson P, Song Q (2023). Threats to validity in software engineering
+002274	     research: A critical reflection. https://doi.org/10.1016/j.infsof.2023.107329
+002275	Wadhwa N, Pradhan J, Sonwane A, Sahu SP, Natarajan N, Kanade A, Parthasarathy S, Rajamani S (2024)
+002276	     Core: Resolving code quality issues using llms. Proceed ACM Softw Eng 1(FSE):789–811
+002277	Wieringa R, Maiden N, Mead N, Rolland C (2006) Requirements engineering paper classification and evalu-
+002278	     ation criteria: a proposal and a discussion. Requirements Eng 11:102–107
+002279	Xia CS, Wei Y, Zhang L (2023) Automated program repair in the era of large pre-trained language models. In:
+002280	     2023 IEEE/ACM 45th International Conference on Software Engineering (ICSE), IEEE, pp 1482–1494
+002281	
+002282	
+002283	
+002284	
+002285	13
+002286	
+002287	Empirical Software Engineering (2026) 31:118                                           Page 45 of 45 118
+002288	
+002289	Yeboah J, Popoola S (2023) Efficacy of static analysis tools for software defect detection on open-source
+002290	    projects. In: 2023 International Conference on Computational Science and Computational Intelligence
+002291	    (CSCI), IEEE, pp 1588–1593
+002292	Zhang B, Liang P, Zhou X, Zhou X, Lo D, Feng Q, Li Z, Li L (2024) A comprehensive evaluation of param-
+002293	    eter-efficient fine-tuning on code smell detection. arXiv preprint arXiv:2412.13801
+002294	Zhang Q, Fang C, Ma Y, Sun W, Chen Z (2023) A survey of learning-based automated program repair. ACM
+002295	    Trans Softw Eng Methodol 33(2):1–69
+002296	
+002297	Publisher's Note Springer Nature remains neutral with regard to jurisdictional claims in published maps and
+002298	institutional affiliations.
+002299	
+002300	
+002301	
+002302	
+002303	                                                                                              13
+002304	

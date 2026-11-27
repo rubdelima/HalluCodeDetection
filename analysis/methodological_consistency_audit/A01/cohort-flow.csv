@@ -1,0 +1,4 @@
+cohort,rows,models,tasks,duplicates,missing_task,missing_final,both_missing,evaluable,sum_identity
+direct_legacy,6193,11,563,0,231,0,0,5962,True
+agentic_local,6193,11,563,0,231,6,1,5957,True
+hosted_phase6,1126,2,563,0,42,0,0,1084,True

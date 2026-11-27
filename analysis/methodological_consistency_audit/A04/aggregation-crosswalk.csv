@@ -1,0 +1,6 @@
+quantity,RQ1_rule,RQ2_rule,RQ3_feedback_rule,RQ3_revision_rule,observed,evidence
+candidate label set,per-label majority (>=2 of 3),per-label majority,whole-set majority (None on 3-distinct),not applicable,RQ1 A06 majority_set per-label; RQ3 V01 Counter on tuples,analysis/rq1.../A06_consensus.py:67; analysis/rq3.../scripts/rq3_common.py
+alert,binary majority (>=2 of 3),binary majority,alert(any label) on reduced set,binary majority not used for initial,19 set-ties all have binary majority,RQ1 A05:258
+ties,label-level ties impossible with 3 votes,label-level ties impossible,19 whole-set 3-way-distinct ties,na,19 ties; 0 label-level ties,RQ3 V01; A04 tie check
+invalid/empty,empty prediction kept in denominator,empty prediction kept,6 Phase7 missing responses excluded,6 empty agentic finals excluded,18 Phase4 error rows carry syntax,canonical rows; V01
+paired units,detector-candidate (3 replicas),detector-candidate,detector-candidate,model-task,different units,manuscript 02:115

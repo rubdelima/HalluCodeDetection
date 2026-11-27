@@ -1,0 +1,790 @@
+{
+  "script": "analysis/rq1_evidence_investigation/scripts/A01_build_canonical.py",
+  "repository": "/home/rublima/Voxar/HalluCodeDetection",
+  "inputs": {
+    "data/results/evalplus/dataset_base.json": {
+      "bytes": 10944733,
+      "sha256": "0a85fdc4a0bc27304ba8dcb7b496abaa2fe1fa22e4bd1367bf50e90c0587b07e",
+      "rows": 6193
+    },
+    "data/results/evalplus/judge/dataset_judge.jsonl": {
+      "bytes": 10852125,
+      "sha256": "487afa8da66827e03dea175c08b861935e6e02ecc6b37290b6e4e00dea454033",
+      "rows": 18579
+    },
+    "data/results/evalplus/evaluation_results.jsonl": {
+      "bytes": 90287834,
+      "sha256": "0983f945910550a54090f2e7f770834de9f4de64815edc3365c02c2892a17f3c",
+      "rows": 74580
+    },
+    "sqj/revisao/a4_split_dump.json": {
+      "bytes": 3152911,
+      "sha256": "3ee04312267589ca327889d9bad34fb9e3b7e9b73b8be015aa75ab5b581e327c",
+      "rows": null
+    },
+    "config_phase3_balanced.yaml": {
+      "bytes": 3530,
+      "sha256": "3782b252163bc6e354f5d05d60acb0fe78221e069e6cce1de49bc0beffec0a91",
+      "rows": null
+    },
+    "config.yaml": {
+      "bytes": 8311,
+      "sha256": "ed71eb581bbb43ee9065064ee2d2d49c1553d9acf37f4d342d618057036d96ab",
+      "rows": null
+    }
+  },
+  "resolved_dataset_config": {
+    "load_size": 1.0,
+    "correct_size": 1.0,
+    "random_seed": 42,
+    "validation_size": 0.15,
+    "test_size": 0.2,
+    "datasets_base": [
+      "humaneval",
+      "mbpp"
+    ],
+    "results_dir": "./data/results/evalplus/",
+    "judge_results_dir": "./data/results/evalplus/judge/"
+  },
+  "split": {
+    "sizes": {
+      "train": 12078,
+      "validation": 2772,
+      "test": 3729
+    },
+    "order_reproduced_exactly": true,
+    "fingerprint_sha256": "7c4ee82f28524dfa3cf4e396af49e77431e403dc431f18a77980fdca7600b28c",
+    "split_id": "test-65-15-20-seed42-7c4ee82f2852",
+    "dump_comparison": {
+      "train": {
+        "rows_reproduced": 12078,
+        "rows_in_dump": 12078,
+        "exact_row_order_match": true,
+        "same_rows_as_multiset": true
+      },
+      "validation": {
+        "rows_reproduced": 2772,
+        "rows_in_dump": 2772,
+        "exact_row_order_match": true,
+        "same_rows_as_multiset": true
+      },
+      "test": {
+        "rows_reproduced": 3729,
+        "rows_in_dump": 3729,
+        "exact_row_order_match": true,
+        "same_rows_as_multiset": true
+      }
+    },
+    "records_after_select": 18579,
+    "records_dropped_by_join": {},
+    "records_after_sampling": 18579,
+    "tasks_per_split": {
+      "train": 366,
+      "validation": 84,
+      "test": 113
+    },
+    "expected_label_set_mismatch_with_dump": 0,
+    "dump_order_only_differences": 75,
+    "dump_order_only_difference_indices": [
+      24,
+      139,
+      175,
+      211,
+      275,
+      299,
+      384,
+      616,
+      633,
+      639,
+      674,
+      705,
+      741,
+      771,
+      790,
+      798,
+      878,
+      886,
+      947,
+      962
+    ],
+    "expected_level_consistent_across_detectors": true
+  },
+  "identity": {
+    "tasks_in_test": 113,
+    "candidates_in_test": 1243,
+    "detectors": 20,
+    "detector_rows": 74580,
+    "detector_rows_expected": 74580,
+    "candidate_id_distinct": 1116,
+    "candidate_key_distinct": 1243,
+    "candidate_id_collisions": 201,
+    "corpus_sha_pairs": 5585,
+    "corpus_sha_pairs_with_multiple_generators": 362,
+    "test_sha_pairs": 1116,
+    "test_sha_pairs_with_multiple_generators": 74,
+    "test_rows_with_unresolved_generator": 0,
+    "generator_collision_examples": [
+      {
+        "benchmark": "humaneval",
+        "benchmark_id": 3,
+        "sha": "fb98f4f3526faefc611c8c8d4639eca83254e29e",
+        "generators": [
+          "gemma4:31b",
+          "muse-glimmer:30b"
+        ]
+      },
+      {
+        "benchmark": "humaneval",
+        "benchmark_id": 36,
+        "sha": "3c8fb7bf748d079cb74530010aca9546f54b9f2b",
+        "generators": [
+          "devstral-small-2:24b",
+          "gemma4:31b",
+          "qwen2.5-coder:32b"
+        ]
+      },
+      {
+        "benchmark": "humaneval",
+        "benchmark_id": 49,
+        "sha": "136dc366f2ae4e74bd73605fa6022eb0ceef7712",
+        "generators": [
+          "gemma4:31b",
+          "muse-glimmer:30b"
+        ]
+      },
+      {
+        "benchmark": "humaneval",
+        "benchmark_id": 49,
+        "sha": "7480eb778fa9c0f016fa80a03079649bc82a17b0",
+        "generators": [
+          "gpt-oss:20b",
+          "qwen3-coder:30b"
+        ]
+      },
+      {
+        "benchmark": "humaneval",
+        "benchmark_id": 53,
+        "sha": "bf158d90921faa64c5205cb0b11bcd593b58dc05",
+        "generators": [
+          "gemma3:4b",
+          "qwen3-coder:30b",
+          "qwen3.8:27b"
+        ]
+      },
+      {
+        "benchmark": "humaneval",
+        "benchmark_id": 53,
+        "sha": "8a03f04a5d5aabed135e398c5cef32959892acd4",
+        "generators": [
+          "gemma4:31b",
+          "glm-4.7-flash:latest",
+          "muse-glimmer:30b"
+        ]
+      },
+      {
+        "benchmark": "humaneval",
+        "benchmark_id": 53,
+        "sha": "7b0e4c96bb0634b61f52a7c513e95fde9c88b550",
+        "generators": [
+          "devstral-small-2:24b",
+          "gpt-oss:20b",
+          "qwen2.5-coder:32b"
+        ]
+      },
+      {
+        "benchmark": "humaneval",
+        "benchmark_id": 70,
+        "sha": "3f90bdaaf9a0e44296d2fc84e5b5a91ff6deb9d1",
+        "generators": [
+          "qwen2.5-coder:32b",
+          "qwen2.5-coder:7b"
+        ]
+      },
+      {
+        "benchmark": "humaneval",
+        "benchmark_id": 121,
+        "sha": "11e3051487de7daacf9790c2ee9124d4196d0819",
+        "generators": [
+          "gemma4:31b",
+          "gpt-oss:20b"
+        ]
+      },
+      {
+        "benchmark": "mbpp",
+        "benchmark_id": 3,
+        "sha": "fb045f55204b3d4ed4216501001e1e2288b1fdfa",
+        "generators": [
+          "qwen3-coder:30b",
+          "qwen3.8:27b"
+        ]
+      }
+    ],
+    "empty_code_corpus_rows": 9,
+    "empty_code_test_rows": 0
+  },
+  "coverage": {
+    "rows_per_detector": {
+      "deepseek-v4.1-flash": 3729,
+      "devstral-small-2:24b": 3729,
+      "gemma3:4b": 3729,
+      "gemma4:31b": 3729,
+      "glm-4.7-flash:latest": 3729,
+      "google/gemma-3-4b-it": 3729,
+      "google/gemma-4-E2B-it": 3729,
+      "google/gemma-4-E4B-it": 3729,
+      "gpt-oss:20b": 3729,
+      "mimo-v2.6-flash": 3729,
+      "muse-glimmer:30b": 3729,
+      "ornith-1.5:35b": 3729,
+      "qwen2.5-coder:32b": 3729,
+      "qwen2.5-coder:7b": 3729,
+      "qwen3-coder:30b": 3729,
+      "qwen3.8:27b": 3729,
+      "trained/gemma-4-e4b-balanced-accuracy-retrained": 3729,
+      "trained/gemma-4-e4b-balanced-macro-f1-best": 3729,
+      "trained/gemma-4-e4b-best": 3729,
+      "trained/gemma-4-e4b-weighted-macro-f1-best": 3729
+    },
+    "detectors_with_missing_rows": [],
+    "detectors_with_duplicate_inference_ids": 0,
+    "duplicate_inference_ids_repo_wide": 0,
+    "distinct_sample_indices": 3729
+  },
+  "outputs": {
+    "rows_recovery": {
+      "escapes_repaired": 248,
+      "fenced_verbatim": 73174,
+      "raw_decode": 20,
+      "salvaged_labels": 53,
+      "truncation_closed": 24,
+      "verbatim": 1061
+    },
+    "invalid_output_rows": {
+      "count": 0,
+      "rows": []
+    },
+    "parse_reconstruction_mismatch_vs_stored": {
+      "definition": "current src/models/base.py parser (last fence first) re-run on judge_response.raw_response vs the stored predicted_levels set",
+      "count": 60,
+      "by_detector": {
+        "devstral-small-2:24b": 1,
+        "gemma4:31b": 28,
+        "glm-4.7-flash:latest": 2,
+        "ornith-1.5:35b": 6,
+        "qwen2.5-coder:32b": 19,
+        "qwen3.8:27b": 4
+      },
+      "examples": [
+        {
+          "model_id": "gemma4:31b",
+          "sample_index": 234,
+          "current_parser": [
+            "correct"
+          ],
+          "stored": [
+            "functional"
+          ],
+          "recovery": "fenced_verbatim"
+        },
+        {
+          "model_id": "gemma4:31b",
+          "sample_index": 274,
+          "current_parser": [
+            "correct"
+          ],
+          "stored": [
+            "functional"
+          ],
+          "recovery": "fenced_verbatim"
+        },
+        {
+          "model_id": "gemma4:31b",
+          "sample_index": 356,
+          "current_parser": [
+            "correct"
+          ],
+          "stored": [
+            "functional"
+          ],
+          "recovery": "fenced_verbatim"
+        },
+        {
+          "model_id": "gemma4:31b",
+          "sample_index": 509,
+          "current_parser": [
+            "correct"
+          ],
+          "stored": [
+            "functional"
+          ],
+          "recovery": "fenced_verbatim"
+        },
+        {
+          "model_id": "gemma4:31b",
+          "sample_index": 560,
+          "current_parser": [
+            "correct"
+          ],
+          "stored": [
+            "functional"
+          ],
+          "recovery": "fenced_verbatim"
+        },
+        {
+          "model_id": "gemma4:31b",
+          "sample_index": 640,
+          "current_parser": [
+            "correct"
+          ],
+          "stored": [
+            "functional"
+          ],
+          "recovery": "fenced_verbatim"
+        },
+        {
+          "model_id": "gemma4:31b",
+          "sample_index": 1125,
+          "current_parser": [
+            "correct"
+          ],
+          "stored": [
+            "functional"
+          ],
+          "recovery": "fenced_verbatim"
+        },
+        {
+          "model_id": "gemma4:31b",
+          "sample_index": 1162,
+          "current_parser": [
+            "correct"
+          ],
+          "stored": [
+            "functional"
+          ],
+          "recovery": "fenced_verbatim"
+        },
+        {
+          "model_id": "qwen3.8:27b",
+          "sample_index": 433,
+          "current_parser": [
+            "correct"
+          ],
+          "stored": [
+            "functional"
+          ],
+          "recovery": "fenced_verbatim"
+        },
+        {
+          "model_id": "qwen3.8:27b",
+          "sample_index": 2783,
+          "current_parser": [
+            "correct"
+          ],
+          "stored": [
+            "functional"
+          ],
+          "recovery": "fenced_verbatim"
+        }
+      ]
+    },
+    "rows_matching_current_parser_only": {
+      "count": 8,
+      "rows": [
+        "mimo-v2.6-flash:81",
+        "mimo-v2.6-flash:678",
+        "mimo-v2.6-flash:727",
+        "mimo-v2.6-flash:1679",
+        "mimo-v2.6-flash:1845",
+        "mimo-v2.6-flash:2700",
+        "mimo-v2.6-flash:3256",
+        "mimo-v2.6-flash:3601"
+      ],
+      "definition": "stored prediction equals the CURRENT parser but not the older first-fence parser; signature of an in-place refill by scripts/refill_empty_predictions.py"
+    },
+    "parser_version_drift": {
+      "stored_rows_matching_current_parser": 74520,
+      "stored_rows_not_matching_current_parser": 60,
+      "of_which_match_older_first_fence_parser": 60,
+      "of_which_match_neither_parser": 0,
+      "cause": "the frozen rows were written by a parser that used the FIRST ```json fence; the current source scans fences in reverse, so multi-fence answers that revise their label (typically functional -> correct) change prediction",
+      "note": "canonical_rq1_rows.csv keeps the stored prediction; current_parser_matches_stored marks affected rows"
+    },
+    "stored_analysis_vs_stored_predicted": {
+      "count": 0,
+      "examples": [],
+      "definition": "judge_response.analysis.levels (what the writer parsed) vs predicted_levels (what was scored), as sets"
+    },
+    "stale_error_field": {
+      "count": 18,
+      "definition": "rows carrying a non-empty error string yet also a valid stored prediction (retried in place)",
+      "rows": [
+        {
+          "inference_id": "devstral-small-2:24b:1194",
+          "error": "ResponseError: prediction aborted, token repeat limit reached (status code: -1)"
+        },
+        {
+          "inference_id": "devstral-small-2:24b:1870",
+          "error": "ResponseError: prediction aborted, token repeat limit reached (status code: -1)"
+        },
+        {
+          "inference_id": "devstral-small-2:24b:2364",
+          "error": "ResponseError: prediction aborted, token repeat limit reached (status code: -1)"
+        },
+        {
+          "inference_id": "google/gemma-4-E4B-it:1194",
+          "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 2.49 GiB. GPU 0 has a total capacity of 23.49 GiB of which 1.15 GiB is free. Including non-PyTorch memor"
+        },
+        {
+          "inference_id": "google/gemma-4-E4B-it:1870",
+          "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 2.49 GiB. GPU 0 has a total capacity of 23.49 GiB of which 1.16 GiB is free. Including non-PyTorch memor"
+        },
+        {
+          "inference_id": "google/gemma-4-E4B-it:2364",
+          "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 2.49 GiB. GPU 0 has a total capacity of 23.49 GiB of which 1.16 GiB is free. Including non-PyTorch memor"
+        },
+        {
+          "inference_id": "trained/gemma-4-e4b-best:1194",
+          "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 2.49 GiB. GPU 0 has a total capacity of 23.49 GiB of which 1.03 GiB is free. Including non-PyTorch memor"
+        },
+        {
+          "inference_id": "trained/gemma-4-e4b-best:1870",
+          "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 2.49 GiB. GPU 0 has a total capacity of 23.49 GiB of which 1.06 GiB is free. Including non-PyTorch memor"
+        },
+        {
+          "inference_id": "trained/gemma-4-e4b-best:2364",
+          "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 2.49 GiB. GPU 0 has a total capacity of 23.49 GiB of which 1.06 GiB is free. Including non-PyTorch memor"
+        },
+        {
+          "inference_id": "trained/gemma-4-e4b-weighted-macro-f1-best:1194",
+          "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 2.49 GiB. GPU 0 has a total capacity of 23.49 GiB of which 1.18 GiB is free. Including non-PyTorch memor"
+        },
+        {
+          "inference_id": "trained/gemma-4-e4b-weighted-macro-f1-best:1870",
+          "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 2.49 GiB. GPU 0 has a total capacity of 23.49 GiB of which 1.14 GiB is free. Including non-PyTorch memor"
+        },
+        {
+          "inference_id": "trained/gemma-4-e4b-weighted-macro-f1-best:2364",
+          "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 2.49 GiB. GPU 0 has a total capacity of 23.49 GiB of which 1.14 GiB is free. Including non-PyTorch memor"
+        },
+        {
+          "inference_id": "trained/gemma-4-e4b-balanced-macro-f1-best:1194",
+          "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 2.49 GiB. GPU 0 has a total capacity of 23.49 GiB of which 1.24 GiB is free. Including non-PyTorch memor"
+        },
+        {
+          "inference_id": "trained/gemma-4-e4b-balanced-macro-f1-best:1870",
+          "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 2.49 GiB. GPU 0 has a total capacity of 23.49 GiB of which 1.12 GiB is free. Including non-PyTorch memor"
+        },
+        {
+          "inference_id": "trained/gemma-4-e4b-balanced-macro-f1-best:2364",
+          "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 2.49 GiB. GPU 0 has a total capacity of 23.49 GiB of which 1.12 GiB is free. Including non-PyTorch memor"
+        },
+        {
+          "inference_id": "trained/gemma-4-e4b-balanced-accuracy-retrained:1194",
+          "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 2.49 GiB. GPU 0 has a total capacity of 23.49 GiB of which 1.12 GiB is free. Including non-PyTorch memor"
+        },
+        {
+          "inference_id": "trained/gemma-4-e4b-balanced-accuracy-retrained:1870",
+          "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 2.49 GiB. GPU 0 has a total capacity of 23.49 GiB of which 1019.81 MiB is free. Including non-PyTorch me"
+        },
+        {
+          "inference_id": "trained/gemma-4-e4b-balanced-accuracy-retrained:2364",
+          "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 2.49 GiB. GPU 0 has a total capacity of 23.49 GiB of which 1.01 GiB is free. Including non-PyTorch memor"
+        }
+      ]
+    },
+    "shared_candidate_of_cuda_oom_indices": {
+      "indices": [
+        1194,
+        1870,
+        2364
+      ],
+      "candidate_key": "Mbpp/638:c86ad16983a112703080315c26f536482f4278df:glm-4.7-flash:latest",
+      "same_candidate": true,
+      "code_chars": 9887,
+      "reason_for_identical_raw_responses": "the three indices are the three rationale replicas of ONE candidate; deterministic decoding therefore returns the same text"
+    },
+    "stored_predicted_list_has_duplicate_labels": {
+      "count": 6,
+      "rows": [
+        {
+          "inference_id": "google/gemma-4-E2B-it:386",
+          "predicted": [
+            "functional",
+            "functional"
+          ]
+        },
+        {
+          "inference_id": "google/gemma-4-E2B-it:1180",
+          "predicted": [
+            "functional",
+            "functional"
+          ]
+        },
+        {
+          "inference_id": "google/gemma-4-E2B-it:1763",
+          "predicted": [
+            "functional",
+            "functional"
+          ]
+        },
+        {
+          "inference_id": "google/gemma-4-E2B-it:1974",
+          "predicted": [
+            "functional",
+            "functional"
+          ]
+        },
+        {
+          "inference_id": "google/gemma-4-E2B-it:2382",
+          "predicted": [
+            "functional",
+            "functional"
+          ]
+        },
+        {
+          "inference_id": "google/gemma-4-E2B-it:3508",
+          "predicted": [
+            "functional",
+            "functional"
+          ]
+        }
+      ]
+    },
+    "exact_match_recomputed": 46258,
+    "exact_match_stored": 46255,
+    "stored_correct_mismatch_vs_recomputed": {
+      "count": 3,
+      "rows": [
+        {
+          "model_id": "google/gemma-4-E2B-it",
+          "sample_index": 386,
+          "stored_correct": false,
+          "recomputed_exact_set": true,
+          "expected": [
+            "functional"
+          ],
+          "predicted": [
+            "functional"
+          ],
+          "stored_predicted_list": [
+            "functional",
+            "functional"
+          ]
+        },
+        {
+          "model_id": "google/gemma-4-E2B-it",
+          "sample_index": 1763,
+          "stored_correct": false,
+          "recomputed_exact_set": true,
+          "expected": [
+            "functional"
+          ],
+          "predicted": [
+            "functional"
+          ],
+          "stored_predicted_list": [
+            "functional",
+            "functional"
+          ]
+        },
+        {
+          "model_id": "google/gemma-4-E2B-it",
+          "sample_index": 2382,
+          "stored_correct": false,
+          "recomputed_exact_set": true,
+          "expected": [
+            "functional"
+          ],
+          "predicted": [
+            "functional"
+          ],
+          "stored_predicted_list": [
+            "functional",
+            "functional"
+          ]
+        }
+      ]
+    },
+    "multi_label_predictions": 928,
+    "correct_and_error_contradictions": {
+      "count": 13,
+      "rows": [
+        {
+          "inference_id": "qwen2.5-coder:7b:666",
+          "predicted": [
+            "correct",
+            "functional"
+          ]
+        },
+        {
+          "inference_id": "qwen2.5-coder:7b:2281",
+          "predicted": [
+            "correct",
+            "functional"
+          ]
+        },
+        {
+          "inference_id": "qwen2.5-coder:7b:3521",
+          "predicted": [
+            "correct",
+            "functional"
+          ]
+        },
+        {
+          "inference_id": "gemma4:31b:321",
+          "predicted": [
+            "correct",
+            "functional"
+          ]
+        },
+        {
+          "inference_id": "gemma4:31b:1169",
+          "predicted": [
+            "correct",
+            "functional"
+          ]
+        },
+        {
+          "inference_id": "google/gemma-3-4b-it:903",
+          "predicted": [
+            "correct",
+            "functional"
+          ]
+        },
+        {
+          "inference_id": "google/gemma-3-4b-it:1104",
+          "predicted": [
+            "correct",
+            "functional"
+          ]
+        },
+        {
+          "inference_id": "google/gemma-3-4b-it:1705",
+          "predicted": [
+            "correct",
+            "functional"
+          ]
+        },
+        {
+          "inference_id": "google/gemma-3-4b-it:1791",
+          "predicted": [
+            "correct",
+            "functional"
+          ]
+        },
+        {
+          "inference_id": "google/gemma-3-4b-it:2117",
+          "predicted": [
+            "correct",
+            "functional"
+          ]
+        },
+        {
+          "inference_id": "google/gemma-3-4b-it:2944",
+          "predicted": [
+            "correct",
+            "functional"
+          ]
+        },
+        {
+          "inference_id": "gemma4:31b:1742",
+          "predicted": [
+            "correct",
+            "functional"
+          ]
+        },
+        {
+          "inference_id": "gemma4:31b:3693",
+          "predicted": [
+            "correct",
+            "functional"
+          ]
+        }
+      ]
+    },
+    "off_vocabulary_predicted_labels": {
+      "count": 3,
+      "rows": [
+        {
+          "inference_id": "trained/gemma-4-e4b-balanced-accuracy-retrained:1720",
+          "predicted": [
+            "range"
+          ],
+          "off_vocabulary": [
+            "range"
+          ]
+        },
+        {
+          "inference_id": "trained/gemma-4-e4b-balanced-accuracy-retrained:2867",
+          "predicted": [
+            "range"
+          ],
+          "off_vocabulary": [
+            "range"
+          ]
+        },
+        {
+          "inference_id": "trained/gemma-4-e4b-balanced-accuracy-retrained:3498",
+          "predicted": [
+            "range"
+          ],
+          "off_vocabulary": [
+            "range"
+          ]
+        }
+      ]
+    },
+    "empty_predictions": 0,
+    "raw_response_missing": 0,
+    "rows_parseable_without_any_processing": 1061,
+    "rows_parseable_only_after_fence_stripping": 73174,
+    "rows_with_repeated_label_in_stored_list": 6,
+    "multi_label_definition": "number of rows whose stored prediction has >1 DISTINCT label; rows whose list merely repeats one label are counted separately",
+    "exact_match_definition": "sorted(set(stored predicted_levels)) == sorted(set(expected_levels))"
+  },
+  "rationale_rows": {
+    "judge_rows": 18579,
+    "explanations_total": 18944,
+    "rows_with_more_than_one_explanation": 360,
+    "teachers": [
+      "muse-glimmer:30b",
+      "ornith-1.5:35b",
+      "qwen3.8:27b"
+    ],
+    "rows_per_teacher": {
+      "muse-glimmer:30b": 6193,
+      "ornith-1.5:35b": 6193,
+      "qwen3.8:27b": 6193
+    }
+  },
+  "recording_anomalies": {
+    "duplicate_inference_ids": 0,
+    "rows_with_off_vocabulary_predicted_label": 3,
+    "empty_predictions": 0,
+    "rows_with_nonempty_error_but_valid_prediction": 18,
+    "rows_whose_stored_correct_disagrees_with_exact_set": 3,
+    "interpretation": "the frozen file has been repaired in place (empty predictions refilled, OOM rows retried); any prior denominator such as '3,726 valid paired rows' no longer describes this file"
+  },
+  "prior_art_comparisons": {
+    "a4_split_dump_sizes": {
+      "train": 12078,
+      "validation": 2772,
+      "test": 3729
+    },
+    "lead_recon_claimed_sha_collision_pairs": 361,
+    "lead_recon_claimed_contradictions": 13,
+    "lead_recon_claimed_multilabel_rows": 934,
+    "lead_recon_claimed_order_only_diffs": 75,
+    "recomputed_sha_collision_pairs": 362,
+    "recomputed_contradictions": 13,
+    "recomputed_multilabel_rows": 928,
+    "recomputed_order_only_diffs": 75,
+    "note": "prior-art numbers are cited as comparisons only; every value here is recomputed from the raw files"
+  },
+  "not_observable": [
+    "run timestamp / git commit / resolved config per detector run: NOT OBSERVABLE FROM AVAILABLE RECORDS; no run manifest is written next to evaluation_results.jsonl",
+    "per-row sampling temperature, num_ctx, reasoning_effort: NOT OBSERVABLE FROM AVAILABLE RECORDS (only current YAML defaults; would need a run manifest)",
+    "which rationale teacher produced the Phase-2 explanation used for fine-tuning: NOT OBSERVABLE per training example (all three are stored as parallel rows)",
+    "generator attempt/run identity beyond (task, model): NOT OBSERVABLE; dataset_base.json holds one row per (task, model) with no attempt counter"
+  ]
+}

@@ -1,0 +1,18 @@
+% !TEX root = main.tex
+\section{Conclusion and Future Work} 
+\label{sec:conclusion}
+
+Previous work \cite{wei2023towards} showed quantization to be an effective way of managing the size of state-of-the-art LLMs that power AI-driven solutions for the software engineering domain. However, the recent surge in quantization techniques and code-LLMs made us question on what would be the pros and cons of quantization given (i) new advancements, including not only adopting extreme quantization precision levels but also different types of calibration datasets and (ii) large code models featuring up to 34 Billion parameters.
+
+To further explore quantization for code-LLMs, we partially replicated the foundational study by Wei \etal, confirming that quantization, as proposed, is an effective approach for reducing memory usage. Building on their work, we expanded our study's scope by focusing on source code generation, incorporating two programming languages—Java and Python—and evaluating two state-of-the-art code models: (i) CodeLlama and (ii) DeepSeek-Coder.
+
+We investigated low-bit quantization (\ie 3 and 2 bits), pushing the boundaries of extreme quantization for code models while also incorporating different calibration datasets: one consisting of randomly selected elements, another featuring a mix of code and technical natural language, and a third made up entirely of code. 
+
+Our findings revealed that code models can be quantized down to 4 bits, achieving a 70\% reduction in memory usage while maintaining the original performance of the non-quantized model. Moreover, we observed that the choice of calibration dataset significantly impacts the model's performance. Specifically, when applying low-bit quantization ($\leq$4 bits), the selection of curated examples---instead of randomly sampled ones---was beneficial in mitigating performance degradation. Last but not least, we found that larger code models (with $\geq$33 billion parameters) were more resilient to information loss during quantization, showing a smaller drop in performance compared to smaller models when the bit precision was reduced to the point of ultra low-bit quantization, \ie 2 and 3 bits.
+
+In conclusion, our research not only reaffirms the benefits of quantization, as highlighted by Wei \etal, but also extends the possibilities of what can be achieved with modern code models when using state-of-the-art quantization techniques. 
+
+Our next step is to assess the impact of quantization on a wider range of code-related tasks, such as code summarization and program repair, beyond just code generation. We also plan to investigate the effects of quantization on other dimensions, such as inference latency and energy consumption.
+These additional analyses would offer a more comprehensive understanding of how quantization affects code models across the entire spectrum of code-related tasks, thereby helping to generalize our findings further.
+
+

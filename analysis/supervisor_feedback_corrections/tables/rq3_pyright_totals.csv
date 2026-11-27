@@ -1,0 +1,8 @@
+metric,value
+cells_with_warning,460
+distinct_candidates,23
+matched,140
+unsupported,320
+missing_pairs,0
+diagnostics,560
+list_undefined_cells,200

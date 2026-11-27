@@ -1,0 +1,32 @@
+\section{Related Work}
+
+\parabf{\llm{s} for code}.
+The use of \llm{s} for code has gained traction in recent years, owing to the abundance of open codebase and the need for improving developer efficiency. 
+\llm{s} have demonstrated state-of-the-art performance on various code-related tasks, including code generation~\cite{codex, li2022competition, iyer2018mapping}, program repair~\cite{alpharepair, jiang2023impact, codexrepair, wei2023copiloting}, automated testing~\cite{deng2023fuzzgpt,titanfuzz,fuzz4all,liu2023fill,yang2023whitebox}, code translation~\cite{lachaux2020unsupervised, roziere2021leveraging} and code summarization~\cite{ahmed2022few, lu2021codexglue}. 
+In particular, prominent \llm{s} including \codex~\cite{codex}, \codegen~\cite{codegen}, \incoder~\cite{incoder} and \polycoder~\cite{polycoder}, have been developed and extensively evaluated for code generation (widely recognized as the holy grail for computer science research since the inception of AI in the 1950s~\cite{PGL-010}), where the model generates code snippets based on natural language descriptions (\eg docstring) of the desired functionality. 
+
+\parabf{Coding benchmark for \llm{s}.}
+\llm-based code synthesis is largely evaluated based on functional correctness, which is typically assessed by running test-cases to check the desired outputs.
+\humaneval~\cite{codex} is one of the pioneering and most widely studied human-written benchmarks for \llm{}-based code synthesis, consisting of 164 pairs of Python function signature with docstring and the associated test-cases for correctness checking. 
+Additionally, each \humaneval problem is also equipped with a reference solution.
+Another Python-focused dataset, \mbpp~\cite{austin2021program}, is created by crowd-sourcing participants to write in summation 974 programming problems, each of which is comprised of the problem statement (\ie docstring), the function signature, as well as \emph{three} test-cases.
+Beyond Python, there are other benchmarks targeting additional languages such as Spider~\cite{yu2018spider} (SQL), \humaneval-X~\cite{zheng2023codegeex} (C++, Javascript and Go), CodeContests~\cite{li2022competition} (C++ and Java) and MultiPL-E~\cite{cassano2023multipl} (extending \humaneval and \mbpp to 18 programming languages). 
+More recently, researchers have created a more realistic code synthesis benchmark by collecting GitHub issues along with the corresponding code base together with tests to measure the ability of \llm{s} to perform real-world software engineering tasks~\cite{jimenez2023swe}. 
+Our work shows for the first time the test inadequacy problem of widely studied benchmarks and addresses the issue via automatic test generation.
+
+
+\parabf{Automated test generation}.
+Automated test generation is a widely used for finding software bugs with automatically generated tests.
+\emph{Black-box} test generation such as fuzz testing~\cite{miller1990empirical} feeds random inputs (\eg random bytes) to the system under test (SUT), without knowing its source code. 
+Traditional black-box techniques can mainly be categorized into generation-based~\cite{csmith, holler2012fuzzing, jsfunfuzz} and mutation-based~\cite{winterer2020unusual, cha2015symfuzz, oehlert2005violating} ones. 
+%
+\emph{White-box} approaches provide better-quality test-cases by analyzing the source code of SUT.
+For instance, symbolic execution~\cite{king1976symbolic,cadar2008klee} breaks the coverage plateaus by solving symbolic path constraints to generate tests targeting deep paths.
+%
+As a mid-point, coverage-guided fuzzing~\cite{afl,libfuzz} (\ie grey-box) uses the coverage information of SUT as feedback to adjust the input generation and mutation.
+The discussed traditional methods are inapplicable to generating semantically meaningful inputs for arbitrary problems programmed in a dynamically-typed language. 
+We address this by using \chatgpt to inspect the \gt (\ie white-box) for initializing interesting seeds, based on which type-aware mutation (\ie black-box) scales the test inputs to a large amount.
+
+
+
+%

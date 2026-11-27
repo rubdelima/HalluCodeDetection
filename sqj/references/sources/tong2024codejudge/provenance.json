@@ -1,0 +1,26 @@
+{
+  "key": "tong2024codejudge",
+  "doi": "10.18653/v1/2024.emnlp-main.1118",
+  "artifacts": [
+    {
+      "requested_url": "https://aclanthology.org/2024.emnlp-main.1118.pdf",
+      "retrieved_utc": "2026-11-27T13:34:46.653857+00:00",
+      "final_url": "https://aclanthology.org/2024.emnlp-main.1118.pdf",
+      "status": 200,
+      "content_type": "application/pdf",
+      "file": "paper.pdf",
+      "bytes": 432691,
+      "sha256": "a663133d7352da0a40569963d35890ece817755df8322d3bd57feafc8b64ba09"
+    },
+    {
+      "requested_url": "https://aclanthology.org/2024.emnlp-main.1118/",
+      "retrieved_utc": "2026-11-27T13:34:48.224188+00:00",
+      "final_url": "https://aclanthology.org/2024.emnlp-main.1118/",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "file": "landing.html",
+      "bytes": 41800,
+      "sha256": "ff619f08b8072bc4012f72b06643702806750d73a14a923fce1b44efbcc6f575"
+    }
+  ]
+}

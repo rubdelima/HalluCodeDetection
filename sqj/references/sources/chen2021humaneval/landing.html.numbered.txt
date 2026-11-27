@@ -1,0 +1,308 @@
+00001 [2107.03374] Evaluating Large Language Models Trained on Code
+00002 Skip to main content
+00003 Search arXiv
+00004 Press Enter to search ·
+00005 Advanced search
+00006 Computer Science > Machine Learning
+00007 arXiv:2107.03374
+00008 (cs)
+00009 [Submitted on 7 Jul 2021 (
+00010 v1
+00011 ), last revised 14 Jul 2021 (this version, v2)]
+00012 Title:
+00013 Evaluating Large Language Models Trained on Code
+00014 Authors:
+00015 Mark Chen
+00016 ,
+00017 Jerry Tworek
+00018 ,
+00019 Heewoo Jun
+00020 ,
+00021 Qiming Yuan
+00022 ,
+00023 Henrique Ponde de Oliveira Pinto
+00024 ,
+00025 Jared Kaplan
+00026 ,
+00027 Harri Edwards
+00028 ,
+00029 Yuri Burda
+00030 ,
+00031 Nicholas Joseph
+00032 ,
+00033 Greg Brockman
+00034 ,
+00035 Alex Ray
+00036 ,
+00037 Raul Puri
+00038 ,
+00039 Gretchen Krueger
+00040 ,
+00041 Michael Petrov
+00042 ,
+00043 Heidy Khlaaf
+00044 ,
+00045 Girish Sastry
+00046 ,
+00047 Pamela Mishkin
+00048 ,
+00049 Brooke Chan
+00050 ,
+00051 Scott Gray
+00052 ,
+00053 Nick Ryder
+00054 ,
+00055 Mikhail Pavlov
+00056 ,
+00057 Alethea Power
+00058 ,
+00059 Lukasz Kaiser
+00060 ,
+00061 Mohammad Bavarian
+00062 ,
+00063 Clemens Winter
+00064 ,
+00065 Philippe Tillet
+00066 ,
+00067 Felipe Petroski Such
+00068 ,
+00069 Dave Cummings
+00070 ,
+00071 Matthias Plappert
+00072 ,
+00073 Fotios Chantzis
+00074 ,
+00075 Elizabeth Barnes
+00076 ,
+00077 Ariel Herbert-Voss
+00078 ,
+00079 William Hebgen Guss
+00080 ,
+00081 Alex Nichol
+00082 ,
+00083 Alex Paino
+00084 ,
+00085 Nikolas Tezak
+00086 ,
+00087 Jie Tang
+00088 ,
+00089 Igor Babuschkin
+00090 ,
+00091 Suchir Balaji
+00092 ,
+00093 Shantanu Jain
+00094 ,
+00095 William Saunders
+00096 ,
+00097 Christopher Hesse
+00098 ,
+00099 Andrew N. Carr
+00100 ,
+00101 Jan Leike
+00102 ,
+00103 Josh Achiam
+00104 ,
+00105 Vedant Misra
+00106 ,
+00107 Evan Morikawa
+00108 ,
+00109 Alec Radford
+00110 ,
+00111 Matthew Knight
+00112 ,
+00113 Miles Brundage
+00114 ,
+00115 Mira Murati
+00116 ,
+00117 Katie Mayer
+00118 ,
+00119 Peter Welinder
+00120 ,
+00121 Bob McGrew
+00122 ,
+00123 Dario Amodei
+00124 ,
+00125 Sam McCandlish
+00126 ,
+00127 Ilya Sutskever
+00128 ,
+00129 Wojciech Zaremba
+00130 View a PDF of the paper titled Evaluating Large Language Models Trained on Code, by Mark Chen and 57 other authors
+00131 View PDF
+00132 HTML (experimental)
+00133 Abstract:
+00134 We introduce Codex, a GPT language model fine-tuned on publicly available code from GitHub, and study its Python code-writing capabilities. A distinct production version of Codex powers GitHub Copilot. On HumanEval, a new evaluation set we release to measure functional correctness for synthesizing programs from docstrings, our model solves 28.8% of the problems, while GPT-3 solves 0% and GPT-J solves 11.4%. Furthermore, we find that repeated sampling from the model is a surprisingly effective strategy for producing working solutions to difficult prompts. Using this method, we solve 70.2% of our problems with 100 samples per problem. Careful investigation of our model reveals its limitations, including difficulty with docstrings describing long chains of operations and with binding operations to variables. Finally, we discuss the potential broader impacts of deploying powerful code generation technologies, covering safety, security, and economics.
+00135 Comments:
+00136 corrected typos, added references, added authors, added acknowledgements
+00137 Subjects:
+00138 Machine Learning (cs.LG)
+00139 Cite as:
+00140 arXiv:2107.03374
+00141 [cs.LG]
+00142 (or
+00143 arXiv:2107.03374v2
+00144 [cs.LG]
+00145 for this version)
+00146 https://doi.org/10.48550/arXiv.2107.03374
+00147 Focus to learn more
+00148 arXiv-issued DOI via DataCite
+00149 Submission history
+00150 From: Mark Chen [
+00151 view email
+00152 ]
+00153 [v1]
+00154 Wed, 7 Jul 2021 17:41:24 UTC (1,466 KB)
+00155 [v2]
+00156 Wed, 14 Jul 2021 17:16:02 UTC (1,467 KB)
+00157 Full-text links:
+00158 Access Paper:
+00159 View a PDF of the paper titled Evaluating Large Language Models Trained on Code, by Mark Chen and 57 other authors
+00160 View PDF
+00161 HTML (experimental)
+00162 TeX Source
+00163 view license
+00164 Additional Features
+00165 Audio Summary
+00166 Current browse context:
+00167 cs.LG
+00168 < prev
+00169 |
+00170 next >
+00171 new
+00172 |
+00173 recent
+00174 |
+00175 2021-07
+00176 Change to browse by:
+00177 cs
+00178 References & Citations
+00179 SciX
+00180 Google Scholar
+00181 Semantic Scholar
+00182 4 blog links
+00183 (
+00184 what is this?
+00185 )
+00186 DBLP
+00187 - CS Bibliography
+00188 listing
+00189 |
+00190 bibtex
+00191 Heewoo Jun
+00192 Jared Kaplan
+00193 Harrison Edwards
+00194 Yuri Burda
+00195 Greg Brockman
+00196 …
+00197 export BibTeX citation
+00198 Loading...
+00199 BibTeX formatted citation
+00200 ×
+00201 loading...
+00202 Data provided by:
+00203 Bookmark
+00204 Bibliographic Tools
+00205 Bibliographic and Citation Tools
+00206 Bibliographic Explorer Toggle
+00207 Bibliographic Explorer
+00208 (
+00209 What is the Explorer?
+00210 )
+00211 Connected Papers Toggle
+00212 Connected Papers
+00213 (
+00214 What is Connected Papers?
+00215 )
+00216 Litmaps Toggle
+00217 Litmaps
+00218 (
+00219 What is Litmaps?
+00220 )
+00221 scite.ai Toggle
+00222 scite Smart Citations
+00223 (
+00224 What are Smart Citations?
+00225 )
+00226 Code, Data, Media
+00227 Code, Data and Media Associated with this Article
+00228 alphaXiv Toggle
+00229 alphaXiv
+00230 (
+00231 What is alphaXiv?
+00232 )
+00233 Links to Code Toggle
+00234 CatalyzeX Code Finder for Papers
+00235 (
+00236 What is CatalyzeX?
+00237 )
+00238 DagsHub Toggle
+00239 DagsHub
+00240 (
+00241 What is DagsHub?
+00242 )
+00243 GotitPub Toggle
+00244 Gotit.pub
+00245 (
+00246 What is GotitPub?
+00247 )
+00248 Huggingface Toggle
+00249 Hugging Face
+00250 (
+00251 What is Huggingface?
+00252 )
+00253 ScienceCast Toggle
+00254 ScienceCast
+00255 (
+00256 What is ScienceCast?
+00257 )
+00258 Demos
+00259 Demos
+00260 Replicate Toggle
+00261 Replicate
+00262 (
+00263 What is Replicate?
+00264 )
+00265 Spaces Toggle
+00266 Hugging Face Spaces
+00267 (
+00268 What is Spaces?
+00269 )
+00270 Spaces Toggle
+00271 TXYZ.AI
+00272 (
+00273 What is TXYZ.AI?
+00274 )
+00275 Related Papers
+00276 Recommenders and Search Tools
+00277 Link to Influence Flower
+00278 Influence Flower
+00279 (
+00280 What are Influence Flowers?
+00281 )
+00282 Core recommender toggle
+00283 CORE Recommender
+00284 (
+00285 What is CORE?
+00286 )
+00287 IArxiv recommender toggle
+00288 IArxiv Recommender
+00289 (
+00290 What is IArxiv?
+00291 )
+00292 Author
+00293 Venue
+00294 Institution
+00295 Topic
+00296 About arXivLabs
+00297 arXivLabs: experimental projects with community collaborators
+00298 arXivLabs is a framework that allows collaborators to develop and share new arXiv features directly on our website.
+00299 Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.
+00300 Have an idea for a project that will add value for arXiv's community?
+00301 Learn more about arXivLabs
+00302 .
+00303 Which authors of this paper are endorsers?
+00304 |
+00305 Disable MathJax
+00306 (
+00307 What is MathJax?
+00308 )

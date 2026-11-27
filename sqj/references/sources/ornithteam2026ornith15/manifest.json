@@ -1,0 +1,15 @@
+{
+  "key": "ornithteam2026ornith15",
+  "captures": [
+    {
+      "requested_url": "https://ornith.ai/ornith_1_5.html",
+      "file": "release.html",
+      "retrieved_utc": "2026-11-27T13:34:45.492932+00:00",
+      "final_url": "https://ornith.ai/ornith_1_5.html",
+      "http_status": 200,
+      "content_type": "text/html",
+      "bytes": 33059,
+      "sha256": "55fefe594c9b94e6060ee9ce3e9b2a77d98bb72ab28637c6a0f8ef0e9f0667a5"
+    }
+  ]
+}

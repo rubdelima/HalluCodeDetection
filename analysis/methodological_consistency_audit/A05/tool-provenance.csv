@@ -1,0 +1,7 @@
+tool_stage,input_representation,normalizer_version,output_field,rows,evidence
+Phase5 compile,pre-fix normalized candidate (2026-09-20),historical build_candidate_code,predicted_syntax,6193,phase5/static_analysis_results.jsonl
+Phase5 compile raw baseline,raw text (2026-09-14),none,predicted_syntax,6193,phase5_raw_original/static_analysis_results.jsonl
+Phase5 compile T0,current normalized candidate (2026-11-24),current extraction,predicted_syntax,6193,phase1_temp0/ollama/phase5/
+Phase7 compile,current normalized candidate,current extraction,compile_ok,24860,phase7*/ rows
+Phase7 pyright,current normalized candidate,current extraction,pyright_ok,24860,phase7*/ rows
+Oracle,current normalized candidate,historical extraction at label time,levels,6193,dataset_base.json

@@ -1,0 +1,171 @@
+\section{\DiffPerfEval{}}\label{sec:dpe}
+
+
+
+
+\Cref{fig:dpe-overview} illustrates the overview of \DiffPerfEval{} (\DPE{}), including
+\emph{(i)} how to create a performance evaluation dataset to differentiate code performance (\Cref{sec:validcurate,sec:taskselect,sec:cluster,sec:sas});
+and
+\emph{(ii)} how to evaluate new code solutions using the created dataset (\Cref{sec:eval-time}).
+
+At the high level, the input to the dataset creation phase is a set of programming tasks, \eg from HumanEval~\cite{codex} and MBPP~\cite{mbpp}.
+As output, \DPE{} produces a subset of performance-exercising tasks equipped with challenging test inputs.
+Specifically, we follow the steps below to transform and select performance-exercising tasks:
+
+\begin{enumerate}[noitemsep, topsep=0pt]
+    \item \textbf{Valid solution curation:}
+        Given a programming task, we collect a rich set of correct solutions by sampling various \llm{s} and test execution.
+    \item \textbf{Performance-exercising input generation:}
+        We maximize the performance difficulty of a coding task by synthesizing a test generator aiming to produce costly test inputs. 
+    \item \textbf{Performance-exercising task selection:}
+        We profile validated solutions using performance-exercising inputs and filter out tasks using various quality criteria.
+    \item \textbf{Performance clustering:}
+        Based on the profiled performance, solutions for each task are partitioned into several clusters for performance reference at evaluation time.
+\end{enumerate}
+
+During evaluation, if passing the correctness tests, the new solutions are profiled to compare against the reference solutions.
+Specifically, from slow to fast, the cumulative ratio of the cluster that includes the matched reference solution is the efficiency score of the evaluated solution. 
+For example, in \Cref{fig:dpe-overview} the new solution (the green box) matches the efficiency of the representative solution of the ``100\%'' cluster, leading to a score of 100 (\%) for this task.
+
+\subsection{Valid Solution Curation}\label{sec:validcurate}
+
+To start with, \DPE{} takes a set of programming tasks as inputs and assumes such tasks are equipped with task descriptions (\ie base prompts for the \llm{s}) and correctness tests.
+For example, these tasks can come from existing coding benchmarks such as HumanEval and MBPP. 
+Next, we sample plausible solutions from diverse code \llm{s} and validate these solutions via test execution.
+Because correctness is the prerequisite for performance, 
+we comprehensively validate plausible solutions using the rigorous tests from EvalPlus~\cite{evalplus}.
+
+
+\subsection{Synthesizing a Synthesizer: Performance-Exercising Input Generation}\label{sec:sas}
+
+
+\begin{wrapstuff}[type=figure,width=.57\textwidth]
+    \centering
+    \includegraphics[width=\linewidth]{figures/sas-prompt.pdf}
+    \caption{Exemplifying \textit{Synthesizing a Synthesizer}.}
+    \label{fig:sas-prompt}
+\end{wrapstuff}
+
+While performance-exercising inputs are crucial, automating their creation can be challenging, as it is not always as simple as producing large integers.
+This is because these programming problems can define ``large'' inputs differently
+and require various structural and semantic constraints.
+For instance, when testing \texttt{is\_prime(n)}, a randomly large \texttt{n} often leads to a quick path of \texttt{False} since most numbers are divisible by smaller numbers (\eg half of the integers are divisible by two).
+Instead, the desirable test inputs are large \emph{prime} numbers.
+
+To this end,
+we propose \emph{Synthesizing a Synthesizer} (\sas{}) to automatically produce performance-exercising inputs of different programming tasks by prompting powerful code \llm{s} to generate test generators. %
+Furthermore, the generator function is controllable through a scale factor, allowing for tuning the complexity of generated test inputs.
+
+
+
+
+
+
+\parabf{Generating input generator.}
+\sas{} applies few-shot prompting with Chain of Thoughts (CoT) for input generator synthesis, exemplified in \Cref{fig:sas-prompt}.
+Specifically, the end goal of prompting is to obtain the generator function (\ie \texttt{perf\_input\_gen}) illustrated in the ``Input Generator'' block (at the bottom).
+The generator function takes a scale factor as input and outputs performance-exercising test inputs according to the scale.
+The generator is expected to respect monotonicity over the scale factor, 
+\ie a larger scale factor should lead the generator to produce a more challenging input.
+The context for generating the generator includes three parts:
+\emph{(i)} an instruction clarifying the goal of code generation;
+\emph{(ii)} a ground-truth solution helping the \llm{} understand the overall semantic and complexity;
+and
+\emph{(iii)} a few question-answer pairs to activate CoT reasoning of the task complexity. 
+By initializing the prompt using such few-shot samples,
+we further load the ``instruction'' and ``ground-truth solution'' block for a programming task under test synthesis
+and let a generative \llm{} follow the few-shot demonstration and produce a test input sampler.
+
+
+
+\parabf{Exponential input sampling.}
+For each coding task, we sample performance-exercising inputs by running the generator function (\ie \texttt{perf\_input\_gen}) using different scale factors (\ie \texttt{scale}).
+Specifically, we start by setting the scale factor to 1 and sample test inputs by doubling the factor round by round.
+The sampled test inputs are evaluated through execution, and we stop generation when an input hits a time or memory limit on any validated solution (\Cref{sec:validcurate}).
+By expanding the scale factor exponentially, we obtain the most performance-exercising input within our computational limits.
+Meanwhile, we use test execution to drop ill-formed generators and retry another sample of input generators at failure.
+
+
+\parabf{Insight.}
+Prior work~\cite{evalplus,codecontests} also prompts \llm{s} to generate test inputs directly.
+However, such an approach is inapplicable for generating challenging inputs whose text representation can be huge, blowing up the context limits of \llm{s}.
+Meanwhile, it is also hard for \llm{s} to strictly follow the structural requirements and diversify the inputs during long-context generation.
+Hence, we highlight the indirect generation of complex test inputs via input generator synthesis.
+Recently, \citet{algo} proposed ALGO which uses ChatGPT Code Interpreter to create input generators for exhaustive validation.
+Different than ALGO, \sas{} aims for \emph{performance-exercising} inputs via few-shot CoT and scale tuning, which does not rely on the powerful ChatGPT Code Interpreter.
+
+
+
+
+
+\subsection{Performance-Exercising Task Selection}\label{sec:taskselect}
+
+
+Even with the most challenging test input, a programming task might not meet the requirement of performance diversity and runtime variation (\eg add two numbers).
+Consequently, we propose filtering strategies to drop undesired programming tasks.
+For every programming task, we profile all valid solutions $\{s_1,s_2,\cdots,s_n\}$ curated in \Cref{sec:validcurate} multiple times.
+Therefore, for solution $s_i$ we profile its execution for $k$ times and obtain a list of execution time\footnote{For clarity, in this section, we use ``execution time'' or ``runtime'' to refer to the execution cost, which in practice can be generalized to other metrics such as the number of instructions.} $T_i = [t_1,\cdots,t_k]$.
+As such, a selected programming task must meet the following criteria:
+
+
+\begin{enumerate}[noitemsep, topsep=0pt]
+    \item \textbf{Sufficient computation:} A performance-exercising task must experience a reasonably long execution. 
+    As such, we require $\min \{{\rm mean}\ (T_i)\mid i\in[1, n]\} > t_{thresh}$, meaning that the execution of any solution must run longer than $t_{thresh}$.
+    \item \textbf{Low performance variation:}
+    We require $P_{99}\{{\rm CV}(T_i) \mid i\in[1, n]\} < CV_{thresh}$, where $\mathrm{CV}(T_i)=\sfrac{\mathrm{std}(T_i)}{\mathrm{mean}(T_i)}$, \ie \emph{coefficient of variation}, and $P_{99}$ is the 99\% largest variation.
+    \item \textbf{Performance diversity:}
+    We apply a clustering method (to be discussed in \Cref{sec:cluster}) to adaptively cluster the solutions into several groups at different levels of efficiency.
+    Therefore, we require the number of output clusters to be greater than $K$ where $K>1$.
+\end{enumerate}
+
+\subsection{Adaptive Performance Clustering}\label{sec:cluster}
+
+Given a performance-exercising task, we cluster its reference solutions by their performance characteristics and use them to differentiate new solutions at evaluation time.
+
+\Cref{fig:dpe-cluster} elucidates our adaptive clustering algorithm.
+Commencing from  Line~4, the clustering algorithm takes a list of \textit{mean} execution time (\ie 1-dimension) as input and dynamically partitions them into clusters based on their relative scale.
+Subsequently, we sort the execution time from slow to fast in Line~5.
+Denoting the sorted \texttt{time1d} as $\bar T = [\bar t_1, \bar t_2, \cdots, \bar t_k]$,
+in Line~6, we compute the relative difference in percentage, \ie $\delta \bar t_i = \frac{\bar t_i - \bar t_{i+1}}{\bar t_i}$.
+Following this, 
+in Line~7,
+the algorithm employs an adaptive thresholding mechanism to determine the segmentation points over the sorted $\bar T$.
+Considering \Cref{fig:cv-dist}, which indicates that smaller executions often exhibit larger variations, 
+Line~7 calls the adaptive thresholding function in Line~1 which produces larger thresholds for smaller runtime. 
+Specifically, to build a segmentation point at $t_i$ (left inclusive), the algorithm mandates that $\delta \bar t_i > bias + \sqrt{\sfrac{w}{\bar t_i}}$, where $bias$ and $w$ are hyper-parameters of the threshold minima and scale, respectively.
+Therefore, in Line~8, the algorithm returns the runtime clusters for each task by splitting them over the provided segmentation points.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/dpe-cluster.pdf}
+    \caption{The algorithm to adaptively segment solutions for each task based on their efficiency.}
+    \label{fig:dpe-cluster}
+\end{figure}
+
+
+
+\subsection{Efficiency Scoring by References}\label{sec:eval-time}
+
+
+
+In the final stage of dataset curation, we retain the slowest solution per cluster along with its cumulative percentage in each task. 
+These solutions serve as benchmarks for efficiency scoring. 
+During evaluation, both the reference solutions and the new solution are profiled in the same environment for performance assessment. 
+Notably, we opt for a single representative solution per cluster as profiling all solutions during evaluation would be extremely time-consuming.
+
+\parabf{\DiffPerfScore{}.}
+For each task, we denote the reference solutions from the $m$ clusters as $[s_1,s_2,\cdots,s_m]$ and their corresponding cumulative ratios $[r_1,r_2,\cdots,r_m]$ ($r_1>0$ and $r_m = 100\%$).
+Meanwhile, we profile each reference point multiple times and obtain its mean runtime $\bar t_i$.
+Given a new and validated solution $s^*$ to evaluate, we use the same profiling procedure and obtain a mean runtime of $\bar t^*$.
+As such, we compute a \emph{\DiffPerfScore{}} (\DPS{}) for $s^*$ as $\max  \left(\{0\} \cup \{r_i \mid \bar t_i > \bar t^*\}_{i\in [1, m]}\right)$, \ie the cumulative ratio of the reference that is immediately slower than $s^*$.
+In addition, we also provide a normalized version of \DPS by ablating the volume of solutions at each level, \ie $\DPS_{\rm norm} = \max  \left(\{0\} \cup \{\frac{i}{m} \mid \bar t_i > \bar t^*\}_{i\in [1, m]} \right)$.
+The above discusses how to compute the performance score for one coding task, to compute the dataset-wise performance score we simply average over all passed tasks.
+
+\parabf{Exemplification.}
+For example, a \DPS{} of 80\% implies that overall the \llm{} generates code whose efficiency can match or improve 80\% of all \llm{-generated} solutions.
+Similarly, a \DPSnorm{} of 80\% indicates that the code efficiency of the \llm{} can overall match or improve 80\% of performance clusters, by ignoring the size of each cluster.
+
+Lastly, \DPS{} is not free as it requires to collect reference solutions of diverse efficiency levels.
+
+
+

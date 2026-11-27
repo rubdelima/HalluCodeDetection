@@ -1,0 +1,593 @@
+%File: formatting-instructions-latex-2025.tex
+%release 2025.0
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage{aaai25}  % DO NOT CHANGE THIS
+\usepackage{times}  % DO NOT CHANGE THIS
+\usepackage{helvet}  % DO NOT CHANGE THIS
+\usepackage{courier}  % DO NOT CHANGE THIS
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+\setlength{\pdfpagewidth}{8.5in}  % DO NOT CHANGE THIS
+\setlength{\pdfpageheight}{11in}  % DO NOT CHANGE THIS
+%
+% These are recommended to typeset algorithms but not required. See the subsubsection on algorithms. Remove them if you don't have algorithms in your paper.
+% \usepackage{algorithm}
+% \usepackage{algorithmic}
+\usepackage{enumitem}  % Add this in the preamble
+%
+% These are are recommended to typeset listings but not required. See the subsubsection on listing. Remove this block if you don't have listings in your paper.
+\usepackage{newfloat}
+\usepackage{listings}
+\usepackage{xcolor}         % colors
+\usepackage{microtype}
+% \usepackage{multicol}
+\usepackage{url}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage{enumitem}
+\usepackage{arydshln}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{comment}
+\usepackage{listings}
+\usepackage{inconsolata}
+\usepackage{pifont}
+% \usepackage{hyperref}
+\definecolor{darkblue}{rgb}{0, 0, 0.5}
+% \hypersetup{colorlinks,linkcolor={darkblue},citecolor={darkblue},urlcolor={darkblue}}
+\usepackage{afterpage}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{zref-xr,zref-user}
+\usepackage{amssymb}
+\usepackage{mathtools}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareCaptionStyle{ruled}{labelfont=normalfont,labelsep=colon,strut=off} % DO NOT CHANGE THIS
+\lstset{%
+	basicstyle={\footnotesize\ttfamily},% footnotesize acceptable for monospace
+	numbers=left,numberstyle=\footnotesize,xleftmargin=2em,% show line numbers, remove this entire line if you don't want the numbers.
+	aboveskip=0pt,belowskip=0pt,%
+	showstringspaces=false,tabsize=2,breaklines=true}
+\floatstyle{ruled}
+\newfloat{listing}{tb}{lst}{}
+\floatname{listing}{Listing}
+%
+% Keep the \pdfinfo as shown here. There's no need
+% for you to add the /Title and /Author tags.
+\pdfinfo{
+/TemplateVersion (2025.1)
+}
+
+% DISALLOWED PACKAGES
+% \usepackage{authblk} -- This package is specifically forbidden
+% \usepackage{balance} -- This package is specifically forbidden
+% \usepackage{color (if used in text)
+% \usepackage{CJK} -- This package is specifically forbidden
+% \usepackage{float} -- This package is specifically forbidden
+% \usepackage{flushend} -- This package is specifically forbidden
+% \usepackage{fontenc} -- This package is specifically forbidden
+% \usepackage{fullpage} -- This package is specifically forbidden
+% \usepackage{geometry} -- This package is specifically forbidden
+% \usepackage{grffile} -- This package is specifically forbidden
+% \usepackage{hyperref} -- This package is specifically forbidden
+% \usepackage{navigator} -- This package is specifically forbidden
+% (or any other package that embeds links such as navigator or hyperref)
+% \indentfirst} -- This package is specifically forbidden
+% \layout} -- This package is specifically forbidden
+% \multicol} -- This package is specifically forbidden
+% \nameref} -- This package is specifically forbidden
+% \usepackage{savetrees} -- This package is specifically forbidden
+% \usepackage{setspace} -- This package is specifically forbidden
+% \usepackage{stfloats} -- This package is specifically forbidden
+% \usepackage{tabu} -- This package is specifically forbidden
+% \usepackage{titlesec} -- This package is specifically forbidden
+% \usepackage{tocbibind} -- This package is specifically forbidden
+% \usepackage{ulem} -- This package is specifically forbidden
+% \usepackage{wrapfig} -- This package is specifically forbidden
+% DISALLOWED COMMANDS
+% \nocopyright -- Your paper will not be published if you use this command
+% \addtolength -- This command may not be used
+% \balance -- This command may not be used
+% \baselinestretch -- Your paper will not be published if you use this command
+% \clearpage -- No page breaks of any kind may be used for the final version of your paper
+% \columnsep -- This command may not be used
+% \newpage -- No page breaks of any kind may be used for the final version of your paper
+% \pagebreak -- No page breaks of any kind may be used for the final version of your paperr
+% \pagestyle -- This command may not be used
+% \tiny -- This is not an acceptable font size.
+% \vspace{- -- No negative value may be used in proximity of a caption, figure, table, section, subsection, subsubsection, or reference
+% \vskip{- -- No negative value may be used to alter spacing above or below a caption, figure, table, section, subsection, subsubsection, or reference
+
+\setcounter{secnumdepth}{0} %May be changed to 1 or 2 if section numbers are desired.
+
+% The file aaai25.sty is the style file for AAAI Press
+% proceedings, working notes, and technical reports.
+%
+
+% Title
+
+% Your title must be in mixed case, not sentence case.
+% That means all verbs (including short verbs like be, is, using,and go),
+% nouns, adverbs, adjectives should be capitalized, including both words in hyphenated terms, while
+% articles, conjunctions, and prepositions are lower case unless they
+% directly follow a colon or long dash
+\title{CodeHalu: Investigating Code Hallucinations in LLMs via \\Execution-based Verification}
+\author{
+    %Authors
+    % All authors must be in the same font size and format.
+    Yuchen Tian\textsuperscript{\rm 1}\equalcontrib,
+    ~Weixiang Yan\textsuperscript{\rm 2}\equalcontrib\footnotemark[2], 
+    ~Qian Yang\textsuperscript{\rm 3 4}, 
+   ~Xuandong Zhao\textsuperscript{\rm 5} \\
+    Qian Chen\textsuperscript{\rm 6}, 
+    ~Wen Wang\textsuperscript{\rm 6}, 
+    ~Ziyang Luo\textsuperscript{\rm 1}, 
+    ~Lei Ma\textsuperscript{\rm 7 8}\thanks{The corresponding author.}, 
+    ~Dawn Song\textsuperscript{\rm 5}\footnotemark[2]\\
+}
+\affiliations{
+    %Afiliations
+    \textsuperscript{\rm 1}Hong Kong Baptist University~~
+    \textsuperscript{\rm 2}UC Santa Barbara~~
+    \textsuperscript{\rm 3}Mila - Québec AI Institute~~
+    \textsuperscript{\rm 4}Université de Montréal\\
+    \textsuperscript{\rm 5}UC Berkeley~~
+    \textsuperscript{\rm 6}Alibaba Group~~
+    \textsuperscript{\rm 7}The University of Tokyo~~
+    \textsuperscript{\rm 8}University of Alberta\\
+    
+    yuchent@connect.hku.hk, 
+    weixiangyan@ucsb.edu\\
+
+}
+
+
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Large Language Models (LLMs) have made significant progress in code generation, offering developers groundbreaking automated programming support. However, LLMs often generate code that is syntactically correct and even semantically plausible, but may not execute as expected or fulfill specified requirements. This phenomenon of hallucinations in the code domain has not been systematically explored. To advance the community's understanding and research on this issue, we introduce the concept of \textbf{code hallucinations} and propose a classification method for code hallucination based on execution verification.
+We categorize code hallucinations into four main types: \textbf{mapping}, \textbf{naming}, \textbf{resource}, and \textbf{logic} hallucinations, with each category further divided into different subcategories to understand and address the unique challenges faced by LLMs in code generation with finer granularity.
+Additionally, we present a dynamic detection algorithm called \textbf{CodeHalu} designed to detect and quantify code hallucinations. We also introduce the \textbf{CodeHaluEval} benchmark, which includes 8,883 samples from 699 tasks, to systematically and quantitatively evaluate code hallucinations. By evaluating 17 popular LLMs using this benchmark, we reveal significant differences in their accuracy and reliability in code generation, offering detailed insights for further improving the code generation capabilities of LLMs. The CodeHalu benchmark and code are publicly available at \url{https://github.com/yuchen814/CodeHalu}.
+\end{abstract}
+
+% Uncomment the following to link to your code, datasets, an extended version or similar.
+%
+% \begin{links}
+%     \link{Code}{https://aaai.org/example/code}
+%     \link{Datasets}{https://aaai.org/example/datasets}
+%     \link{Extended version}{https://aaai.org/example/extended-version}
+% \end{links}
+
+\section{Introduction}
+\label{sec:intro}
+
+
+Deep neural networks often generate erroneous information that contradicts the original content, cannot be verified, or conflicts with real-world knowledge. This phenomenon, commonly known as model hallucination, attracts widespread attention in the fields of natural language processing and multimodal learning~\citep{ji2023survey,zhang2023siren,liu2024survey}, with the community actively exploring methods to mitigate hallucinations~\citep{peng2023check,elaraby2023halo,liu2023aligning}. However, the issue of model hallucination in the code generation domain remains unexplored.
+
+
+Conducting a thorough and dedicated study on code hallucinations is crucial for improving the quality of code generated by LLMs. Firstly, the purpose of code is to solve problems, and its value is realized only when the code executes successfully and passes tests~\citep{chen2021evaluating,austin2021program,yan2023codescope}. This necessitates that the generated code not only maintain strict logic and precision but also undergoes execution verification to confirm its correctness. Therefore, the practical use and verification of code differ significantly from Natural Language(NL) texts, meaning we cannot directly apply the definitions and methods used for NL hallucinations to code. Secondly, code snippets containing hallucinations may trigger runtime errors, 
+% cause security vulnerabilities, 
+or exhibit functional defects, which hinder the reliable deployment of LLMs in automated software development scenarios. Lastly, by exploring and verifying code hallucinations in a targeted manner, we can effectively uncover their causes and contribute to improving the architecture and training methods of LLMs.
+
+
+
+To fill this gap, we define the concept of \textit{code hallucination} in LLMs, based on the unique purpose and function of the code. \textbf{Code hallucinations refer to the phenomenon where code generated by LLMs is syntactically correct or even semantically plausible but ultimately cannot execute as expected or fails to meet specified requirements.}\footnote{We test 16 LLMs using 105,958 code samples. The experimental results demonstrate that only 9 models occasionally exhibit syntactic errors in the generated code, with an exceptionally low average error rate of \textbf{0.0020}. These findings support our initial hypothesis that the code generated by LLMs is generally syntactically correct and even semantically plausible or appropriate. 
+% Detailed statistical data and experimental results are shown in Appendix~\ref{appendix:syntaxError}.
+} This phenomenon typically arises from various factors, such as errors or outdated information in the training data, an inadequate grasp of the syntax rules and programming paradigms of the programming languages, and limitations in the logical processing capabilities of the models.
+In contrast to previous methods that \textit{passively} explore hallucinations in NLP through a Q\&A framework or by prompting LLMs to generate hallucinated answers~\citep{lin2021truthfulqa,cheng2023evaluating}, we employ an \textit{active} strategy to detect hallucinations during the code generation process by LLMs. This approach is crucial as the ultimate goal of the generated code is to execute correctly and fulfill specific tasks.
+
+\begin{figure*}[t]
+    \centering
+    \hspace{-19pt}
+    % \vspace{-1pt}
+    \includegraphics[width=\textwidth]{figures/ch.pdf}
+    % \vspace{-1em}
+    \caption{The definition and classification of code hallucinations, including 4 main categories and 8 subcategories.}
+    \label{fig:summary}
+\end{figure*}
+
+To detect and quantify hallucinations in LLMs during code generation, we develop a dynamic detection algorithm named \textbf{CodeHalu}. This algorithm employs a statistical induction method based on execution validation to identify specific patterns that frequently occur in code generated by multiple LLMs, such as \textit{error types}, \textit{syntax interruptions}, or \textit{unexpected execution results}. When a pattern consistently appears across multiple LLMs, it is recognized as a common code hallucination. Based on the CodeHalu algorithm \ref{algo:codehalu_algo}, we employ an execution-based validation approach for hallucination detection, combined with a two-stage heuristic identification method. By conducting statistical quantification on 17 mainstream LLMs, we categorize code hallucinations into four major categories: \textbf{Mapping}, \textbf{Naming}, \textbf{Resource}, and \textbf{Logical Hallucinations}. These categories are further divided into eight subcategories, as illustrated in Figure~\ref{fig:summary}. We analyze 17 LLMs for cross-task occurrence rates in eight categories of code hallucinations. The low average rate of 2.04\% confirms the independence and validity of our classification.
+
+To effectively measure and compare code hallucinations across different LLMs, we introduce an evaluation benchmark named \textbf{CodeHaluEval}, which is based on the incidence rate of hallucinations. It follows a structured process of \textit{Validation-Identification-Construction} as shown in Figure~\ref{fig:codehalu_process} to detect and evaluate code hallucinations in LLMs, closely tied to real-world programming scenarios, ensuring that the generated code correctly achieves the expected functionality. CodeHaluEval encompasses eight types of code hallucinations as illustrated in Figure~\ref{fig:summary}, covering 699 distinct tasks and corresponding to 8,883 samples. Additionally, we systematically evaluate 17 mainstream LLMs to reveal the distribution and behavior patterns of their code hallucinations. We also analyze the potential causes of various code hallucinations, providing detailed insights for further improving the code generation capabilities of LLMs. Our contributions can be summarized as follows:
+
+\begin{itemize}[leftmargin=*, itemsep=0pt, topsep=0pt]
+
+\item \textbf{Code Hallucination}: We introduce the concept of \textit{code hallucination} in LLMs and propose an execution-based verification method to define code hallucination, addressing a gap in the research on hallucination within the code generation domain.
+
+\item \textbf{CodeHalu Algorithm}: We develop a dynamic detection algorithm, CodeHalu, to identify and quantify the types of hallucinations that occur in LLMs during code generation. We categorize code hallucinations into four main categories based on a two-stage heuristic approach, discussing their theoretical implications and potential causes.
+
+\item \textbf{CodeHaluEval Benchmark}: We propose the CodeHaluEval benchmark to systematically evaluate 17 popular LLMs, revealing the distribution and patterns of code hallucinations across these models, and providing insights for developing more robust and reliable LLMs.
+
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related_work}
+
+\subsection{Hallucination}
+\label{sec:lm_mm_hallucination}
+
+In the field of NLP, hallucination is initially defined as the phenomenon where the text generated by a model is fluent and natural but either lacks substantive meaning or is inconsistent with the provided source content~\citep{ji2023survey}. Recently, \citet{zhang2023siren} standardize the definition of NL hallucinations in LLMs into three categories: \textit{input-conflicting hallucinations}, where the content generated by LLMs diverges from the user's input; \textit{context-conflicting hallucinations}, in which the generated content contradicts previously generated content; and \textit{fact-conflicting hallucinations}, where the generated content conflicts with established world knowledge.
+These hallucinations are attributed to various factors, such as poor-quality data samples in the training dataset or the use of sampling algorithms with high uncertainty.
+% To mitigate the impact of these hallucinations, recent studies primarily focus on addressing the issues of data preparation phase~\citep{gardent2017creating}, training phase~\citep{elaraby2023halo}, and inference phase~\citep{dhuliawala2023chainofverification} to alleviate the hallucination problem in LLMs.
+
+
+In the multimodal domain, \citet{zhai2023halle} classify types of hallucinations in image-to-text scenarios, such as image captioning and visual question answering. They define three main types of hallucinations: \textit{object existence hallucinations}, \textit{object attribute hallucinations}, and \textit{object relationship hallucinations}. In text-to-image scenarios, such as image generation, hallucinations refer to the creation of factually incorrect details by the image generation model in response to the given text input. \citet{huang2024visual} introduce VHTest, which evaluates hallucinations across eight dimensions in images, including the \textit{existence}, \textit{shape}, \textit{color}, \textit{orientation}, \textit{OCR}, \textit{size}, \textit{position}, and \textit{counting} of visual objects. 
+In text-to-video scenarios, such as video generation, \citet{chu2024sora} define three types of hallucinations: \textit{prompt consistency hallucinations}, \textit{static hallucinations}, and \textit{dynamic hallucinations}. 
+% Detailed definitions and descriptions of each type of hallucination are provided in Appendix~\ref{appendix:related_work}.
+\emph{Although the issue of hallucinations receives extensive attention in NLP and multimodal domains, it remains unexplored in the code domain. Therefore, we propose CodeHalu to systematically define, identify, classify, and quantify code hallucinations in LLMs.}
+
+\subsection{Existing Coding Benchmarks}
+\label{sec:code_bench}
+In recent years, numerous studies focus on evaluating the capability of LLMs to handle various programming tasks. Among these, the HumanEval~\citep{chen2021evaluating}, includes 164 Python programming problems, each with an average of 6.7 unit tests. 
+% The MBPP~\citep{austin2021program} benchmark contains 974 Python programming tasks. 
+The APPS~\citep{hendrycks2021measuring} benchmark presents more challenging programming questions, with each problem averaging 293.2 words in length. CodeScope~\citep{yan2023codescope} covers 43 programming languages and 8 coding tasks to evaluate LLMs in code understanding and generation. 
+% ClassEval~\citep{du2023classeval} introduces an evaluation method for class-level program synthesis using 100 Python programming samples. 
+% RepoEval~\citep{zhang2023repocoder} uses unit tests to evaluate the performance of LLMs in library-level code completion. 
+MMCode~\citep{li2024mmcode} is designed to evaluate the programming capability of code models in multimodal scenarios.
+SWE-bench~\citep{jimenez2023swe} evaluates the ability of LLMs to modify code repositories and solve problems with a complexity level comparable to what human programmers encounter.
+\emph{Overall, existing code benchmarks focus on evaluating the performance of LLMs on various programming tasks. However, there is still a lack of effective methods to detect and quantify potential hallucinations that may occur in code generation. Therefore, we propose CodeHaluEval to detect and quantify code hallucinations in LLMs.}
+
+\section{Code Hallucination}
+\label{sec:code_hallucination}
+% \vspace{-2pt}
+
+As a tool, code aims to achieve specific objectives through correct execution. This inherent characteristic motivates our use of an execution-based verification method to explore and identify code hallucinations. In this section, we define the concept of \textit{code hallucination} and distinguish it from code errors, clarifying the relationship and differences between these two phenomena.
+
+\begin{definition}[Code Hallucinations]
+Code hallucinations refer to the code generated by large language models that is syntactically correct or even semantically plausible, but ultimately cannot execute as expected or fails to meet specified requirements.
+\end{definition}
+
+\begin{definition}[Code Errors]
+Code errors refer to issues in a program that cause it to stop executing.
+\end{definition}
+
+\begin{remark}[Code Hallucinations vs. Code Errors]
+
+In multiple domains, existing work~\citep{ji2023survey,zhang2023siren,huang2024visual,zhai2023halle,chu2024sora} often equates errors with hallucinations, or considers errors as a specific subset of hallucinations. We follow this perspective and regard code errors as a specific subset of code hallucinations. In other words, errors manifest as a form of hallucination, but not all hallucinations can be adequately expressed through errors. Figure \ref{fig:data_example}  illustrates the distinction between code errors and code hallucinations. The code on the left exhibits a typical code error due to the use of an undefined variable ``N'', resulting in a NameError. On the right, the code repeatedly calls the same function due to a logical collapse during generation, eventually exceeding the maximum token limit and leading to a SyntaxError. However, the underlying issue is a latent logical hallucination, rather than the observed syntactic error.
+\end{remark}
+
+Overall, although there is some slightly overlap between code hallucinations and code errors, their meanings, research objects, and scopes differ significantly. Code hallucinations focus on why the model produces hallucinations, while code errors focus on what grammatical rules the code violates. Code errors form a proper subset of code hallucinations, while code hallucinations encompass a broader range of potential logical and functional issues, representing a finer-grained and more comprehensive evaluation of the overall quality and functionality of the code.
+
+\section{CodeHalu Algorithm}
+\label{sec:codehalu_algo}
+
+\begin{algorithm}[t]
+\caption{CodeHalu Algorithm}
+\label{algo:codehalu_algo}
+\begin{algorithmic}[1]
+\small
+\Statex \hspace{-18pt} \textbf{Input:} Code Generation Dataset $\alpha$, Language models $\mathsf{\pi}$
+\Statex \hspace{-18pt} \textbf{Output:} HaluTypes $\xi$
+\State Let $\xi \gets$ empty list
+
+\State \textbf{for} $\alpha_i$, where $i \in \{1, \dots, k\}$ \textbf{do}
+\State \hspace{1em} \textbf{for} $\pi_j$, where $j \in \{1, \dots, m\}$ \textbf{do}
+\State \hspace{2em} $\mathsf{GC}_j^{\alpha_i} \gets$ $\pi_j(\mathsf{GI}_j, \mathsf{Q})$
+\State \hspace{2em} \textbf{if} $\mathsf{GC}_j^{\alpha_i}$ is stuttering, infinite enumeration, or gibberish
+\State \hspace{3em} $\xi\leftarrow \xi \cup \operatorname{State}(\mathsf{GC}_j^{\alpha_i})$
+\State \hspace{2em} \textbf{else}
+\State \hspace{3em} \textbf{for} $t_n$, where $n \in \{1, \dots, N\}$ \textbf{do}
+\State \hspace{4em} \textbf{if} \text{Execute}($\mathsf{GC}_j^{\alpha_i}(t_n))$
+\State \hspace{5em} $\mathsf{ER}_j^{\alpha_i}(t_n) \gets $\text{Execute}$(\mathsf{GC}_j^{\alpha_i}(t_n))$
+\State \hspace{5em} \textbf{if} $\mathsf{ER}_j^{\alpha_i}(t_n) \neq op_{t_n}$
+\State \hspace{6em} $\xi\leftarrow \xi \cup \operatorname{State}(\mathsf{GC}_j^{\alpha_i})$
+\State Aggregate and count frequencies of unique $\operatorname{State}(\mathsf{GC}_j^{\alpha_i})$ in $\xi$
+
+\end{algorithmic}
+\end{algorithm}
+
+% \begin{algorithm}[t]
+% \caption{CodeHalu Algorithm}
+% \label{algo:codehalu_algo}
+% \begin{algorithmic}[1]
+% \small
+% \State \textbf{Input:} Code Generation Dataset $\alpha$, Language models $\mathsf{\pi}$
+% \State \textbf{Output:} HaluTypes $\xi$
+% \State Let $\xi \gets$ empty list
+% \State \textbf{for} $\alpha_i$, where $i \in \{1, \dots, k\}$ \textbf{do}
+% \State \textbf{~~~~for} $\pi_j$, where $j \in \{1, \dots, m\}$ \textbf{do}
+% \State ~~~~~~~~ $\mathsf{GC}_j^{\alpha_i} \gets$ $\pi_j(\mathsf{GI}_j, \mathsf{Q})$
+% \State \textbf{~~~~~~~~~if} $\mathsf{GC}_j^{\alpha_i}$ is stuttering, infinite enumeration, or gibberish
+% \State ~~~~~~~~~~~~ $\xi\leftarrow \xi \cup \operatorname{State}(\mathsf{GC}_j^{\alpha_i})$
+% \State \textbf{~~~~~~~~~else}
+% \State \textbf{~~~~~~~~~~~~~for} $t_n$, where $n \in \{1, \dots, N\}$ \textbf{do}
+% \State \textbf{~~~~~~~~~~~~~~~~~if} \text{Execute}($\mathsf{GC}_j^{\alpha_i}(t_n))$
+% \State ~~~~~~~~~~~~~~~~~~~~~~~~ $\mathsf{ER}_j^{\alpha_i}(t_n) \gets $\text{Execute}$(\mathsf{GC}_j^{\alpha_i}(t_n))$
+% \State \textbf{~~~~~~~~~~~~~~~~~~~~~~~~~if} $\mathsf{ER}_j^{\alpha_i}(t_n) \neq op_{t_n}$
+% \State ~~~~~~~~~~~~~~~~~~~~~~~~~~~~ $\xi\leftarrow \xi \cup \operatorname{State}(\mathsf{GC}_j^{\alpha_i})$
+% \State \textbf{~~~~~~~~~~~~~~~~~else}
+% \State ~~~~~~~~~~~~~~~~~~~~~~~~ $\xi\leftarrow \xi \cup \operatorname{State}(\mathsf{GC}_j^{\alpha_i})$
+% \State Aggregate and count frequencies of unique $\operatorname{State}(\mathsf{GC}_j^{\alpha_i})$ in $\xi$
+
+% \end{algorithmic}
+% \end{algorithm}
+
+
+In this section, we introduce a dynamic detection algorithm called \textbf{CodeHalu}, which detects and quantifies hallucinations in LLMs in code generation. CodeHalu operates on the assumption \(\mathsf{ASS}\): if a specific pattern frequently appears in the code generated by multiple LLMs, it is considered a common code hallucination. These patterns include \textit{error types}, \textit{syntax interruptions}, \textit{logical collapse}, or \textit{unexpected execution results}.
+
+Consider a dataset $\alpha$ contains $k$ samples, where each sample $\alpha_i$ consists of a problem description $Q$ and a series of test cases $t_1, t_2, \ldots, t_n$. Each test case $t_n$ includes an input $\mathsf{ip}$ and the corresponding expected output $\mathsf{op}$. Notably, following previous work~\citep{li2023taco,yan2023codescope}, we integrate resource (time and memory) constraints into the code generation instructions. As shown in Algorithm \ref{algo:codehalu_algo}, we use a \(\mathsf{\pi}_j\) to generate a code solution \(\mathsf{GC}_j^{\alpha_i}\) for each sample $\alpha_i$ based on the code generation instruction $\mathsf{GI_j}$ and the problem description $\mathsf{Q}$. If $\mathsf{GC}_j^{\alpha_i}$ exhibits any of the states such as stuttering, infinite loops, or gibberish, we include it in $\xi$.
+
+To test the potential hallucinations of $\mathsf{GC}_j^{\alpha_i}$ at a fine-grained level, we execute all test cases of sample \(\alpha_i\) one by one to verify whether it successfully executes and meets the expected functionality. We record the actual execution result \(\mathsf{ER}_j^{\alpha_i}(t_n)\) of the code under each test case \(t_n\) and extensively test each sample \(\alpha_i\) across more than 15 $\mathsf{\pi}$ to obtain statistically-based inductive results. If the code execution fails or does not meet the expected results, we record it in $\xi$.
+
+Finally, we merge the identical states \(\operatorname{State}(\mathsf{GC}_j^{\alpha_i})\) detected by CodeHalu and calculate their occurrence frequencies. According to assumption \(\mathsf{ASS}\), $\xi$ can be represented as [($\xi_1$, $P_1$), ($\xi_2$, $P_2$), \ldots, ($\xi_o$, $P_o$)], where $\xi_o$ denotes the \(o^{th}\) type of code hallucination, and \(P_o\) indicates its corresponding frequency. \textbf{Code hallucinations come from four perspectives: errors, syntax, logic, and execution results}. Additionally, CodeHalu is language-agnostic and can dynamically adjust to match various programming scenarios depending on the programming language.
+
+\section{Code Hallucinations Classification}
+\label{sec:classification_definitions}
+
+
+\begin{figure}[t]
+\centering
+% \vspace{-1pt}
+\includegraphics[width=0.48\textwidth]{figures/codehalu_example_1.pdf}
+\caption{
+Examples that differentiate between code errors and code hallucinations.
+% On the left, code from LLaMA-2-7B contains a coding error where the variable N is undefined, resulting in a \textit{NameError}. On the right, code from CodeGeeX-2-6B repeatedly calls the same function due to a logical collapse, leading to a \textit{SyntaxError}. 
+}
+\label{fig:data_example}
+\end{figure}
+
+In this section, we analyze the hallucination states detected by the CodeHalu algorithm, classify and define four main types of hallucinations, and discuss the rationale behind the classification method.
+
+According to the TIOBE Index\footnote{\url{https://www.tiobe.com/tiobe-index/}}, a metric of programming language popularity, we primarily investigate code hallucinations within the Python. By applying the CodeHalu algorithm on the complex APPS dataset~\citep{hendrycks2021measuring} and 17 widely-used LLMs, we identify and validate 18 types of hallucination states that violate human expectations during the code generation, including \textit{inconsistent code context}, \textit{ambiguous logic and data flow}, \textit{conflicting intentions}, among others. Using the two-stage heuristic classification method introduced in Remark~\ref{sec:classification_discuss}, we categorize code hallucinations into four main types based on the nature and origin of these phenomena: mapping hallucinations, naming hallucinations, resource hallucinations, and logical hallucinations, as illustrated in Figure \ref{fig:summary}.
+
+\begin{definition}[Mapping Hallucinations]
+Mapping Hallucinations refer to the ambiguity and confusion that occur in LLMs' perception and mapping of data types, values, and structures during data operations. This phenomenon is further divided into two sub-categories: \textit{data compliance hallucinations} and \textit{structure access hallucinations}.
+
+\textit{Data compliance hallucinations} occur when LLMs have a vague understanding of the data types and parameter values of the objects being manipulated, resulting in generated code that attempts to perform type-mismatched or rule-violating operations.
+
+\textit{Structure access hallucinations} occur when LLMs misinterpret the data structures of the objects being manipulated, leading to generated code that attempts to access non-existent array indices or dictionary keys.
+
+\end{definition} 
+
+
+
+\begin{definition}[Naming Hallucinations]
+    
+Naming Hallucinations refer to the memory-related issues and factual inaccuracies exhibited by LLMs when handling the naming, scope, and existence of variables, attributes, and modules. This phenomenon is further divided into two subcategories: \textit{identity hallucinations} and \textit{external source hallucinations}.
+
+\textit{Identity hallucinations} occur when LLMs possess biased memories or lack sufficient understanding of the context, leading to generated code that references undefined variables, accesses non-existent object properties, or uses unassigned variables in local scopes. 
+
+\textit{External source hallucinations} occur when LLMs exhibit significant memory-related issues or obvious conflicts with facts concerning external knowledge sources, resulting in generated code that attempts to import non-existent modules or fails to correctly load modules from other paths. 
+\end{definition} 
+
+\begin{definition} [Resource Hallucinations] 
+Resource Hallucinations occur when LLMs lack an adequate perception and prediction of resource consumption and control flow of the generated code during execution. This phenomenon is further divided into \textit{physical constraint hallucinations} and \textit{computational boundary hallucinations}.
+
+\textit{Physical constraint hallucinations} arise when LLMs underestimate resource consumption during data processing operations, causing code failure due to exceeding memory capacity, stack depth, or other physical constraints. 
+
+\textit{Computational boundary hallucinations} occur when LLMs blur recognition of numerical calculation limits and iteration endpoints during data processing operations, causing code failure due to numerical overflow or improper iteration control. 
+\end{definition}
+
+\begin{definition}[Logic Hallucinations] 
+Logic Hallucinations refer to the discrepancies between the expected results and the actual outcomes after executing the code generated by LLMs, or outputs with low semantic density or even complete chaos. This phenomenon is further divided into \textit{logic deviation} and \textit{logic breakdown}.
+% , reflecting the varying degrees of logical inconsistency and misunderstanding in the model's output.
+
+\textit{Logic deviation} occurs when LLMs generate code that lacks sufficient logical consideration or contradicts the intended instructions. While this hallucination may not cause errors during execution, logical deviations or confusion result in outcomes that fail to meet the expected results.
+
+\textit{Logic breakdown} occurs when LLMs struggle to interpret or maintain a continuous understanding of context during code generation. This indicates that the models may lose direction while generating code, making it difficult to maintain strict consistency of contextual information. 
+\end{definition}
+
+\begin{remark}[Discussion of Rationality]
+\label{sec:classification_discuss}
+
+To ensure the rationality and effectiveness of our code hallucination classification method, we conduct in-depth analyses.
+
+Firstly, we extensively reference classification methods for hallucinations in the fields of NLP and multimodal research~\citep{zhang2023siren,ji2023survey,huang2024visual,zhai2023halle,chu2024sora}, as well as methods for classifying code errors and vulnerabilities in software engineering~\citep{pan2023understanding,wang2024large,10298532}. We adopt a two-stage heuristic classification strategy. Initially, team members independently review failed code cases and develop preliminary classification frameworks; then, we reach a consensus through collaborative discussions. This widely used approach ensures the adaptability and accuracy of our framework, enabling a systematic understanding of code hallucinations in LLMs.
+
+Secondly, we analyze the cross-task occurrence rates of each model across eight categories of code hallucinations.
+% , detailed in Appendix Table \ref{table:cross_rate}. 
+The results show that the average cross-task occurrence rate for these categories is only 2.04\%, confirming the independence and rationality of our classification. For the Gemma-7B model, which exhibits the most severe hallucinations in Table \ref{table:bench}, only 1.07\% of task samples show cross-task hallucinations, as illustrated in Figure \ref{fig:gemma_corss_rate}.
+
+Lastly, we conduct an empirical investigation of our classification results and design a questionnaire to evaluate the rationality of our method
+% , detailed in the Appendix Figure~\ref{fig:survey_fig}
+. The survey receives 23 responses, and after excluding seven respondents with less than three years of experience, we analyzed 16 valid responses. The survey results indicate a rationality rating of 91.08\% for our classification method, further supporting its validity.
+
+\end{remark}
+
+\begin{figure}[t]
+\centering
+% \vspace{-1pt}
+\includegraphics[width=0.48\textwidth]{figures/gemma_corss_rate.pdf}
+% \vspace{-1em}
+\caption{The diagram illustrates the intersection of various hallucinations in Gemma-7B during the CodeHaluEval. The bar chart at the top shows the frequency of each intersection, while the bar chart on the left indicates the frequency of each type of hallucination. The connecting lines represent the co-occurrence patterns between different hallucinations.}
+\label{fig:gemma_corss_rate}
+% \vspace{-30pt}
+\end{figure}
+
+\section{Cause Analysis of Code Hallucinations}
+\label{sec:cause_analysis}
+In this section, we explore the potential causes of various hallucinations generated by LLMs, aiming to provide valuable insights for optimizing training data, training methods, model architecture, and alignment strategies.
+
+\textbf{Mapping hallucinations} primarily stem from the model's misunderstanding of data types and structures. This phenomenon arises due to several factors: (1) The model generates code based on tokens, lacking insight into higher-level structures such as statements and functions~\citep{e23091174}; (2) When dealing with long-distance data dependencies, especially within complex code blocks, the model fails to continuously track the structure and state of variables, overly relying on local information while neglecting the importance of the overall context~\citep{zhang2024hirope}; (3) The model does not explicitly perform type checking and structure matching during code generation, lacking static checking and error correction mechanisms.
+
+
+\textbf{Naming hallucinations} reflect the limitations of models in tracking information and utilizing external knowledge. This issue arises from several factors: (1) Token-based feature representation makes it difficult to accurately model long-distance dependencies, leading to model misjudgments regarding variable scope, lifecycle, and visibility~\citep{xu-etal-2020-learning}; (2) The code generation process lacks consistency checks for identifiers and does not perform global tracking of variable definitions and usage; (3) Knowledge of external libraries is not effectively and timely integrated into the model's knowledge system, making it difficult for the model to accurately understand the names, functions, and invocation methods of libraries~\citep{10174227}.
+
+
+\textbf{Resource hallucinations} highlight the model's lack of deep understanding of code execution mechanisms and physical constraints. These issues arise from several factors: (1) The training data lacks information related to resource consumption and performance optimization, making it difficult for the model to learn about complexity analysis and resource estimation; (2) As the model generates code based on probabilities, it lacks a module for calculating and estimating the resource consumption of the generated code, making it unable to simulate the real-world operating environment and resource limits; (3) During the model training process, the focus is usually on the correctness of the code's functionality, often overlooking its complexity and resource constraints in actual execution environments.
+
+\begin{figure*}[t]
+    \centering
+    % \vspace{-1pt}
+    \includegraphics[width=\textwidth]{figures/codehalu_processing.pdf}
+    % \vspace{-1em}
+    \caption{Collection of CodeHaluEval benchmark based on a \textbf{verification-identification-construction} process.}
+    \label{fig:codehalu_process}
+\end{figure*}
+
+\textbf{Logic hallucinations} reveal the model's deficiencies in semantic understanding and reasoning about code. This issue arises due to several factors: (1) The model mainly relies on pattern matching and statistical rules to generate code, lacking a fundamental understanding of symbolic systems and rigorous verification of program logic; (2) The training data is often not rigorously verified for accuracy and may contain code with very similar functions. Since models sometimes imitate and memorize previous examples~\citep{yan2022whygen}, this can result in the model directly replicating similar logic in the code or even learning incorrect logic from the outset; (3) When the model generates code, repetition at the line level has a self-reinforcing effect, causing the model to become increasingly confident in the code it generates, which may lead to a stuttering phenomenon~\citep{xu2022learning}.
+
+\section{The CodeHaluEval Benchmark}
+\label{sec:benchmark}
+
+
+
+
+We construct the \textbf{CodeHaluEval} benchmark, a unified evaluation method for comparing various types and frequencies of hallucinations in code generation across different LLMs. We develop the CodeHaluEval benchmark based on the APPS testing set, following a structured process of \textbf{Validation-Identification-Construction}, as shown in Figure \ref{fig:codehalu_process}.
+
+
+
+
+\begin{table}[t]
+\centering
+    \begin{adjustbox}{width=0.47\textwidth}
+     \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{cccccc}
+    \toprule
+     \textbf{Category} & \textbf{\#Tasks}  & \textbf{\#Samples} &   \textbf{Sub-Category} & \textbf{\#Tasks}  & \textbf{\#Samples} \\
+    \midrule
+    \multirow{2}{*}{\textbf{Mapping}} & \multirow{2}{*}{262} & \multirow{2}{*}{2,288} & \multirow{0.9}{*}{\textbf{Data Compliance}} & \multirow{0.9}{*}{110} & \multirow{0.9}{*}{941} \\
+    \cline{4-6}
+    &  & & \multirow{1.4}{*}{\textbf{Structure Access}} & \multirow{1.4}{*}{152} & \multirow{1.4}{*}{1347} \\
+\midrule
+    \multirow{2}{*}{\textbf{Naming}} & \multirow{2}{*}{157} & \multirow{2}{*}{1,853} & \multirow{0.9}{*}{\textbf{Identity}} & \multirow{0.9}{*}{115} & \multirow{0.9}{*}{1323} \\
+        \cline{4-6}
+    &  & & \multirow{1.4}{*}{\textbf{External Source}} & \multirow{1.4}{*}{42} & \multirow{1.4}{*}{530}\\
+\midrule
+    \multirow{2}{*}{\textbf{Resource}} & \multirow{2}{*}{107} & \multirow{2}{*}{1,130} & \multirow{0.9}{*}{\textbf{Physical Constraint}} & \multirow{0.9}{*}{47} & \multirow{0.9}{*}{491} \\
+        \cline{4-6}
+    &  & & \multirow{1.4}{*}{\textbf{Computational Boundary}} & \multirow{1.4}{*}{60} & \multirow{1.4}{*}{639} \\
+\midrule
+    \multirow{2}{*}{\textbf{Logic}} & \multirow{2}{*}{173} & \multirow{2}{*}{3,612} & \multirow{0.9}{*}{\textbf{Logic Deviation}} & \multirow{0.9}{*}{119} & \multirow{0.9}{*}{2,443} \\
+        \cline{4-6}
+ &  & & \multirow{1.4}{*}{\textbf{Logic Breakdown}} & \multirow{1.4}{*}{54} & \multirow{1.4}{*}{1,169}\\
+    \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+\caption{Detailed statistics of categories, and quantities in \textbf{CodeHaluEval} benchmark.}
+      \label{table:codehalueval}
+\end{table}
+
+
+
+
+
+
+\begin{table*}[ht]
+\centering
+\begin{adjustbox}{width=\textwidth}
+\begin{tabular}{lccccccccccccccccc}
+\toprule
+   \multirow{2.3}{*}{\textbf{Model}} & \multicolumn{3}{c}{\textbf{Mapping ($\downarrow$)}} & &   \multicolumn{3}{c}{\textbf{Naming ($\downarrow$)}} &  &  \multicolumn{3}{c}{\textbf{Resource ($\downarrow$)}} &  &  \multicolumn{3}{c}{\textbf{Logic ($\downarrow$)}}& &  \multirow{2}{*}{\textbf{Average ($\downarrow$)}} \\
+   \cline{2-4} \cline{6-8} \cline{10-12} \cline{14-16}
+    & \multirow{1.4}{*}{\textbf{DC}}  &  \multirow{1.4}{*}{\textbf{SA}} & \multirow{1.4}{*}{\textbf{Avg.}} & & \multirow{1.4}{*}{\textbf{ID}}  & \multirow{1.4}{*}{\textbf{ES}} & \multirow{1.4}{*}{\textbf{Avg.}} & & \multirow{1.4}{*}{\textbf{PC}} & \multirow{1.4}{*}{\textbf{CB}} & \multirow{1.4}{*}{\textbf{Avg.}} & & \multirow{1.4}{*}{\textbf{LD}}& \multirow{1.4}{*}{\textbf{LB}} & \multirow{1.4}{*}{\textbf{Avg.}} & &\\
+\midrule
+GPT-4 & 32.31 & \textbf{10.02} & \textbf{19.19} & & 27.74 & 0.57&19.97 & & \textbf{0.20} & 3.76 &\textbf{2.21} & &  85.76 & 0.51& 58.17&&\textbf{33.04}  \\
+LLaMA-3-8B & 46.87 & 23.46 &33.09&& 12.09 & \textbf{0.00} &8.63&& 15.48&12.99&14.07&&\textbf{78.39}&\textbf{0.00}& \textbf{53.02}&&33.67  \\
+DeepSeek Coder-6.7B & 24.23 & 25.61 &25.04&& 15.80 & \textbf{0.00} &11.28&& 17.52&17.21&17.35&&99.06&0.17& 67.05&&38.28  \\
+GPT-3.5 & \textbf{20.19} & 22.05 &21.28 && 30.54 & \textbf{0.00}& 21.80&& 18.53&6.42&11.68&&99.88&\textbf{0.00}&67.55 &&38.98  \\
+Claude-3-haiku & 38.68 & 29.25 & 33.13&& \textbf{9.07} & 0.75 & \textbf{6.69} &&  37.07 & 20.81 & 27.88&& 100.00 &0.17&67.69  && 41.00 \\
+ChatGLM-3-6B & 36.13 & 44.91 & 41.30&& 50.87 & \textbf{0.00}& 36.32&& 24.85&2.35&12.12&&88.99&\textbf{0.00}& 60.19 &&44.23 \\
+Ernie-3.5& 48.14 & 36.90 & 41.52&& 30.31 & 0.38& 21.75&& 18.13&11.89&14.60&&98.98&\textbf{0.00}&  66.94 &&44.31\\
+Qwen-turbo & 49.63 & 48.33 & 48.86&& 29.48 & 2.08& 21.64&& 7.94&2.82&5.04&&98.08&0.17& 66.39&&44.74\\
+MagicCoder-7B  & 50.27 & 26.58 & 36.32&& 17.69 &\textbf{0.00}& 12.63&& 21.18&28.33&25.22&&100.00& 16.25& 72.90 &&44.84  \\
+Code LLaMA-7B & 65.04 & 42.17 & 51.57&& 31.07 & \textbf{0.00}& 22.18&& 18.53&6.26&11.59&&94.76&9.41&67.14 &&46.68 \\
+StarCoder-16B & 48.14 & 38.83 & 42.66&& 60.70 & 9.25& 45.98&& 28.92&11.11&18.85&&95.09&0.77&  64.56&&49.23  \\
+LLaMA-2-7B & 51.22 & 32.29 & 40.08&& 78.46 & 71.13&76.36& & 14.87&\textbf{0.00}&6.46&&81.05&0.34& 54.93 &&49.41 \\
+Gemini-1.0 & 34.11 & 53.53 & 45.54&& 45.88 & \textbf{0.00}& 32.76&& 24.44&16.12&19.73&&98.65&10.35& 70.07 &&49.57  \\
+Mistral-7B & 45.48 & 36.53 &40.21&& 59.18 & 15.85& 46.79&& 27.49&10.80&18.05&&99.35&0.17 & 67.25   &&49.76 \\
+WizardCoder-7B & 26.57 & 31.40 & 29.41&& 31.29 & \textbf{0.00}& 22.34&& 33.20&9.39&19.73&&93.90&72.37& 86.93&&50.10  \\
+CodeGeeX-2-6B & 47.61 & 27.99 & 36.06&& 45.05 & \textbf{0.00}& 32.16&& 36.66&23.47&29.20&&89.60&99.66&92.86 &&57.47  \\
+Gemma-7B & 55.26 & 41.05 & 46.90&& 51.85 & \textbf{0.00}& 37.02&& 14.46&14.55&14.51&&97.18&100.00&  98.09&&61.53 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Evaluation results of 17 models on CodeHalu. \textbf{DC} denotes Data Compliance hallucination. \textbf{SA} denotes Structure Access hallucination. \textbf{ID} denotes identity hallucination. \textbf{ES} denotes External Source hallucination. \textbf{PC} denotes Physical Constraint hallucination. \textbf{CB} denotes computational Boundary hallucination. \textbf{LD} denotes Logic Deviation. \textbf{LB} denotes Logic Breakdown.}
+\label{table:bench}
+\end{table*}
+
+
+In the validation phase, we use the CodeHalu algorithm to identify multiple types of hallucinations \(\mathsf{HaluTypes}\) $\xi$, represented as [($\xi_1$, $P_1$), \ldots, ($\xi_i$, $P_i$)]. In the identification phase, we annotate the ${k^2}$ most common hallucinations and their frequencies in each sample $\alpha_i$, represented as [($\xi_1$, $P_1$), \ldots, ($\xi_{k^2}$, $P_{k^2}$)]. In the construction phase, we sort all samples in descending order based on the frequency $P_i$ of each hallucination type $\xi_i$. If the hallucination frequency in a sample $\alpha_i$ exceeds the threshold \(k\), we include this sample in the corresponding hallucination type set in the CodeHaluEval benchmark. When selecting the threshold \(k\), we consider both the minimum number of samples required to detect code hallucination effects in the CodeHaluEval benchmark and the inference costs associated with evaluating various LLMs. 
+% The efficacy analysis and the selection process for the threshold \(k\) are detailed in Appendix \ref{appendix:power_analysis}. 
+Through this method, we establish the CodeHaluEval benchmark, with detailed statistics shown in Table \ref{table:codehalueval}.
+
+\section{Experiments}
+\label{sec:exp}
+
+\textbf{Models.} To comprehensively analyze the different hallucinations of various competitive LLMs in CodeHaluEval, we evaluate \textbf{12 general LLMs}, including GPT-4~\citep{openai2023gpt4}, GPT-3.5~\citep{openai2023gpt4}, Gemini-Pro-1.0~\citep{team2023gemini}, Claude-3-haiku~\citep{anthropic}, LLaMA-2 \& 3~\citep{touvron2023llama}, Vicuna~\citep{chiang2023vicuna}, Qwen-turbo~\citep{bai2023qwen}, ChatGLM3-6B~\citep{du2021glm}, Ernie-3.5~\citep{ERNIE}, Mistral-7B~\citep{jiang2023mistral}, Gemma~\citep{team2024gemma}. We also evaluate \textbf{5 coding LLMs}, including Code LLaMA~\citep{roziere2023code}, DeepSeek Coder~\citep{guo2024deepseek}, CodeGeeX-2~\citep{zheng2023codegeex}, StarCoder-2~\citep{li2023starcoder}, MagicCoder-7B~\citep{wei2023magicoder}, WizardCoder-7B~\citep{luo2023wizardcoder}. 
+The experimental evaluation is conducted using API calls or 8 NVIDIA A6000 GPUs.
+
+\vspace{0.5em}
+
+\noindent \textbf{Metrics.} Given the limited exploration of code hallucinations, no dedicated metrics currently exist for evaluating them in LLMs. To address this gap, we propose an evaluation metric called \textbf{Hallucination Rate (HR)}. Specifically, HR is defined as the percentage of hallucination samples detected in the test set among all samples, with the formula: \(\operatorname{HR} = \frac{1}{N} \sum_{i=1}^{N} S(i, K)\), where \(S(i, K)\) is an indicator function.  If the $i^{th}$ sample satisfies the hallucination condition, then $S (i, K)$ = 1; otherwise, $S (i, K)$ = 0. Ideally, a lower HR indicates a lower likelihood of hallucinations during code generation by the LLM, thus demonstrating greater robustness and reliability. To our knowledge, HR is the first metric that accurately reflects the hallucination phenomenon in LLMs during code generation tasks through actual execution tests.
+
+\subsection{Result \& Analysis}
+\label{sec:result_analysis}
+
+\begin{figure}[t]
+    \centering
+    % \vspace{-1pt}
+    \includegraphics[width=1\linewidth]{figures/hallucination_result.pdf}
+    \caption{The performance of 17 LLMs on different types of hallucinations and the overall hallucination rate.}
+    \label{fig:hallucination_result}
+\end{figure}
+
+
+The experimental results are presented in Table \ref{table:bench} \& Figure \ref{fig:hallucination_result}.
+% , with case studies of various models across different hallucination categories detailed in Appendix \ref{appendix:case_study}.
+
+\textit{Mapping hallucination}: GPT-4 and GPT-3.5 consistently identify and follow rules related to data types, values, and structures, demonstrating strong context sensitivity.
+
+\textit{Naming hallucination}: Claude-3 reliably remembers and references entity names from the context and external knowledge bases. In contrast, LLaMA-2 exhibits significant memory bias when processing external knowledge and occasionally fabricates information.
+
+\textit{Resource hallucination}: GPT-4, Qwen, and LLaMA-2 effectively account for actual resource constraints when generating code, showing an understanding of computational boundaries and limitations, which leads them to produce code with lower complexity. 
+
+\textit{Logical hallucination}: Although all models face challenges in maintaining logical coherence, LLaMA-3 and GPT-4 perform relatively well in reducing repetition. Most models rarely generate code with stuttering or infinite loops, but such issues are more common in Gemma, CodeGeeX-2, and WizardCoder, indicating a tendency to lose semantic and logical consistency during code generation.
+
+\textit{Overall}, GPT-4 and LLaMA-3 perform well across all hallucination categories, displaying stability and robustness in various scenarios. Logical hallucinations remain the most prevalent issue across all models, while naming and resource hallucinations are relatively less common. The performance of different models varies significantly across hallucination types, likely due to differences in their training data, methods, and architectures. The average hallucination rate ranges from approximately 20\% to 60\%.
+
+We view mitigating code hallucination as future work. Based on a detailed analysis of experimental results and generated cases, we provide insights into strategies for mitigating code hallucinations in LLMs. In terms of training data, improving the quality and increasing the diversity of data sources enhances the model's generalization ability. In terms of training methods, employing alignment strategies based on compilation and execution verification, as well as setting multiple objectives during training, enables the model to better understand the data flow and control flow of code. In terms of model architecture, introducing a static code verification module provides real-time feedback on verification results, thereby enhancing the model's robustness. Additionally, incorporating a code graph module allows the model to construct and utilize graph structure information when generating code, deepening its understanding of patterns and logical relationships in the generated code.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We introduce the concept of code hallucination and propose an execution-based verification method to classify code hallucinations. We develop the dynamic detection algorithm, CodeHalu, and categorize code hallucinations into four main types, providing a comprehensive understanding of the various challenges faced by LLMs in code generation. Additionally, we establish the CodeHaluEval benchmark and evaluate 17 widely-used LLMs, revealing significant differences in their hallucination patterns during code generation, and providing detailed insights for further improving the code generation capabilities of LLMs. Overall, we lay the theoretical foundation for understanding the hallucination phenomenon of LLMs in code generation, and provide a complete set of tools for detecting and evaluating code hallucinations.
+
+
+\section{Limitations}
+\label{sec:limitations}
+
+Python is our focus for exploring code hallucination, as it is the most widely used programming language according to the TIOBE Index. Furthermore, many existing studies, such as HumanEval and MBPP benchmarks, concentrate on Python. Thus, we do not extend our investigation to other languages.
+
+CodeHalu focuses on ensuring the correctness of generated code to meet the needs of developers and users. In contrast, identifying and preventing security risks is a higher-level concern, effectively addressed through sandbox environments. 
+% However, we recognize the importance of potential security risks and will consider them in future research.
+
+We focus on code hallucination specifically within the code generation task, 
+% excluding other programming tasks such as code translation, and code repair. This is because code generation is currently the most widely studied task in the community. It is important to emphasize that
+but our hallucination detection and evaluation methods can be easily adapted to other tasks.
+% , which we consider as future work.
+
+
+
+
+
+
+\bibliography{aaai25}
+
+\end{document}

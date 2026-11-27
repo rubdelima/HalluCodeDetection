@@ -1,0 +1,64 @@
+\begin{table*}[htpb]
+    
+    \caption{Pass@1 accuracy of the quantized models on different sizes\vspace{-0.4cm}}
+    \centering
+    \small
+    \resizebox{0.91\linewidth}{!}{%
+  \begin{tabular}{l|lr|lr|rrrr|rrrr}
+    \toprule
+    & Model & Params & Precision & Size (GB) & \multicolumn{4}{c|}{\textbf{Python}} & \multicolumn{4}{c}{\textbf{Java}} \\
+    \cmidrule{6-13}
+    & & & & & pass@1 & p-value & OR & Dec (\%) & pass@1 & p-value & OR & Dec (\%)\\
+  \midrule
+
+  \multirow{18}{*}{\rotatebox[origin=c]{90}{\textbf{MultiPL-E}}} & \multirow{2}*{\makecell[l]{CodeLlama - Base~\\\cite{roziere2023code}}}   & \multirow{2}*{7B}  & Float16 - Baseline & 13.48 & 29.8 & ----- & ----- & ----- & 32.2 & ----- & ----- & -----    \\
+& &                                                      & \verylightgray{2-bit} & \verylightgray{2.26} & \verylightgray{\textbf{23.9}} & \verylightgray{***} & \verylightgray{2.68} & \verylightgray{-19.8} & \verylightgray{\textbf{21.5}} & \verylightgray{***} & \verylightgray{4.38} & \verylightgray{-33.2}    \\
+& &                                                      & \gray{2-bit + Finetuning} & \gray{2.26} & \gray{\textbf{25.5}} & \gray{***} & \gray{2.01} & \gray{-14.4} & \gray{\textbf{26.5}} & \gray{***} & \gray{1.98} & \gray{-17.7}    \\
+\cline{4-13}
+& \multirow{2}*{~}   & \multirow{2}*{13B}  & Float16 - Baseline & 24.25 & 34.3 & ----- & ----- & ----- & 38.3 & ----- & ----- & -----    \\
+& &                                                      & \verylightgray{2-bit} & \verylightgray{3.98} & \verylightgray{\textbf{30.9}} & \verylightgray{***} & \verylightgray{1.47} & \verylightgray{-9.9} & \verylightgray{\textbf{27.7}} & \verylightgray{***} & \verylightgray{3.35} & \verylightgray{-27.7}    \\
+& &                                                      & \gray{2-bit + Finetuning} & \gray{3.98} & \gray{\textbf{30.1}} & \gray{***} & \gray{1.66} & \gray{-12.2} & \gray{\textbf{32.8}} & \gray{***} & \gray{1.84} & \gray{-14.4}    \\
+\cline{4-13}
+& \multirow{2}*{~}   & \multirow{2}*{34B}  & Float16 - Baseline & 62.74 & 41.9 & ----- & ----- & ----- & 44.1 & ----- & ----- & -----    \\
+& &                                                      & \verylightgray{2-bit} & \verylightgray{9.54} & \verylightgray{\textbf{37.1}} & \verylightgray{***} & \verylightgray{1.62} & \verylightgray{-11.5} & \verylightgray{\textbf{32.7}} & \verylightgray{***} & \verylightgray{3.64} & \verylightgray{-25.9}    \\
+& &                                                      & \gray{2-bit + Finetuning} & \gray{9.54} & \gray{\textbf{36.0}} & \gray{***} & \gray{1.97} & \gray{-14.1} & \gray{\textbf{36.1}} & \gray{***} & \gray{2.8} & \gray{-18.1}    \\\cline{2-13}
+& \multirow{2}*{\makecell[l]{DeepSeek-Coder - Base\\\cite{deepseekcoder}}}   & \multirow{2}*{1B}  & Float16 - Baseline & 2.57 & 28.4 & ----- & ----- & ----- & 28.8 & ----- & ----- & -----    \\
+& &                                                      & \verylightgray{2-bit} & \verylightgray{0.61} & \verylightgray{\textbf{13.9}} & \verylightgray{***} & \verylightgray{7.56} & \verylightgray{-51.1} & \verylightgray{\textbf{6.6}} & \verylightgray{***} & \verylightgray{23.58} & \verylightgray{-77.1}    \\
+& &                                                      & \gray{2-bit + Finetuning} & \gray{0.61} & \gray{\textbf{21.7}} & \gray{***} & \gray{2.41} & \gray{-23.6} & \gray{\textbf{14.7}} & \gray{***} & \gray{6.58} & \gray{-49.0}    \\
+\cline{4-13}
+& \multirow{2}*{~}   & \multirow{2}*{7B}  & Float16 - Baseline & 13.48 & 45.8 & ----- & ----- & ----- & 41.4 & ----- & ----- & -----    \\
+& &                                                      & \verylightgray{2-bit} & \verylightgray{2.27} & \verylightgray{\textbf{35.7}} & \verylightgray{***} & \verylightgray{3.4} & \verylightgray{-22.1} & \verylightgray{\textbf{27.4}} & \verylightgray{***} & \verylightgray{6.21} & \verylightgray{-33.8}    \\
+& &                                                      & \gray{2-bit + Finetuning} & \gray{2.27} & \gray{\textbf{36.4}} & \gray{***} & \gray{3.4} & \gray{-20.5} & \gray{\textbf{32.8}} & \gray{***} & \gray{2.84} & \gray{-20.8}    \\
+\cline{4-13}
+& \multirow{2}*{~}   & \multirow{2}*{33B}  & Float16 - Baseline & 62.16 & 52.1 & ----- & ----- & ----- & 47.3 & ----- & ----- & -----    \\
+& &                                                      & \verylightgray{2-bit} & \verylightgray{9.38} & \verylightgray{\textbf{43.4}} & \verylightgray{***} & \verylightgray{2.6} & \verylightgray{-16.7} & \verylightgray{\textbf{34.5}} & \verylightgray{***} & \verylightgray{3.43} & \verylightgray{-27.1}    \\
+& &                                                      & \gray{2-bit + Finetuning} & \gray{9.38} & \gray{\textbf{43.0}} & \gray{***} & \gray{3.25} & \gray{-17.5} & \gray{\textbf{38.7}} & \gray{***} & \gray{2.34} & \gray{-18.2}    \\
+\bottomrule
+\multirow{18}{*}{\rotatebox[origin=c]{90}{\textbf{McEval}}} & \multirow{2}*{\makecell[l]{CodeLlama - Base~\\\cite{roziere2023code}}}   & \multirow{2}*{7B}  & Float16 - Baseline & 13.48 & 12.9 & ----- & ----- & ----- & 29.3 & ----- & ----- & -----    \\
+& &                                                      & \verylightgray{2-bit} & \verylightgray{2.26} & \verylightgray{\textbf{11.1}} & \verylightgray{} & \verylightgray{1.3} & \verylightgray{-14.0} & \verylightgray{\textbf{12.8}} & \verylightgray{***} & \verylightgray{8.29} & \verylightgray{-56.3}    \\
+& &                                                      & \gray{2-bit + Finetuning} & \gray{2.26} & \gray{13.0} & \gray{} & \gray{0.98} & \gray{0.8} & \gray{\textbf{18.3}} & \gray{***} & \gray{4.08} & \gray{-37.5}    \\
+\cline{4-13}
+& \multirow{2}*{~}   & \multirow{2}*{13B}  & Float16 - Baseline & 24.25 & 18.9 & ----- & ----- & ----- & 40.9 & ----- & ----- & -----    \\
+& &                                                      & \verylightgray{2-bit} & \verylightgray{3.98} & \verylightgray{\textbf{9.4}} & \verylightgray{***} & \verylightgray{6.71} & \verylightgray{-50.3} & \verylightgray{\textbf{22.3}} & \verylightgray{***} & \verylightgray{5.6} & \verylightgray{-45.5}    \\
+& &                                                      & \gray{2-bit + Finetuning} & \gray{3.98} & \gray{\textbf{10.4}} & \gray{***} & \gray{4.43} & \gray{-45.0} & \gray{\textbf{27.8}} & \gray{***} & \gray{3.4} & \gray{-32.0}    \\
+\cline{4-13}
+& \multirow{2}*{~}   & \multirow{2}*{34B}  & Float16 - Baseline & 62.74 & 29.0 & ----- & ----- & ----- & 39.2 & ----- & ----- & -----    \\
+& &                                                      & \verylightgray{2-bit} & \verylightgray{9.54} & \verylightgray{\textbf{17.6}} & \verylightgray{***} & \verylightgray{4.43} & \verylightgray{-39.3} & \verylightgray{\textbf{25.2}} & \verylightgray{***} & \verylightgray{3.6} & \verylightgray{-35.7}    \\
+& &                                                      & \gray{2-bit + Finetuning} & \gray{9.54} & \gray{\textbf{19.0}} & \gray{***} & \gray{3.27} & \gray{-34.5} & \gray{\textbf{31.6}} & \gray{***} & \gray{1.88} & \gray{-19.4}    \\\cline{2-13}
+& \multirow{2}*{\makecell[l]{DeepSeek-Coder - Base\\\cite{deepseekcoder}}}   & \multirow{2}*{1B}  & Float16 - Baseline & 2.57 & 23.8 & ----- & ----- & ----- & 42.0 & ----- & ----- & -----    \\
+& &                                                      & \verylightgray{2-bit} & \verylightgray{0.61} & \verylightgray{\textbf{4.4}} & \verylightgray{***} & \verylightgray{28.17} & \verylightgray{-81.5} & \verylightgray{\textbf{8.5}} & \verylightgray{***} & \verylightgray{45.37} & \verylightgray{-79.8}    \\
+& &                                                      & \gray{2-bit + Finetuning} & \gray{0.61} & \gray{\textbf{6.9}} & \gray{***} & \gray{12.83} & \gray{-71.0} & \gray{\textbf{15.5}} & \gray{***} & \gray{24.42} & \gray{-63.1}    \\
+\cline{4-13}
+& \multirow{2}*{~}   & \multirow{2}*{7B}  & Float16 - Baseline & 13.48 & 41.8 & ----- & ----- & ----- & 42.6 & ----- & ----- & -----    \\
+& &                                                      & \verylightgray{2-bit} & \verylightgray{2.27} & \verylightgray{\textbf{26.2}} & \verylightgray{***} & \verylightgray{5.68} & \verylightgray{-37.3} & \verylightgray{\textbf{29.1}} & \verylightgray{***} & \verylightgray{2.16} & \verylightgray{-31.7}    \\
+& &                                                      & \gray{2-bit + Finetuning} & \gray{2.27} & \gray{\textbf{30.1}} & \gray{***} & \gray{4.5} & \gray{-28.0} & \gray{\textbf{31.0}} & \gray{***} & \gray{2.32} & \gray{-27.2}    \\
+\cline{4-13}
+& \multirow{2}*{~}   & \multirow{2}*{33B}  & Float16 - Baseline & 62.16 & 55.5 & ----- & ----- & ----- & 57.0 & ----- & ----- & -----    \\
+& &                                                      & \verylightgray{2-bit} & \verylightgray{9.38} & \verylightgray{\textbf{36.9}} & \verylightgray{***} & \verylightgray{4.8} & \verylightgray{-33.5} & \verylightgray{\textbf{39.2}} & \verylightgray{***} & \verylightgray{3.58} & \verylightgray{-31.2}    \\
+& &                                                      & \gray{2-bit + Finetuning} & \gray{9.38} & \gray{\textbf{39.8}} & \gray{***} & \gray{3.4} & \gray{-28.3} & \gray{\textbf{44.0}} & \gray{***} & \gray{3.38} & \gray{-22.8}    \\
+\bottomrule
+\end{tabular}
+\label{tab:results_rq3}
+}
+\vspace{-0.2cm}
+\end{table*}

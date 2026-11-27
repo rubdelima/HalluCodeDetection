@@ -1,0 +1,702 @@
+00001                                              Optuna: A Next-generation Hyperparameter Optimization Framework
+00002                                                                                           Preprint, compiled July 26, 2019
+00003 
+00004                                                                           ∗
+00005                                                          Takuya Akiba1 , Shotaro Sano1 , Toshihiko Yanase1 , Takeru Ohta1 , and Masanori Koyama1
+00006                                                                                               1
+00007                                                                                                   Preferred Networks, Inc.
+00008 
+00009 
+00010                                                                                                        Abstract
+00011                                               The purpose of this study is to introduce new design-criteria for next-generation hyperparameter optimization software.
+00012                                               The criteria we propose include (1) define-by-run API that allows users to construct the parameter search space
+00013                                               dynamically, (2) efficient implementation of both searching and pruning strategies, and (3) easy-to-setup, versatile
+00014                                               architecture that can be deployed for various purposes, ranging from scalable distributed computing to light-weight
+00015 arXiv:1907.10902v1 [cs.LG] 25 Jul 2019
+00016 
+00017 
+00018 
+00019 
+00020                                               experiment conducted via interactive interface. In order to prove our point, we will introduce Optuna, an optimization
+00021                                               software which is a culmination of our effort in the development of a next generation optimization software. As an
+00022                                               optimization software designed with define-by-run principle, Optuna is particularly the first of its kind. We will present
+00023                                               the design-techniques that became necessary in the development of the software that meets the above criteria, and
+00024                                               demonstrate the power of our new design through experimental results and real world applications. Our software is
+00025                                               available under the MIT license (https://github.com/pfnet/optuna/).
+00026 
+00027                                          1    Introduction                                                    be in vain. Secondly, many existing frameworks do not feature
+00028                                                                                                               efficient pruning strategy, when in fact both parameter searching
+00029                                          Hyperparameter search is one of the most cumbersome tasks            strategy and performance estimation strategy are important for
+00030                                          in machine learning projects. The complexity of deep learning        high-performance optimization under limited resource availabil-
+00031                                          method is growing with its popularity, and the framework of effi-    ity [12][5][7]. Finally, in order to accommodate with a variety
+00032                                          cient automatic hyperparameter tuning is in higher demand than       of models in a variety of situations, the architecture shall be able
+00033                                          ever. Hyperparameter optimization softwares such as Hyper-           to handle both small and large scale experiments with minimum
+00034 
+00035 
+00036 
+00037 
+00038                                                                                                                                                                                      Preprint doi
+00039                                          opt [1], Spearmint [2], SMAC [3], Autotune [4], and Vizier [5]       setup requirements. If possible, architecture shall be installable
+00040                                          were all developed in order to meet this need.                       with a single command as well, and it shall be designed as
+00041                                          The choice of the parameter-sampling algorithms varies across        an open source software so that it can continuously incorporate
+00042                                          frameworks. Spearmint [2] and GPyOpt use Gaussian Pro-               newest species of optimization methods by interacting with open
+00043                                          cesses, and Hyperopt [1] employs tree-structured Parzen estima-      source community.
+00044                                          tor (TPE) [6]. Hutter et al. proposed SMAC [3] that uses random In order to address these concerns, we propose to introduce the
+00045                                          forests. Recent frameworks such as Google Vizier [5], Katib following new design criteria for next-generation optimization
+00046                                          and Tune [7] also support pruning algorithms, which monitor framework:
+00047                                          the intermediate result of each trial and kills the unpromising
+00048                                          trials prematurely in order to speed up the exploration. There is     • Define-by-run programming that allows the user to dynami-
+00049                                          an active research field for the pruning algorithm in hyperparam-       cally construct the search space,
+00050                                          eter optimization. Domhan et al. proposed a method that uses
+00051                                          parametric models to predict the learning curve [8]. Klein et al.     • Efficient sampling algorithm and pruning algorithm that
+00052                                          constructed Bayesian neural networks to predict the expected            allows some user-customization,
+00053                                          learning curve [9]. Li et al. employed a bandit-based algorithm
+00054                                                                                                                • Easy-to-setup, versatile architecture that can be deployed
+00055                                          and proposed Hyperband [10].
+00056                                                                                                                  for tasks of various types, ranging from light-weight experi-
+00057                                          A still another way to accelerate the optimization process is to        ments conducted via interactive interfaces to heavy-weight
+00058                                          use distributed computing, which enables parallel processing of         distributed computations.
+00059                                          multiple trials. Katib is built on Kubeflow, which is a computing
+00060                                          platform for machine learning services that is based on Kuber- In this study, we will demonstrate the significance of these
+00061                                          netes. Tune also supports parallel optimization, and uses the Ray criteria through Optuna, an open-source optimization software
+00062                                          distributed computing platform [11].                                which is a culmination of our effort in making our definition of
+00063                                                                                                              next-generation optimization framework come to reality.
+00064                                          However, there are several serious problems that are being
+00065                                          overlooked in many of these existing optimization frameworks. We will also present new design techniques and new optimiza-
+00066                                          Firstly, all previous hyperparameter optimization frameworks to tion algorithms that we had to develop in order to meet our
+00067                                          date require the user to statically construct the parameter-search- proposed criteria. Thanks to these new design techniques, our
+00068                                          space for each model, and the search space can be extremely implementation outperforms many major black-box optimiza-
+00069                                          hard to describe in these frameworks for large-scale experiments tion frameworks while being easy to use and easy to setup in
+00070                                          that involve massive number of candidate models of different various environments. In what follows, we will elaborate each
+00071                                          types with large parameter spaces and many conditional vari- of our proposed criteria together with our technical solutions,
+00072                                          ables. When the parameter space is not appropriately described and present experimental results in both real world applications
+00073                                          by the user, application of advanced optimization method can and benchmark datasets.
+00074 
+00075 Preprint – Optuna: A Next-generation Hyperparameter Optimization Framework                                                                   2
+00076 
+00077  1   import optuna                                                           2    Define-by-run API
+00078  2   import ...
+00079  3
+00080  4   def objective (trial ):                                                 In this section we describe the significance of the define-by-run
+00081  5       n layers = trial . suggest int (’ n layers ’, 1, 4)                 principle. As we will elaborate later, we are borrowing the
+00082  6
+00083  7        layers = []                                                        term define-by-run from a trending philosophy in deep learning
+00084  8        for i in range( n layers ):
+00085  9            layers . append ( trial . suggest int (’ n u n i t s l {} ’.   frameworks that allows the user to dynamically program deep
+00086                    format (i), 1, 128))                                      networks. Following the original definition, we use the term
+00087 10
+00088 11
+00089 12
+00090           clf = MLPClassifier ( tuple( layers ))                             define-by-run in the context of optimization framework to refer
+00091 13        mnist = fetch mldata (’MNIST original ’)                           to a design that allows the user to dynamically construct the
+00092 14        x train , x test , y train , y test = train test split (
+00093                mnist.data , mnist . target )                                 search space. In define-by-run API, the user does not have to
+00094 15
+00095 16        clf.fit( x train , y train )                                       bear the full burden of explicitly defining everything in advance
+00096 17
+00097 18        return 1.0 − clf. score ( x test , y test )
+00098                                                                              about the optimization strategy.
+00099 19
+00100 20   study = optuna . create study ()                           The power of define-by-run API is more easily understood with
+00101 21   study. optimize (objective , n trials =100)
+00102                                                                 actual code. Optuna formulates the hyperparameter optimization
+00103                                                                 as a process of minimizing/maximizing an objective function
+00104 Figure 1: An example code of Optuna’s define-by-run style API. that takes a set of hyperparameters as an input and returns its
+00105 This code builds a space of hyperparameters for a classifier of (validation) score. Figure 1 is an example of an objective func-
+00106 the MNIST dataset and optimizes the number of layers and the tion written in Optuna. This function dynamically constructs
+00107 number of hidden units at each layer.                           the search space of neural network architecture (the number
+00108                                                                 of layers and the number of hidden units) without relying on
+00109                                                                 externally defined static variables. Optuna refers to each process
+00110                                                                 of optimization as a study, and to each evaluation of objective
+00111 1   import hyperopt
+00112                                                                 function as a trial. In the code of Figure 1, Optuna defines an ob-
+00113 2
+00114 3
+00115     import ...                                                  jective function (Lines 4–18), and invokes the ‘optimize API’
+00116 4   space = {                                                   that takes the objective function as an input (Line 21). Instead of
+00117 5       ’ n units l1 ’: hp. randint (’ n units l1 ’, 128) ,     hyperparameter values, an objective function in Optuna receives
+00118 6       ’l2’: hp. choice (’l2 ’, [ {
+00119 7            ’ has l2 ’: True ,                                 a living trial object, which is associated with a single trial.
+00120  8              ’ n units l2 ’: hp. randint (’ n units l2 ’, 128) ,
+00121  9              ’l3’: hp. choice (’l3 ’, [ {                                 Optuna gradually builds the objective function through the inter-
+00122 10                    ’ has l3 ’: True ,
+00123 11                    ’ n units l3 ’: hp. randint (’ n units l3 ’, 128) ,    action with the trial object. The search spaces are constructed
+00124 12                    ’l4’: hp. choice (’l4 ’, [ {                           dynamically by the methods of the trial object during the run-
+00125 13                          ’ has l4 ’: True ,
+00126 14                          ’ n units l4 ’: hp. randint (’ n units l4 ’,     time of the objective function. The user is asked to invoke
+00127                                   128) ,                                     ‘suggest API’ inside the objective function in order to dynami-
+00128 15                    } , { ’ has l4 ’: False } ]) ,
+00129 16              } , { ’ has l3 ’: False } ]) ,                               cally generate the hyperparameters for each trial (Lines 5 and
+00130 17        } , { ’ has l2 ’: False } ]) ,                                     9). Upon the invocation of ‘suggest API’, a hyperparameter
+00131 18   }                                                                       is statistically sampled based on the history of previously evalu-
+00132 19
+00133 20   def objective (space ):                                                 ated trials. At Line 5, ‘suggest int’ method suggests a value
+00134 21       layers = [space [’ n units l1 ’] + 1]
+00135 22       for i in range (2, 5):                                              for ‘n layers’, the integer hyperparameter that determines the
+00136 23           space = space [’l {} ’. format (i)]                             number of layers in the Multilayer Perceptron. Using loops
+00137 24           if not space [’ has l {} ’. format (i)]:
+00138 25               break                                                       and conditional statements written in usual Python syntax, the
+00139 26           layers . append ( space [’ n u n i t s l {} ’. format (i)] +    user can easily represent a wide variety of parameter spaces.
+00140                   1)
+00141 27                                                                           With this functionality, the user of Optuna can even express het-
+00142 28        clf = MLPClassifier ( tuple( layers ))                             erogeneous parameter space with an intuitive and simple code
+00143 29
+00144 30
+00145 31
+00146           mnist = fetch mldata (’MNIST original ’)
+00147           x train , x test , y train , y test = train test split (
+00148                                                                              (Figure 3).
+00149                mnist.data , mnist . target )
+00150 32                                                                Meanwhile, Figure 2 is an example code of Hyperopt that has
+00151 33        clf.fit( x train , y train )
+00152 34                                                                the exactly same functionality as the Optuna code in Figure 1.
+00153 35      return 1.0 − clf. score ( x test , y test )               Note that the same function written in Hyperopt (Figure 2) is
+00154 36
+00155 37  hyperopt .fmin(fn=objective , space =space , max evals =100 ,
+00156          algo= hyperopt .tpe. suggest )
+00157                                                                   significantly longer, more convoluted, and harder to interpret. It
+00158                                                                   is not even obvious at first glance that the code in Figure 2 is
+00159                                                                   in fact equivalent to the code in Figure 1! In order to write the
+00160 Figure 2: An example code of Hyperopt [1] that has the exactly same for-loop in Figure 1 using Hyperopt, the user must prepare
+00161 same functionality as the code in 1. Hyperopt is an example of the list of all the parameters in the parameter-space prior to the
+00162 define-and-run style API.                                         exploration (see line 4-18 in Figure 2). This requirement will
+00163                                                                   lead the user to even darker nightmares when the optimization
+00164                                                                   problem is more complicated.
+00165 
+00166 Optuna is released under the MIT license (https://github. 2.1 Modular Programming
+00167 com/pfnet/optuna/), and is in production use at Preferred
+00168                                                           A keen reader might have noticed in Figure 3 that the optimiza-
+00169 Networks for more than one year.
+00170                                                           tion code written in Optuna is highly modular, thanks to its
+00171                                                           define-by-run design. Compatibility with modular programming
+00172 
+00173 Preprint – Optuna: A Next-generation Hyperparameter Optimization Framework                                                                                          3
+00174 
+00175 Table 1: Software frameworks for deep learning and hyperparameter optimization, sorted by their API styles: define-and-run and
+00176 define-by-run.
+00177                                                     Deep Learning Frameworks                                 Hyperparameter Optimization Frameworks
+00178 
+00179                Define-and-Run Style          Torch (2002), Theano (2007), Caffe (2013),            SMAC (2011), Spearmint (2012), Hyperopt (2015), GPyOpt (2016),
+00180                  (symbolic, static)        TensorFlow (2015), MXNet (2015), Keras (2015)              Vizier (2017), Katib (2018), Tune (2018), Autotune (2018)
+00181                 Define-by-Run Style        Chainer (2015), DyNet (2016), PyTorch (2016),
+00182                                                                                                                        Optuna (2019; this work)
+00183                (imperative, dynamic)          TensorFlow Eager (2017), Gluon (2017)
+00184 
+00185 
+00186 Table 2: Comparison of previous hyperparameter optimization frameworks and Optuna. There is a checkmark for lightweight if
+00187 the setup for the framework is easy and it can be easily used for lightweight purposes.
+00188 
+00189                         Framework                API Style          Pruning          Lightweight              Distributed         Dashboard         OSS
+00190                         SMAC [3]              define-and-run            7                      3                   7                   7              3
+00191                          GPyOpt               define-and-run            7                      3                   7                   7              3
+00192                        Spearmint [2]          define-and-run            7                      3                   3                   7              3
+00193                        Hyperopt [1]           define-and-run            7                      3                   3                   7              3
+00194                        Autotune [4]           define-and-run            3                      7                   3                   3              7
+00195                          Vizier [5]           define-and-run            3                      7                   3                   3              7
+00196                            Katib              define-and-run            3                      7                   3                   3              3
+00197                          Tune [7]             define-and-run            3                      7                   3                   3              3
+00198                       Optuna (this work)       define-by-run            3                      3                   3                   3              3
+00199 
+00200 
+00201 
+00202  1   import sklearn                                                                        1   import chainer
+00203  2   import ...                                                                            2   import ...
+00204  3                                                                                         3
+00205  4   def create rf ( trial ):                                                              4   def create model ( trial ):
+00206  5       rf max depth = trial . suggest int (’ rf max depth ’, 2,                          5       n layers = trial . suggest int (’ n layers ’, 1, 3)
+00207               32)                                                                          6       layers = []
+00208  6       return RandomForestClassifier ( max depth =                                       7       for i in range( n layers ):
+00209               rf max depth )                                                               8           n units = trial . suggest int (’ n u n i t s l {} ’. format
+00210  7
+00211                                                                                                               (i), 4, 128)
+00212  8   def create mlp (trial ):                                                           9              layers . append (L. Linear (None , n units ))
+00213  9       n layers = trial . suggest int (’ n layers ’, 1, 4)                           10              layers . append (F.relu)
+00214 10
+00215 11       layers = []                                                                   11          layers . append (L. Linear (None , 10))
+00216 12       for i in range( n layers ):                                                   12          return chainer . Sequential(* layers )
+00217                                                                                        13
+00218 13           layers . append ( trial . suggest int (’ n u n i t s l {} ’.              14      def create optimizer (trial , model ):
+00219                   format (i), 1, 128))                                                 15          lr = trial . suggest loguniform (’lr ’, 1e−5, 1e−1)
+00220 14                                                                                     16          optimizer = chainer . optimizers . MomentumSGD (lr=lr)
+00221 15       return MLPClassifier (tuple ( layers ))                                       17          weight decay = trial . suggest loguniform (’
+00222 16                                                                                                      weight decay ’, 1e −10, 1e−3)
+00223 17   def objective (trial ):                                                           18          optimizer . setup ( model )
+00224 18       classifier name = trial . suggest categorical (’                              19          optimizer . add hook ( chainer . optimizer . WeightDecay (
+00225               classifier ’, [’rf ’ , ’mlp ’])                                                           weight decay ))
+00226 19                                                                                     20          return optimizer
+00227 20       if classifier name == ’rf ’:                                                  21
+00228 21           classifier obj = create rf ( trial )                                      22      def objective ( trial ):
+00229 22       else:                                                                         23          model = create model ( trial )
+00230 23           classifier obj = create mlp ( trial )                                     24          optimizer = create optimizer (trial , model)
+00231 24                                                                                     25          ...
+00232 25       ...                                                                           26
+00233                                                                                        27      study = optuna . create study ()
+00234                                                                                        28      study . optimize (objective , n trials =100)
+00235 Figure 3: An example code of Optuna for the construction of
+00236 a heterogeneous parameter-space. This code simultaneously Figure 4: Another example of Optuna’s objective function. This
+00237 explores the parameter spaces of both random forest and MLP. code simultaneously optimizes neural network architecture (the
+00238                                                              create model method) and the hyperparameters for stochastic
+00239                                                              gradient descent (the create optimizer method).
+00240  is another important strength of the define-by-run design. Fig-
+00241  ure 4 is another example code written in Optuna for a more
+00242  complex scenario. This code is capable of simultaneously op- expressed in Optuna. Most notably, in this example, the methods
+00243  timizing both the topology of a multilayer perceptron (method ‘create model’ and ‘create optimizer’ are independent of
+00244 ‘create model’) and the hyperparameters of stochastic gra- one another, so that we can make changes to each one of them
+00245  dient descent (method ‘create optimizer’). The method separately. Thus, the user can easily augment this code with
+00246 ‘create model’ generates ‘n layers’ in Line 5 and uses a for other conditional variables and methods for other set of parame-
+00247  loop to construct a neural network of depth equal to ‘n layers’. ters, and make a choice from more diverse pool of models.
+00248 The method also generates ‘n units i’ at each i-th loop, a hy-
+00249  perparameter that determines the number of the units in the i-th 2.2 Deployment
+00250  layer. The method ‘create optimizer’, on the other hand,
+00251  makes suggestions for both learning rate and weight-decay pa- Indeed, the benefit of our define-by-run API means nothing if
+00252  rameter. Again, a complex space of hyperparameters is simply we cannot easily deploy the model with the best set of hyperpa-
+00253 
+00254 Preprint – Optuna: A Next-generation Hyperparameter Optimization Framework                                                               4
+00255 
+00256  rameters found by the algorithm. The above example (Figure 4)         existing frameworks do not provide efficient pruning strategies.
+00257  might make it seem as if the user has to write a different version    In this section we will provide our design for both sampling and
+00258  of the objective function that does not invoke ‘trial.suggest’        pruning.
+00259  in order to deploy the best configuration. Luckily, this is not
+00260  a concern. For deployment purpose, Optuna features a sepa-            3.1   Sampling Methods on Dynamically Constructed
+00261  rate class called ‘FixedTrial’ that can be passed to objective              Parameter Space
+00262  functions. The ‘FixedTrial’ object has practically the same
+00263  set of functionalities as the trial class, except that it will only   There are generally two types of sampling method: relational
+00264  suggest the user defined set of the hyperparameters when passed       sampling that exploits the correlations among the parameters
+00265  to the objective functions. Once a parameter-set of interest is       and independent sampling that samples each parameter inde-
+00266  found (e.g., the best ones), the user simply has to construct a       pendently. The independent sampling is not necessarily a naive
+00267 ‘FixedTrial’ object with the parameter set.                            option, because some sampling algorithms like TPE [6] are
+00268                                                                        known to perform well even without using the parameter correla-
+00269 2.3   Historical Remarks                                               tions, and the cost effectiveness for both relational and indepen-
+00270                                                                        dent sampling depends on environment and task. Our Optuna
+00271 Historically, the term define-by-run was coined by the develop-        features both, and it can handle various independent sampling
+00272 ers of deep learning frameworks. In the beginning, most deep           methods including TPE as well as relational sampling methods
+00273 learning frameworks like Theano and Torch used to be declar-           like CMA-ES. However, some words of caution are in order
+00274 ative, and constructed the networks in their domain specific           for the implementation of relational sampling in define-by-run
+00275 languages (DSL). These frameworks are called define-and-run            framework.
+00276 frameworks because they do not allow the user to alter the ma-
+00277 nipulation of intermediate variables once the network is defined.      Relational sampling in define-by-run frameworks
+00278 In define-and-run frameworks, computation is conducted in two
+00279 phases: (1) construction phase and (2) evaluation phase. In a          One valid claim about the advantage of the old define-and-run
+00280 way, contemporary optimization methods like Hyperopt are built         optimization design is that the program is given the knowledge
+00281 on the philosophy similar to define-and-run, because there are         of the concurrence relations among the hyperparamters from the
+00282 two phases in their optimization: (1) construction of the search       beginning of the optimization process. Implementing of opti-
+00283 space and (3) exploration in the search space.                         mization methods that takes the concurrence relations among
+00284                                                                        the parameters into account is a nontrivial challenge when the
+00285 Because of their difficulty of programming, the define-and-run
+00286                                                                        search spaces are dynamically constructed. To overcome this
+00287 style deep learning frameworks are quickly being replaced by
+00288                                                                        challenge, Optuna features an ability to identify trial results that
+00289 define-by-run style deep learning frameworks like Chainer [13],
+00290                                                                        are informative about the concurrence relations. This way, the
+00291 DyNet [14], PyTorch [15], eager-mode TensorFlow [16], and
+00292                                                                        framework can identify the underlying concurrence relations
+00293 Gluon. In the define-by-run style DL framework, there are no
+00294                                                                        after some number of independent samplings, and use the in-
+00295 two separate phases for the construction of the network and the
+00296                                                                        ferred concurrence relation to conduct user-selected relational
+00297 computation on the network. Instead, the user is allowed to
+00298                                                                        sampling algorithms like CMA-ES [17] and GP-BO [18]. Being
+00299 directly program how each variables are to be manipulated in
+00300                                                                        an open source software, Optuna also allows the user to use
+00301 the network. What we propose in this article is an analogue of
+00302                                                                        his/her own customized sampling procedure.
+00303 the define-by-run DL framework for hyperparameter optimiza-
+00304 tion, in which the framework asks the user to directly program
+00305 the parameter search-space (See Table 1) . Armed with the 3.2 Efficient Pruning Algorithm
+00306 architecture built on the define-by-run principle, our Optuna can
+00307                                                                      Pruning algorithm is essential in ensuring the ”cost” part of the
+00308 express highly sophisticated search space at ease.
+00309                                                                      cost-effectiveness. Pruning mechanism in general works in two
+00310                                                                      phases. It (1) periodically monitors the intermediate objective
+00311 3 Efficient Sampling and Pruning Mechanism                           values, and (2) terminates the trial that does not meet the prede-
+00312                                                                      fined condition. In Optuna, ‘report API’ is responsible for the
+00313 In general, the cost-effectiveness of hyperparameter optimiza- monitoring functionality, and ‘should prune API’ is respon-
+00314 tion framework is determined by the efficiency of (1) searching sible for the premature termination of the unpromising trials
+00315 strategy that determines the set of parameters that shall be inves- (see Figure 5). The background algorithm of ‘should prune’
+00316 tigated, and (2) performance estimation strategy that estimates method is implemented by the family of pruner classes. Op-
+00317 the value of currently investigated parameters from learning tuna features a variant of Asynchronous Successive Halving
+00318 curves and determines the set of parameters that shall be dis- algorithm [19] , a recently developed state of the art method
+00319 carded. As we will experimentally show later, the efficiency of that scales linearly with the number of workers in distributed
+00320 both searching strategy and performance estimation strategy is environment.
+00321 necessary for cost-effective optimization method.
+00322                                                                      Asynchronous Successive Halving(ASHA) is an extension of
+00323 The strategy for the termination of unpromising trials is often Successive Halving [20] in which each worker is allowed to
+00324 referred to as pruning in many literatures, and it is also well asynchronously execute aggressive early stopping based on pro-
+00325 known as automated early stopping [5] [7]. We, however, refer visional ranking of trials. The most prominent advantage of
+00326 to this functionality as pruning in order to distinguish it from the asynchronous pruning is that it is particularly well suited for
+00327 early stopping regularization in machine learning that exists as applications in distributional environment; because each worker
+00328 a countermeasure against overfitting. As shown in table 2, many does not have to wait for the results from other workers at each
+00329 
+00330 Preprint – Optuna: A Next-generation Hyperparameter Optimization Framework                                                           5
+00331 
+00332  1   import ...
+00333  2
+00334  3   def objective (trial ):
+00335  4       ...
+00336  5
+00337  6       lr = trial. suggest loguniform (’lr ’, 1e−5, 1e−1)
+00338  7       clf = sklearn . linear model . SGDClassifier (
+00339               learning rate =lr)
+00340  8       for step in range (100) :
+00341  9           clf. partial fit ( x train , y train , classes )
+00342 10
+00343 11           # Report intermediate objective value .
+00344 12           intermediate value = clf. score ( x val , y val )
+00345 13           trial. report ( intermediate value , step=step)
+00346 14
+00347 15           # Handle pruning based on the intermediate value
+00348                   .
+00349 16           if trial . should prune (step):
+00350 17               raise TrialPruned ()
+00351 18
+00352 19       return 1.0 − clf. score ( x val , y val )
+00353                                                                Figure 6: Overview of Optuna’s system design. Each worker
+00354 20
+00355 21  study = optuna . create study ()
+00356                                                                executes one instance of an objective function in each study.
+00357 22  study. optimize ( objective )                              The Objective function runs its trial using Optuna APIs. When
+00358                                                                the API is invoked, the objective function accesses the shared
+00359 Figure 5: An example of implementation of a pruning algorithm storage and obtains the information of the past studies from the
+00360 with Optuna. An intermediate value is reported at each step of storage when necessary. Each worker runs the objective function
+00361 iterative training. The Pruner class stops unpromising trials independently and shares the progress of the current study via
+00362 based on the history of reported values.                       the storage.
+00363 
+00364 
+00365 
+00366   Algorithm 1: Pruning algorithm based on Successive Halv-
+00367    ing                                                               4   Scalable and versatile System that is Easy to
+00368     Input: target trial trial, current step step, minimum                setup
+00369            resource r, reduction factor η, minimum
+00370            early-stopping rate s.                                    Our last criterion for the next generation optimization software
+00371     Output: true if the trial should be pruned, false otherwise.     is a scalable system that can handle a wide variety of tasks,
+00372  1 rung ← max(0, log η(bstep/rc) − s)                                ranging from a heavy experiment that requires a massive number
+00373                 s+rung
+00374  2 if step , rη         then                                         of workers to a trial-level, light-weight computation conducted
+00375  3     return false                                                  through interactive interfaces like Jupyter Notebook. The figure
+00376  4 end                                                               6 illustrates how the database(storage) is incorporated into the
+00377  5 value ←get trial intermediate value(trial, step)                  system of Optuna; the trial objects shares the evaluations history
+00378  6 values ←get all trials intermediate values(step)                  of objective functions via storage. Optuna features a mechanism
+00379  7 top k values ←top k(values, b|values|/ηc)                         that allows the user to change the storage backend to meet his/her
+00380  8 if top k values = ∅ then                                          need.
+00381  9     top k values ←top k(values, 1)
+00382 10 end
+00383                                                                      For example, when the user wants to run experiment with Jupyter
+00384 11 return value < top k values
+00385                                                                      Notebook in a local machine, the user may want to avoid spend-
+00386                                                                      ing effort in accessing a multi-tenant system deployed by some
+00387                                                                      organization or in deploying a database on his/her own. When
+00388                                                                      there is no specification given, Optuna automatically uses its
+00389                                                                      built-in in-memory data-structure as the storage back-end. From
+00390 round of the pruning, the parallel computation can process mul-      general user’s perspective, that the framework can be easily used
+00391 tiple trials simultaneously without delay.                           for lightweight purposes is one of the most essential strengths
+00392                                                                      of Optuna, and it is a particularly important part of our criteria
+00393 Algorithm 1 is the actual pruning algorithm implemented in
+00394                                                                      for next-generation optimization frameworks. This lightweight
+00395 Optuna. Inputs to the algorithm include the trial that is subject
+00396                                                                      purpose compatibility is also featured by select few frameworks
+00397 to pruning, number of steps, reducing factor, minimum resource
+00398                                                                      like Hyperopt and GPyOt as well. The user of Optuna can also
+00399 to be used before the pruning, and minimum early stopping rate.
+00400                                                                      conduct more involved analysis by exporting the results in the
+00401 Algorithm begins by computing the current rung for the trial,
+00402                                                                      pandas [21] dataframe, which is highly compatible with interac-
+00403 which is the number of times the trial has survived the pruning.
+00404                                                                      tive analysis frameworks like Jupyter Notebooks [22]. Optuna
+00405 The trial is allowed to enter the next round of the competition
+00406                                                                      also provides web-dashboard for visualization and analysis of
+00407 if its provisional ranking is within top 1/η. If the number of
+00408                                                                      studies in real time (see Figure 8).
+00409 trials with the same rung is less than η, the best trial among the
+00410 trials with the same rung becomes promoted. In order to avoid        Meanwhile, when the user wants to conduct distributed com-
+00411 having to record massive number of checkpointed configura-           putation, the user of Optuna can deploy relational database as
+00412 tions(snapshots), our implementation does not allow repechage.       the backend. The user of Optuna can also use SQLite database
+00413 As experimentally verify in the next section, our modified imple-    as well. The figure 7b is an example code that deploys SQLite
+00414 mentation of Successive Halving scales linearly with the number      database. This code conducts distributed computation by simply
+00415 of workers without any problem. We will present the details of       executing run.py multiple times with the same study identifier
+00416 our optimization performance in Section 5.2.                         and the same storage URL.
+00417 
+00418 Preprint – Optuna: A Next-generation Hyperparameter Optimization Framework                                                       6
+00419 
+00420  1   import ...
+00421  2
+00422  3   def objective (trial ):
+00423  4       ...
+00424  5       return objective value
+00425  6
+00426  7   study name = sys.argv [1]
+00427  8   storage = sys.argv [2]
+00428  9
+00429 10   study = optuna . Study ( study name , storage )
+00430 11   study. optimize ( objective )
+00431 
+00432 
+00433                        (a) Python code: run.py
+00434 
+00435 
+00436  1   # Setup: the shared storage URL and study identifier .
+00437  2   STORAGE URL = ' sqlite :/// example .db '
+00438  3   STUDY ID =$( optuna create−study −−storage $ STORAGE URL )
+00439  4
+00440  5   # Run the script from multiple processes and/or nodes .
+00441                                                                    Figure 9: Result of comparing TPE+CMA-ES against other
+00442  6   # Their execution can be asynchronous .                       existing methods in terms of best attained objective value. Each
+00443  7   python run.py $ STUDY ID $ STORAGE URL &                      algorithm was applied to each study 30 times, and Paired Mann-
+00444      python run.py $ STUDY ID $ STORAGE URL &
+00445  8
+00446  9   python run.py $ STUDY ID $ STORAGE URL &
+00447                                                                    Whitney U test with α = 0.0005 was used to determine whether
+00448 10   ...                                                           TPE+CMA-ES outperforms each rival.
+00449 
+00450                                (b) Shell
+00451 Figure 7: Distributed optimization in Optuna. Figure (a) is the
+00452 optimization script executed by one worker. Figure (b) is an
+00453 example shell for the optimization with multiple workers in a
+00454 distributed environment.
+00455                                                                   the purpose, but also comes with multiple built-in optimization
+00456                                                                   algorithms including the mixture of independent and relational
+00457                                                                   sampling, which is not featured in currently existing frameworks.
+00458                                                                   For example, Optuna can use the mixture of TPE and CMA-ES.
+00459                                                                   We compared the optimization performance of the TPE+CMA-
+00460                                                                   ES against those of other sampling algorithms on a collection
+00461                                                                   of tests for black-box optimization [23, 24], which contains 56
+00462                                                                   test cases. We implemented four adversaries to compare against
+00463                                                                   TPE+CMA-ES: random search as a baseline method, Hyper-
+00464                                                                   opt [1] as a TPE-based method, SMAC3 [3] as a random-forest
+00465                                                                   based method, and GPyOpt as a Gaussian Process based method.
+00466                                                                   For TPE+CMA-ES, we used TPE for the first 40 steps and used
+00467 Figure 8: Optuna dashboard. This example shows the online CMA-ES for the rest. For the evaluation metric, we used the
+00468 transition of objective values, the parallel coordinates plot of best-attained objective value found in 80 trials. Following the
+00469 sampled parameters, the learning curves, and the tabular descrip- work of Dewancker et al. [24], we repeated each study 30 times
+00470 tions of investigated trials.                                     for each algorithm and applied Paired Mann-Whitney U test
+00471                                                                   with α = 0.0005 to the results in order to statistically compare
+00472                                                                   TPE+CMA-ES’s performance against the rival algorithms.
+00473 Optuna’s new design thus significantly reduces the effort re-      The results are shown in Figure 9. TPE+CMA-ES finds sta-
+00474 quired for storage deployment. This new design can be easily in-   tistically worse solution than random search in only 1/56 test
+00475 corporated into a container-orchestration system like Kubernetes   cases, performs worse than Hyperopt in 1/56 cases, and per-
+00476 as well. As we verify in the experiment section, the distributed   forms worse than SMAC3 in 3/56 cases. Meanwhile, GPyOpt
+00477 computations conducted with our flexible system-design scales      performed better than TPE+CMA-ES in 34/56 cases in terms of
+00478 linearly with the number of workers. Optuna is also an open        the best-attained loss value. At the same time, TPE+CMA-ES
+00479 source software that can be installed to user’s system with one    takes an order-of-magnitude less times per trial than GPyOpt.
+00480 command.
+00481                                                                  Figure 10 shows the average time spent for each test case.
+00482                                                                  TPE+CMA-ES, Hyperopt, SMAC3, and random search finished
+00483 5 Experimental Evaluation                                        one study within few seconds even for the test case with more
+00484                                                                  than ten design variables. On the other hand, GPyOpt required
+00485 We demonstrate the efficiency of the new design-framework twenty times longer duration to complete a study. We see that the
+00486 through three sets of experiments.                               mixture of TPE and CMA-ES is a cost-effective choice among
+00487                                                                  current lines of advanced optimization algorithms. If the time of
+00488 5.1 Performance Evaluation Using a Collection of Tests           evaluation is a bottleneck, the user may use Gaussian Process
+00489                                                                  based method as a sampling algorithm. We plan in near future
+00490 As described in the previous section, Optuna not only allows the to also develop an interface on which the user of Optuna can
+00491 user to use his/her own customized sampling procedure that suits easily deploy external optimization software as well.
+00492 
+00493 Preprint – Optuna: A Next-generation Hyperparameter Optimization Framework                                                               7
+00494 
+00495                                                                        workers and the number of trials. This is especially the case
+00496                                                                        for a SMBO [3] such as TPE, where the algorithm is designed
+00497                                                                        to sequentially evaluate each trial. The result illustrated in Fig-
+00498                                                                        ure 11c resolves this concern. Note that the optimization scores
+00499                                                                        per the number of trials (i.e., parallelization efficiency) barely
+00500                                                                        changes with the number of workers. This shows that the perfor-
+00501                                                                        mance is linearly scaling with the number of trials, and hence
+00502                                                                        with the number of workers. Figure 12 illustrates the result of
+00503                                                                        optimization that uses both parallel computation and pruning.
+00504                                                                        The result suggests that our optimization scales linearly with
+00505                                                                        the number of workers even when implemented with a pruning
+00506                                                                        algorithm.
+00507 Figure 10: Computational time spent by different frameworks
+00508 for each test case.                                                    6   Real World Applications
+00509                                                                        Optuna is already in production use, and it has been success-
+00510 5.2   Performance Evaluation of Pruning                                fully applied to a number of real world applications. Optuna is
+00511                                                                        also being actively used by third parties for various purposes,
+00512 We evaluated the performance gain from the pruning procedure           including projects based on TensorFlow and PyTorch. Some
+00513 in the Optuna-implemented optimization of Alex Krizhevsky’s            projects use Optuna as a part of pipeline for machine-learning
+00514 neural network (AlexNet) [25] on the Street View House Num-            framework (e.g., redshells2 , pyannote-pipeline3 ). In this section,
+00515 bers (SVHN) dataset [26]. We tested our pruning system to-             we present the examples of Optuna’s applications in the projects
+00516 gether with random search and TPE. Following the experiment            at Preferred Networks.
+00517 in [10], we used a subnetwork of AlexNet (hereinafter called
+00518 simplified AlexNet), which consists of three convolutional layers Open Images Object Detection Track 2018. Optuna was a
+00519 and a fully-connected layer and involves 8 hyperparameters.         key player in the development of Preferred Networks’ Faster-
+00520                                                                     RCNN models for Google AI Open Images Object Detection
+00521 For each experiment, we executed a study with one NVIDIA Track 2018 on Kaggle 4 , whose dataset is at present the largest
+00522 Tesla P100 card, and terminated each study 4 hours into the in the field of object detection [27]. Our final model, PFDet [28],
+00523 experiment. We repeated each study 40 times. With pruning, won the 2nd place in the competition.
+00524 both TPE and random search was able to conduct a greater
+00525 number of trials within the same time limit. On average, TPE As a versatile next generation optimization software, Optuna
+00526 and random search without pruning completed 35.8 and 36.0 can be used in applications outside the field of machine learning
+00527 trials per study, respectively. On the other hand, TPE with as well. Followings are applications of Optuna for non-machine
+00528 pruning explored 1278.6 trials on average per study, of which learning tasks.
+00529 1271.5 were pruned during the process. Random search with
+00530 pruning explored 1119.3 trials with 1111.3 pruned trials.           High Performance Linpack for TOP500. The Linpack bench-
+00531 Figure 11a shows the transition of the average test errors. The mark is a task whose purpose is to measure the floating point
+00532 result clearly suggests that pruning can significantly accelerate computation power of a system in which the system is asked
+00533 the optimization for both TPE and random search. Our imple- to solve a dense matrix LU factorization. The performance on
+00534 mentation of ASHA significantly outperforms Median pruning, this task is used as a measure of sheer computing power of a
+00535 a pruning method featured in Vizier. This result also suggests system  5
+00536                                                                             and is used to rank the supercomputers in the TOP500
+00537 that sampling algorithm alone is not sufficient for cost-effective list . High Performance Linpack (HPL) is one of the implemen-
+00538 optimization. The bottleneck of sampling algorithm is the com- tations for Linpack. HPL involves many hyperparameters, and
+00539 putational cost required for each trial, and pruning algorithm is the performance result of any system heavily relies on them.
+00540 necessary for fast optimization.                                    We used Optuna to optimize these hyperparameters in the eval-
+00541                                                                     uation of the maximum performance of MN-1b, an in-house
+00542                                                                     supercomputer owned by Preferred Networks.
+00543 5.3 Performance Evaluation of Distributed Optimization
+00544                                                                     RocksDB. RocksDB [29] is a persistent key-value store for fast
+00545 We also evaluated the scalability of Optuna’s distributed opti-
+00546                                                                     storage that has over hundred user-customizable parameters. As
+00547 mization. Based on the same experimental setup used in Sec-
+00548                                                                     described by the developers in the official website, ”configuring
+00549 tion 5.2, we recorded the transition of the best scores obtained
+00550                                                                     RocksDB optimally is not trivial”, and even the ”RocksDB de-
+00551 by TPE with 1, 2, 4, and 8 workers in a distributed environment.
+00552                                                                     velopers don’t fully understand the effect of each configuration
+00553 Figure 11b shows the relationship between optimization score
+00554                                                                     change”6 . For this experiment, we prepared a set of 500,000 files
+00555 and execution time. We can see that the convergence speed
+00556 increases with the number of workers.                             2
+00557                                                                     https://github.com/m3dev/redshells
+00558                                                                    3
+00559 In the interpretation of this experimental results, however, we 4 https://github.com/pyannote/pyannote-pipeline
+00560                                                                      https://www.kaggle.com/c/google-ai-open-images-object-detection-track
+00561 have to give a consideration to the fact that the relationship be- 5 https://www.top500.org/
+00562 tween the number of workers and the efficiency of optimization 6 https://github.com/facebook/rocksdb/wiki/RocksDB-Tuning-Guide#
+00563 is not as intuitive as the relationship between the number of          final-thoughts
+00564 
+00565     Preprint – Optuna: A Next-generation Hyperparameter Optimization Framework                                                               8
+00566 
+00567 
+00568 
+00569 
+00570                           (a)                                           (b)                                             (c)
+00571     Figure 11: The transition of average test errors of simplified AlexNet for SVHN dataset. Figure (a) illustrates the effect of pruning
+00572     mechanisms on TPE and random search. Figure (b) illustrates the effect of the number of workers on the performance. Figure (c)
+00573     plots the test errors against the number of trials for different number of workers. Note that the number of workers has no effect on
+00574     the relation between the number of executed trials and the test error. The result also shows the superiority of ASHA pruning over
+00575     median pruning.
+00576 
+00577 
+00578                                                                             Buck Bunny”8 . Optuna was able to find a parameter-set whose
+00579                                                                             performance is on par with the second best parameter-set among
+00580                                                                             the presets provided by the developers.
+00581 
+00582 
+00583                                                                             7    Conclusions
+00584                                                                             The efficacy of Optuna strongly supports our claim that our new
+00585                                                                             design criteria for next generation optimization frameworks are
+00586                                                                             worth adopting in the development of future frameworks. The
+00587                                                                             define-by-run principle enables the user to dynamically construct
+00588                                                                             the search space in the way that has never been possible with
+00589     Figure 12: Distributed hyperparameter optimization process for          previous hyperparameter tuning frameworks. Combination of
+00590     the minimization of average test errors of simplified AlexNet for       efficient searching and pruning algorithm greatly improves the
+00591     SVHN dataset. The optimization was done with ASHA pruning.              cost effectiveness of optimization. Finally, scalable and versatile
+00592                                                                             design allows users of various types to deploy the frameworks
+00593                                                                             for a wide variety of purposes. As an open source software,
+00594                                                                             Optuna itself can also evolve even further as a next generation
+00595     of size 10KB each, and used Optuna to look for parameter-set
+00596                                                                             software by interacting with open source community. It is our
+00597     that minimizes the computation time required for applying a
+00598                                                                             strong hope that the set of design techniques we developed for
+00599     certain set of operations(store, search, delete) to this file set. Out
+00600                                                                             Optuna will serve as a basis of other next generation optimiza-
+00601     of over hundred customizable parameters, we used Optuna to
+00602                                                                             tion frameworks to be developed in the future.
+00603     explore the space of 34 parameters. With the default parameter
+00604     setting, RocksDB takes 372seconds on HDD to apply the set of
+00605     operation to the file set. With pruning, Optuna was able to find Acknowledgement. The authors thank R. Calland, S. Tokui,
+00606     a parameter-set that reduces the computation time to 30 seconds. H. Maruyama, K. Fukuda, K. Nakago, M. Yoshikawa, M. Abe, H. Ima-
+00607     Within the same 4 hours, the algorithm with pruning explores mura, and Y. Kitamura for valuable feedback and suggestion.
+00608     937 sets of parameters while the algorithm without pruning only
+00609     explores 39. When we disable the time-out option for the eval-
+00610     uation process, the algorithm without pruning explores only 2 References
+00611     trials. This experiment again verifies the crucial role of pruning. [1] James Bergstra, Brent Komer, Chris Eliasmith, Dan
+00612                                                                                Yamins, and David D Cox. Hyperopt: a Python library for
+00613     Encoder Parameters for FFmpeg. FFmpeg7 is a multimedia                     model selection and hyperparameter optimization. Compu-
+00614     framework that is widely used in the world for decoding, en-               tational Science & Discovery, 8(1):14008, 2015.
+00615     coding and streaming of movies and audio dataset. FFmpeg
+00616     has numerous customizable parameters for encoding. However,            [2] Jasper Snoek, Hugo Larochelle, and Ryan P Adams. Prac-
+00617     finding of good encoding parameter-set for FFmpeg is a non-                tical bayesian optimization of machine learning algorithms.
+00618     trivial task, as it requires expert knowledge of codec. We used            In NIPS, pages 2951–2959, 2012.
+00619     Optuna to seek the encoding parameter-set that minimizes the           [3] Frank Hutter, Holger H. Hoos, and Kevin Leyton-Brown.
+00620     reconstruction error for the Blender Open Movie Project’s ”Big             Sequential model-based optimization for general algorithm
+00621 7                                                                       8
+00622     https://www.ffmpeg.org/                                                 Blender Foundation — www.blender.org
+00623 
+00624 Preprint – Optuna: A Next-generation Hyperparameter Optimization Framework                                                        9
+00625 
+00626      configuration. In LION, pages 507–523, 2011. ISBN 978- [16] Martı́n Abadi, Paul Barham, Jianmin Chen, Zhifeng Chen,
+00627      3-642-25565-6.                                                    Andy Davis, Jeffrey Dean, Matthieu Devin, Sanjay Ghe-
+00628  [4] Patrick Koch, Oleg Golovidov, Steven Gardner, Brett Wu-           mawat, Geoffrey Irving, Michael Isard, Manjunath Kudlur,
+00629      jek, Joshua Griffin, and Yan Xu. Autotune: A derivative-          Josh  Levenberg, Rajat Monga, Sherry Moore, Derek G.
+00630      free optimization framework for hyperparameter tuning.            Murray, Benoit Steiner, Paul Tucker, Vijay Vasudevan,
+00631      In KDD, pages 443–452, 2018. ISBN 978-1-4503-5552-0.              Pete Warden, Martin Wicke, Yuan Yu, and Xiaoqiang
+00632                                                                        Zheng. TensorFlow: A system for large-scale machine
+00633  [5] Daniel Golovin, Benjamin Solnik, Subhodeep Moitra,                learning. In OSDI, pages 265–283, 2016.
+00634      Greg Kochanski, John Karro, and D Sculley. Google
+00635      Vizier: A service for black-box optimization. In KDD,        [17] Nikolaus Hansen and Andreas Ostermeier. Completely
+00636      pages 1487–1495, 2017. ISBN 978-1-4503-4887-4.                    derandomized self-adaptation in evolution strategies. Evo-
+00637                                                                        lutionary Computation, 9(2):159–195, 2001.
+00638  [6] James Bergstra, Rémi Bardenet, Yoshua Bengio, and
+00639      Balázs Kégl. Algorithms for hyper-parameter optimization. [18] Bobak Shahriari, Kevin Swersky, Ziyu Wang, Ryan P
+00640      In NIPS, pages 2546–2554, 2011.                                   Adams, and Nando De Freitas. Taking the human out of
+00641                                                                        the loop: A review of bayesian optimization. Proceedings
+00642  [7] Richard Liaw, Eric Liang, Robert Nishihara, Philipp               of the IEEE, 104(1):148–175, 2016.
+00643      Moritz, Joseph E. Gonzalez, and Ion Stoica. Tune: A
+00644      research platform for distributed model selection and train- [19] Liam Li, Kevin Jamieson, Afshin Rostamizadeh, Ekate-
+00645      ing. In ICML Workshop on AutoML, 2018.                            rina Gonina, Moritz Hardt, Benjamin Recht, and Ameet
+00646                                                                        Talwalkar. Massively parallel hyperparameter tuning. In
+00647  [8] Tobias Domhan, Jost Tobias Springenberg, and Frank Hut-           NeurIPS Workshop on Machine Learning Systems, 2018.
+00648      ter. Speeding up automatic hyperparameter optimization of
+00649      deep neural networks by extrapolation of learning curves.    [20] Kevin Jamieson and Ameet Talwalkar. Non-stochastic best
+00650      In IJCAI, pages 3460–3468, 2015.                                  arm identification and hyperparameter optimization. In
+00651                                                                        Artificial Intelligence and Statistics, pages 240–248, 2016.
+00652  [9] Aaron Klein, Stefan Falkner, Jost Tobias Springenberg, and
+00653      Frank Hutter. Learning curve prediction with Bayesian [21] Wes McKinney. Pandas: a foundational python library for
+00654      neural networks. In ICLR, 2017.                                   data analysis and statistics. In SC Workshop on Python for
+00655                                                                        High Performance and Scientific Computing, 2011.
+00656 [10] Lisha Li, Kevin Jamieson, Giulia DeSalvo, Afshin Ros-
+00657      tamizadeh, and Ameet Talwalkar. Hyperband: A novel [22] Thomas Kluyver, Benjamin Ragan-Kelley, Fernando Pérez,
+00658      bandit-based approach to hyperparameter optimization.             Brian Granger, Matthias Bussonnier, Jonathan Frederic,
+00659      Journal of Machine Learning Research, 18(185):1–52,               Kyle Kelley, Jessica Hamrick, Jason Grout, Sylvain Cor-
+00660      2018.                                                             lay, Paul Ivanov, Damián Avila, Safia Abdalla, and Carol
+00661                                                                        Willing. Jupyter notebooks – a publishing format for re-
+00662 [11] Philipp Moritz, Robert Nishihara, Stephanie Wang, Alexey          producible computational workflows. In F. Loizides and
+00663      Tumanov, Richard Liaw, Eric Liang, William Paul,                  B. Schmidt, editors, Positioning and Power in Academic
+00664      Michael I. Jordan, and Ion Stoica.          Ray: A dis-           Publishing: Players, Agents and Agendas, pages 87 – 90.
+00665      tributed framework for emerging AI applications. CoRR,            IOS Press, 2016.
+00666      abs/1712.05889, 2017. URL http://arxiv.org/abs/
+00667      1712.05889.                                                  [23] Michael McCourt. Benchmark suite of test functions
+00668                                                                        suitable for evaluating black-box optimization strategies.
+00669 [12] Frank Hutter, Lars Kotthoff, and Joaquin Vanschoren,              https://github.com/sigopt/evalset, 2016.
+00670      editors. Automatic Machine Learning: Methods, Sys-
+00671      tems, Challenges. Springer, 2018. In press, available [24] Ian Dewancker, Michael McCourt, Scott Clark, Patrick
+00672      at http://automl.org/book.                                        Hayes, Alexandra Johnson, and George Ke. A strategy for
+00673                                                                        ranking optimization methods using multiple criteria. In
+00674 [13] Seiya Tokui, Kenta Oono, Shohei Hido, and Justin Clayton.         ICML Workshop on AutoML, pages 11–20, 2016.
+00675      Chainer: a next-generation open source framework for
+00676      deep learning. In NIPS Workshop on Machine Learning [25] Alex Krizhevsky, Ilya Sutskever, and Geoffrey E Hinton.
+00677      Systems, 2015.                                                    ImageNet classification with deep convolutional neural
+00678                                                                        networks. In NIPS, pages 1097–1105, 2012.
+00679 [14] Graham Neubig, Chris Dyer, Yoav Goldberg, Austin
+00680      Matthews, Waleed Ammar, Antonios Anastasopoulos, [26] Yuval Netzer, Tao Wang, Adam Coates, Alessandro Bis-
+00681      Miguel Ballesteros, David Chiang, Daniel Clothiaux,               sacco, Bo Wu, and Andrew Y Ng. Reading digits in nat-
+00682      Trevor Cohn, Kevin Duh, Manaal Faruqui, Cynthia Gan,              ural images with unsupervised feature learning. In NIPS
+00683      Dan Garrette, Yangfeng Ji, Lingpeng Kong, Adhiguna Kun-           Workshop    on Deep Learning and Unsupervised Feature
+00684      coro, Gaurav Kumar, Chaitanya Malaviya, Paul Michel,              Learning,   2011.
+00685      Yusuke Oda, Matthew Richardson, Naomi Saphra, Swabha [27] Alina Kuznetsova, Hassan Rom, Neil Alldrin, Jasper R. R.
+00686      Swayamdipta, and Pengcheng Yin. Dynet: The dynamic                Uijlings, Ivan Krasin, Jordi Pont-Tuset, Shahab Kamali,
+00687      neural network toolkit. CoRR, abs/1701.03980, 2017.               Stefan Popov, Matteo Malloci, Tom Duerig, and Vittorio
+00688 [15] Adam Paszke, Sam Gross, Soumith Chintala, Gregory                 Ferrari. The open images dataset V4: unified image classi-
+00689      Chanan, Edward Yang, Zachary DeVito, Zeming Lin, Al-              fication, object detection, and visual relationship detection
+00690      ban Desmaison, Luca Antiga, and Adam Lerer. Automatic             at scale. CoRR, abs/1811.00982, 2018.
+00691      differentiation in PyTorch. In NIPS Autodiff Workshop, [28] Takuya Akiba, Tommi Kerola, Yusuke Niitani, Toru
+00692      2017.                                                       Ogawa, Shotaro Sano, and Shuji Suzuki. PFDet: 2nd
+00693 
+00694 Preprint – Optuna: A Next-generation Hyperparameter Optimization Framework   10
+00695 
+00696      place solution to open images challenge 2018 object detec-
+00697      tion track. In ECCV Workshop on Open Images Challenge,
+00698      2018.
+00699 [29] Siying Dong, Mark Callaghan, Leonidas Galanis, Dhruba
+00700      Borthakur, Tony Savor, and Michael Strum. Optimizing
+00701      space amplification in rocksdb. In CIDR, 2017.
+00702 

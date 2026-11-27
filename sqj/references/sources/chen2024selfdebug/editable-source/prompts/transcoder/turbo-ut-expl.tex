@@ -1,0 +1,18 @@
+\begin{tcolorbox}[breakable, toprule at break=0pt, bottomrule at break=0pt,colback=white]
+\begin{lstlisting}[style=text]
+(*@\textbf{System}@*): You are an expert programming assistant.
+(*@\textbf{User}@*): Explain the C++ code line by line:
+(*@\inserthl{<insert C++ program here>}@*)
+(*@\textbf{Assistant}@*): (*@\comphl{<chatGPT Completion>}@*)
+(*@\textbf{User}@*): Translate the above C++ code into Python code. Please respond with code only (with the code inside a Markdown code block).
+(*@\textbf{Assistant}@*): (*@\comphl{<chatGPT Completion>}@*)
+(*@\textbf{User}@*): Explain the Python translation line by line.
+(*@\textbf{Assistant}@*): (*@\comphl{<chatGPT Completion>}@*)
+(*@\textbf{User}@*): The Python translation does not do the same thing as the C++ code. These are the results of one failed unit test that tests whether the Python translation's outputs match the C++ program's outputs:
+(*@\inserthl{<insert one failed unit test and its execution result here>}@*)
+Correct the Python translation.
+(*@\textbf{Assistant}@*): (*@\comphl{<chatGPT Completion>}@*)
+(*@\textbf{User}@*): Explain the Python translation line by line.
+[...]
+\end{lstlisting}
+\end{tcolorbox}

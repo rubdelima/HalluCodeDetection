@@ -1,0 +1,4 @@
+candidate_key,phase5_compile_failed,phase7_compile_ok,reference,detectors_with_phase7_failure,detector_with_passing_compile
+Mbpp/638:bb4c7e31544f0ba1cdfa6f5902b3edae60301b08:gemma4:31b,True,True,syntax,0,mimo-v2.6-flash
+Mbpp/249:9c13f017c082f72e77fa74f6a7ceab2ecbaca820:gemma4:31b,True,True,syntax,0,mimo-v2.6-flash
+Mbpp/638:c86ad16983a112703080315c26f536482f4278df:glm-4.7-flash:latest,True,False,syntax,5,""

@@ -1,0 +1,25 @@
+issue_id,severity,evidence_status,scope,title,claim,evidence,impact,recommendation,affected_claims
+A01-F1,P1,CONFIRMED_DIVERGENCE,RQ3-revision,"Direct is a revision protocol, not one-shot",Phase 6 direct performs up to five tool-check/review cycles; one-shot generation is Phase 1,src/phase6/run.py:224-296; commit cd92540,Label ambiguity; author recollection conflicts,DOCUMENTATION_ONLY / AUTHOR_DECISION,"C13,C17"
+A01-F2,P1,CONFIRMED_DIVERGENCE,RQ3-revision,Hosted is not a distinct protocol,Hosted config has no interaction_mode; default direct; 2 API models,config.yaml:281-293; constants/phase6.py:16,Cross-mode comparison confounds protocol with model/backend,RESTRICT_CLAIM_OR_SCOPE,"C11,C13,C19"
+A01-F3,P2,CONFIRMED_DIVERGENCE,RQ3-revision,Agentic empty-revision bug,6 muse-glimmer runs end with empty code; guard only in direct branch,run.py:249-267; 6 rows,"5,957 denominator; no direction change",DOCUMENTATION_ONLY; future code fix not authorized,C10
+A01-F4,P2,CONFIRMED_DIVERGENCE,RQ3-revision,Cap semantics differ by mode,Direct breaks before review at round 5; agentic records revise but cannot revise,run.py:249-267; trajectory excerpts,Cycle/decision comparability,DOCUMENTATION_ONLY,C12
+A01-F5,P1,CONFIRMED_DIVERGENCE,RQ3-revision,Initial labels are audit-derived,E07 re-executed round-1 code; final labels historical,RQ3-revision-effects.csv; E07 script,472/255 presented as observed,DOCUMENTATION_ONLY / MORE_EVIDENCE_REQUIRED,"C9,C15"
+A01-F6,P2,UNVERIFIED_RISK,RQ3-revision,Oracle-version asymmetry,Initial current extractor; final historical; at-risk shapes 3-63,extraction dates; code shape counts,Direction unknown,REANALYSIS_EXISTING_DATA (proposal),C9
+A01-F7,P3,SUPPORTED_NO_DIVERGENCE,RQ3-revision,"5,957 reconciles","6,193-231-6+1=5,957",A01/coverage-flow.csv,None,NO_CHANGE,C10
+A01-F8,P1,CONFIRMED_DIVERGENCE,RQ3-revision,Hosted revision uses MiMo V2.5,phase6 rows mimo-v2.5; roster V2.6,phase6/; 03:62,Identity; AD-3,AUTHOR_DECISION,C21
+A02-1,P1,CONFIRMED_DIVERGENCE,shared,Cache drift: 21 tasks absent now,Current cache 542; Phase7 rows for Mbpp/249,cache; phase7 rows,231/236/42 paired exclusions are reanalysis,DOCUMENTATION_ONLY,C16
+A02-2,P1,CONFIRMED_DIVERGENCE,shared,Frozen labels not reproducible with current extractor,20 corpus rows/2 test depend on pre-fix extraction,a4_03_format_failures.json,Reproducibility,DOCUMENTATION_ONLY,C5
+A02-3,P2,CONFIRMED_DIVERGENCE,RQ1/RQ3,Error rows carry syntax predictions,"18 rows, 6 models x 3 indices; RQ2 excludes, RQ1/RQ3 include",evaluation_results.jsonl,0.024% rows; policy inconsistent,DOCUMENTATION_ONLY,C1
+A02-4,P1,UNVERIFIED_RISK,shared,MBPP set-equivalence unresolved,Local _match lacks set branch; cached evalplus has no SET_EQ constant; Mbpp/249 order-only evidence,classify.py:159-170; A07 note,Unknown affected labels,MORE_EVIDENCE_REQUIRED,C1
+A02-5,P2,KNOWN_LIMITATION,RQ1/RQ3,Timeout inputs absent,17 timeouts; 30s/process,dataset evidences,Estimand 79 vs 62,NO_CHANGE (disclose),C1
+A02-6,P2,REPORTING_AMBIGUITY,RQ3-revision,542 tasks stated as protocol coverage,Runs cover 563; paired analysis 542,A01 flow,Scope wording,DOCUMENTATION_ONLY,C16
+A04-1,P2,CONFIRMED_DIVERGENCE,RQ1/RQ2/RQ3,Aggregation rule differs,Per-label majority in RQ1/RQ2; whole-set in RQ3; 19 ties,A04 crosswalk,0.08% pairs; rule ambiguity,DOCUMENTATION_ONLY / AUTHOR_DECISION,C7
+A04-2,P1,CONFLICTING_OUTPUT,RQ3-revision,McNemar/Holm sentence mismatched,"Stored table Phase6 vs Phase1, 2 hosted; reported bootstrap initial-final",02:164; rq4_phase6 csv,Methods vs results,RESTRICT_CLAIM_OR_SCOPE,C20
+A04-3,P2,CONFIRMED_DIVERGENCE,shared,Stored statistics inputs stale,evaluation_results and phase7 hosted hashes differ,analysis_metadata.json,Archived p-values not citable,DOCUMENTATION_ONLY,C20
+A06-1,P1,KNOWN_LIMITATION,RQ3-revision,No iteration-only control,Design lacked no-tool control,manuscript,Causal attribution,RESTRICT_CLAIM_OR_SCOPE,C9-C11
+A06-2,P2,REPORTING_AMBIGUITY,shared,SLM undefined,14 local models <=35B vs 2 hosted; no cutoff,roster,Term,DOCUMENTATION_ONLY,C2
+A06-3,P0,CONFIRMED_DIVERGENCE,paper-wide,Declarations and data availability absent,Journal requires statements; input commented,main.tex:72-75,Submission incomplete,AUTHOR_DECISION,C24
+A06-4,P1,CONFIRMED_DIVERGENCE,shared,Global 0.0 temperature claim,Corpus T=1.0; judgments 0.0,config comments; corpus,Description,DOCUMENTATION_ONLY,C22
+A06-5,P2,UNVERIFIED_RISK,shared,310B parameter count,Official card 309B/15B,HF card,Metadata,DOCUMENTATION_ONLY,C23
+A06-6,P2,CONFIRMED_DIVERGENCE,RQ3-static,17/17 called raw-input,Recorded pre-fix normalized signal,phase5 files,Wording,DOCUMENTATION_ONLY,C5
+A06-7,P3,KNOWN_LIMITATION,RQ3-feedback,S3 class-level only,Float/int warning vs IndexError,case audit,No core case,NO_CHANGE,C8

@@ -1,0 +1,35 @@
+{
+  "key": "xiaomimimo2026mimov26flash",
+  "captures": [
+    {
+      "requested_url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL",
+      "file": "card.html",
+      "retrieved_utc": "2026-11-27T13:35:02.118470+00:00",
+      "final_url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 336451,
+      "sha256": "396c044531c0b3f1835134d93ae824008fd31e85c3fce93180f924f54b444d29"
+    },
+    {
+      "requested_url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL/raw/main/README.md",
+      "file": "card.md",
+      "retrieved_utc": "2026-11-27T13:35:02.556915+00:00",
+      "final_url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL/raw/main/README.md",
+      "http_status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 11671,
+      "sha256": "6c97b52ac00e81b4b7c82c884a90675222037fbd145d5ccc0bfa50533ceca425"
+    },
+    {
+      "requested_url": "https://huggingface.co/api/models/XiaomiMiMo/MiMo-V2.6-Flash-RL",
+      "file": "metadata.json",
+      "retrieved_utc": "2026-11-27T13:35:02.807631+00:00",
+      "final_url": "https://huggingface.co/api/models/XiaomiMiMo/MiMo-V2.6-Flash-RL",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 14196,
+      "sha256": "c1c3ce6b688cc8615dbf5d1fc4769cbebdab608d4e20e64254a27172c9af7f83"
+    }
+  ]
+}

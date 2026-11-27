@@ -1,0 +1,5 @@
+model_id,base_model,selection_target,validation_metric,trial_or_run,local_artifact,status
+trained/gemma-4-e4b-best,google/gemma-4-E4B-it,accuracy,acc 0.6665,trial 14 run 8a59793f,/mnt/ssd/HalluCode/models/8a59793f (absent; metadata verified),VERIFIED_FROM_FROZEN_AUDIT
+trained/gemma-4-e4b-weighted-macro-f1-best,google/gemma-4-E4B-it,macro_f1,mf1 0.5239,trial 6 run 1c41671b,/mnt/ssd/HalluCode/models/macro_f1_weighted/1c41671b (absent),VERIFIED_FROM_FROZEN_AUDIT
+trained/gemma-4-e4b-balanced-macro-f1-best,google/gemma-4-E4B-it,macro_f1,mf1 0.4381,8e34f894,documented only; no local trial/metric row,REPORTED_IN_REVIEW_ONLY
+trained/gemma-4-e4b-balanced-accuracy-retrained,google/gemma-4-E4B-it,accuracy,acc 0.6970,c0c9e44c,documented only; no local trial/metric row,REPORTED_IN_REVIEW_ONLY

@@ -1,0 +1,31 @@
+% !TEX root = ../main.tex
+\section{Background and Related Work}
+\label{sec:related}
+
+\subsubsection*{Green AI for Software Engineering}
+\label{sec:green-ai}
+Casta{\~n}o \etal \cite{castano2023exploring} documented the correlation between the DL models' carbon footprint and various factors like model size and parameter count. The significant energy consumption and carbon emissions associated with LLMs have also been widely documented \cite{patterson2021carbon,strubell2020energy}, emphasizing the need for techniques aimed at making these models energy-efficient. 
+
+Several approaches have been proposed in this direction, such as Parameter-Efficient Fine-Tuning (PEFT) \cite{houlsby2019parameter, hu2021lora}, Knowledge Distillation (KD) \cite{hsieh2023distilling, su2024distilled}, and Quantization \cite{gholami2022survey}. 
+
+PEFT and KD typically require an additional training phase, which remains very expensive for large models.
+
+\textbf{Quantization} reduces the memory footprint of large language models (LLMs) by representing model parameters in lower-precision formats, such as 8-bit integers, instead of standard 16- or 32-bit floating points \cite{gholami2022survey}. Two main strategies exist: Quantization-Aware Training (QAT) and Post-Training Quantization (PTQ). While \textbf{QAT} integrates quantization during model training \cite{esser2019learned} and has been adapted for smaller LLMs \cite{liu2023llm}, its high computational cost makes it impractical for large-scale models. \textbf{PTQ}, in contrast, converts pre-trained models to lower-precision formats with minimal training, typically using lightweight calibration datasets \cite{cai2020zeroq}. Due to these advantages, we focus only on PTQ techniques in this work.
+
+\textbf{PTQ} approaches include weights-only quantization \cite{frantar2022gptq, shang2023pb, dettmers2023spqr}, and weight-activation quantization \cite{xiao2023smoothquant, dettmers2022gpt3}. For more aggressive compression (\( \leq 4 \)) bit, recent methods like  \textit{QuIP\#} \cite{tseng2024quip}, \textit{VPTQ} \cite{liu2024vptq} and \textit{AQLM} \cite{egiazarian2024extreme} have advanced the state of the art. AQLM, in particular, achieves Pareto-optimal performance in sub-3-bit scenarios through Multi-Codebook Quantization (MCQ), significantly outperforming prior techniques on natural language-related benchmarks.
+
+In the software engineering domain, little research has been conducted in this direction. 
+Recent studies have explored model compression techniques to enhance the efficiency of large language models (LLMs) for code-related tasks. \citet{sun2024neural} proposed a dynamic inference method (Stop\&Exit Controller) that accelerates code completion by skipping layers with minimal performance degradation. QLoRA, which combines 4-bit quantization with LoRA fine-tuning, has shown promise for code generation and summarization tasks \cite{weyssow2023exploring, afrin2025resource}. A broader evaluation of compression techniques—including pruning, distillation, and quantization—by \citet{d2024compression} confirmed quantization as the most effective for maintaining performance while reducing memory usage.
+
+The most relevant prior work is by \citet{wei2023towards}, who investigated 8-bit quantization of large code models such as PLBART, CodeT5, and CodeGen, demonstrating improved energy efficiency with only marginal performance loss. Building on this, our study targets state-of-the-art models—CodeLlama and DeepSeek-Coder (up to 34B parameters)—and applies AQLM for extreme quantization down to 2 bits. Furthermore, motivated by findings from \citet{williams2024impact} on the influence of calibration data, we systematically evaluate different calibration datasets to assess their role in preserving model quality under aggressive quantization. 
+
+
+\subsubsection*{Additive Quantization of Language Models}
+\label{sec:bac-aqlm}
+Additive Quantization of Language Models (AQLM) employs Multi-Codebook Quantization (MCQ): A generalization of vector quantization (VQ) used in the approximate nearest neighbor search algorithms quantizes multiple vector dimensions simultaneously by learning ``codebooks''—sets of learnable candidate vectors for data encoding. In VQ, a database vector is divided into sub-groups, with each group encoded using a vector from a learned codebook. This process facilitates efficient computation of distances or dot products for similarity searches by exploiting the linearity of dot products.
+Additive Quantization (AQ) \cite{babenko2014additive}, a popular MCQ algorithm, performs vector optimization in a way that for a linear layer with \(d_{\text{in}}\) input and \(d_{\text{out}}\) output features, characterized by its weight matrix \(W \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}\) and a set of calibration inputs \(X \in \mathbb{R}^{d_{\text{in}} \times n}\), the objective is to find a configuration of quantized weights \(\hat{W}\) that minimizes the squared error between the outputs of the original and compressed layers. AQ divides weight rows into groups of \(g\) consecutive elements and represents each group by summing vectors selected from multiple codebooks \(C_1, \ldots, C_M\), where each codebook contains \(2^B\) vectors for \(B\)-bit encoding. Each group's weight is quantized by combining a chosen vector from each codebook, encoded as a one-hot vector \(b_m\). 
+The full-weight representation is then achieved by concatenating these quantized segments according to the following structure:
+\[
+W_{\text{ci}} = \bigoplus_{m=1}^M C_{m,b_{i,1,m}} \oplus \cdots \oplus \bigoplus_{m=1}^M C_{m,b_{i,g,d_{\text{in}},m}}
+\]
+where \(\oplus\) denotes concatenation and each \(b_{i,j,m}\) is a one-hot code that specifies the selection from the \(m\)-th codebook for the \(i\)-th output unit and the \(j\)-th group of input dimensions. 

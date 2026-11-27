@@ -1,0 +1,10 @@
+{
+  "requested_url": "https://api.crossref.org/works/10.18653/v1/2026.findings-acl.2143",
+  "retrieved_utc": "2026-11-27T13:36:35.445026+00:00",
+  "final_url": "https://api.crossref.org/works/10.18653/v1/2026.findings-acl.2143",
+  "status": 200,
+  "content_type": "application/json",
+  "file": "crossref.json",
+  "bytes": 2184,
+  "sha256": "dc3018ae410480c08dcc7fa3fdeb0ed3073b3a6079fef88fcfa47685fa4f8910"
+}

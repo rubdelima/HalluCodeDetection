@@ -1,0 +1,92 @@
+\section{Introduction}
+
+\begin{figure}[b]
+    \centering
+    \includegraphics[width=\textwidth]{figures/dpe-overview.pdf}
+    \caption{Overview of \DiffPerfEval{}}
+    \label{fig:dpe-overview}
+\end{figure}
+
+
+With the increasing usage~\cite{copilot,codewhisperer} of \llmfull{s} (\llm{s}) for code generation,
+comprehensively evaluating these \llm{s} is crucial for finding the next advancements. 
+As such, the functional correctness in code generation~\cite{codex,mbpp} has been well-studied, 
+where given a coding instruction in natural language, \llm{s} produce solutions whose correctness is assessed through test execution.
+
+
+While code correctness ensures the program performs its intended behaviors accurately, 
+code efficiency is equally crucial for building high-quality software.
+With the massive deployment of coding copilots,
+these assistants can help developers write low-latency, scalable, and cost-effective code
+by suggesting efficient algorithms, data structures, and coding patterns.
+More importantly, code execution can be a bottleneck for running the emerging Program-aided Language Models~\cite{gao2023pal} (\eg GPT-4),
+motivating the generation of efficient code toward a smooth user experience.
+
+
+
+Reasonably evaluating the code efficiency is important yet challenging.
+A na\"ive evaluation approach may simply record the execution runtime of validated solutions from existing benchmarks.
+However, such a strategy fails to provide reliable performance insights for two reasons:
+
+\parabf{Limitation \#1: Light computation.}
+Existing coding tasks commonly involve minimal computation, caused by small test inputs and simplistic control flow (\eg adding two numbers).
+However, it is not evaluation-friendly regarding code efficiency because lighter computation can incur larger result flakiness at orders of magnitude (\Cref{appendix:rtvar}) due to its sensitivity to system noises.
+Meanwhile, code efficiency becomes less important at a tiny scale since all complexities are ``equal'' when $N$ is small.
+For example, a recursive implementation can be no slower than an efficient iterative solution when computing the first few Fibonacci numbers.
+Consequently, it is more meaningful to study code efficiency over large-scale data.
+
+
+
+\parabf{Limitation \#2: Inadequate metric.}
+Runtime speedup has been the de facto compound metric in the literature~\cite{mendis2019compiler,zheng2020ansor,baghdadi2021deep} of efficiency optimization.
+While speedup is straightforward when studying a single optimization subject,
+averaging speedups over multiple tasks is confusing when interpreting the overall code efficiency of an \llm{}.
+For example, assuming model $A$ is slower than $B$ by $2\times$ on 99 tasks while outperforming $B$ on the only task by $100\times$,
+the average speedup says code from $A$ is generally faster than that of $B$ by $\frac{0.5\times 99 + 100 \times 1}{100} = 1.495\times$, which may not align with general user perception.
+While we defer detailed discussions in \Cref{appendix:rtlimit},
+the misperception comes from the huge scale variation of speedups across different tasks,
+calling for a more insightful compound metric for code efficiency.
+
+
+
+
+
+
+To this end, we propose \DiffPerfEval{} (\DPE{}), 
+a general framework to curate performance-exercising programming challenges and perform effective code efficiency evaluation.
+From the \emph{data} and \emph{metric} perspective, \DPE{} argues that effective performance benchmarking requires:
+\emph{(i)} efficiency-challenging programming tasks to differentiate code solutions,
+and
+\emph{(ii)} an unsightly metric to tell how far an \llm{} is to generate empirically optimal code.
+At dataset curation time,
+    \DPE{} takes a set of coding tasks as input and transforms them into tasks worth practicing for efficiency.
+    Specifically,
+    \DPE{} generates performance-exercising test inputs for each task by \emph{Synthesizing a Synthesizer} (\sas{}).
+    \sas{} prompts an \llm{} with Chain-of-Thought~\cite{wei2022chain} (CoT) few-shot learning to produce a \textit{scale-controllable} test input sampler.
+    Next, we tune the sampler to generate challenging yet computable inputs via exponential input sampling.
+    Furthermore, we design filtering strategies to pick reliable tasks for performance evaluation.
+    For each performance-exercising task, \DPE{} samples a rich set of valid solutions and clusters them by performance characteristics.
+At evaluation time,
+    \DPE{} profiles a given new solution along with reference solutions and the ranking of the matched performance cluster determines its score.
+Below summarizes the contributions of this paper:
+
+\begin{enumerate}[noitemsep, topsep=0pt]
+    \item \textbf{Dimension:}
+        While the correctness evaluation of code generation has been well studied,
+        we deliver a new and important aspect to the community by studying the data curation and assessment for the efficiency evaluation of \llm{-generated} code.
+    \item \textbf{Technique:}
+        We propose \DiffPerfEval{} (\DPE{}) for effective efficiency evaluation.
+        \DPE{} curates performance-demanding coding tasks by sampling synthesized test input generators and using filters to ensure evaluator quality.
+        A solution's efficiency is then globally assessed by referencing representative solutions.
+    \item \textbf{Benchmark:}
+        Using \DPE{} we create \EvalPerf{}, including \numTasks{} performance-exercising programming tasks and test inputs.
+        We also fully open-source and maintain the data curation pipeline and evaluator at {\color{coolpurple}\textbf{\fontfamily{lmtt}\selectfont github.com/evalplus/evalplus}} as part of EvalPlus.
+    \item \textbf{Study:}
+        We extensively study the code efficiency of popular \llm{s} and draw interesting findings regarding the efficiency impact of model sizes, instruction tuning, and promptings.
+        We also show that \DPE{} can create inputs that are more performance-exercising than prior art by $4.8\times$ and \EvalPerf{} can lead to consistent performance evaluation even across various platforms.
+\end{enumerate}
+    
+
+
+
+

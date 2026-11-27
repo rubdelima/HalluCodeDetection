@@ -1,0 +1,110 @@
+
+\begin{figure}[t]
+            \pythonexternal{codes/optuna_sklearn_nn.txt}
+            \caption{
+            An example code of \emph{Optuna}'s \emph{define-by-run} style API.
+            This code builds a space of hyperparameters for a classifier of the MNIST dataset and optimizes the number of layers and the number of hidden units at each layer.
+            }
+            \label{fig:optuna_sklearn}
+\end{figure}
+
+\begin{figure}[t]
+    \pythonexternal{codes/hyperopt_sklearn_nn.txt}
+    \caption{
+    An example code of \textit{Hyperopt}~\cite{1749-4699-8-1-014008} that has the exactly same functionality as the code in \ref{fig:optuna_sklearn}.  \textit{Hyperopt} is an example of \emph{define-and-run} style API.}
+    \label{fig:Hyperopt}
+\end{figure}
+
+\section{Define-by-run API}
+In this section we describe the significance of the \emph{define-by-run} principle.
+As we will elaborate later, we are borrowing the term \emph{define-by-run} from a trending philosophy in deep learning frameworks that allows the user to dynamically program deep networks.
+Following the original definition,  we use the term \emph{define-by-run} in the context of optimization framework to refer to a design that allows the user to dynamically construct the search space.
+In \emph{define-by-run API}, the user does not have to bear the full burden of explicitly defining everything in advance about the optimization strategy.
+
+The power of \emph{define-by-run} API is more easily understood with actual code.
+\emph{Optuna} formulates the hyperparameter optimization as a process of minimizing/maximizing an \emph{objective function} that takes a set of hyperparameters as an input and returns its (validation) score.
+Figure~\ref{fig:optuna_sklearn} is an example of an objective function written in \emph{Optuna}.
+This function dynamically constructs the search space of neural network architecture (the number of layers and the number of hidden units) without relying on externally defined static variables.
+\emph{Optuna} refers to each process of  optimization as a \emph{study}, and to each evaluation of objective function as a \emph{trial}.
+In the code of Figure~\ref{fig:optuna_sklearn}, \emph{Optuna} defines an objective function  (Lines~4--18), and invokes the `\texttt{optimize API}' that takes the objective function as an input (Line~21).
+Instead of hyperparameter values, an objective function in \emph{Optuna} receives a \emph{living trial object}, which is associated with a single \emph{trial}.
+
+\emph{Optuna} gradually builds the objective function through the interaction with the \emph{trial} object.
+The search spaces are constructed dynamically by the methods of the \emph{trial} object during the runtime of the objective function.
+The user is asked to invoke
+`{\texttt suggest API}'  inside the objective function in order to dynamically generate the hyperparameters for each \emph{trial} (Lines~5 and 9).
+Upon the invocation of `\texttt{suggest API}', a hyperparameter is statistically sampled based on the history of previously evaluated \emph{trials}.
+At Line~5, `\texttt{suggest\_int}' method suggests a value for `\texttt{n\_layers}', the integer hyperparameter that determines the number of layers in the Multilayer Perceptron.
+Using loops and conditional statements written in usual \emph{Python} syntax, the user can easily represent a wide variety of parameter spaces.
+With this functionality, the user of \emph{Optuna} can even express heterogeneous parameter space with an intuitive and simple code (Figure~\ref{fig:hetero}).
+
+
+Meanwhile, Figure~\ref{fig:Hyperopt} is an example code of \emph{Hyperopt} that has the exactly same functionality as the \textit{Optuna} code in Figure~\ref{fig:optuna_sklearn}.
+Note that the same function written in \emph{Hyperopt} (Figure~\ref{fig:Hyperopt}) is significantly longer, more convoluted, and harder to interpret.
+It is not even obvious at first glance that the code in Figure~\ref{fig:Hyperopt} is in fact equivalent to the code in Figure~\ref{fig:optuna_sklearn}!
+In order to write the same \emph{for-loop} in Figure~\ref{fig:optuna_sklearn} using \emph{Hyperopt}, the user must prepare the list of all the parameters in the parameter-space prior to the exploration (see line 4-18 in Figure~\ref{fig:Hyperopt}).
+This requirement will lead the user to even darker nightmares when the optimization problem is more complicated.
+
+
+
+\input{tables/related_work} %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+\subsection{Modular Programming}
+\label{sec:define-by-run:drawback}
+
+\begin{figure}
+\pythonexternal{codes/modularity.txt}
+\caption{An example code of \emph{Optuna} for the construction of a heterogeneous parameter-space. This code simultaneously explores the parameter spaces of both random forest and MLP.}
+\label{fig:hetero}
+\end{figure}
+
+\begin{figure}
+\pythonexternal{codes/optuna_mnist_clipped.txt}
+\caption{
+Another example of \emph{Optuna}'s objective function.
+This code simultaneously optimizes
+neural network architecture (the \texttt{create\_model} method)
+and the hyperparameters for stochastic gradient descent (the \texttt{create\_optimizer} method).
+}
+\label{fig:optuna_mnist}
+\end{figure}
+
+\begin{sloppypar}
+A keen reader might have noticed in Figure \ref{fig:hetero} that the optimization code written in \emph{Optuna} is highly modular, thanks to its \emph{define-by-run} design.
+Compatibility with modular programming is another important strength of the \emph{define-by-run} design.
+Figure~\ref{fig:optuna_mnist} is another example code written in \emph{Optuna}
+for a more complex scenario.
+This code is capable of simultaneously optimizing both the topology of a multilayer perceptron (method `\texttt{create\_model}')  and the hyperparameters of stochastic gradient descent (method `\texttt{create\_optimizer}').
+The method `\texttt{create\_model}' generates `\texttt{n\_layers}' in Line~5 and uses a \emph{for loop} to construct a neural network of depth equal to `\texttt{n\_layers}'.
+The method also generates `\texttt{n\_units\_$i$}' at each $i$-th loop, a hyperparameter that determines the number of the units in the $i$-th layer.
+The method `\texttt{create\_optimizer}', on the other hand, makes suggestions for both learning rate and weight-decay parameter.
+Again,  a complex space of hyperparameters is simply expressed in \emph{Optuna.}
+Most notably, in this example, the methods `\texttt{create\_model}' and `\texttt{create\_optimizer}' are independent of one another, so that we can make changes to each one of them separately.
+Thus, the user can easily augment this code with other conditional variables and methods for other set of parameters, and make a choice from more diverse pool of models.
+\end{sloppypar}
+
+\subsection{Deployment}
+
+Indeed, the benefit of our \emph{define-by-run} API means nothing if we cannot easily deploy the model with the best set of hyperparameters found by the algorithm.
+The above example (Figure~\ref{fig:optuna_mnist}) might make it seem as if the user has to write a different version of the objective function that does not invoke `\texttt{trial.suggest}' in order to deploy the \textit{best} configuration.
+Luckily, this is not a concern.
+For deployment purpose, \emph{Optuna} features a separate class called `\texttt{FixedTrial}' that can be passed to objective functions.
+The `\texttt{FixedTrial}' object has practically the same set of functionalities as the \emph{trial} class, except that it will only suggest the user defined set of the hyperparameters  when passed to the objective functions.
+Once a parameter-set of interest is found (e.g., the best ones), the user simply has to construct a `\texttt{FixedTrial}' object with the parameter set.
+
+
+\subsection{Historical Remarks}
+Historically, the term \emph{define-by-run} was coined by the developers of deep learning frameworks.
+In the beginning, most deep learning frameworks like \emph{Theano} and \emph{Torch} used to be \textit{declarative}, and constructed the networks in their \textit{domain specific languages} (DSL).
+These frameworks are called \emph{define-and-run} frameworks because they do not allow the user to alter the manipulation of intermediate variables once the network is defined.
+In \emph{define-and-run} frameworks, computation is conducted in two phases: (1) construction phase and (2) evaluation phase.
+In a way, contemporary optimization methods like \emph{Hyperopt} are built on the philosophy similar to \emph{define-and-run}, because there are two phases in their optimization: (1) construction of the search space and (3) exploration in the search space.
+
+Because of their difficulty of programming, the \emph{define-and-run} style deep learning frameworks are quickly being replaced by \emph{define-by-run} style deep learning frameworks like \emph{Chainer}~\cite{chainer_learningsys2015},
+\emph{DyNet}~\cite{dynet}, \emph{PyTorch}~\cite{pytorch}, eager-mode \emph{TensorFlow}~\cite{tensorflow}, and \emph{Gluon}.
+In the \emph{define-by-run} style DL framework, there are no two separate phases for the construction of the network and the computation on the network.
+Instead, the user is allowed to directly program how each variables are to be manipulated in the network.
+What we propose in this article is an analogue of the \emph{define-by-run} DL framework for hyperparameter optimization, in which the framework asks the user to directly program the \emph{parameter search-space}~(See Table \ref{tbl:frameworks_api_styles}) .
+Armed with the architecture built on the \emph{define-by-run} principle, our \emph{Optuna} can express highly sophisticated search space at ease.

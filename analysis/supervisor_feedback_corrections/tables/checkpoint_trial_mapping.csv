@@ -1,0 +1,5 @@
+checkpoint,database,study,trial_id,validation_metric,value,run_path,evidence
+trained/gemma-4-e4b-best,main,hallucination_detection,15,accuracy,0.6664788732394367,checkpoints/8a59793f,trial_values + trained_models.jsonl line 11
+trained/gemma-4-e4b-weighted-macro-f1-best,main,hallucination_detection_macro_f1_weighted,28,macro_f1,0.5238706001644249,checkpoints/macro_f1_weighted/1c41671b,trial_values + trained_models.jsonl line 21
+trained/gemma-4-e4b-balanced-macro-f1-best,balanced,hallucination_detection_macro_f1_balanced_no_syntax,17,macro_f1,0.4380754220153289,checkpoints/phase3_balanced_no_syntax/8e34f894,trial_values + balanced trained_models.jsonl line 15
+trained/gemma-4-e4b-balanced-accuracy-retrained,accuracy_retrain,hallucination_detection_accuracy_retrain_713,1,accuracy,0.696969696969697,checkpoints/phase3_accuracy_retrain/c0c9e44c,trial_values + retrain trained_models.jsonl line 1

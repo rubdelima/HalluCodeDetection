@@ -1,0 +1,581 @@
+000001	                                                             CodeHalu: Investigating Code Hallucinations in LLMs via
+000002	                                                                          Execution-based Verification
+000003	                                                                Yuchen Tian1 * , Weixiang Yan2 * † , Qian Yang3 4 , Xuandong Zhao5
+000004	                                                                Qian Chen6 , Wen Wang6 , Ziyang Luo1 , Lei Ma7 8† , Dawn Song5†
+000005	                                                  1
+000006	                                                      Hong Kong Baptist University 2 UC Santa Barbara 3 Mila - Québec AI Institute 4 Université de Montréal
+000007	                                                               5
+000008	                                                                 UC Berkeley 6 Alibaba Group 7 The University of Tokyo 8 University of Alberta
+000009	                                                                               yuchent@connect.hku.hk, weixiangyan@ucsb.edu
+000010	arXiv:2405.00253v4 [cs.CL] 21 Jan 2025
+000011	
+000012	
+000013	
+000014	
+000015	                                                                     Abstract                                  problems, and its value is realized only when the code exe-
+000016	                                                                                                               cutes successfully and passes tests (Chen et al. 2021; Austin
+000017	                                           Large Language Models (LLMs) have made significant
+000018	                                           progress in code generation, offering developers groundbreak-
+000019	                                                                                                               et al. 2021; Yan et al. 2023). This necessitates that the gen-
+000020	                                           ing automated programming support. However, LLMs often              erated code not only maintain strict logic and precision but
+000021	                                           generate code that is syntactically correct and even semanti-       also undergoes execution verification to confirm its correct-
+000022	                                           cally plausible, but may not execute as expected or fulfill spec-   ness. Therefore, the practical use and verification of code
+000023	                                           ified requirements. This phenomenon of hallucinations in the        differ significantly from Natural Language(NL) texts, mean-
+000024	                                           code domain has not been systematically explored. To advance        ing we cannot directly apply the definitions and methods used
+000025	                                           the community’s understanding and research on this issue, we        for NL hallucinations to code. Secondly, code snippets con-
+000026	                                           introduce the concept of code hallucinations and propose a          taining hallucinations may trigger runtime errors, or exhibit
+000027	                                           classification method for code hallucination based on execu-        functional defects, which hinder the reliable deployment of
+000028	                                           tion verification. We categorize code hallucinations into four      LLMs in automated software development scenarios. Lastly,
+000029	                                           main types: mapping, naming, resource, and logic hallucina-
+000030	                                           tions, with each category further divided into different subcat-
+000031	                                                                                                               by exploring and verifying code hallucinations in a targeted
+000032	                                           egories to understand and address the unique challenges faced       manner, we can effectively uncover their causes and con-
+000033	                                           by LLMs in code generation with finer granularity. Addition-        tribute to improving the architecture and training methods of
+000034	                                           ally, we present a dynamic detection algorithm called Code-         LLMs.
+000035	                                           Halu designed to detect and quantify code hallucinations. We           To fill this gap, we define the concept of code hallucina-
+000036	                                           also introduce the CodeHaluEval benchmark, which includes           tion in LLMs, based on the unique purpose and function of
+000037	                                           8,883 samples from 699 tasks, to systematically and quantita-       the code. Code hallucinations refer to the phenomenon
+000038	                                           tively evaluate code hallucinations. By evaluating 17 popular       where code generated by LLMs is syntactically correct or
+000039	                                           LLMs using this benchmark, we reveal significant differences        even semantically plausible but ultimately cannot execute
+000040	                                           in their accuracy and reliability in code generation, offering      as expected or fails to meet specified requirements.1 This
+000041	                                           detailed insights for further improving the code generation
+000042	                                           capabilities of LLMs. The CodeHalu benchmark and code are
+000043	                                                                                                               phenomenon typically arises from various factors, such as
+000044	                                           publicly available at https://github.com/yuchen814/CodeHalu.        errors or outdated information in the training data, an inade-
+000045	                                                                                                               quate grasp of the syntax rules and programming paradigms
+000046	                                                                                                               of the programming languages, and limitations in the logical
+000047	                                                                 Introduction                                  processing capabilities of the models. In contrast to previous
+000048	                                         Deep neural networks often generate erroneous information             methods that passively explore hallucinations in NLP through
+000049	                                         that contradicts the original content, cannot be verified, or         a Q&A framework or by prompting LLMs to generate hallu-
+000050	                                         conflicts with real-world knowledge. This phenomenon, com-            cinated answers (Lin, Hilton, and Evans 2021; Cheng et al.
+000051	                                         monly known as model hallucination, attracts widespread               2023), we employ an active strategy to detect hallucinations
+000052	                                         attention in the fields of natural language processing and mul-       during the code generation process by LLMs. This approach
+000053	                                         timodal learning (Ji et al. 2023; Zhang et al. 2023; Liu et al.       is crucial as the ultimate goal of the generated code is to
+000054	                                         2024), with the community actively exploring methods to               execute correctly and fulfill specific tasks.
+000055	                                         mitigate hallucinations (Peng et al. 2023; Elaraby et al. 2023;          To detect and quantify hallucinations in LLMs during code
+000056	                                         Liu et al. 2023). However, the issue of model hallucination           generation, we develop a dynamic detection algorithm named
+000057	                                         in the code generation domain remains unexplored.                     CodeHalu. This algorithm employs a statistical induction
+000058	                                            Conducting a thorough and dedicated study on code hal-             method based on execution validation to identify specific
+000059	                                         lucinations is crucial for improving the quality of code gen-            1
+000060	                                         erated by LLMs. Firstly, the purpose of code is to solve                   We test 16 LLMs using 105,958 code samples. The experi-
+000061	                                                                                                               mental results demonstrate that only 9 models occasionally exhibit
+000062	                                            * These authors contributed equally.                               syntactic errors in the generated code, with an exceptionally low
+000063	                                            †                                                                  average error rate of 0.0020. These findings support our initial hy-
+000064	                                              The corresponding author.
+000065	                                         Copyright © 2025, Association for the Advancement of Artificial       pothesis that the code generated by LLMs is generally syntactically
+000066	                                         Intelligence (www.aaai.org). All rights reserved.                     correct and even semantically plausible or appropriate.
+000067	
+000068	      Figure 1: The definition and classification of code hallucinations, including 4 main categories and 8 subcategories.
+000069	
+000070	
+000071	patterns that frequently occur in code generated by multiple          val benchmark to systematically evaluate 17 popular LLMs,
+000072	LLMs, such as error types, syntax interruptions, or unex-             revealing the distribution and patterns of code hallucina-
+000073	pected execution results. When a pattern consistently appears         tions across these models, and providing insights for devel-
+000074	across multiple LLMs, it is recognized as a common code hal-          oping more robust and reliable LLMs.
+000075	lucination. Based on the CodeHalu algorithm 1, we employ
+000076	an execution-based validation approach for hallucination de-
+000077	tection, combined with a two-stage heuristic identification                               Related Work
+000078	method. By conducting statistical quantification on 17 main-
+000079	stream LLMs, we categorize code hallucinations into four            Hallucination
+000080	major categories: Mapping, Naming, Resource, and Logi-
+000081	cal Hallucinations. These categories are further divided into
+000082	                                                                    In the field of NLP, hallucination is initially defined as the
+000083	eight subcategories, as illustrated in Figure 1. We analyze 17
+000084	                                                                    phenomenon where the text generated by a model is fluent
+000085	LLMs for cross-task occurrence rates in eight categories of
+000086	                                                                    and natural but either lacks substantive meaning or is inconsis-
+000087	code hallucinations. The low average rate of 2.04% confirms
+000088	                                                                    tent with the provided source content (Ji et al. 2023). Recently,
+000089	the independence and validity of our classification.
+000090	                                                                    Zhang et al. (2023) standardize the definition of NL halluci-
+000091	    To effectively measure and compare code hallucinations          nations in LLMs into three categories: input-conflicting hal-
+000092	across different LLMs, we introduce an evaluation bench-            lucinations, where the content generated by LLMs diverges
+000093	mark named CodeHaluEval, which is based on the inci-                from the user’s input; context-conflicting hallucinations, in
+000094	dence rate of hallucinations. It follows a structured process of    which the generated content contradicts previously generated
+000095	Validation-Identification-Construction as shown in Figure 4         content; and fact-conflicting hallucinations, where the gen-
+000096	to detect and evaluate code hallucinations in LLMs, closely         erated content conflicts with established world knowledge.
+000097	tied to real-world programming scenarios, ensuring that the         These hallucinations are attributed to various factors, such as
+000098	generated code correctly achieves the expected functionality.       poor-quality data samples in the training dataset or the use of
+000099	CodeHaluEval encompasses eight types of code hallucina-             sampling algorithms with high uncertainty.
+000100	tions as illustrated in Figure 1, covering 699 distinct tasks and
+000101	corresponding to 8,883 samples. Additionally, we systemati-            In the multimodal domain, Zhai et al. (2023) classify types
+000102	cally evaluate 17 mainstream LLMs to reveal the distribution        of hallucinations in image-to-text scenarios, such as image
+000103	and behavior patterns of their code hallucinations. We also         captioning and visual question answering. They define three
+000104	analyze the potential causes of various code hallucinations,        main types of hallucinations: object existence hallucinations,
+000105	providing detailed insights for further improving the code          object attribute hallucinations, and object relationship hal-
+000106	generation capabilities of LLMs. Our contributions can be           lucinations. In text-to-image scenarios, such as image gen-
+000107	summarized as follows:                                              eration, hallucinations refer to the creation of factually in-
+000108	                                                                    correct details by the image generation model in response to
+000109	• Code Hallucination: We introduce the concept of code
+000110	                                                                    the given text input. Huang et al. (2024) introduce VHTest,
+000111	   hallucination in LLMs and propose an execution-based
+000112	                                                                    which evaluates hallucinations across eight dimensions in
+000113	   verification method to define code hallucination, address-
+000114	                                                                    images, including the existence, shape, color, orientation,
+000115	   ing a gap in the research on hallucination within the code
+000116	                                                                    OCR, size, position, and counting of visual objects. In text-to-
+000117	   generation domain.
+000118	                                                                    video scenarios, such as video generation, Chu et al. (2024)
+000119	• CodeHalu Algorithm: We develop a dynamic detection                define three types of hallucinations: prompt consistency hallu-
+000120	   algorithm, CodeHalu, to identify and quantify the types of       cinations, static hallucinations, and dynamic hallucinations.
+000121	   hallucinations that occur in LLMs during code generation.        Although the issue of hallucinations receives extensive atten-
+000122	   We categorize code hallucinations into four main categories      tion in NLP and multimodal domains, it remains unexplored
+000123	   based on a two-stage heuristic approach, discussing their        in the code domain. Therefore, we propose CodeHalu to
+000124	   theoretical implications and potential causes.                   systematically define, identify, classify, and quantify code
+000125	• CodeHaluEval Benchmark: We propose the CodeHaluE-                 hallucinations in LLMs.
+000126	
+000127	Existing Coding Benchmarks                                        Algorithm 1: CodeHalu Algorithm
+000128	In recent years, numerous studies focus on evaluating the         Input: Code Generation Dataset α, Language models π
+000129	capability of LLMs to handle various programming tasks.           Output: HaluTypes ξ
+000130	Among these, the HumanEval (Chen et al. 2021), includes            1: Let ξ ← empty list
+000131	164 Python programming problems, each with an average of           2: for αi , where i ∈ {1, . . . , k} do
+000132	6.7 unit tests. The APPS (Hendrycks et al. 2021) benchmark         3:    for πj , where j ∈ {1, . . . , m} do
+000133	                                                                   4:       GCα j ← πj (GIj , Q)
+000134	                                                                                 i
+000135	presents more challenging programming questions, with each
+000136	                                                                   5:       if GCα   i
+000137	                                                                                   j is stuttering, infinite enumeration, or gibberish
+000138	problem averaging 293.2 words in length. CodeScope (Yan
+000139	et al. 2023) covers 43 programming languages and 8 coding          6:          ξ ← ξ ∪ State(GCα             i
+000140	                                                                                                            j )
+000141	                                                                   7:       else
+000142	tasks to evaluate LLMs in code understanding and generation.       8:          for tn , where n ∈ {1, . . . , N } do
+000143	MMCode (Li et al. 2024) is designed to evaluate the pro-                          if Execute(GCα          i
+000144	                                                                   9:                                  j (tn ))
+000145	gramming capability of code models in multimodal scenarios.                           ERj (tn ) ←Execute(GCα
+000146	                                                                                          αi                            i
+000147	                                                                  10:                                                  j (tn ))
+000148	SWE-bench (Jimenez et al. 2023) evaluates the ability of          11:                 if ERα   i
+000149	                                                                                                 (t   ) ̸
+000150	                                                                                                        =    op
+000151	                                                                                             j      n           tn
+000152	LLMs to modify code repositories and solve problems with
+000153	                                                                  12:                    ξ ← ξ ∪ State(GCα          i
+000154	                                                                                                                   j )
+000155	a complexity level comparable to what human programmers
+000156	                                                                  13: Aggregate and count frequencies of unique State(GCα        i
+000157	                                                                                                                                j ) in ξ
+000158	encounter. Overall, existing code benchmarks focus on eval-
+000159	uating the performance of LLMs on various programming
+000160	tasks. However, there is still a lack of effective methods to
+000161	detect and quantify potential hallucinations that may occur       focus on why the model produces hallucinations, while code
+000162	in code generation. Therefore, we propose CodeHaluEval to         errors focus on what grammatical rules the code violates.
+000163	detect and quantify code hallucinations in LLMs.                  Code errors form a proper subset of code hallucinations,
+000164	                                                                  while code hallucinations encompass a broader range of po-
+000165	                  Code Hallucination                              tential logical and functional issues, representing a finer-
+000166	As a tool, code aims to achieve specific objectives through       grained and more comprehensive evaluation of the overall
+000167	correct execution. This inherent characteristic motivates our     quality and functionality of the code.
+000168	use of an execution-based verification method to explore and
+000169	identify code hallucinations. In this section, we define the                         CodeHalu Algorithm
+000170	concept of code hallucination and distinguish it from code        In this section, we introduce a dynamic detection algorithm
+000171	errors, clarifying the relationship and differences between       called CodeHalu, which detects and quantifies hallucinations
+000172	these two phenomena.                                              in LLMs in code generation. CodeHalu operates on the as-
+000173	Definition 1 (Code Hallucinations). Code hallucinations re-       sumption ASS: if a specific pattern frequently appears in the
+000174	fer to the code generated by large language models that is        code generated by multiple LLMs, it is considered a common
+000175	syntactically correct or even semantically plausible, but ulti-   code hallucination. These patterns include error types, syn-
+000176	mately cannot execute as expected or fails to meet specified      tax interruptions, logical collapse, or unexpected execution
+000177	requirements.                                                     results.
+000178	                                                                     Consider a dataset α contains k samples, where each sam-
+000179	Definition 2 (Code Errors). Code errors refer to issues in a      ple αi consists of a problem description Q and a series of
+000180	program that cause it to stop executing.                          test cases t1 , t2 , . . . , tn . Each test case tn includes an input
+000181	Remark 3 (Code Hallucinations vs. Code Errors). In multiple       ip and the corresponding expected output op. Notably, fol-
+000182	domains, existing work (Ji et al. 2023; Zhang et al. 2023;        lowing previous work (Li et al. 2023b; Yan et al. 2023), we
+000183	Huang et al. 2024; Zhai et al. 2023; Chu et al. 2024) of-         integrate resource (time and memory) constraints into the
+000184	ten equates errors with hallucinations, or considers errors       code generation instructions. As shown in Algorithm 1, we
+000185	as a specific subset of hallucinations. We follow this per-       use a πj to generate a code solution GCα            i
+000186	                                                                                                                     j for each sample
+000187	spective and regard code errors as a specific subset of code      αi based on the code generation instruction GIj and the prob-
+000188	hallucinations. In other words, errors manifest as a form of      lem description Q. If GCα          i
+000189	                                                                                                    j exhibits any of the states such as
+000190	hallucination, but not all hallucinations can be adequately       stuttering, infinite loops, or gibberish, we include it in ξ.
+000191	expressed through errors. Figure 2 illustrates the distinction       To test the potential hallucinations of GCα            i
+000192	                                                                                                                           j at a fine-
+000193	between code errors and code hallucinations. The code on          grained level, we execute all test cases of sample αi one
+000194	the left exhibits a typical code error due to the use of an       by one to verify whether it successfully executes and meets
+000195	undefined variable “N”, resulting in a NameError. On the          the expected functionality. We record the actual execution
+000196	right, the code repeatedly calls the same function due to a       result ERα  i
+000197	                                                                             j (tn ) of the code under each test case tn and ex-
+000198	logical collapse during generation, eventually exceeding the      tensively test each sample αi across more than 15 π to obtain
+000199	maximum token limit and leading to a SyntaxError. However,        statistically-based inductive results. If the code execution
+000200	the underlying issue is a latent logical hallucination, rather    fails or does not meet the expected results, we record it in ξ.
+000201	than the observed syntactic error.                                   Finally, we merge the identical states State(GCα             i
+000202	                                                                                                                                 j ) de-
+000203	   Overall, although there is some slightly overlap between       tected by CodeHalu and calculate their occurrence frequen-
+000204	code hallucinations and code errors, their meanings, research     cies. According to assumption ASS, ξ can be represented
+000205	objects, and scopes differ significantly. Code hallucinations     as [(ξ1 , P1 ), (ξ2 , P2 ), . . . , (ξo , Po )], where ξo denotes the
+000206	
+000207	                                                                 of the objects being manipulated, resulting in generated code
+000208	                                                                 that attempts to perform type-mismatched or rule-violating
+000209	                                                                 operations.
+000210	                                                                    Structure access hallucinations occur when LLMs misin-
+000211	                                                                 terpret the data structures of the objects being manipulated,
+000212	                                                                 leading to generated code that attempts to access non-existent
+000213	                                                                 array indices or dictionary keys.
+000214	                                                                 Definition 5 (Naming Hallucinations). Naming Hallucina-
+000215	                                                                 tions refer to the memory-related issues and factual inaccu-
+000216	                                                                 racies exhibited by LLMs when handling the naming, scope,
+000217	                                                                 and existence of variables, attributes, and modules. This phe-
+000218	                                                                 nomenon is further divided into two subcategories: identity
+000219	                                                                 hallucinations and external source hallucinations.
+000220	                                                                    Identity hallucinations occur when LLMs possess biased
+000221	                                                                 memories or lack sufficient understanding of the context,
+000222	                                                                 leading to generated code that references undefined variables,
+000223	                                                                 accesses non-existent object properties, or uses unassigned
+000224	                                                                 variables in local scopes.
+000225	Figure 2: Examples that differentiate between code errors           External source hallucinations occur when LLMs exhibit
+000226	and code hallucinations.                                         significant memory-related issues or obvious conflicts with
+000227	                                                                 facts concerning external knowledge sources, resulting in
+000228	                                                                 generated code that attempts to import non-existent modules
+000229	oth type of code hallucination, and Po indicates its corre-      or fails to correctly load modules from other paths.
+000230	sponding frequency. Code hallucinations come from four           Definition 6 (Resource Hallucinations). Resource Halluci-
+000231	perspectives: errors, syntax, logic, and execution results.      nations occur when LLMs lack an adequate perception and
+000232	Additionally, CodeHalu is language-agnostic and can dy-          prediction of resource consumption and control flow of the
+000233	namically adjust to match various programming scenarios          generated code during execution. This phenomenon is further
+000234	depending on the programming language.                           divided into physical constraint hallucinations and computa-
+000235	                                                                 tional boundary hallucinations.
+000236	           Code Hallucinations Classification                       Physical constraint hallucinations arise when LLMs un-
+000237	In this section, we analyze the hallucination states detected    derestimate resource consumption during data processing
+000238	by the CodeHalu algorithm, classify and define four main         operations, causing code failure due to exceeding memory
+000239	types of hallucinations, and discuss the rationale behind the    capacity, stack depth, or other physical constraints.
+000240	classification method.                                              Computational boundary hallucinations occur when
+000241	   According to the TIOBE Index2 , a metric of programming       LLMs blur recognition of numerical calculation limits and it-
+000242	language popularity, we primarily investigate code hallucina-    eration endpoints during data processing operations, causing
+000243	tions within the Python. By applying the CodeHalu algorithm      code failure due to numerical overflow or improper iteration
+000244	on the complex APPS dataset (Hendrycks et al. 2021) and          control.
+000245	17 widely-used LLMs, we identify and validate 18 types of
+000246	                                                                 Definition 7 (Logic Hallucinations). Logic Hallucinations
+000247	hallucination states that violate human expectations during
+000248	                                                                 refer to the discrepancies between the expected results and the
+000249	the code generation, including inconsistent code context, am-
+000250	                                                                 actual outcomes after executing the code generated by LLMs,
+000251	biguous logic and data flow, conflicting intentions, among
+000252	                                                                 or outputs with low semantic density or even complete chaos.
+000253	others. Using the two-stage heuristic classification method
+000254	                                                                 This phenomenon is further divided into logic deviation and
+000255	introduced in Remark 8, we categorize code hallucinations
+000256	                                                                 logic breakdown.
+000257	into four main types based on the nature and origin of these
+000258	phenomena: mapping hallucinations, naming hallucinations,           Logic deviation occurs when LLMs generate code that
+000259	resource hallucinations, and logical hallucinations, as illus-   lacks sufficient logical consideration or contradicts the in-
+000260	trated in Figure 1.                                              tended instructions. While this hallucination may not cause
+000261	                                                                 errors during execution, logical deviations or confusion result
+000262	Definition 4 (Mapping Hallucinations). Mapping Hallucina-        in outcomes that fail to meet the expected results.
+000263	tions refer to the ambiguity and confusion that occur in LLMs’      Logic breakdown occurs when LLMs struggle to interpret
+000264	perception and mapping of data types, values, and structures     or maintain a continuous understanding of context during
+000265	during data operations. This phenomenon is further divided       code generation. This indicates that the models may lose di-
+000266	into two sub-categories: data compliance hallucinations and      rection while generating code, making it difficult to maintain
+000267	structure access hallucinations.                                 strict consistency of contextual information.
+000268	   Data compliance hallucinations occur when LLMs have a
+000269	vague understanding of the data types and parameter values       Remark 8 (Discussion of Rationality). To ensure the rational-
+000270	                                                                 ity and effectiveness of our code hallucination classification
+000271	   2
+000272	       https://www.tiobe.com/tiobe-index/                        method, we conduct in-depth analyses.
+000273	
+000274	                                                                     Mapping hallucinations primarily stem from the model’s
+000275	                                                                  misunderstanding of data types and structures. This phe-
+000276	                                                                  nomenon arises due to several factors: (1) The model gener-
+000277	                                                                  ates code based on tokens, lacking insight into higher-level
+000278	                                                                  structures such as statements and functions (Yang, Liu, and
+000279	                                                                  Yin 2021); (2) When dealing with long-distance data depen-
+000280	                                                                  dencies, especially within complex code blocks, the model
+000281	                                                                  fails to continuously track the structure and state of variables,
+000282	                                                                  overly relying on local information while neglecting the im-
+000283	                                                                  portance of the overall context (Zhang et al. 2024); (3) The
+000284	                                                                  model does not explicitly perform type checking and struc-
+000285	                                                                  ture matching during code generation, lacking static checking
+000286	                                                                  and error correction mechanisms.
+000287	                                                                     Naming hallucinations reflect the limitations of models
+000288	                                                                  in tracking information and utilizing external knowledge.
+000289	                                                                  This issue arises from several factors: (1) Token-based fea-
+000290	Figure 3: The diagram illustrates the intersection of various     ture representation makes it difficult to accurately model
+000291	hallucinations in Gemma-7B during the CodeHaluEval. The           long-distance dependencies, leading to model misjudgments
+000292	bar chart at the top shows the frequency of each intersection,    regarding variable scope, lifecycle, and visibility (Xu et al.
+000293	while the bar chart on the left indicates the frequency of each   2020); (2) The code generation process lacks consistency
+000294	type of hallucination. The connecting lines represent the co-     checks for identifiers and does not perform global tracking
+000295	occurrence patterns between different hallucinations.             of variable definitions and usage; (3) Knowledge of exter-
+000296	                                                                  nal libraries is not effectively and timely integrated into the
+000297	                                                                  model’s knowledge system, making it difficult for the model
+000298	   Firstly, we extensively reference classification methods       to accurately understand the names, functions, and invocation
+000299	for hallucinations in the fields of NLP and multimodal re-        methods of libraries (Jesse et al. 2023).
+000300	search (Zhang et al. 2023; Ji et al. 2023; Huang et al. 2024;        Resource hallucinations highlight the model’s lack of
+000301	Zhai et al. 2023; Chu et al. 2024), as well as methods for        deep understanding of code execution mechanisms and phys-
+000302	classifying code errors and vulnerabilities in software engi-     ical constraints. These issues arise from several factors: (1)
+000303	neering (Pan et al. 2023; Wang et al. 2024; Huang et al. 2023).   The training data lacks information related to resource con-
+000304	We adopt a two-stage heuristic classification strategy. Ini-      sumption and performance optimization, making it difficult
+000305	tially, team members independently review failed code cases       for the model to learn about complexity analysis and resource
+000306	and develop preliminary classification frameworks; then, we       estimation; (2) As the model generates code based on prob-
+000307	reach a consensus through collaborative discussions. This         abilities, it lacks a module for calculating and estimating
+000308	widely used approach ensures the adaptability and accuracy        the resource consumption of the generated code, making it
+000309	of our framework, enabling a systematic understanding of          unable to simulate the real-world operating environment and
+000310	code hallucinations in LLMs.                                      resource limits; (3) During the model training process, the
+000311	   Secondly, we analyze the cross-task occurrence rates of        focus is usually on the correctness of the code’s functionality,
+000312	each model across eight categories of code hallucinations.        often overlooking its complexity and resource constraints in
+000313	The results show that the average cross-task occurrence rate      actual execution environments.
+000314	for these categories is only 2.04%, confirming the indepen-          Logic hallucinations reveal the model’s deficiencies in
+000315	dence and rationality of our classification. For the Gemma-7B     semantic understanding and reasoning about code. This issue
+000316	model, which exhibits the most severe hallucinations in Table     arises due to several factors: (1) The model mainly relies
+000317	2, only 1.07% of task samples show cross-task hallucinations,     on pattern matching and statistical rules to generate code,
+000318	as illustrated in Figure 3.                                       lacking a fundamental understanding of symbolic systems
+000319	   Lastly, we conduct an empirical investigation of our clas-     and rigorous verification of program logic; (2) The training
+000320	sification results and design a questionnaire to evaluate the     data is often not rigorously verified for accuracy and may
+000321	rationality of our method . The survey receives 23 responses,     contain code with very similar functions. Since models some-
+000322	and after excluding seven respondents with less than three        times imitate and memorize previous examples (Yan and Li
+000323	years of experience, we analyzed 16 valid responses. The          2022), this can result in the model directly replicating similar
+000324	survey results indicate a rationality rating of 91.08% for our    logic in the code or even learning incorrect logic from the
+000325	classification method, further supporting its validity.           outset; (3) When the model generates code, repetition at the
+000326	                                                                  line level has a self-reinforcing effect, causing the model to
+000327	                                                                  become increasingly confident in the code it generates, which
+000328	     Cause Analysis of Code Hallucinations                        may lead to a stuttering phenomenon (Xu et al. 2022).
+000329	In this section, we explore the potential causes of various
+000330	hallucinations generated by LLMs, aiming to provide valu-                   The CodeHaluEval Benchmark
+000331	able insights for optimizing training data, training methods,     We construct the CodeHaluEval benchmark, a unified evalu-
+000332	model architecture, and alignment strategies.                     ation method for comparing various types and frequencies of
+000333	
+000334	           Figure 4: Collection of CodeHaluEval benchmark based on a verification-identification-construction process.
+000335	
+000336	
+000337	  Category   #Tasks   #Samples        Sub-Category        #Tasks   #Samples
+000338	                                    Data Compliance        110       941
+000339	  Mapping     262      2,288
+000340	                                    Structure Access       152       1347
+000341	                                        Identity           115       1323
+000342	  Naming      157      1,853
+000343	                                    External Source        42        530
+000344	                                   Physical Constraint     47        491
+000345	  Resource    107      1,130
+000346	                                 Computational Boundary     60       639
+000347	                                    Logic Deviation        119      2,443
+000348	   Logic      173      3,612
+000349	                                    Logic Breakdown        54       1,169
+000350	
+000351	
+000352	Table 1: Detailed statistics of categories, and quantities in                 Figure 5: The performance of 17 LLMs on different types of
+000353	CodeHaluEval benchmark.                                                       hallucinations and the overall hallucination rate.
+000354	
+000355	hallucinations in code generation across different LLMs. We                   including Code LLaMA (Roziere et al. 2023), DeepSeek
+000356	develop the CodeHaluEval benchmark based on the APPS                          Coder (Guo et al. 2024), CodeGeeX-2 (Zheng et al. 2023),
+000357	testing set, following a structured process of Validation-                    StarCoder-2 (Li et al. 2023a), MagicCoder-7B (Wei et al.
+000358	Identification-Construction, as shown in Figure 4.                            2023), WizardCoder-7B (Luo et al. 2023). The experimental
+000359	   In the validation phase, we use the CodeHalu algorithm to                  evaluation is conducted using API calls or 8 NVIDIA A6000
+000360	identify multiple types of hallucinations HaluTypes ξ, repre-                 GPUs.
+000361	sented as [(ξ1 , P1 ), . . . , (ξi , Pi )]. In the identification phase,
+000362	we annotate the k 2 most common hallucinations and their                      Metrics. Given the limited exploration of code hallucina-
+000363	frequencies in each sample αi , represented as [(ξ1 , P1 ), . . . ,           tions, no dedicated metrics currently exist for evaluating
+000364	(ξk2 , Pk2 )]. In the construction phase, we sort all samples in              them in LLMs. To address this gap, we propose an evalu-
+000365	descending order based on the frequency Pi of each hallu-                     ation metric called Hallucination Rate (HR). Specifically,
+000366	cination type ξi . If the hallucination frequency in a sample                 HR is defined as the percentage of hallucination samples
+000367	αi exceeds the threshold k, we include this sample in the                     detected in the test set among all samples, with the formula:
+000368	                                                                                         PN
+000369	corresponding hallucination type set in the CodeHaluEval                      HR = N1 i=1 S(i, K), where S(i, K) is an indicator func-
+000370	benchmark. When selecting the threshold k, we consider                        tion. If the ith sample satisfies the hallucination condition,
+000371	both the minimum number of samples required to detect                         then S(i, K) = 1; otherwise, S(i, K) = 0. Ideally, a lower HR
+000372	code hallucination effects in the CodeHaluEval benchmark                      indicates a lower likelihood of hallucinations during code gen-
+000373	and the inference costs associated with evaluating various                    eration by the LLM, thus demonstrating greater robustness
+000374	LLMs. Through this method, we establish the CodeHaluEval                      and reliability. To our knowledge, HR is the first metric that
+000375	benchmark, with detailed statistics shown in Table 1.                         accurately reflects the hallucination phenomenon in LLMs
+000376	                                                                              during code generation tasks through actual execution tests.
+000377	                            Experiments
+000378	Models. To comprehensively analyze the different hallu-                       Result & Analysis
+000379	cinations of various competitive LLMs in CodeHaluEval,                        The experimental results are presented in Table 2 & Figure 5.
+000380	we evaluate 12 general LLMs, including GPT-4 (Ope-                               Mapping hallucination: GPT-4 and GPT-3.5 consistently
+000381	nAI 2023), GPT-3.5 (OpenAI 2023), Gemini-Pro-1.0 (Gem-                        identify and follow rules related to data types, values, and
+000382	ini 2023), Claude-3-haiku (Anthropic 2024), LLaMA-2 &                         structures, demonstrating strong context sensitivity.
+000383	3 (Touvron et al. 2023), Vicuna (Chiang et al. 2023), Qwen-                      Naming hallucination: Claude-3 reliably remembers and
+000384	turbo (Bai et al. 2023), ChatGLM3-6B (Du et al. 2021),                        references entity names from the context and external knowl-
+000385	Ernie-3.5 (Baidu 2023), Mistral-7B (Jiang et al. 2023),                       edge bases. In contrast, LLaMA-2 exhibits significant mem-
+000386	Gemma (Team et al. 2024). We also evaluate 5 coding LLMs,                     ory bias when processing external knowledge and occasion-
+000387	
+000388	                           Mapping (↓)                Naming (↓)              Resource (↓)                 Logic (↓)
+000389	 Model                                                                                                                         Average (↓)
+000390	                        DC    SA      Avg.        ID     ES      Avg.     PC      CB      Avg.      LD        LB       Avg.
+000391	 GPT-4                 32.31 10.02 19.19        27.74 0.57 19.97          0.20   3.76     2.21     85.76      0.51     58.17     33.04
+000392	 LLaMA-3-8B            46.87 23.46 33.09        12.09 0.00       8.63    15.48 12.99 14.07         78.39      0.00     53.02     33.67
+000393	 DeepSeek Coder-6.7B   24.23 25.61 25.04        15.80 0.00 11.28         17.52 17.21 17.35         99.06     0.17      67.05     38.28
+000394	 GPT-3.5               20.19 22.05 21.28        30.54 0.00 21.80         18.53 6.42 11.68          99.88      0.00     67.55     38.98
+000395	 Claude-3-haiku        38.68 29.25 33.13         9.07   0.75     6.69    37.07 20.81 27.88        100.00     0.17      67.69     41.00
+000396	 ChatGLM-3-6B          36.13 44.91 41.30        50.87 0.00 36.32         24.85 2.35 12.12          88.99      0.00     60.19     44.23
+000397	 Ernie-3.5             48.14 36.90 41.52        30.31 0.38 21.75         18.13 11.89 14.60        98.98       0.00     66.94     44.31
+000398	 Qwen-turbo            49.63 48.33 48.86        29.48 2.08 21.64          7.94   2.82     5.04    98.08      0.17      66.39     44.74
+000399	 MagicCoder-7B         50.27 26.58 36.32        17.69 0.00 12.63         21.18 28.33 25.22        100.00     16.25     72.90     44.84
+000400	 Code LLaMA-7B         65.04 42.17 51.57        31.07 0.00 22.18         18.53 6.26 11.59          94.76     9.41      67.14     46.68
+000401	 StarCoder-16B         48.14 38.83 42.66        60.70 9.25 45.98         28.92 11.11 18.85        95.09      0.77      64.56     49.23
+000402	 LLaMA-2-7B            51.22 32.29 40.08        78.46 71.13 76.36        14.87 0.00       6.46     81.05      0.34     54.93     49.41
+000403	 Gemini-1.0            34.11 53.53 45.54        45.88 0.00 32.76         24.44 16.12 19.73         98.65     10.35     70.07     49.57
+000404	 Mistral-7B            45.48 36.53 40.21        59.18 15.85 46.79        27.49 10.80 18.05        99.35      0.17      67.25     49.76
+000405	 WizardCoder-7B        26.57 31.40 29.41        31.29 0.00 22.34         33.20 9.39 19.73          93.90     72.37     86.93     50.10
+000406	 CodeGeeX-2-6B         47.61 27.99 36.06        45.05 0.00 32.16         36.66 23.47 29.20         89.60     99.66     92.86     57.47
+000407	 Gemma-7B              55.26 41.05 46.90        51.85 0.00 37.02         14.46 14.55 14.51         97.18    100.00     98.09     61.53
+000408	
+000409	Table 2: Evaluation results of 17 models on CodeHalu. DC denotes Data Compliance hallucination. SA denotes Structure Access
+000410	hallucination. ID denotes identity hallucination. ES denotes External Source hallucination. PC denotes Physical Constraint
+000411	hallucination. CB denotes computational Boundary hallucination. LD denotes Logic Deviation. LB denotes Logic Breakdown.
+000412	
+000413	
+000414	ally fabricates information.                                            generating code, deepening its understanding of patterns and
+000415	   Resource hallucination: GPT-4, Qwen, and LLaMA-2 ef-                 logical relationships in the generated code.
+000416	fectively account for actual resource constraints when gen-
+000417	erating code, showing an understanding of computational                                          Conclusion
+000418	boundaries and limitations, which leads them to produce                 We introduce the concept of code hallucination and propose
+000419	code with lower complexity.                                             an execution-based verification method to classify code hal-
+000420	   Logical hallucination: Although all models face challenges           lucinations. We develop the dynamic detection algorithm,
+000421	in maintaining logical coherence, LLaMA-3 and GPT-4 per-                CodeHalu, and categorize code hallucinations into four main
+000422	form relatively well in reducing repetition. Most models                types, providing a comprehensive understanding of the vari-
+000423	rarely generate code with stuttering or infinite loops, but             ous challenges faced by LLMs in code generation. Addition-
+000424	such issues are more common in Gemma, CodeGeeX-2, and                   ally, we establish the CodeHaluEval benchmark and evaluate
+000425	WizardCoder, indicating a tendency to lose semantic and                 17 widely-used LLMs, revealing significant differences in
+000426	logical consistency during code generation.                             their hallucination patterns during code generation, and pro-
+000427	   Overall, GPT-4 and LLaMA-3 perform well across all                   viding detailed insights for further improving the code gen-
+000428	hallucination categories, displaying stability and robustness           eration capabilities of LLMs. Overall, we lay the theoretical
+000429	in various scenarios. Logical hallucinations remain the most            foundation for understanding the hallucination phenomenon
+000430	prevalent issue across all models, while naming and resource            of LLMs in code generation, and provide a complete set of
+000431	hallucinations are relatively less common. The performance              tools for detecting and evaluating code hallucinations.
+000432	of different models varies significantly across hallucination
+000433	types, likely due to differences in their training data, methods,                                Limitations
+000434	and architectures. The average hallucination rate ranges from
+000435	approximately 20% to 60%.                                               Python is our focus for exploring code hallucination, as it is
+000436	                                                                        the most widely used programming language according to the
+000437	   We view mitigating code hallucination as future work.
+000438	                                                                        TIOBE Index. Furthermore, many existing studies, such as
+000439	Based on a detailed analysis of experimental results and
+000440	                                                                        HumanEval and MBPP benchmarks, concentrate on Python.
+000441	generated cases, we provide insights into strategies for mit-
+000442	                                                                        Thus, we do not extend our investigation to other languages.
+000443	igating code hallucinations in LLMs. In terms of training
+000444	                                                                           CodeHalu focuses on ensuring the correctness of generated
+000445	data, improving the quality and increasing the diversity of
+000446	                                                                        code to meet the needs of developers and users. In contrast,
+000447	data sources enhances the model’s generalization ability. In
+000448	                                                                        identifying and preventing security risks is a higher-level con-
+000449	terms of training methods, employing alignment strategies
+000450	                                                                        cern, effectively addressed through sandbox environments.
+000451	based on compilation and execution verification, as well as
+000452	                                                                           We focus on code hallucination specifically within the
+000453	setting multiple objectives during training, enables the model
+000454	                                                                        code generation task, but our hallucination detection and
+000455	to better understand the data flow and control flow of code.
+000456	                                                                        evaluation methods can be easily adapted to other tasks.
+000457	In terms of model architecture, introducing a static code veri-
+000458	fication module provides real-time feedback on verification
+000459	results, thereby enhancing the model’s robustness. Addition-                                     References
+000460	ally, incorporating a code graph module allows the model                Anthropic. 2024.   The Claude 3 Model Family:
+000461	to construct and utilize graph structure information when               Opus, Sonnet, Haiku.    https://www-cdn.anthropic.
+000462	
+000463	com/de8ba9b01c9ab7cbabf5c33b80b7bbc618857627/                     Huang, K.; Meng, X.; Zhang, J.; Liu, Y.; Wang, W.; Li, S.;
+000464	Model Card Claude 3.pdf.                                          and Zhang, Y. 2023. An Empirical Study on Fine-Tuning
+000465	Austin, J.; Odena, A.; Nye, M. I.; Bosma, M.; Michalewski,        Large Language Models of Code for Automated Program
+000466	H.; Dohan, D.; Jiang, E.; Cai, C. J.; Terry, M.; Le, Q. V.; and   Repair. In 2023 38th IEEE/ACM International Conference
+000467	Sutton, C. 2021. Program Synthesis with Large Language            on Automated Software Engineering (ASE), 1162–1174.
+000468	Models. CoRR, abs/2108.07732.                                     Huang, W.; Liu, H.; Guo, M.; and Gong, N. Z. 2024. Vi-
+000469	Bai, J.; Bai, S.; Chu, Y.; Cui, Z.; Dang, K.; Deng, X.; Fan,      sual Hallucinations of Multi-modal Large Language Models.
+000470	Y.; Ge, W.; Han, Y.; Huang, F.; et al. 2023. Qwen technical       CoRR, abs/2402.14683.
+000471	report. arXiv preprint arXiv:2309.16609.                          Jesse, K.; Ahmed, T.; Devanbu, P. T.; and Morgan, E. 2023.
+000472	Baidu. 2023. Introducing ERNIE 3.5: Baidu’s Knowledge-            Large Language Models and Simple, Stupid Bugs. In 2023
+000473	Enhanced Foundation Model Takes a Giant Leap Forward.             IEEE/ACM 20th International Conference on Mining Soft-
+000474	                                                                  ware Repositories (MSR), 563–575. Los Alamitos, CA, USA:
+000475	Chen, M.; Tworek, J.; Jun, H.; Yuan, Q.; de Oliveira Pinto,       IEEE Computer Society.
+000476	H. P.; Kaplan, J.; Edwards, H.; Burda, Y.; Joseph, N.; Brock-
+000477	                                                                  Ji, Z.; Lee, N.; Frieske, R.; Yu, T.; Su, D.; Xu, Y.; Ishii, E.;
+000478	man, G.; Ray, A.; Puri, R.; Krueger, G.; Petrov, M.; Khlaaf,
+000479	                                                                  Bang, Y. J.; Madotto, A.; and Fung, P. 2023. Survey of hal-
+000480	H.; Sastry, G.; Mishkin, P.; Chan, B.; Gray, S.; Ryder, N.;
+000481	                                                                  lucination in natural language generation. ACM Computing
+000482	Pavlov, M.; Power, A.; Kaiser, L.; Bavarian, M.; Winter, C.;
+000483	                                                                  Surveys, 55(12): 1–38.
+000484	Tillet, P.; Such, F. P.; Cummings, D.; Plappert, M.; Chantzis,
+000485	F.; Barnes, E.; Herbert-Voss, A.; Guss, W. H.; Nichol, A.;        Jiang, A. Q.; Sablayrolles, A.; Mensch, A.; Bamford, C.;
+000486	Paino, A.; Tezak, N.; Tang, J.; Babuschkin, I.; Balaji, S.;       Chaplot, D. S.; Casas, D. d. l.; Bressand, F.; Lengyel, G.;
+000487	Jain, S.; Saunders, W.; Hesse, C.; Carr, A. N.; Leike, J.;        Lample, G.; Saulnier, L.; et al. 2023. Mistral 7B. arXiv
+000488	Achiam, J.; Misra, V.; Morikawa, E.; Radford, A.; Knight,         preprint arXiv:2310.06825.
+000489	M.; Brundage, M.; Murati, M.; Mayer, K.; Welinder, P.; Mc-        Jimenez, C. E.; Yang, J.; Wettig, A.; Yao, S.; Pei, K.; Press,
+000490	Grew, B.; Amodei, D.; McCandlish, S.; Sutskever, I.; and          O.; and Narasimhan, K. 2023. Swe-bench: Can language
+000491	Zaremba, W. 2021. Evaluating Large Language Models                models resolve real-world github issues? arXiv preprint
+000492	Trained on Code. CoRR, abs/2107.03374.                            arXiv:2310.06770.
+000493	Cheng, Q.; Sun, T.; Zhang, W.; Wang, S.; Liu, X.; Zhang, M.;      Li, K.; Tian, Y.; Hu, Q.; Luo, Z.; and Ma, J. 2024. MMCode:
+000494	He, J.; Huang, M.; Yin, Z.; Chen, K.; et al. 2023. Evaluat-       Evaluating Multi-Modal Code Large Language Models with
+000495	ing hallucinations in chinese large language models. arXiv        Visually Rich Programming Problems. arXiv:2404.09486.
+000496	preprint arXiv:2310.03368.                                        Li, R.; Allal, L. B.; Zi, Y.; Muennighoff, N.; Kocetkov, D.;
+000497	Chiang, W.-L.; Li, Z.; Lin, Z.; Sheng, Y.; Wu, Z.; Zhang,         Mou, C.; Marone, M.; Akiki, C.; Li, J.; Chim, J.; et al. 2023a.
+000498	H.; Zheng, L.; Zhuang, S.; Zhuang, Y.; Gonzalez, J. E.; et al.    Starcoder: may the source be with you! arXiv preprint
+000499	2023. Vicuna: An open-source chatbot impressing gpt-4             arXiv:2305.06161.
+000500	with 90%* chatgpt quality. See https://vicuna. lmsys. org         Li, R.; Fu, J.; Zhang, B.-W.; Huang, T.; Sun, Z.; Lyu, C.; Liu,
+000501	(accessed 14 April 2023).                                         G.; Jin, Z.; and Li, G. 2023b. Taco: Topics in algorithmic
+000502	Chu, Z.; Zhang, L.; Sun, Y.; Xue, S.; Wang, Z.; Qin, Z.; and      code generation dataset. arXiv preprint arXiv:2312.14852.
+000503	Ren, K. 2024. Sora Detector: A Unified Hallucination Detec-       Lin, S.; Hilton, J.; and Evans, O. 2021. Truthfulqa: Measur-
+000504	tion for Large Text-to-Video Models. CoRR, abs/2405.04180.        ing how models mimic human falsehoods. arXiv preprint
+000505	Du, Z.; Qian, Y.; Liu, X.; Ding, M.; Qiu, J.; Yang, Z.;           arXiv:2109.07958.
+000506	and Tang, J. 2021. Glm: General language model pre-               Liu, F.; Lin, K.; Li, L.; Wang, J.; Yacoob, Y.; and Wang,
+000507	training with autoregressive blank infilling. arXiv preprint      L. 2023. Aligning large multi-modal model with robust
+000508	arXiv:2103.10360.                                                 instruction tuning. arXiv preprint arXiv:2306.14565.
+000509	Elaraby, M.; Lu, M.; Dunn, J.; Zhang, X.; Wang, Y.; and           Liu, H.; Xue, W.; Chen, Y.; Chen, D.; Zhao, X.; Wang, K.;
+000510	Liu, S. 2023. Halo: Estimation and Reduction of Hallucina-        Hou, L.; Li, R.; and Peng, W. 2024. A survey on hallu-
+000511	tions in Open-Source Weak Large Language Models. CoRR,            cination in large vision-language models. arXiv preprint
+000512	abs/2308.11764.                                                   arXiv:2402.00253.
+000513	Gemini. 2023. Gemini: a family of highly capable multi-           Luo, Z.; Xu, C.; Zhao, P.; Sun, Q.; Geng, X.; Hu, W.; Tao, C.;
+000514	modal models. arXiv preprint arXiv:2312.11805.                    Ma, J.; Lin, Q.; and Jiang, D. 2023. Wizardcoder: Empow-
+000515	Guo, D.; Zhu, Q.; Yang, D.; Xie, Z.; Dong, K.; Zhang, W.;         ering code large language models with evol-instruct. arXiv
+000516	Chen, G.; Bi, X.; Wu, Y.; Li, Y.; et al. 2024. DeepSeek-Coder:    preprint arXiv:2306.08568.
+000517	When the Large Language Model Meets Programming–The               OpenAI. 2023. GPT-4 Technical Report.
+000518	Rise of Code Intelligence. arXiv preprint arXiv:2401.14196.       Pan, R.; Ibrahimzada, A. R.; Krishna, R.; Sankar, D.; Wassi,
+000519	Hendrycks, D.; Basart, S.; Kadavath, S.; Mazeika, M.; Arora,      L. P.; Merler, M.; Sobolev, B.; Pavuluri, R.; Sinha, S.; and
+000520	A.; Guo, E.; Burns, C.; Puranik, S.; He, H.; Song, D.; et al.     Jabbarvand, R. 2023. Understanding the effectiveness of
+000521	2021. Measuring coding challenge competence with apps.            large language models in code translation. arXiv preprint
+000522	arXiv preprint arXiv:2105.09938.                                  arXiv:2308.03109.
+000523	
+000524	Peng, B.; Galley, M.; He, P.; Cheng, H.; Xie, Y.; Hu, Y.;            Zheng, Q.; Xia, X.; Zou, X.; Dong, Y.; Wang, S.; Xue, Y.;
+000525	Huang, Q.; Liden, L.; Yu, Z.; Chen, W.; et al. 2023. Check           Wang, Z.; Shen, L.; Wang, A.; Li, Y.; et al. 2023. Codegeex: A
+000526	your facts and try again: Improving large language models            pre-trained model for code generation with multilingual eval-
+000527	with external knowledge and automated feedback. arXiv                uations on humaneval-x. arXiv preprint arXiv:2303.17568.
+000528	preprint arXiv:2302.12813.
+000529	Roziere, B.; Gehring, J.; Gloeckle, F.; Sootla, S.; Gat, I.; Tan,
+000530	X. E.; Adi, Y.; Liu, J.; Remez, T.; Rapin, J.; et al. 2023. Code
+000531	llama: Open foundation models for code. arXiv preprint
+000532	arXiv:2308.12950.
+000533	Team, G.; Mesnard, T.; Hardin, C.; Dadashi, R.; Bhupatiraju,
+000534	S.; Pathak, S.; Sifre, L.; Rivière, M.; Kale, M. S.; Love, J.;
+000535	et al. 2024. Gemma: Open models based on gemini research
+000536	and technology. arXiv preprint arXiv:2403.08295.
+000537	Touvron, H.; Martin, L.; Stone, K.; Albert, P.; Almahairi, A.;
+000538	Babaei, Y.; Bashlykov, N.; Batra, S.; Bhargava, P.; Bhosale,
+000539	S.; et al. 2023. Llama 2: Open foundation and fine-tuned chat
+000540	models. arXiv preprint arXiv:2307.09288.
+000541	Wang, Z.; Zhou, Z.; Song, D.; Huang, Y.; Chen, S.; Ma, L.;
+000542	and Zhang, T. 2024. Where Do Large Language Models Fail
+000543	When Generating Code? arXiv preprint arXiv:2406.08731.
+000544	Wei, Y.; Wang, Z.; Liu, J.; Ding, Y.; and Zhang, L. 2023.
+000545	Magicoder: Source code is all you need. arXiv preprint
+000546	arXiv:2312.02120.
+000547	Xu, H.; van Genabith, J.; Xiong, D.; Liu, Q.; and Zhang, J.
+000548	2020. Learning Source Phrase Representations for Neural
+000549	Machine Translation. In Jurafsky, D.; Chai, J.; Schluter,
+000550	N.; and Tetreault, J., eds., Proceedings of the 58th Annual
+000551	Meeting of the Association for Computational Linguistics,
+000552	386–396. Online: Association for Computational Linguistics.
+000553	Xu, J.; Liu, X.; Yan, J.; Cai, D.; Li, H.; and Li, J. 2022. Learn-
+000554	ing to break the loop: Analyzing and mitigating repetitions
+000555	for neural text generation. Advances in Neural Information
+000556	Processing Systems, 35: 3082–3095.
+000557	Yan, W.; and Li, Y. 2022. WhyGen: explaining ML-powered
+000558	code generation by referring to training examples. In Pro-
+000559	ceedings of the ACM/IEEE 44th International Conference on
+000560	Software Engineering: Companion Proceedings, 237–241.
+000561	Yan, W.; Liu, H.; Wang, Y.; Li, Y.; Chen, Q.; Wang, W.; Lin,
+000562	T.; Zhao, W.; Zhu, L.; Deng, S.; et al. 2023. Codescope:
+000563	An execution-based multilingual multitask multidimensional
+000564	benchmark for evaluating llms on code understanding and
+000565	generation. arXiv preprint arXiv:2311.08588.
+000566	Yang, C.; Liu, Y.; and Yin, C. 2021. Recent Advances in
+000567	Intelligent Source Code Generation: A Survey on Natural
+000568	Language Based Studies. Entropy, 23(9).
+000569	Zhai, B.; Yang, S.; Zhao, X.; Xu, C.; Shen, S.; Zhao, D.;
+000570	Keutzer, K.; Li, M.; Yan, T.; and Fan, X. 2023. Halle-switch:
+000571	Rethinking and controlling object existence hallucinations
+000572	in large vision language models for detailed caption. arXiv
+000573	preprint arXiv:2310.01779.
+000574	Zhang, K.; Li, G.; Zhang, H.; and Jin, Z. 2024. HiRoPE:
+000575	Length Extrapolation for Code Models. arXiv preprint
+000576	arXiv:2403.19115.
+000577	Zhang, Y.; Li, Y.; Cui, L.; Cai, D.; Liu, L.; Fu, T.; Huang, X.;
+000578	Zhao, E.; Zhang, Y.; Chen, Y.; et al. 2023. Siren’s song in the
+000579	AI ocean: a survey on hallucination in large language models.
+000580	arXiv preprint arXiv:2309.01219.
+000581	

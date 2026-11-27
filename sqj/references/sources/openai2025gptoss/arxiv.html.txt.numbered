@@ -1,0 +1,132 @@
+00001	[2508.10925] gpt-oss-120b & gpt-oss-20b Model Card
+00002	Skip to main content
+00003	Search
+00004	Submit
+00005	Donate
+00006	Log in
+00007	Search arXiv
+00008	Press Enter to search · Advanced search
+00009	Computer Science > Computation and Language
+00010	arXiv:2508.10925 (cs)
+00011	[Submitted on 8 Aug 2025]
+00012	Title:gpt-oss-120b & gpt-oss-20b Model Card
+00013	Authors:OpenAI: Sandhini Agarwal, Lama Ahmad, Jason Ai, Sam Altman, Andy Applebaum, Edwin Arbus, Rahul K. Arora, Yu Bai, Bowen Baker, Haiming Bao, Boaz Barak, Ally Bennett, Tyler Bertao, Nivedita Brett, Eugene Brevdo, Greg Brockman, Sebastien Bubeck, Che Chang, Kai Chen, Mark Chen, Enoch Cheung, Aidan Clark, Dan Cook, Marat Dukhan, Casey Dvorak, Kevin Fives, Vlad Fomenko, Timur Garipov, Kristian Georgiev, Mia Glaese, Tarun Gogineni, Adam Goucher, Lukas Gross, Katia Gil Guzman, John Hallman, Jackie Hehir, Johannes Heidecke, Alec Helyar, Haitang Hu, Romain Huet, Jacob Huh, Saachi Jain, Zach Johnson, Chris Koch, Irina Kofman, Dominik Kundel, Jason Kwon, Volodymyr Kyrylov, Elaine Ya Le, Guillaume Leclerc, James Park Lennon, Scott Lessans, Mario Lezcano-Casado, Yuanzhi Li, Zhuohan Li, Ji Lin, Jordan Liss, Lily (Xiaoxuan)Liu, Jiancheng Liu, Kevin Lu, Chris Lu, Zoran Martinovic, Lindsay McCallum, Josh McGrath, Scott McKinney, Aidan McLaughlin, Song Mei, Steve Mostovoy, Tong Mu, Gideon Myles, Alexander Neitz, Alex Nichol, Jakub Pachocki, Alex Paino, Dana Palmie, Ashley Pantuliano, Giambattista Parascandolo, Jongsoo Park, Leher Pathak, Carolina Paz, Ludovic Peran, Dmitry Pimenov, Michelle Pokrass, Elizabeth Proehl, Huida Qiu, Gaby Raila, Filippo Raso, Hongyu Ren, Kimmy Richardson, David Robinson, Bob Rotsted, Hadi Salman, Suvansh Sanjeev, Max Schwarzer, D. Sculley, Harshit Sikchi, Kendal Simon, Karan Singhal, Yang Song
+00014	, Dane Stuckey, Zhiqing Sun, Philippe Tillet, Sam Toizer, Foivos Tsimpourlas, Nikhil Vyas, Eric Wallace, Xin Wang, Miles Wang, Olivia Watkins, Kevin Weil, Amy Wendling, Kevin Whinnery, Cedric Whitney, Hannah Wong, Lin Yang, Yu Yang, Michihiro Yasunaga, Kristen Ying, Wojciech Zaremba, Wenting Zhan, Cyril Zhang, Brian Zhang, Eddie Zhang, Shengjia Zhao
+00015	et al. (25 additional authors not shown)
+00016	You must enable JavaScript to view entire author list.
+00017	View a PDF of the paper titled gpt-oss-120b & gpt-oss-20b Model Card, by OpenAI: Sandhini Agarwal and 123 other authors
+00018	View PDF
+00019	HTML (experimental)
+00020	Abstract:We present gpt-oss-120b and gpt-oss-20b, two open-weight reasoning models that push the frontier of accuracy and inference cost. The models use an efficient mixture-of-expert transformer architecture and are trained using large-scale distillation and reinforcement learning. We optimize the models to have strong agentic capabilities (deep research browsing, python tool use, and support for developer-provided functions), all while using a rendered chat format that enables clear instruction following and role delineation. Both models achieve strong results on benchmarks ranging from mathematics, coding, and safety. We release the model weights, inference implementations, tool environments, and tokenizers under an Apache 2.0 license to enable broad use and further research.
+00021	Subjects:
+00022	Computation and Language (cs.CL); Artificial Intelligence (cs.AI)
+00023	Cite as:
+00024	arXiv:2508.10925 [cs.CL]
+00025	(or
+00026	arXiv:2508.10925v1 [cs.CL] for this version)
+00027	https://doi.org/10.48550/arXiv.2508.10925
+00028	Focus to learn more
+00029	arXiv-issued DOI via DataCite
+00030	Submission history
+00031	From: Chris Koch [view email]
+00032	[v1]
+00033	Fri, 8 Aug 2025 19:24:38 UTC (2,197 KB)
+00034	Full-text links:
+00035	Access Paper:
+00036	View a PDF of the paper titled gpt-oss-120b & gpt-oss-20b Model Card, by OpenAI: Sandhini Agarwal and 123 other authors
+00037	View PDF
+00038	HTML (experimental)
+00039	TeX Source
+00040	view license
+00041	Current browse context:
+00042	cs.CL
+00043	< prev
+00044	|
+00045	next >
+00046	new
+00047	|
+00048	recent
+00049	| 2025-08
+00050	Change to browse by:
+00051	cs
+00052	cs.AI
+00053	References & Citations
+00054	NASA ADS
+00055	Google Scholar
+00056	Semantic Scholar
+00057	export BibTeX citation
+00058	Loading...
+00059	BibTeX formatted citation
+00060	×
+00061	loading...
+00062	Data provided by:
+00063	Bookmark
+00064	Bibliographic Tools
+00065	Bibliographic and Citation Tools
+00066	Bibliographic Explorer Toggle
+00067	Bibliographic Explorer (What is the Explorer?)
+00068	Connected Papers Toggle
+00069	Connected Papers (What is Connected Papers?)
+00070	Litmaps Toggle
+00071	Litmaps (What is Litmaps?)
+00072	scite.ai Toggle
+00073	scite Smart Citations (What are Smart Citations?)
+00074	Code, Data, Media
+00075	Code, Data and Media Associated with this Article
+00076	alphaXiv Toggle
+00077	alphaXiv (What is alphaXiv?)
+00078	Links to Code Toggle
+00079	CatalyzeX Code Finder for Papers (What is CatalyzeX?)
+00080	DagsHub Toggle
+00081	DagsHub (What is DagsHub?)
+00082	GotitPub Toggle
+00083	Gotit.pub (What is GotitPub?)
+00084	Huggingface Toggle
+00085	Hugging Face (What is Huggingface?)
+00086	ScienceCast Toggle
+00087	ScienceCast (What is ScienceCast?)
+00088	Demos
+00089	Demos
+00090	Replicate Toggle
+00091	Replicate (What is Replicate?)
+00092	Spaces Toggle
+00093	Hugging Face Spaces (What is Spaces?)
+00094	Spaces Toggle
+00095	TXYZ.AI (What is TXYZ.AI?)
+00096	Related Papers
+00097	Recommenders and Search Tools
+00098	Link to Influence Flower
+00099	Influence Flower (What are Influence Flowers?)
+00100	Core recommender toggle
+00101	CORE Recommender (What is CORE?)
+00102	Author
+00103	Venue
+00104	Institution
+00105	Topic
+00106	About arXivLabs
+00107	arXivLabs: experimental projects with community collaborators
+00108	arXivLabs is a framework that allows collaborators to develop and share new arXiv features directly on our website.
+00109	Both individuals and organizations that work with arXivLabs have embraced and accepted our values of openness, community, excellence, and user data privacy. arXiv is committed to these values and only works with partners that adhere to them.
+00110	Have an idea for a project that will add value for arXiv's community? Learn more about arXivLabs.
+00111	Which authors of this paper are endorsers? |
+00112	Disable MathJax (What is MathJax?)
+00113	We gratefully acknowledge support from
+00114	our major funders,
+00115	member institutions, ,
+00116	and all contributors.
+00117	About
+00118	·
+00119	Help
+00120	·
+00121	Contact
+00122	·
+00123	Subscribe
+00124	·
+00125	Copyright
+00126	·
+00127	Privacy
+00128	·
+00129	Accessibility
+00130	·
+00131	Operational Status (opens in new tab)
+00132	Major funding support from

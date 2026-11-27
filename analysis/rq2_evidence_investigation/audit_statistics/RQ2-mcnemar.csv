@@ -1,0 +1,5 @@
+variant,corrected,regressed,p_two_sided,status
+ft-best,469,73,8.72944401052894e-72,descriptive only; pairs clustered in 113 tasks
+ft-weighted-mf1,407,67,1.8960047925094478e-60,descriptive only; pairs clustered in 113 tasks
+ft-balanced-mf1,321,99,1.979946110786539e-28,descriptive only; pairs clustered in 113 tasks
+ft-balanced-acc,373,102,2.528807915429554e-37,descriptive only; pairs clustered in 113 tasks

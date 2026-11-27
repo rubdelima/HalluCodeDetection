@@ -1,0 +1,26 @@
+{
+  "key": "chen2024selfdebug",
+  "doi": null,
+  "artifacts": [
+    {
+      "requested_url": "https://proceedings.iclr.cc/paper_files/paper/2024/file/2460396f2d0d421885997dd1612ac56b-Paper-Conference.pdf",
+      "retrieved_utc": "2026-11-27T13:34:50.981847+00:00",
+      "final_url": "https://proceedings.iclr.cc/paper_files/paper/2024/file/2460396f2d0d421885997dd1612ac56b-Paper-Conference.pdf",
+      "status": 200,
+      "content_type": "application/pdf",
+      "file": "paper.pdf",
+      "bytes": 1020604,
+      "sha256": "2a2a69804ef6cf5ea11ec842b6a2fce1902a1397155fbb8b536ad6971b527e92"
+    },
+    {
+      "requested_url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/2460396f2d0d421885997dd1612ac56b-Abstract-Conference.html",
+      "retrieved_utc": "2026-11-27T13:35:30.495708+00:00",
+      "final_url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/2460396f2d0d421885997dd1612ac56b-Abstract-Conference.html",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "file": "landing.html",
+      "bytes": 9726,
+      "sha256": "03093959b053b3daec06e12ca18caf88bd5d147f79860c1a9d4e59fda72bc790"
+    }
+  ]
+}

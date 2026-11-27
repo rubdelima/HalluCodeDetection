@@ -1,0 +1,10 @@
+{
+  "requested_url": "https://arxiv.org/pdf/2405.00253",
+  "retrieved_utc": "2026-11-27T13:36:04.261016+00:00",
+  "final_url": "https://arxiv.org/pdf/2405.00253",
+  "status": 200,
+  "content_type": "application/pdf",
+  "file": "alternative.pdf",
+  "bytes": 9783434,
+  "sha256": "a0deabfc3f53771b6378e6b34efd5d0bd3164050c67fd7a4feb45e300cf9fac7"
+}

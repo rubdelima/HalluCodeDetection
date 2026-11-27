@@ -1,0 +1,3 @@
+case,candidate,reference,pred_base,pred_best,pred_weighted,pred_bmf1,pred_bacc
+C06,Mbpp/227:28d168a444fde68bfbc04efb3152e5344f9a92be:qwen2.5-coder:32b,runtime,functional,correct,correct,correct,correct
+C04,HumanEval/35:8bf3a32c06e29106e4a7057cfa29179c9ec082b6:qwen2.5-coder:7b,correct,correct,correct,runtime,correct,correct

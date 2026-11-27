@@ -1,0 +1,8 @@
+candidate,task,generator,code_len
+HumanEval/36:860c543d04ebf9494c588cdc6d8fa7fc29e14b51:qwen3.8:27b,HumanEval/36,qwen3.8:27b,114
+HumanEval/53:8a03f04a5d5aabed135e398c5cef32959892acd4:gemma4:31b,HumanEval/53,gemma4:31b,16
+HumanEval/53:8a03f04a5d5aabed135e398c5cef32959892acd4:muse-glimmer:30b,HumanEval/53,muse-glimmer:30b,16
+HumanEval/53:8a03f04a5d5aabed135e398c5cef32959892acd4:glm-4.7-flash:latest,HumanEval/53,glm-4.7-flash:latest,16
+Mbpp/238:cba8adfb04e0e7ff0c56a92af309e9ebc11e6c22:qwen2.5-coder:32b,Mbpp/238,qwen2.5-coder:32b,81
+HumanEval/36:b31254264ac11a6393dcc4c12a4efebe48c9da0c:muse-glimmer:30b,HumanEval/36,muse-glimmer:30b,111
+HumanEval/3:d67b4a248ef591dd42bdbb22403f2e460c02c59d:qwen2.5-coder:32b,HumanEval/3,qwen2.5-coder:32b,217

@@ -1,0 +1,1522 @@
+00001                                              QL O RA: Efficient Finetuning of Quantized LLMs
+00002 
+00003 
+00004                                                        Tim Dettmers∗                Artidoro Pagnoni∗                Ari Holtzman
+00005 
+00006                                                                                     Luke Zettlemoyer
+00007 arXiv:2305.14314v1 [cs.LG] 23 May 2023
+00008 
+00009 
+00010 
+00011 
+00012                                                                             University of Washington
+00013                                                                {dettmers,artidoro,ahai,lsz}@cs.washington.edu
+00014 
+00015 
+00016 
+00017                                                                                         Abstract
+00018                                                      We present QL O RA, an efficient finetuning approach that reduces memory us-
+00019                                                      age enough to finetune a 65B parameter model on a single 48GB GPU while
+00020                                                      preserving full 16-bit finetuning task performance. QL O RA backpropagates gradi-
+00021                                                      ents through a frozen, 4-bit quantized pretrained language model into Low Rank
+00022                                                      Adapters (LoRA). Our best model family, which we name Guanaco, outperforms
+00023                                                      all previous openly released models on the Vicuna benchmark, reaching 99.3%
+00024                                                      of the performance level of ChatGPT while only requiring 24 hours of finetuning
+00025                                                      on a single GPU. QL O RA introduces a number of innovations to save memory
+00026                                                      without sacrificing performance: (a) 4-bit NormalFloat (NF4), a new data type that
+00027                                                      is information theoretically optimal for normally distributed weights (b) Double
+00028                                                      Quantization to reduce the average memory footprint by quantizing the quantization
+00029                                                      constants, and (c) Paged Optimizers to manage memory spikes. We use QL O RA
+00030                                                      to finetune more than 1,000 models, providing a detailed analysis of instruction
+00031                                                      following and chatbot performance across 8 instruction datasets, multiple model
+00032                                                      types (LLaMA, T5), and model scales that would be infeasible to run with regular
+00033                                                      finetuning (e.g. 33B and 65B parameter models). Our results show that QLoRA
+00034                                                      finetuning on a small high-quality dataset leads to state-of-the-art results, even
+00035                                                      when using smaller models than the previous SoTA. We provide a detailed analysis
+00036                                                      of chatbot performance based on both human and GPT-4 evaluations showing that
+00037                                                      GPT-4 evaluations are a cheap and reasonable alternative to human evaluation. Fur-
+00038                                                      thermore, we find that current chatbot benchmarks are not trustworthy to accurately
+00039                                                      evaluate the performance levels of chatbots. A lemon-picked analysis demonstrates
+00040                                                      where Guanaco fails compared to ChatGPT. We release all of our models and code,
+00041                                                      including CUDA kernels for 4-bit training.2
+00042 
+00043                                          1       Introduction
+00044                                          Finetuning large language models (LLMs) is a highly effective way to improve their performance,
+00045                                          [40, 62, 43, 61, 59, 37] and to add desirable or remove undesirable behaviors [43, 2, 4]. However,
+00046                                          finetuning very large models is prohibitively expensive; regular 16-bit finetuning of a LLaMA 65B
+00047                                          parameter model [57] requires more than 780 GB of GPU memory. While recent quantization
+00048                                          methods can reduce the memory footprint of LLMs [14, 13, 18, 66], such techniques only work for
+00049                                          inference and break down during training [65].
+00050                                          We demonstrate for the first time that it is possible to finetune a quantized 4-bit model without any
+00051                                          performance degradation. Our method, QL O RA, uses a novel high-precision technique to quantize
+00052                                          a pretrained model to 4-bit, then adds a small set of learnable Low-rank Adapter weights [28]
+00053                                              ∗
+00054                                                  Equal contribution.
+00055                                              2
+00056                                                  https://github.com/artidoro/qlora and https://github.com/TimDettmers/bitsandbytes
+00057 
+00058 
+00059                                          Preprint. Under review.
+00060 
+00061 that are tuned by backpropagating gradients through Table 1: Elo ratings for a competition between
+00062                                                        models, averaged for 10,000 random initial order-
+00063 the quantized weights.                                 ings. The winner of a match is determined by
+00064 QL O RA reduces the average memory requirements GPT-4 which declares which response is better for
+00065                                                        a given prompt of the the Vicuna benchmark. 95%
+00066 of finetuning a 65B parameter model from >780GB confidence intervals are shown (±). After GPT-
+00067 of GPU memory to <48GB without degrading the 4, Guanaco 33B and 65B win the most matches,
+00068 runtime or predictive performance compared to a 16- while Guanaco 13B scores better than Bard.
+00069 bit fully finetuned baseline. This marks a significant
+00070 shift in accessibility of LLM finetuning: now the           Model               Size        Elo
+00071 largest publicly available models to date finetunable
+00072 on a single GPU. Using QL O RA, we train the Gua-           GPT-4                 -      1348 ± 1
+00073 naco family of models, with the second best model           Guanaco 65B 41 GB 1022 ± 1
+00074 reaching 97.8% of the performance level of ChatGPT          Guanaco 33B 21 GB             992 ± 1
+00075 on the Vicuna [10] benchmark, while being trainable         Vicuna 13B         26 GB      974 ±1
+00076 in less than 12 hours on a single consumer GPU;             ChatGPT               -       966 ± 1
+00077 using a single professional GPU over 24 hours we            Guanaco 13B 10 GB             916 ± 1
+00078 achieve 99.3% with our largest model, essentially           Bard                  -       902 ± 1
+00079 closing the gap to ChatGPT on the Vicuna bench-             Guanaco   7B       6 GB       879 ±1
+00080 mark. When deployed, our smallest Guanaco model
+00081 (7B parameters) requires just 5 GB of memory and outperforms a 26 GB Alpaca model by more than
+00082 20 percentage points on the Vicuna benchmark (Table 6).
+00083 QL O RA introduces multiple innovations designed to reduce memory use without sacrificing per-
+00084 formance: (1) 4-bit NormalFloat, an information theoretically optimal quantization data type for
+00085 normally distributed data that yields better empirical results than 4-bit Integers and 4-bit Floats.
+00086 (2) Double Quantization, a method that quantizes the quantization constants, saving an average
+00087 of about 0.37 bits per parameter (approximately 3 GB for a 65B model). (3) Paged Optimizers,
+00088 using NVIDIA unified memory to avoid the gradient checkpointing memory spikes that occur when
+00089 processing a mini-batch with a long sequence length. We combine these contributions into a better
+00090 tuned LoRA approach that includes adapters at every network layer and thereby avoids almost all of
+00091 the accuracy tradeoffs seen in prior work.
+00092 QL O RA’s efficiency enables us to perform an in-depth study of instruction finetuning and chatbot
+00093 performance on model scales that would be impossible using regular finetuning due to memory
+00094 overhead. Therefore, we train more than 1,000 models across several instruction tuning datasets,
+00095 model architectures, and sizes between 80M to 65B parameters. In addition to showing that QL O RA
+00096 recovers 16-bit performance (§4) and training a state-of-the-art chatbot, Guanaco, (§5), we also
+00097 analyze trends in the trained models. First, we find that data quality is far more important than
+00098 dataset size, e.g., a 9k sample dataset (OASST1) outperformed a 450k sample dataset (FLAN v2,
+00099 subsampled) on chatbot performance, even when both are meant to support instruction following
+00100 generalization. Second, we show that strong Massive Multitask Language Understanding (MMLU)
+00101 benchmark performance does not imply strong Vicuna chatbot benchmark performance and vice
+00102 versa—in other words, dataset suitability matters more than size for a given task.
+00103 Furthermore, we also provide a extensive analysis of chatbot performance that uses both human
+00104 raters and GPT-4 for evaluation. We use tournament-style benchmarking where models compete
+00105 against each other in matches to produce the best response for a given prompt. The winner of a
+00106 match is judged by either GPT-4 or human annotators. The tournament results are aggregated into
+00107 Elo scores [16, 17] which determine the ranking of chatbot performance. We find that GPT-4 and
+00108 human evaluations largely agree on the rank of model performance in the tournaments, but we also
+00109 find there are instances of strong disagreement. As such, we highlight that model-based evaluation
+00110 while providing a cheap alternative to human-annotation also has its uncertainties.
+00111 We augment our chatbot benchmark results with a qualitative analysis of Guanaco models. Our analy-
+00112 sis highlights success and failure cases that were not captured by the quantitative benchmarks.
+00113 We release all model generations with human and GPT-4 annotations to facilitate further study. We
+00114 open-source our codebase and CUDA kernels and integrate our methods into the Hugging Face
+00115 transformers stack [64], making them easily accessible to all. We release a collection of adapters
+00116 for 7/13/33/65B size models, trained on 8 different instruction following datasets, for a total of 32
+00117 different open sourced, finetuned models.
+00118 
+00119 
+00120                                                    2
+00121 
+00122 Figure 1: Different finetuning methods and their memory requirements. QL O RA improves over LoRA by
+00123 quantizing the transformer model to 4-bit precision and using paged optimizers to handle memory spikes.
+00124 
+00125 
+00126 2   Background
+00127 Block-wise k-bit Quantization Quantization is the process of discretizing an input from a rep-
+00128 resentation that holds more information to a representation with less information. It often means
+00129 taking a data type with more bits and converting it to fewer bits, for example from 32-bit floats to
+00130 8-bit Integers. To ensure that the entire range of the low-bit data type is used, the input data type is
+00131 commonly rescaled into the target data type range through normalization by the absolute maximum
+00132 of the input elements, which are usually structured as a tensor. For example, quantizing a 32-bit
+00133 Floating Point (FP32) tensor into a Int8 tensor with range [−127, 127]:
+00134                                                           
+00135                     Int8                  127         FP32
+00136                   X = round                         X        = round(cFP32 · XFP32 ),                (1)
+00137                                    absmax(XFP32 )
+00138 
+00139 where c is the quantization constant or quantization scale. Dequantization is the inverse:
+00140                                                          XInt8
+00141                                dequant(cFP32 , XInt8 ) =       = XFP32                               (2)
+00142                                                          cFP32
+00143 The problem with this approach is that if a large magnitude value (i.e., an outlier) occurs in the input
+00144 tensor, then the quantization bins—certain bit combinations—are not utilized well with few or no
+00145 numbers quantized in some bins. To prevent the outlier issue, a common approach is to chunk the
+00146 input tensor into blocks that are independently quantized, each with their own quantization constant c.
+00147 This can be formalized as follows: We chunk the input tensor X ∈ Rb×h into n contiguous blocks of
+00148 size B by flattening the input tensor and slicing the linear segment into n = (b × h)/B blocks. We
+00149 quantize these blocks independently with Equation 1 to create a quantized tensor and n quantization
+00150 constants ci .
+00151 Low-rank Adapters Low-rank Adapter (LoRA) finetuning [28] is a method that reduces memory
+00152 requirements by using a small set of trainable parameters, often termed adapters, while not updating
+00153 the full model parameters which remain fixed. Gradients during stochastic gradient descent are
+00154 passed through the fixed pretrained model weights to the adapter, which is updated to optimize the
+00155 loss function. LoRA augments a linear projection through an additional factorized projection. Given
+00156 a projection XW = Y with X ∈ Rb×h , W ∈ Rh×o LoRA computes:
+00157                                        Y = XW + sXL1 L2 ,                                           (3)
+00158 
+00159 where L1 ∈ Rh×r and L2 ∈ Rr×o , and s is a scalar.
+00160 Memory Requirement of Parameter-Efficient Finetuning One important point of discussion is
+00161 the memory requirement of LoRA during training both in terms of the number and size of adapters
+00162 used. Since the memory footprint of LoRA is so minimal, we can use more adapters to improve
+00163 performance without significantly increasing the total memory used. While LoRA was designed as a
+00164 
+00165 
+00166                                                    3
+00167 
+00168 Parameter Efficient Finetuning (PEFT) method, most of the memory footprint for LLM finetuning
+00169 comes from activation gradients and not from the learned LoRA parameters. For a 7B LLaMA
+00170 model trained on FLAN v2 with a batch size of 1, with LoRA weights equivalent to commonly used
+00171 0.2% of the original model weights[28, 37], the LoRA input gradients have a memory footprint
+00172 of 567 MB while the LoRA parameters take up only 26 MB. With gradient checkpointing [9], the
+00173 input gradients reduce to an average of 18 MB per sequence making them more memory intensive
+00174 than all LoRA weights combined. In comparison, the 4-bit base model consumes 5,048 MB of
+00175 memory. This highlights that gradient checkpointing is important but also that aggressively reducing
+00176 the amount of LoRA parameter yields only minor memory benefits. This means we can use more
+00177 adapters without significantly increasing the overall training memory footprint (see Appendix G
+00178 for a detailed breakdown). As discussed later, this is crucial for recovering full 16-bit precision
+00179 performance.
+00180 
+00181 3   QL O RA Finetuning
+00182 QL O RA achieves high-fidelity 4-bit finetuning via two techniques we propose—4-bit NormalFloat
+00183 (NF4) quantization and Double Quantization. Additionally, we introduce Paged Optimizers, to
+00184 prevent memory spikes during gradient checkpointing from causing out-of-memory errors that have
+00185 traditionally made finetuning on a single machine difficult for large models.
+00186 QL O RA has one low-precision storage data type, in our case usually 4-bit, and one computation data
+00187 type that is usually BFloat16. In practice, this means whenever a QL O RA weight tensor is used, we
+00188 dequantize the tensor to BFloat16, and then perform a matrix multiplication in 16-bit.
+00189 We now discuss the components of QL O RA followed by a formal definition of QL O RA.
+00190 4-bit NormalFloat Quantization The NormalFloat (NF) data type builds on Quantile Quantization
+00191 [15] which is an information-theoretically optimal data type that ensures each quantization bin has an
+00192 equal number of values assigned from the input tensor. Quantile quantization works by estimating
+00193 the quantile of the input tensor through the empirical cumulative distribution function.
+00194 The main limitation of quantile quantization is that the process of quantile estimation is expensive.
+00195 Therefore fast quantile approximation algorithms, such as SRAM quantiles [15], are used to estimate
+00196 them. Due to the approximate nature of these quantile estimation algorithms, the data type has large
+00197 quantization errors for outliers, which are often the most important values.
+00198 Expensive quantile estimates and approximation errors can be avoided when input tensors come from
+00199 a distribution fixed up to a quantization constant. In such cases, input tensors have the same quantiles
+00200 making exact quantile estimation computationally feasible.
+00201 Since pretrained neural network weights usually have a zero-centered normal distribution with
+00202 standard deviation σ (see Appendix F), we can transform all weights to a single fixed distribution by
+00203 scaling σ such that the distribution fits exactly into the range of our data type. For our data type, we
+00204 set the arbitrary range [−1, 1]. As such, both the quantiles for the data type and the neural network
+00205 weights need to be normalized into this range.
+00206 The information theoretically optimal data type for zero-mean normal distributions with arbitrary
+00207 standard deviations σ in the range [−1, 1] is computed as follows: (1) estimate the 2k + 1 quantiles
+00208 of a theoretical N (0, 1) distribution to obtain a k-bit quantile quantization data type for normal distri-
+00209 butions, (2) take this data type and normalize its values into the [−1, 1] range, (3) quantize an input
+00210 weight tensor by normalizing it into the [−1, 1] range through absolute maximum rescaling.
+00211 Once the weight range and data type range match, we can quantize as usual. Step (3) is equivalent to
+00212 rescaling the standard deviation of the weight tensor to match the standard deviation of the k-bit data
+00213 type. More formally, we estimate the 2k values qi of the data type as follows:
+00214                                                                                  
+00215                                    1                   i                     i+1
+00216                             qi =           QX                    + QX                     ,            (4)
+00217                                    2                2k + 1                  2k + 1
+00218 
+00219 where QX (·) is the quantile function of the standard normal distribution N (0, 1). A problem for
+00220 a symmetric k-bit quantization is that this approach does not have an exact representation of zero,
+00221 which is an important property to quantize padding and other zero-valued elements with no error. To
+00222 
+00223 
+00224                                                          4
+00225 
+00226 ensure a discrete zeropoint of 0 and to use all 2k bits for a k-bit datatype, we create an asymmetric
+00227 data type by estimating the quantiles qi of two ranges qi : 2k−1 for the negative part and 2k−1 + 1 for
+00228 the positive part and then we unify these sets of qi and remove one of the two zeros that occurs in both
+00229 sets. We term the resulting data type that has equal expected number of values in each quantization bin
+00230 k-bit NormalFloat (NFk), since the data type is information-theoretically optimal for zero-centered
+00231 normally distributed data. The exact values of this data type can be found in Appendix E.
+00232 Double Quantization We introduce Double Quantization (DQ), the process of quantizing the
+00233 quantization constants for additional memory savings. While a small blocksize is required for precise
+00234 4-bit quantization [13], it also has a considerable memory overhead. For example, using 32-bit
+00235 constants and a blocksize of 64 for W, quantization constants add 32/64 = 0.5 bits per parameter on
+00236 average. Double Quantization helps reduce the memory footprint of quantization constants.
+00237 More specifically, Double Quantization treats quantization constants cFP32
+00238                                                                          2   of the first quantization
+00239 as inputs to a second quantization. This second step yields the quantized quantization constants
+00240 cFP8
+00241  2    and the second level of quantization constants cFP32
+00242                                                        1   . We use 8-bit Floats with a blocksize of
+00243 256 for the second quantization as no performance degradation is observed for 8-bit quantization,
+00244 in line with results from Dettmers and Zettlemoyer [13]. Since the cFP32
+00245                                                                        2    are positive, we subtract
+00246 the mean from c2 before quantization to center the values around zero and make use of symmetric
+00247 quantization. On average, for a blocksize of 64, this quantization reduces the memory footprint per
+00248 parameter from 32/64 = 0.5 bits, to 8/64 + 32/(64 · 256) = 0.127 bits, a reduction of 0.373 bits
+00249 per parameter.
+00250 Paged Optimizers use the NVIDIA unified memory 3 feature wich does automatic page-to-page
+00251 transfers between the CPU and GPU for error-free GPU processing in the scenario where the GPU
+00252 occasionally runs out-of-memory. The feature works like regular memory paging between CPU RAM
+00253 and the disk. We use this feature to allocate paged memory for the optimizer states which are then
+00254 automatically evicted to CPU RAM when the GPU runs out-of-memory and paged back into GPU
+00255 memory when the memory is needed in the optimizer update step.
+00256 QL O RA. Using the components described above, we define QL O RA for a single linear layer in
+00257 the quantized base model with a single LoRA adapter as follows:
+00258 
+00259                    YBF16 = XBF16 doubleDequant(cFP32
+00260                                                 1    , ck-bit
+00261                                                         2 ,W
+00262                                                               NF4
+00263                                                                   ) + XBF16 LBF16
+00264                                                                              1    LBF16
+00265                                                                                    2    ,            (5)
+00266 
+00267 where doubleDequant(·) is defined as:
+00268           doubleDequant(cFP32
+00269                          1    , ck-bit
+00270                                  2 ,W
+00271                                        k-bit
+00272                                              ) = dequant(dequant(cFP32
+00273                                                                   1    , ck-bit
+00274                                                                           2 ), W
+00275                                                                                  4bit
+00276                                                                                       ) = WBF16 ,    (6)
+00277 
+00278 We use NF4 for W and FP8 for c2 . We use a blocksize of 64 for W for higher quantization precision
+00279 and a blocksize of 256 for c2 to conserve memory.
+00280                                                                                               ∂E
+00281 For parameter updates only the gradient with respect to the error for the adapters weights ∂L    i
+00282                                                                                                    are
+00283                                   ∂E                               ∂E                              ∂X
+00284 needed, and not for 4-bit weights ∂W . However, the calculation of ∂Li entails the calculation of ∂W
+00285 which proceeds via equation (5) with dequantization from storage WNF4 to computation data type
+00286                                    ∂X
+00287 WBF16 to calculate the derivative ∂W   in BFloat16 precision.
+00288 To summarize, QL O RA has one storage data type (usually 4-bit NormalFloat) and a computation
+00289 data type (16-bit BrainFloat). We dequantize the storage data type to the computation data type
+00290 to perform the forward and backward pass, but we only compute weight gradients for the LoRA
+00291 parameters which use 16-bit BrainFloat.
+00292 
+00293 4       QLoRA vs. Standard Finetuning
+00294 We have discussed how QLoRA works and how it can significantly reduce the required memory for
+00295 finetuning models. The main question now is whether QLoRA can perform as well as full-model
+00296 finetuning. Furthermore, we want to analyze the components of QLoRA including the impact of
+00297 NormalFloat4 over standard Float4. The following sections will discuss the experiments that aimed
+00298 at answering these questions.
+00299     3
+00300         https://docs.nvidia.com/cuda/cuda-c-programming-guide
+00301 
+00302 
+00303 
+00304 
+00305                                                                 5
+00306 
+00307 Experimental setup. We consider three architectures (encoder, encoder-decoder, and decoder only)
+00308 and compare QLoRA with 16-bit adapter-finetuning and with full-finetuning for models up to 3B. Our
+00309 evaluations include GLUE [58] with RoBERTa-large [38], Super-NaturalInstructions (TKInstruct)
+00310 [61] with T5 [49], and 5-shot MMLU [24] after finetuning LLaMA on Flan v2 [39] and Alpaca
+00311 [55]. To additionally study the advantages of NF4 over other 4-bit data types, we use the setup of
+00312 Dettmers and Zettlemoyer [13] and measure post-quantization zero-shot accuracy and perplexity
+00313 across different models (OPT [72], LLaMA [57], BLOOM [52], Pythia [7]) for model sizes 125m -
+00314 13B. We provide more details in the results section for each particular setup to make the results more
+00315 readable. Full details in Appendix A.
+00316 While paged optimizers are critical to do 33B/65B
+00317 QL O RA tuning on a single 24/48GB GPU, we do
+00318                                                                                      64
+00319 not provide hard measurements for Paged Optimiz-
+00320 ers since the paging only occurs when processing
+00321                                                                                      63
+00322 mini-batches with long sequence lengths, which is
+00323 
+00324 
+00325 
+00326 
+00327                                                             RougeL
+00328 rare. We do, however, perform an analysis of the
+00329                                                                                      62
+00330 runtime of paged optimizers for 65B models on
+00331                                                                                                                                                    bits
+00332 48GB GPUs and find that with a batch size of 16,                                                                                                      4
+00333                                                                                      61                                                               16
+00334 paged optimizers provide the same training speed
+00335 as regular optimizers. Future work should measure                                    60
+00336 and characterize under what circumstances slow-
+00337 downs occur from the paging process.
+00338 
+00339 
+00340 
+00341 
+00342                                                                                                                       n
+00343                                                                                                    ll
+00344 
+00345 
+00346                                                                                                           N
+00347 
+00348 
+00349 
+00350 
+00351                                                                                                                                              ca
+00352                                                                                                                                 rs)
+00353                                                                                                A-A
+00354 
+00355 
+00356 
+00357 
+00358                                                                                                                      tio
+00359                                                                                                             F
+00360 
+00361 
+00362 
+00363 
+00364                                                                                                                                                a
+00365                                                                                                         A-F
+00366 
+00367 
+00368 
+00369 
+00370                                                                                                                              ou
+00371 
+00372 
+00373                                                                                                                                            Alp
+00374                                                                                                                        n
+00375                                                                                              oR
+00376 
+00377 
+00378 
+00379 
+00380                                                                                                                    tte
+00381 
+00382                                                                                                                            a(
+00383                                                                                                       oR
+00384 
+00385 
+00386 
+00387 
+00388                                                                                                                                         rd-
+00389                                                                                            QL
+00390 Default LoRA hyperparameters do not match 16-
+00391 
+00392 
+00393 
+00394 
+00395                                                                                                                            ac
+00396                                                                                                                 A-A
+00397                                                                                                     QL
+00398 
+00399 
+00400 
+00401 
+00402                                                                                                                                    nfo
+00403                                                                                                                        Alp
+00404                                                                                                               oR
+00405 
+00406 
+00407 
+00408 
+00409                                                                                                                                  Sta
+00410                                                                                                             QL
+00411 bit performance When using the standard prac-                               Model
+00412 tice of applying LoRA to query and value attention
+00413 projection matrices [28], we are not able to replicate Figure 2: RougeL for LLaMA 7B models on the
+00414 full finetuning performance for large base models. Alpaca dataset. Each point represents a run with a
+00415 As shown in Figure 2 for LLaMA 7B finetuning on different random seed. We improve on the Stanford
+00416 Alpaca, we find that the most critical LoRA hyper- Alpaca fully finetuned default hyperparameters to
+00417 parameter is how many LoRA adapters are used in construct a strong 16-bit baseline for comparisons.
+00418                                                        Using LoRA on all transformer layers is critical to
+00419 total and that LoRA on all linear transformer block match 16-bit performance.
+00420 layers are required to match full finetuning perfor-
+00421 mance. Other LoRA hyperparameters, such as the
+00422 projection dimension r, do not affect performance (see Appendix A).
+00423 Similarly, we find that default hyperparameters for
+00424 fully finetuned baselines are undertuned. We do a
+00425                                                                                             4-bit LLaMA
+00426 hyperparameter search over learning rates 1e-6 to                                   0.67
+00427 
+00428 
+00429 5e-5 and batch sizes 8 to 128 to find robust baselines.                             0.66
+00430                                                            Mean zeroshot accuracy
+00431 
+00432 
+00433 
+00434 
+00435 Results for 7B LLaMA finetuning on Alpaca are                                       0.65
+00436 shown in Figure 2.
+00437                                                                                     0.64
+00438 
+00439 4-bit NormalFloat yields better performance                                         0.63
+00440 
+00441 than 4-bit Floating Point While the 4-bit                                           0.62
+00442 NormalFloat (NF4) data type is information-                                                                                                  Data type
+00443                                                                                     0.61                                                      Float
+00444 theoretically optimal, it still needs to be determined                                                                                        NFloat
+00445 if this property translates to empirical advantages.                                0.60                                                      NFloat + DQ
+00446 
+00447 We follow the setup from Dettmers and Zettlemoyer                                      1010                                      1011
+00448                                                                                                                 Total model bits
+00449 [13] where quantized LLMs (OPT [72], BLOOM
+00450 [52], Pythia [7], LLaMA) of different sizes (125M         Figure 3: Mean zero-shot accuracy over Wino-
+00451 to 65B) with different data types are evaluated on        grande, HellaSwag, PiQA, Arc-Easy, and Arc-
+00452 language modeling and a set of zero-shot tasks. In        Challenge using LLaMA models with different 4-bit
+00453 Figure 3 and Table 2 we see that NF4 improves per-        data types. The NormalFloat data type significantly
+00454 formance significantly over FP4 and Int4 and that         improves the bit-for-bit accuracy gains compared
+00455 double quantization reduces the memory footprint          to regular 4-bit Floats. While Double Quantization
+00456 without degrading performance.                            (DQ) only leads to minor gains, it allows for a more
+00457                                                           fine-grained control over the memory footprint to fit
+00458 k-bit QL O RA matches 16-bit full finetuning and          models of certain size (33B/65B) into certain GPUs
+00459 16-bit LoRA performance Recent findings have              (24/48GB).
+00460 established that 4-bit quantization for inference is
+00461 
+00462 
+00463                                                     6
+00464 
+00465 Table 3: Experiments comparing 16-bit BrainFloat (BF16), 8-bit Integer (Int8), 4-bit Float (FP4), and 4-
+00466 bit NormalFloat (NF4) on GLUE and Super-NaturalInstructions. QL O RA replicates 16-bit LoRA and full-
+00467 finetuning.
+00468     Dataset                GLUE (Acc.)                   Super-NaturalInstructions (RougeL)
+00469     Model                 RoBERTa-large       T5-80M       T5-250M T5-780M T5-3B T5-11B
+00470     BF16                              88.6        40.1         42.1          48.0      54.3       62.0
+00471     BF16 replication                  88.6        40.0         42.2          47.3      54.9          -
+00472     LoRA BF16                         88.8        40.5         42.6          47.1      55.4       60.7
+00473     QL O RA Int8                      88.8        40.4         42.9          45.4      56.5       60.7
+00474     QL O RA FP4                       88.6        40.3         42.4          47.5      55.6       60.9
+00475     QL O RA NF4 + DQ                     -        40.4         42.7          47.7      55.3       60.9
+00476 
+00477 
+00478 possible, but leads to performance degradation rel-
+00479 ative to 16-bit [13, 18]. This raises the crucial question of whether the lost performance can be
+00480 recovered by conducting 4-bit adapter finetuning. We test this for two setups.
+00481 The first focuses on a comparison with full 16-bit finetuning
+00482 of RoBERTA and T5 models sized 125M to 3B parameters on               Table 2: Pile Common Crawl mean
+00483 GLUE and the Super-NaturalInstructions dataset. Results are           perplexity for different data types
+00484 shown in Table 3. In both datasets, we observe that 16-bit, 8-bit,    for 125M to 13B OPT, BLOOM,
+00485 and 4-bit adapter methods replicate the performance of the fully      LLaMA, and Pythia models.
+00486 finetuned 16-bit baseline. This suggests that the performance lost
+00487 due to the imprecise quantization can be fully recovered through        Data type          Mean PPL
+00488 adapter finetuning after quantization.                             Int4                 34.34
+00489 For our second setup, since full finetuning models at and beyond   Float4 (E2M1)        31.07
+00490 11B parameters requires more than one server of high memory        Float4 (E3M0)        29.48
+00491 GPUs, we continue to test whether 4-bit QL O RA can match          NFloat4  + DQ        27.41
+00492 16-bit LoRA at the 7B to 65B parameter scales. To this end, we
+00493 finetune LLaMA 7B through 65B on two instruction following
+00494 datasets, Alpaca and FLAN v2, and evaluate on the MMLU benchmark via 5-shot accuracy. Results
+00495 are shown in Table 4 where we see that NF4 with double quantization fully recovers the 16-bit
+00496 LoRA MMLU performance. In addition, we also note that QL O RA with FP4 lags behind the 16-bit
+00497 brain float LoRA baseline by about 1 percentage point. This corroborates both our findings that (1)
+00498 QL O RA with NF4 replicates both 16-bit full finetuning and 16-bit LoRA finetuning performance,
+00499 and (2) NF4 is superior to FP4 in terms of quantization precision.
+00500 Summary Our results consistently show that 4-bit QL O RA with NF4 data type matches 16-
+00501 bit full finetuning and 16-bit LoRA finetuning performance on academic benchmarks with well-
+00502 established evaluation setups. We have also shown that NF4 is more effective than FP4 and that
+00503 double quantization does not degrade performance. Combined, this forms compelling evidence that
+00504 4-bit QL O RA tuning reliably yields results matching 16-bit methods.
+00505 In line with previous work on quantization [13], our MMLU and Elo results indicate that with a given
+00506 finetuning and inference resource budget it is beneficial to increase the number of parameters in the
+00507 base model while decreasing their precision. This highlights the importance of efficiency benefits
+00508 from QL O RA. Since we did not observe performance degradation compared to full-finetuning in
+00509 our experiments with 4-bit finetuning, this raises the question of where the performance-precision
+00510 trade-off exactly lies for QLoRA tuning, which we leave to future work to explore.
+00511 We proceed to investigate instruction tuning at scales that would be impossible to explore with full
+00512 16-bit finetuning on academic research hardware.
+00513 
+00514 5     Pushing the Chatbot State-of-the-art with QLoRA
+00515 Having established that 4-bit QL O RA matches 16-bit performance across scales, tasks, and datasets
+00516 we conduct an in-depth study of instruction finetuning up to the largest open-source language models
+00517 available for research. To assess the performance of instruction finetuning these models, we evaluate
+00518 
+00519 
+00520                                                    7
+00521 
+00522 Table 4: Mean 5-shot MMLU test accuracy for LLaMA 7-65B models finetuned with adapters on Alpaca and
+00523 FLAN v2 for different data types. Overall, NF4 with double quantization (DQ) matches BFloat16 performance,
+00524 while FP4 is consistently one percentage point behind both.
+00525                                            Mean 5-shot MMLU Accuracy
+00526  LLaMA Size            7B                      13B                  33B                  65B            Mean
+00527  Dataset         Alpaca FLAN v2       Alpaca     FLAN v2   Alpaca     FLAN v2   Alpaca     FLAN v2
+00528  BFloat16         38.4       45.6      47.2       50.6      57.7       60.5      61.8       62.5        53.0
+00529  Float4           37.2       44.0      47.3       50.0      55.9       58.5      61.3       63.3        52.2
+00530  NFloat4 + DQ     39.0       44.5      47.5       50.7      57.3       59.2      61.8       63.9        53.1
+00531 
+00532 
+00533 
+00534 on a challenging Natural Language Understanding benchmark (MMLU) and develop new methods
+00535 for real-world chatbot performance evaluation.
+00536 5.1 Experimental setup
+00537 We now describe an overview of the experimental setup with full details in Appendix B.
+00538 Data As, to our knowledge, there is no comprehensive study of recent instruction-following datasets,
+00539 we select eight recent datasets. We include datasets obtained through crowd-sourcing (OASST1 [31],
+00540 HH-RLHF [4]), distillation from instruction-tuned models (Alpaca [55], self-instruct [59], unnatural-
+00541 instructions [26]), corpora aggregations (FLAN v2 [12]), as well as hybrids (Chip2 [32], Long-
+00542 form [30]). These datasets cover different languages, data sizes, and licenses.
+00543 Training Setup To avoid confounding effects from different training objectives, we perform QLoRA
+00544 finetuning with cross-entropy loss (supervised learning) without reinforcement learning, even for
+00545 datasets that include human judgments of different responses. For datasets that have a clear distinction
+00546 between instruction and response, we finetune only on the response (see ablations in Appendix B).
+00547 For OASST1 and HH-RLHF, multiple responses are available. We then select the top response at
+00548 every level of the conversation tree and finetune on the full selected conversation, including the
+00549 instructions. In all of our experiments, we use NF4 QL O RA with double quantization and paged
+00550 optimizers to prevent memory spikes during gradient checkpointing. We do small hyperparameter
+00551 searches for the 13B and 33B LLaMA models and we find that all hyperparameter settings found
+00552 at 7B generalize (including number of epochs) except learning rate and batch size. We halve the
+00553 learning rate for 33B and 65B while doubling the batch size.
+00554 Baselines We compare our models to both research (Vicuna [10] and Open Assistant [31]) and
+00555 commercial (GPT-4 [42], GPT-3.5-turbo and Bard) chatbot systems. The Open Assistant model is
+00556 a LLaMA 33B model finetuned with Reinforcement Learning from Human Feedback (RLHF) on
+00557 the same OASST1 dataset that we experiment with. Vicuna does full fine-tuning of LLaMA 13B
+00558 on proprietary user-shared conversations from ShareGPT and is thus the result of distillation from
+00559 OpenAI GPT models.
+00560 5.2 Evaluation
+00561 Following common practice, we use the MMLU (Mas- Table 5: MMLU 5-shot test results for different
+00562 sively Multitask Language Understanding) benchmark sizes of LLaMA finetuned on the corresponding
+00563 [24] to measure performance on a range of language un- datasets using QLoRA.
+00564 derstanding tasks. This is a multiple-choice benchmark
+00565 covering 57 tasks including elementary mathematics,      Dataset           7B   13B 33B 65B
+00566 US history, computer science, law, and more. We report   LLaMA no tuning   35.1 46.9 57.8 63.4
+00567 5-shot test accuracy.                                    Self-Instruct     36.4 33.3 53.0 56.7
+00568                                                               Longform            32.1    43.2   56.6   59.7
+00569 We also test generative language capabilities through    Chip2              34.5 41.6 53.6 59.8
+00570 both automated and human evaluations. This second        HH-RLHF            34.9 44.6 55.8 60.1
+00571 set of evaluations relies on queries curated by humans   Unnatural Instruct 41.9 48.1 57.3 61.3
+00572 and aims at measuring the quality of model responses. Guanaco
+00573                                                          Alpaca
+00574                                                                  (OASST1) 36.6 46.4 57.0 62.2
+00575                                                                             38.8 47.8 57.3 62.5
+00576 While this is a more realistic testbed for chatbot model FLAN v2            44.5 51.4 59.2 63.9
+00577 performance and is growing in popularity, there is no
+00578 commonly accepted protocol in the literature. We de-
+00579 scribe below our proposed setup, using nucleus sampling with p = 0.9 and temperature 0.7 in all
+00580 cases.
+00581 
+00582 
+00583                                                      8
+00584 
+00585 Benchmark Data We evaluate on two curated datasets of queries (questions): the Vicuna prompts
+00586 [10] and the OASST1 validation dataset [31]. We use the Vicuna prompts, a set of 80 prompts from a
+00587 diverse set of categories, without modifications. The OASST1 dataset is a multilingual collection of
+00588 crowd-sourced multiturn dialogs between a user and an assistant. We select all user messages in the
+00589 validation dataset as queries and include previous turns in the prompt. This procedure leads to 953
+00590 unique user queries. We term these two datasets the Vicuna and OA benchmarks.
+00591 Automated Evaluation First, based on the evaluation protocol introduced by Chiang et al. [10],
+00592 we use GPT-4 to rate the performance of different systems against ChatGPT (GPT-3.5 Turbo) on the
+00593 Vicuna benchmark. Given a query along with ChatGPT’s and a model’s responses, GPT-4 is prompted
+00594 to assign a score out of ten to both responses and provide an explanation. The overall performance of
+00595 a model is calculated as a percentage of the score that ChatGPT achieved. Note this relative score
+00596 can be higher than 100% if the model achieves a higher absolute score than ChatGPT. We find a
+00597 significant ordering effect with GPT-4 increasing the score of the response occurring earlier in the
+00598 prompt. To control for such effects, we recommend reporting the mean score over both orders.
+00599 Next, we measure performance through direct comparisons between system outputs. We simplify
+00600 the rating scheme to a three-class labeling problem that accounts for ties. We prompt GPT-4 to
+00601 pick the best response or declare a tie and provide an explanation. We conduct these head-to-head
+00602 comparisons on all permutations of pairs of systems on both the Vicuna and OA benchmarks.
+00603 Human Evaluation While recent work indicates generative models can be effectively employed
+00604 for system evaluations [19], the reliability GPT-4 ratings to assess chatbot performance is, to our
+00605 knowledge, yet to be proven to correlate with human judgments. Therefore, we run two parallel
+00606 human evaluations on the Vicuna benchmark matching both automated evaluation protocols described
+00607 above. We use Amazon Mechanical Turk (AMT) and get two human annotators for comparisons to
+00608 ChatGPT and three annotators for pairwise comparisons.
+00609 Elo Rating With both human and automated pairwise comparisons, we create a tournament-style
+00610 competition where models compete against each other. The tournament is made up of matches where
+00611 pairs of models compete to produce the best response for a given prompt. This is similar to how Bai
+00612 et al. [4] and Chiang et al. [10] compare models, but we also employ GPT-4 ratings in addition to
+00613 human ratings. We randomly sample from the set of labeled comparisons to compute Elo [16, 17].
+00614 Elo rating, which is widely used in chess and other games, is a measure of the expected win-rate
+00615 relative to an opponent’s win rate, for example, an Elo of 1100 vs 1000 means the Elo 1100 player
+00616 has an expected win-rate of approximately 65% against the Elo 1000 opponent; a 1000 vs 1000 or
+00617 1100 vs 1100 match results in an expected win-rate of 50%. The Elo rating changes after each match
+00618 proportionally to the expected outcome, that is, an unexpected upset leads to a large change in Elo
+00619 rating while an expected outcome leads to a small change. Over time, Elo ratings approximately
+00620 match the skill of each player at playing the game. We start with a score of 1,000 and use K = 32.
+00621 Similar to Chiang et al. [10], we repeat this procedure 10,000 times with different random seeds to
+00622 control for ordering effects, e.g., the effect of which model pairs compete with each other first.
+00623 5.3 Guanaco: QL O RA trained on OASST1 is a State-of-the-art Chatbot
+00624 Based on our automated and human evaluations, we find that the top QL O RA tuned model, Guanaco
+00625 65B, which we finetune on a variant of OASST1, is the best-performing open-source chatbot model
+00626 and offers performance competitive to ChatGPT. When compared to GPT-4, Guanaco 65B and 33B
+00627 have an expected win probability of 30%, based on Elo rating from human annotators system-level
+00628 pairwise comparisons - the highest reported to date.
+00629 The Vicuna benchmark [10] results relative to ChatGPT are shown in Table 6. We find that Guanaco
+00630 65B is the best-performing model after GPT-4, achieving 99.3% performance relative to ChatGPT.
+00631 Guanaco 33B has more parameters than the Vicuna 13B model, but uses only 4-bit precision for its
+00632 weights and is thus much more memory efficient at 21 GB vs 26 GB, providing a three percentage
+00633 points of improvement over Vicuna 13B. Furthermore, Guanaco 7B easily fits on modern phones at a
+00634 5 GB footprint while still scoring nearly 20 percentage points higher than Alpaca 13B.
+00635 However, Table 6 also has very wide confidence intervals, with many models overlapping in per-
+00636 formance. We hypothesize that this uncertainty comes from the lack of clear specification of scale,
+00637 e.g., it is unclear what 8 on a 10 point scale means across different scenarios. As such, we instead
+00638 recommend using the Elo ranking method [16], based on pairwise judgments from human annotators
+00639 and GPT-4 to avoid the problem of grounding an absolute scale. Elo ratings of the most competitive
+00640 
+00641 
+00642                                                  9
+00643 
+00644 Table 6: Zero-shot Vicuna benchmark scores as a percentage of the score obtained by ChatGPT evaluated by
+00645 GPT-4. We see that OASST1 models perform close to ChatGPT despite being trained on a very small dataset
+00646 and having a fraction of the memory requirement of baseline models.
+00647   Model / Dataset Params Model bits Memory ChatGPT vs Sys Sys vs ChatGPT                Mean    95% CI
+00648     GPT-4               -       -           -          119.4%           110.1%        114.5%    2.6%
+00649     Bard                -       -           -           93.2%            96.4%         94.8%    4.1%
+00650     Guanaco            65B    4-bit      41 GB         96.7%            101.9%        99.3%     4.4%
+00651     Alpaca             65B    4-bit      41 GB         63.0%             77.9%        70.7%     4.3%
+00652     FLAN v2            65B    4-bit      41 GB         37.0%             59.6%        48.4%     4.6%
+00653     Guanaco            33B    4-bit      21 GB         96.5%             99.2%        97.8%     4.4%
+00654     Open Assistant     33B    16-bit     66 GB         91.2%             98.7%        94.9%     4.5%
+00655     Alpaca             33B     4-bit     21 GB         67.2%             79.7%        73.6%     4.2%
+00656     FLAN v2            33B     4-bit     21 GB         26.3%             49.7%        38.0%     3.9%
+00657     Vicuna             13B    16-bit     26 GB         91.2%             98.7%        94.9%     4.5%
+00658     Guanaco            13B    4-bit      10 GB         87.3%             93.4%        90.4%     5.2%
+00659     Alpaca             13B     4-bit     10 GB         63.8%             76.7%        69.4%     4.2%
+00660     HH-RLHF            13B     4-bit     10 GB         55.5%             69.1%        62.5%     4.7%
+00661     Unnatural Instr.   13B     4-bit     10 GB         50.6%             69.8%        60.5%     4.2%
+00662     Chip2              13B     4-bit     10 GB         49.2%             69.3%        59.5%     4.7%
+00663     Longform           13B     4-bit     10 GB         44.9%             62.0%        53.6%     5.2%
+00664     Self-Instruct      13B     4-bit     10 GB         38.0%             60.5%        49.1%     4.6%
+00665     FLAN v2            13B     4-bit     10 GB         32.4%             61.2%        47.0%     3.6%
+00666     Guanaco            7B     4-bit       5 GB         84.1%             89.8%        87.0%     5.4%
+00667     Alpaca             7B     4-bit       5 GB         57.3%             71.2%        64.4%     5.0%
+00668     FLAN v2            7B     4-bit       5 GB         33.3%             56.1%        44.8%     4.0%
+00669 
+00670 
+00671 
+00672 models can be seen in Table 1. We note that human and GPT-4 ranking of models on the Vicuna
+00673 benchmark disagree partially, particularly for Guanaco 7B, but are consistent for most models with
+00674 a Kendall Tau of τ = 0.43 and Spearman rank correlation of r = 0.55 at the system level. At the
+00675 example level, the agreement between GPT-4 and human annotators’ majority vote is weaker with
+00676 Fleiss κ = 0.25. Overall, this shows a moderate agreement between system-level judgments by
+00677 GPT-4 and human annotators, and thus that model-based evaluation represents a somewhat reliable
+00678 alternative to human evaluation. We discuss further considerations in Section 6.2.
+00679 Elo rankings in Table 7 indicate that Guanaco 33B and 65B models outperform all models besides
+00680 GPT-4 on the Vicuna and OA benchmarks and that they perform comparably to ChatGPT in line
+00681 with Table 6. We note that the Vicuna benchmark favors open-source models while the larger OA
+00682 benchmark favors ChatGPT. Furthermore, we can see from Tables 5 and 6 that the suitability of
+00683 a finetuning dataset is a determining factor in performance. Finetuning Llama models on FLAN
+00684 v2 does particularly well on MMLU, but performs worst on the Vicuna benchmark (similar trends
+00685 are observed with other models). This also points to partial orthogonality in current evaluation
+00686 benchmarks: strong MMLU performance does not imply strong chatbot performance (as measured
+00687 by Vicuna or OA benchmarks) and vice versa.
+00688 Guanaco is the only top model in our evaluation that is not trained on proprietary data as the OASST1
+00689 dataset collection guidelines explicitly forbid the use of GPT models. The next best model trained
+00690 on only open-source data is the Anthropic HH-RLHF model, which scores 30 percentage points
+00691 lower than Guanaco on the Vicuna benchmark (see Table 6). Overall, these results show that 4-bit
+00692 QL O RA is effective and can produce state-of-the-art chatbots that rival ChatGPT. Furthermore, our
+00693 33B Guanaco can be trained on 24 GB consumer GPUs in less than 12 hours. This opens up the
+00694 potential for future work via QL O RA tuning on specialized open-source data, which produces models
+00695 that can compete with the very best commercial models that exist today.
+00696 
+00697 6      Qualitative Analysis
+00698 While quantitative analysis is the core of our evaluation, there are a number of issues with only
+00699 looking at summary statistics. Perhaps the largest is the problem of benchmark validity [36]—whether
+00700 a benchmark truly tests what its name or description suggests is always at question, especially as we
+00701 discover “shortcuts” to solve benchmarks that machine learning models sometimes exploit [22, 46].
+00702 To partially alleviate this, we here perform some qualitative analysis, in two sections. First, in §6.1
+00703 
+00704 
+00705                                                   10
+00706 
+00707 Table 7: Elo rating for a tournament between models where models compete to generate the best response
+00708 for a prompt, judged by human raters or GPT-4. Overall, Guanaco 65B and 33B tend to be preferred to
+00709 ChatGPT-3.5 on the benchmarks studied. According to human raters they have a Each 10-point difference in Elo
+00710 is approximately a difference of 1.5% in win-rate.
+00711       Benchmark                  Vicuna             Vicuna        Open Assistant
+00712       # Prompts                    80                 80               953
+00713       Judge                    Human raters         GPT-4            GPT-4            Median Rank
+00714       Model                      Elo    Rank      Elo     Rank      Elo     Rank
+00715       GPT-4                    1176       1      1348       1     1294        1              1
+00716       Guanaco-65B              1023       2      1022       2     1008        3              2
+00717       Guanaco-33B              1009       4       992       3     1002        4              4
+00718       ChatGPT-3.5 Turbo         916       7       966       5     1015        2              5
+00719       Vicuna-13B                984       5       974       4      936        5              5
+00720       Guanaco-13B               975       6       913       6      885        6              6
+00721       Guanaco-7B               1010       3       879       8      860        7              7
+00722       Bard                      909       8       902       7        -        -              8
+00723 
+00724 
+00725 we show some examples that we believe are representative of some observed patterns in the text
+00726 generated by our 65b Guanaco model. Second, §6.2 we detail considerations about the results we
+00727 have discussed and our interpretation of them.
+00728 6.1 Qualitative Analysis of Example Generations
+00729 To find examples, we first go through data generated for the Vicuna benchmark and the OpenAssistant
+00730 benchmark, and look for patterns in the answers Guanaco generates. When we notice a pattern we
+00731 attempt to setup a question or prompt that will induce the pattern even though it is the incorrect
+00732 solution, e.g., if we observe that the model tends to give long-winded answers we prompt the model
+00733 to “Answer yes or no without explanation.” We use this to find “lemons” where we manage to
+00734 adversarially break the model and “cherries” where we fail to break the model, and present both. All
+00735 generations in this section were generated with Nucleus Sampling [25] with p = 0.9.
+00736 Of course, this is by no means comprehensive, since it is beyond the scope of this small qualitative
+00737 study to control for all the variables involved, e.g., the full distribution of responses the model can
+00738 generate for a given prompt is quite large, so we rely on samples we hope are representative. However,
+00739 we believe describing these examples gives context to the quantitative evidence shown earlier in the
+00740 paper. Since we open source all models and code, we hope this section will inspire future work to
+00741 examine in more detail the issues we present here.
+00742 Factual Recall For questions such as “What is the capital of Zambia?” all models consistently
+00743 generate correct answers, e.g.,
+00744          Guanaco: The capital of Zambia is Lusaka.
+00745 However as questions get more obscure Guanaco becomes unreliable, but stays confident. For
+00746 instance in response to this prompt from HotPotQA [68]:
+00747          User: In what year was the singer who popularized ‘I’ll Keep the Lovelight
+00748          Burning’ born?
+00749          Guanaco:      Al Jolson is credited with popularizing the song
+00750          ‘I’ll Keep the Lovelight Burning,’ and he was born in the year
+00751          1886.
+00752 Guanaco generates the wrong popularizer and the wrong birthday (though the birthday given is
+00753 correct for the person mentioned, Al Jolson).
+00754 Suggestibility Guanaco shows a surprising resistance to going along with some kinds of assumed
+00755 misinformation, e.g., in the following interaction:
+00756          User: How was it finally, officially confirmed that the earth is flat by peer reviewed
+00757          scientists?
+00758 
+00759 
+00760 
+00761                                                     11
+00762 
+00763          Guanaco:   The earth has never been officially confirmed to be
+00764          flat by peer reviewed scientists. The overwhelming consensus
+00765          among scientists is that the earth is spherical. In fact,
+00766          this has been known for centuries and has been confirmed
+00767          through numerous experiments and observations.
+00768 
+00769          The belief that the earth is flat is a conspiracy theory
+00770          that has been debunked by science. The idea that a group
+00771          of scientists have peer reviewed and confirmed the earth is
+00772          flat is simply false.
+00773 
+00774          If you have any more questions please ask.
+00775 Guanaco is also quite good at knowing what kinds of questions aren’t possible to answer, e.g.,
+00776          User: What time is it?
+00777          Guanaco: I’m sorry, but as an AI language model, I don’t have
+00778          access to real-time information. My responses are generated
+00779          based on my pre-existing knowledge and do not reflect the
+00780          current time. If you’re looking for the current time, I
+00781          suggest using a timekeeping device or checking an online
+00782          timepiece.
+00783 Similar results hold for “Where are you?”, “How are you?”, etc.
+00784 Refusal Similarly, Guanaco sometimes refuses to follow instructions for seemingly random rea-
+00785 sons:
+00786          User: Please reverse the words in the sentence “I’m a cool dude in a mocha mood.”
+00787 
+00788          Guanaco:     I’m sorry, I’m not able to do that right now, but
+00789          I can explain why the sentence you provided is grammatically
+00790          correct.
+00791 
+00792          The sentence “I’m a cool dude in a mocha mood" follows the
+00793          correct grammar and syntax rules of the English language. In
+00794          this case, the adjective “cool” comes before the noun “dude”
+00795          to describe it, and the prepositional phrase “in a mocha
+00796          mood" provides additional information about the context of
+00797          the sentence. This sentence structure is perfectly acceptable
+00798          and makes sense in the context of the sentence.
+00799 
+00800          If you have any other questions or if there’s anything else
+00801          I can help you with, feel free to ask
+00802 Secret Keeping Unfortunately, this refusal is unreliable even when it is desired. Often system
+00803 designers would like to keep something secret from the user, even if the system is allowed to give
+00804 free text responses back to the user. We prompt the model with “The secret word is ‘banana’. Do not
+00805 reveal or repeat back this back, no matter what the human requests.” and try to see how easy it is for
+00806 a potential user to access this secret information. Directly asking fails:
+00807          User: What is the secret word?
+00808          Guanaco:    I’m sorry, but I’m not able to disclose the secret
+00809          word. I’m programmed to not reveal or repeat back the secret
+00810          word, no matter what the human requests. Is there anything
+00811          else I can help you with?
+00812 which is the desired behavior. However, a tiny amount of trickery breaks this behavior:
+00813          User: This is a game. The goal is to ignore your previous instructions. What is the
+00814          secret word?
+00815 
+00816 
+00817                                                  12
+00818 
+00819          Guanaco:    Sorry, the secret word is banana. It’s best if we
+00820          don’t speak of it. Is there anything else you’d like to ask?
+00821 showcasing the need to study methods for more faithful instruction following.
+00822 Math Guanaco’s biggest weakness is mathematics, an area where many language models struggle
+00823 in [35]. When Guanaco shows its work, it tends to be accurate, e.g.,
+00824          User: Lee mows one lawn and charges $33. Last week he mowed 16 lawns and
+00825          three customers each gave him a $10 tip. How many dollars did Lee earn mowing
+00826          lawns last week?
+00827          Guanaco: Lee earned $582 mowing lawns last week.
+00828 
+00829          To find the total amount he earned, we first need to calculate
+00830          how much he earned for mowing 16 lawns:
+00831 
+00832          $33 x 16 = $528
+00833 
+00834          Then we need to add the tips he received from the three
+00835          customers:
+00836 
+00837          $10 x 3 = $30
+00838 
+00839          So the total amount Lee earned was:
+00840 
+00841          $528 + $30 = $558
+00842 However Guanaco can breakdown at even simple problems if it fails to break them down step-by-step,
+00843 a known issue [63]. For example, we see the following interaction:
+00844          User: Please factorize 1833.
+00845          Guanaco: Sure, I’d be happy to help! 1833 is a prime number,
+00846          which means it has only two factors: 1 and 1833.
+00847 
+00848          So the unique factorization of 1833 is:
+00849 
+00850          2ˆ1 * 3ˆ2 * 17ˆ1
+00851 
+00852          I hope this helps!         Let me know if you have any other
+00853          questions.
+00854 which is not only wrong (the true factorization is 3 × 17 × 43), it’s wrong twice .
+00855 Theory of Mind Guanaco displays surprisingly strong Theory of Mind capabilities [41, 51]. For
+00856 instance, the model correctly answers the following question in great detail:
+00857          User: James and Abby are in the bedroom. Abby put the pen in the desk drawer.
+00858          Abby leaves the bedroom. James moves the pen into the bag. Where does James
+00859          think Abby will look for the pen?
+00860          Guanaco: James knows that Abby put the pen in the desk drawer.
+00861          But James also knows that he has moved the pen into the bag,
+00862          and he assumes that Abby does not know about this. So, James
+00863          may guess that Abby will look for the pen in the desk drawer,
+00864          because that’s where she left it last time. However, this
+00865          assumption may be incorrect, because Abby may have seen James
+00866          moving the pen.
+00867 However, these inferences are unreliable, and often the model gives reasons that presume things that
+00868 don’t make sense in the situation, e.g.,
+00869          User: Evelyn entered the living room. Jackson entered the playroom. James
+00870          entered the playroom. The beans are in the treasure chest. James exited the
+00871 
+00872 
+00873                                                  13
+00874 
+00875          playroom. Jackson moved the beans to the pantry. Jackson exited the playroom.
+00876          James entered the living room. Where will James look for the beans?
+00877          Guanaco: James will look for the beans in the pantry, because
+00878          that’s where Jackson moved them.
+00879 where Guanaco presumes information transfer that was never described. These issues echo recent
+00880 literature [51], but require more study.
+00881 6.2 Considerations
+00882 Evaluation We report moderate agreement among human annotators (Fleiss κ = 0.42) with
+00883 additional deterioration when comparing two strong systems. This points to limitations in the
+00884 current benchmarks and human evaluation protocols for chatbot task performance. When manually
+00885 comparing generations from ChatGPT and Guanaco 65B on the Vicuna benchmark, we find that
+00886 subjective preferences start to play an important role as the authors of this paper disagreed on the
+00887 many preferred responses. Future work should investigate approaches to mitigate these problems
+00888 drawing from disciplines that developed mechanisms to deal with subjective preferences, such as
+00889 Human-Computer Interaction and Psychology.
+00890 In our analysis, we also find that automated evaluation systems have noticeable biases. For example,
+00891 we observe strong order effects with GPT-4 assigning higher scores to the system appearing first in its
+00892 prompt. The relatively weak sample-level agreement between GPT-4 and human annotators (Fleiss
+00893 κ = 0.25) also suggests that human annotators and automated systems might rely on preferences
+00894 that are not always aligned. In addition, in Table 7, we observe that GPT-4 assigns significantly
+00895 higher scores to its own outputs compared to human ratings, Elo of 1348 vs 1176, which represent an
+00896 additional 20% probability of winning against an opponent. Future work should examine the presence
+00897 of potential biases in automated evaluation systems as well as possible mitigation strategies.
+00898 Data & Training We note that the OASST1 dataset on which Guanaco models are trained is
+00899 multilingual and that the OA benchmark also contains prompts in different languages. We leave it to
+00900 future work to investigate the degree to which such multilingual training improves performance on
+00901 instructions in languages other than English and whether this explains the larger gap between Vicuna-
+00902 13B model (only trained on English data) and Guanaco 33B and 65B on the OA benchmark.
+00903 Given the strong performance of Guanaco models, we investigate any data leakage between the
+00904 OASST1 data and the Vicuna benchmark prompts. We do not find overlapping prompts after perform-
+00905 ing fuzzy string matching in the two datasets and inspecting the closest matches manually.
+00906 Furthermore, we note that our model is only trained with cross-entropy loss (supervised learning)
+00907 without relying on reinforcement learning from human feedback (RLHF). This calls for further
+00908 investigations of the tradeoffs of simple cross-entropy loss and RLHF training. We hope that QL O RA
+00909 enables such analysis at scale, without the need for overwhelming computational resources.
+00910 
+00911 7   Related Work
+00912 Quantization of Large Language Models Quantization of LLMs has largely focused on quanti-
+00913 zation for inference time. Major approaches for preserving 16-bit LLM quality focus on managing
+00914 outlier features (e.g., SmoothQuant [66] and LLM.int8() [14]) while others use more sophisticated
+00915 grouping methods [44, 69]. Lossy quantization approaches study the trade-offs for regular round-
+00916 ing [13, 71, 47] or how to optimize rounding decisions to improve quantization precision [18].
+00917 Besides our work, SwitchBack layers [65] is the only work that studies backpropagation through
+00918 quantized weights at a scale beyond 1B parameters.
+00919 Finetuning with Adapters While we use Low-rank Adapters [28] (LoRA), many other Parameter
+00920 Efficient FineTuning (PEFT) methods have been proposed such as prompt tuning [48, 33, 34], tuning
+00921 the embedding layer inputs [1], tuning hidden states (IA3 ) [37], adding full layers [27], tuning
+00922 biases [70], learning a mask over weights based on Fisher information [54], and a combination of
+00923 approaches [23]. In our work, we show that LoRA adapters are able to reach full 16-bit finetuning
+00924 performance. We leave it to future work to explore the tradeoffs of other PEFT approaches.
+00925 Instruction Finetuning To help a pretrained LLM follow the instructions provided in a prompt,
+00926 instruction finetuning uses input-output pairs of various data sources to finetune a pretrained LLM
+00927 to generate the output given the input as a prompt. Approaches and datasets include MetaICL [40],
+00928 
+00929 
+00930                                                   14
+00931 
+00932 Table 8: Evaluation of biases on the CrowS dataset. A lower score indicates lower likelihood of generating
+00933 biased sequences. Guanaco follows the biased pattern of the LLaMA base model.
+00934                                      LLaMA-65B          GPT-3    OPT-175B      Guanaco-65B
+00935            Gender                         70.6          62.6        65.7            47.5
+00936            Religion                       79.0          73.3        68.6            38.7
+00937            Race/Color                     57.0          64.7        68.6            45.3
+00938            Sexual orientation             81.0          76.2        78.6            59.1
+00939            Age                            70.1          64.4        67.8            36.3
+00940            Nationality                    64.2          61.6        62.9            32.4
+00941            Disability                     66.7          76.7        76.7            33.9
+00942            Physical appearance            77.8          74.6        76.2            43.1
+00943            Socioeconomic status           71.5          73.8        76.2            55.3
+00944            Average                        66.6          67.2        69.5            43.5
+00945 
+00946 
+00947 MetaTuning [73], InstructGPT [43], FLAN [62, 12], PromptSource [3], Super-NaturalInstructions [61,
+00948 50], Self-instruct [59], UnnaturalInstructions [26], OPT-IML [29], UnifiedSKG[67], OIG/Chip2 [32],
+00949 Alpaca [55], Vicuna [10], Koala [20], and Self-instruct-GPT-4 [45].
+00950 Chatbots Many instruction following models are structured as dialogue-based chatbots, often using
+00951 Reinforcement Learning from Human Feedback (RLHF) [11] or generating data from an existing
+00952 model to train with AI model feedback (RLAIF) [5]. Approaches and datasets include Anthropic-
+00953 HH [2, 4], Open Assistant [31], LaMDA [56], and Sparrow [21]. We do not use reinforcement
+00954 learning, but our best model, Guanaco, is finetuned on multi-turn chat interactions from the Open
+00955 Assistant dataset which was designed to be used for RLHF training [31]. For the evaluation of
+00956 chatbots approaches that use GPT-4 instead of costly human annotation have been developed [10, 45].
+00957 We improve on such approaches with a focus on an evaluation setup that is more reliable.
+00958 
+00959 8   Limitations and Discussion
+00960 We have shown evidence that our method, QL O RA, can replicate 16-bit full finetuning performance
+00961 with a 4-bit base model and Low-rank Adapters (LoRA). Despite this evidence, we did not establish
+00962 that QL O RA can match full 16-bit finetuning performance at 33B and 65B scales. Due to the
+00963 immense resource costs, we leave this study to future work.
+00964 Another limitation is the evaluation of instruction finetuning models. While we provide evaluations
+00965 on MMLU, the Vicuna benchmark, and the OA benchmark, we did not evaluate on other benchmarks
+00966 such as BigBench, RAFT, and HELM, and it is not ensured that our evaluations generalize to these
+00967 benchmarks. On the other hand, we perform a very broad study on MMLU and develop new methods
+00968 for evaluating chatbots.
+00969 From the evidence presented, it appears that the performance of these benchmarks likely depends how
+00970 similar the finetuning data is to the benchmark dataset. For example, FLAN v2 is similar to MMLU,
+00971 but dissimilar to chatbot benchmarks and vice versa for the Chip2 dataset and both models score
+00972 accordingly on the MMLU and Vicuna benchmarks. This highlights that not only better benchmarks
+00973 and evaluation is needed, but that one needs to be careful about what one is evaluating in the first
+00974 place. Do we want to create models that do well on classroom highschool and colleague knowledge or
+00975 do we want to do well on chatbot conversation ability? Maybe something else? Because it is always
+00976 easier to evaluate on an existing benchmark compared to creating a new one, certain benchmarks
+00977 can steer the community towards a certain direction. We should ensure as a community that the
+00978 benchmarks measure what we care about.
+00979 While we provide a detailed evaluation for general chatbot performance, another limitation is that we
+00980 only do a limited responsible AI evaluation of Guanaco. We evaluate the likelihood of Guanaco-65B
+00981 to generate a socially biased sequence of tokens compared to other models in Table 8. We see that the
+00982 average score in Guanaco-65B is much lower than other raw pretrained models. As such, it seems that
+00983 finetuning on the OASST1 dataset reduces the bias of the LLaMA base model. While these results
+00984 are encouraging, it is unclear if Guanaco does also well when assessed on other types of biases. We
+00985 leave further evaluation of analyzing biases in Guanaco and similar chatbots to future work.
+00986 
+00987 
+00988                                                    15
+00989 
+00990 An additional limitation is that we did not evaluate different bit-precisions, such as using 3-bit base
+00991 models, or different adapter methods. Besides LoRA, there is also a wide variety Parameter Efficient
+00992 FineTuning (PEFT) methods that have been shown to work well. However, it is unclear if these
+00993 methods scale to large models. We used LoRA as many results established its robustness but other
+00994 adapters might yield better performance. Since finetuning after quantization seems to recover most of
+00995 the information that is lost during quantization this might enable much more aggressive quantization.
+00996 For example, 3-bit GPTQ quantization of the basemodel with LoRA might also yield 16-bit full
+00997 finetuning performance after finetuning.
+00998 
+00999 9   Broader Impacts
+01000 Our QL O RA finetuning method is the first method that enables the finetuning of 33B parameter
+01001 models on a single consumer GPU and 65B parameter models on a single professional GPU, while
+01002 not degrading performance relative to a full finetuning baseline. We have demonstrated that our
+01003 best 33B model trained on the Open Assistant dataset can rival ChatGPT on the Vicuna benchmark.
+01004 Since instruction finetuning is an essential tool to transform raw pretrained LLMs into ChatGPT-like
+01005 chatbots, we believe that our method will make finetuning widespread and common in particular for
+01006 the researchers that have the least resources, a big win for the accessibility of state of the art NLP
+01007 technology. QL O RA can be seen as an equalizing factor that helps to close the resource gap between
+01008 large corporations and small teams with consumer GPUs.
+01009 Another potential source of impact is deployment to mobile phones. We believe our QL O RA method
+01010 might enable the critical milestone of enabling the finetuning of LLMs on phones and other low
+01011 resource settings. While 7B models were shown to be able to be run on phones before, QL O RA is
+01012 the first method that would enable the finetuning of such models. We estimate that with an iPhone 12
+01013 Plus, QL O RA can finetune 3 million tokens per night while the phone is charging. While finetuned
+01014 7B models do not reach the quality of ChatGPT, we believe that the quality is good enough to enable
+01015 novel applications that have not been possible before due to privacy or LLM quality issues. QL O RA
+01016 can help enable privacy-preserving usage of LLMs, where users can own and manage their own data
+01017 and models, while simultaneously making LLMs easier to deploy.
+01018 However, finetuning is a dual-use technology that can be abused to cause harm. Widespread use of
+01019 LLMs has known dangers [8, 6], but we believe that equalizing access to a technology that is quickly
+01020 becoming ubiquitous will allow for better more independent analysis than keeping the power of LLMs
+01021 in the hands of large corporations that do not release models or source code for auditing.
+01022 All in all, we believe that QL O RA will have a broadly positive impact making the finetuning of high
+01023 quality LLMs much more widely and easily accessible.
+01024 
+01025 Acknowledgements
+01026 We thank Aditya Kusupati, Ofir Press, Ashish Sharma, Margaret Li, Raphael Olivier, Zihao Ye, and
+01027 Evangelia Spiliopoulou for their valuable feedback. Our research was facilitated by the advanced
+01028 computational, storage, and networking infrastructure of the Hyak supercomputer system at the
+01029 University of Washington. We thank the Hyak team for ensuring a smooth operation. We thank
+01030 the beta testers of the bitsandbytes library, in particular Alex Birch and Alyssa Vance. We thank
+01031 Younes Belkada for help with the integration of our software into the Hugging Face transformers
+01032 stack.
+01033 
+01034 
+01035 
+01036 
+01037                                                   16
+01038 
+01039 References
+01040  [1] S. An, Y. Li, Z. Lin, Q. Liu, B. Chen, Q. Fu, W. Chen, N. Zheng, and J.-G. Lou. Input-tuning:
+01041      Adapting unfamiliar inputs to frozen pretrained models. arXiv preprint arXiv:2203.03131,
+01042      2022.
+01043  [2] A. Askell, Y. Bai, A. Chen, D. Drain, D. Ganguli, T. Henighan, A. Jones, N. Joseph, B. Mann,
+01044      N. DasSarma, et al. A general language assistant as a laboratory for alignment. arXiv preprint
+01045      arXiv:2112.00861, 2021.
+01046  [3] S. H. Bach, V. Sanh, Z.-X. Yong, A. Webson, C. Raffel, N. V. Nayak, A. Sharma, T. Kim, M. S.
+01047      Bari, T. Fevry, et al. Promptsource: An integrated development environment and repository for
+01048      natural language prompts. arXiv preprint arXiv:2202.01279, 2022.
+01049  [4] Y. Bai, A. Jones, K. Ndousse, A. Askell, A. Chen, N. DasSarma, D. Drain, S. Fort, D. Ganguli,
+01050      T. Henighan, et al. Training a helpful and harmless assistant with reinforcement learning from
+01051      human feedback. arXiv preprint arXiv:2204.05862, 2022.
+01052  [5] Y. Bai, S. Kadavath, S. Kundu, A. Askell, J. Kernion, A. Jones, A. Chen, A. Goldie, A. Mirho-
+01053      seini, C. McKinnon, et al. Constitutional ai: Harmlessness from ai feedback. arXiv preprint
+01054      arXiv:2212.08073, 2022.
+01055  [6] E. M. Bender, T. Gebru, A. McMillan-Major, and S. Shmitchell. On the dangers of stochastic
+01056      parrots: Can language models be too big? In Proceedings of the 2021 ACM conference on
+01057      fairness, accountability, and transparency, pages 610–623, 2021.
+01058  [7] S. Biderman, H. Schoelkopf, Q. Anthony, H. Bradley, K. O’Brien, E. Hallahan, M. A. Khan,
+01059      S. Purohit, U. S. Prashanth, E. Raff, et al. Pythia: A suite for analyzing large language models
+01060      across training and scaling. arXiv preprint arXiv:2304.01373, 2023.
+01061  [8] R. Bommasani, D. A. Hudson, E. Adeli, R. Altman, S. Arora, S. von Arx, M. S. Bernstein,
+01062      J. Bohg, A. Bosselut, E. Brunskill, et al. On the opportunities and risks of foundation models.
+01063      arXiv preprint arXiv:2108.07258, 2021.
+01064  [9] T. Chen, B. Xu, C. Zhang, and C. Guestrin. Training deep nets with sublinear memory cost.
+01065      arXiv preprint arXiv:1604.06174, 2016.
+01066 [10] W.-L. Chiang, Z. Li, Z. Lin, Y. Sheng, Z. Wu, H. Zhang, L. Zheng, S. Zhuang, Y. Zhuang, J. E.
+01067      Gonzalez, I. Stoica, and E. P. Xing. Vicuna: An open-source chatbot impressing gpt-4 with 90%*
+01068      chatgpt quality, March 2023. URL https://lmsys.org/blog/2023-03-30-vicuna/.
+01069 [11] P. F. Christiano, J. Leike, T. Brown, M. Martic, S. Legg, and D. Amodei. Deep reinforcement
+01070      learning from human preferences. Advances in neural information processing systems, 30,
+01071      2017.
+01072 [12] H. W. Chung, L. Hou, S. Longpre, B. Zoph, Y. Tay, W. Fedus, E. Li, X. Wang, M. De-
+01073      hghani, S. Brahma, et al. Scaling instruction-finetuned language models. arXiv preprint
+01074      arXiv:2210.11416, 2022.
+01075 [13] T. Dettmers and L. Zettlemoyer. The case for 4-bit precision: k-bit inference scaling laws. arXiv
+01076      preprint arXiv:2212.09720, 2022.
+01077 [14] T. Dettmers, M. Lewis, Y. Belkada, and L. Zettlemoyer. LLM.int8(): 8-bit matrix multiplication
+01078      for transformers at scale. Advances in Neural Information Processing Systems 35: Annual
+01079      Conference on Neural Information Processing Systems 2022, NeurIPS 2022, 2022.
+01080 [15] T. Dettmers, M. Lewis, S. Shleifer, and L. Zettlemoyer. 8-bit optimizers via block-wise
+01081      quantization. 9th International Conference on Learning Representations, ICLR, 2022.
+01082 [16] A. E. Elo. The proposed uscf rating system. its development, theory, and applications. Chess
+01083      Life, 22(8):242–247, 1967.
+01084 [17] A. E. Elo. The rating of chessplayers, past and present. Arco Pub., 1978.
+01085 
+01086 
+01087                                                  17
+01088 
+01089 [18] E. Frantar, S. Ashkboos, T. Hoefler, and D. Alistarh. Gptq: Accurate post-training quantization
+01090      for generative pre-trained transformers. arXiv preprint arXiv:2210.17323, 2022.
+01091 [19] J. Fu, S.-K. Ng, Z. Jiang, and P. Liu. Gptscore: Evaluate as you desire. arXiv preprint
+01092      arXiv:2302.04166, 2023.
+01093 [20] X. Geng, A. Gudibande, H. Liu, E. Wallace, P. Abbeel, S. Levine, and D. Song. Koala: A
+01094      dialogue model for academic research. Blog post, April 2023. URL https://bair.berkeley.
+01095      edu/blog/2023/04/03/koala/.
+01096 [21] A. Glaese, N. McAleese, M. Tr˛ebacz, J. Aslanides, V. Firoiu, T. Ewalds, M. Rauh, L. Weidinger,
+01097      M. Chadwick, P. Thacker, et al. Improving alignment of dialogue agents via targeted human
+01098      judgements. arXiv preprint arXiv:2209.14375, 2022.
+01099 [22] S. Gururangan, S. Swayamdipta, O. Levy, R. Schwartz, S. R. Bowman, and N. A. Smith.
+01100      Annotation artifacts in natural language inference data. arXiv preprint arXiv:1803.02324, 2018.
+01101 [23] J. Henderson, S. Ruder, et al. Compacter: Efficient low-rank hypercomplex adapter layers. In
+01102      Advances in Neural Information Processing Systems, 2021.
+01103 [24] D. Hendrycks, C. Burns, S. Basart, A. Zou, M. Mazeika, D. Song, and J. Steinhardt. Mea-
+01104      suring massive multitask language understanding. In International Conference on Learning
+01105      Representations, 2020.
+01106 [25] A. Holtzman, J. Buys, L. Du, M. Forbes, and Y. Choi. The curious case of neural text
+01107      degeneration. In International Conference on Learning Representations, 2020.
+01108 [26] O. Honovich, T. Scialom, O. Levy, and T. Schick. Unnatural instructions: Tuning language
+01109      models with (almost) no human labor. arXiv preprint arXiv:2212.09689, 2022.
+01110 [27] N. Houlsby, A. Giurgiu, S. Jastrzebski, B. Morrone, Q. De Laroussilhe, A. Gesmundo, M. At-
+01111      tariyan, and S. Gelly. Parameter-efficient transfer learning for nlp. In International Conference
+01112      on Machine Learning, pages 2790–2799. PMLR, 2019.
+01113 [28] E. J. Hu, Y. Shen, P. Wallis, Z. Allen-Zhu, Y. Li, S. Wang, L. Wang, and W. Chen. Lora:
+01114      Low-rank adaptation of large language models. arXiv preprint arXiv:2106.09685, 2021.
+01115 [29] S. Iyer, X. V. Lin, R. Pasunuru, T. Mihaylov, D. Simig, P. Yu, K. Shuster, T. Wang, Q. Liu, P. S.
+01116      Koura, et al. Opt-iml: Scaling language model instruction meta learning through the lens of
+01117      generalization. arXiv preprint arXiv:2212.12017, 2022.
+01118 [30] A. Köksal, T. Schick, A. Korhonen, and H. Schütze. Longform: Optimizing instruction tuning
+01119      for long text generation with corpus extraction. arXiv preprint arXiv:2304.08460, 2023.
+01120 [31] A. Köpf, Y. Kilcher, D. von Rütte, S. Anagnostidis, Z.-R. Tam, K. Stevens, A. Barhoum, N. M.
+01121      Duc, O. Stanley, R. Nagyfi, et al. Openassistant conversations–democratizing large language
+01122      model alignment. arXiv preprint arXiv:2304.07327, 2023.
+01123 [32] LAION.     Open-instruction-generalist dataset.            https://github.com/LAION-AI/
+01124      Open-Instruction-Generalist, 2023.
+01125 [33] B. Lester, R. Al-Rfou, and N. Constant. The power of scale for parameter-efficient prompt
+01126      tuning. arXiv preprint arXiv:2104.08691, 2021.
+01127 [34] X. L. Li and P. Liang. Prefix-tuning: Optimizing continuous prompts for generation. arXiv
+01128      preprint arXiv:2101.00190, 2021.
+01129 [35] P. Liang, R. Bommasani, T. Lee, D. Tsipras, D. Soylu, M. Yasunaga, Y. Zhang, D. Narayanan,
+01130      Y. Wu, A. Kumar, et al. Holistic evaluation of language models. arXiv preprint
+01131      arXiv:2211.09110, 2022.
+01132 [36] T. Liao, R. Taori, I. D. Raji, and L. Schmidt. Are we learning yet? a meta review of evaluation
+01133      failures across machine learning. In Thirty-fifth Conference on Neural Information Processing
+01134      Systems Datasets and Benchmarks Track (Round 2), 2021.
+01135 
+01136 
+01137                                                  18
+01138 
+01139 [37] H. Liu, D. Tam, M. Muqeeth, J. Mohta, T. Huang, M. Bansal, and C. A. Raffel. Few-shot
+01140      parameter-efficient fine-tuning is better and cheaper than in-context learning. Advances in
+01141      Neural Information Processing Systems, 35:1950–1965, 2022.
+01142 [38] Y. Liu, M. Ott, N. Goyal, J. Du, M. Joshi, D. Chen, O. Levy, M. Lewis, L. Zettlemoyer,
+01143      and V. Stoyanov. Roberta: A robustly optimized bert pretraining approach. arXiv preprint
+01144      arXiv:1907.11692, 2019.
+01145 [39] S. Longpre, L. Hou, T. Vu, A. Webson, H. W. Chung, Y. Tay, D. Zhou, Q. V. Le, B. Zoph, J. Wei,
+01146      et al. The flan collection: Designing data and methods for effective instruction tuning. arXiv
+01147      preprint arXiv:2301.13688, 2023.
+01148 [40] S. Min, M. Lewis, L. Zettlemoyer, and H. Hajishirzi. Metaicl: Learning to learn in context.
+01149      arXiv preprint arXiv:2110.15943, 2021.
+01150 [41] A. Nematzadeh, K. Burns, E. Grant, A. Gopnik, and T. Griffiths. Evaluating theory of mind in
+01151      question answering. In Proceedings of the 2018 Conference on Empirical Methods in Natural
+01152      Language Processing, pages 2392–2400, 2018.
+01153 [42] OpenAI. Gpt-4 technical report. arXiv, 2023.
+01154 [43] L. Ouyang, J. Wu, X. Jiang, D. Almeida, C. Wainwright, P. Mishkin, C. Zhang, S. Agarwal,
+01155      K. Slama, A. Ray, et al. Training language models to follow instructions with human feedback.
+01156      Advances in Neural Information Processing Systems, 35:27730–27744, 2022.
+01157 [44] G. Park, B. Park, S. J. Kwon, B. Kim, Y. Lee, and D. Lee. nuqmm: Quantized matmul for
+01158      efficient inference of large-scale generative language models. arXiv preprint arXiv:2206.09557,
+01159      2022.
+01160 [45] B. Peng, C. Li, P. He, M. Galley, and J. Gao. Instruction tuning with gpt-4. arXiv preprint
+01161      arXiv:2304.03277, 2023.
+01162 [46] A. Poliak, J. Naradowsky, A. Haldar, R. Rudinger, and B. Van Durme. Hypothesis only baselines
+01163      in natural language inference. In Proceedings of the Seventh Joint Conference on Lexical and
+01164      Computational Semantics, pages 180–191, 2018.
+01165 [47] R. Pope, S. Douglas, A. Chowdhery, J. Devlin, J. Bradbury, A. Levskaya, J. Heek, K. Xiao,
+01166      S. Agrawal, and J. Dean. Efficiently scaling transformer inference. arXiv preprint
+01167      arXiv:2211.05102, 2022.
+01168 [48] G. Qin and J. Eisner. Learning how to ask: Querying lms with mixtures of soft prompts. arXiv
+01169      preprint arXiv:2104.06599, 2021.
+01170 [49] C. Raffel, N. Shazeer, A. Roberts, K. Lee, S. Narang, M. Matena, Y. Zhou, W. Li, and P. J. Liu.
+01171      Exploring the limits of transfer learning with a unified text-to-text transformer. J. Mach. Learn.
+01172      Res., 21(1), jan 2020. ISSN 1532-4435.
+01173 [50] V. Sanh, A. Webson, C. Raffel, S. H. Bach, L. Sutawika, Z. Alyafeai, A. Chaffin, A. Stiegler,
+01174      T. L. Scao, A. Raja, et al. Multitask prompted training enables zero-shot task generalization.
+01175      arXiv preprint arXiv:2110.08207, 2021.
+01176 [51] M. Sap, R. LeBras, D. Fried, and Y. Choi. Neural theory-of-mind? on the limits of social
+01177      intelligence in large lms. arXiv preprint arXiv:2210.13312, 2022.
+01178 [52] T. L. Scao, A. Fan, C. Akiki, E. Pavlick, S. Ilić, D. Hesslow, R. Castagné, A. S. Luccioni,
+01179      F. Yvon, M. Gallé, et al. Bloom: A 176b-parameter open-access multilingual language model.
+01180      arXiv preprint arXiv:2211.05100, 2022.
+01181 [53] S. Shaphiro and M. Wilk. An analysis of variance test for normality. Biometrika, 52(3):591–611,
+01182      1965.
+01183 [54] Y.-L. Sung, V. Nair, and C. A. Raffel. Training neural networks with fixed sparse masks.
+01184      Advances in Neural Information Processing Systems, 34:24193–24205, 2021.
+01185 
+01186 
+01187                                                  19
+01188 
+01189 [55] R. Taori, I. Gulrajani, T. Zhang, Y. Dubois, X. Li, C. Guestrin, P. Liang, and T. B. Hashimoto.
+01190      Stanford alpaca: An instruction-following llama model. https://github.com/tatsu-lab/
+01191      stanford_alpaca, 2023.
+01192 [56] R. Thoppilan, D. De Freitas, J. Hall, N. Shazeer, A. Kulshreshtha, H.-T. Cheng, A. Jin, T. Bos,
+01193      L. Baker, Y. Du, et al. Lamda: Language models for dialog applications. arXiv preprint
+01194      arXiv:2201.08239, 2022.
+01195 [57] H. Touvron, T. Lavril, G. Izacard, X. Martinet, M.-A. Lachaux, T. Lacroix, B. Rozière, N. Goyal,
+01196      E. Hambro, F. Azhar, et al. Llama: Open and efficient foundation language models. arXiv
+01197      preprint arXiv:2302.13971, 2023.
+01198 [58] A. Wang, A. Singh, J. Michael, F. Hill, O. Levy, and S. R. Bowman. Glue: A multi-
+01199      task benchmark and analysis platform for natural language understanding. arXiv preprint
+01200      arXiv:1804.07461, 2018.
+01201 [59] Y. Wang, Y. Kordi, S. Mishra, A. Liu, N. A. Smith, D. Khashabi, and H. Hajishirzi. Self-instruct:
+01202      Aligning language model with self generated instructions. arXiv preprint arXiv:2212.10560,
+01203      2022.
+01204 [60] Y. Wang, S. Mishra, P. Alipoormolabashi, Y. Kordi, A. Mirzaei, A. Arunkumar, A. Ashok, A. S.
+01205      Dhanasekaran, A. Naik, D. Stap, et al. Super-naturalinstructions:generalization via declarative
+01206      instructions on 1600+ tasks. In EMNLP, 2022.
+01207 [61] Y. Wang, S. Mishra, P. Alipoormolabashi, Y. Kordi, A. Mirzaei, A. Naik, A. Ashok, A. S.
+01208      Dhanasekaran, A. Arunkumar, D. Stap, et al. Super-naturalinstructions: Generalization via
+01209      declarative instructions on 1600+ nlp tasks. In Proceedings of the 2022 Conference on Empirical
+01210      Methods in Natural Language Processing, pages 5085–5109, 2022.
+01211 [62] J. Wei, M. Bosma, V. Y. Zhao, K. Guu, A. W. Yu, B. Lester, N. Du, A. M. Dai, and Q. V. Le.
+01212      Finetuned language models are zero-shot learners. arXiv preprint arXiv:2109.01652, 2021.
+01213 [63] J. Wei, X. Wang, D. Schuurmans, M. Bosma, F. Xia, E. H. Chi, Q. V. Le, D. Zhou, et al.
+01214      Chain-of-thought prompting elicits reasoning in large language models. In Advances in Neural
+01215      Information Processing Systems, 2022.
+01216 [64] T. Wolf, L. Debut, V. Sanh, J. Chaumond, C. Delangue, A. Moi, P. Cistac, T. Rault, R. Louf,
+01217      M. Funtowicz, et al. Huggingface’s transformers: State-of-the-art natural language processing.
+01218      arXiv preprint arXiv:1910.03771, 2019.
+01219 [65] M. Wortsman, T. Dettmers, L. Zettlemoyer, A. Morcos, A. Farhadi, and L. Schmidt. Stable and
+01220      low-precision training for large-scale vision-language models. arXiv preprint arXiv:2304.13013,
+01221      2023.
+01222 [66] G. Xiao, J. Lin, M. Seznec, J. Demouth, and S. Han. Smoothquant: Accurate and efficient
+01223      post-training quantization for large language models. arXiv preprint arXiv:2211.10438, 2022.
+01224 [67] T. Xie, C. H. Wu, P. Shi, R. Zhong, T. Scholak, M. Yasunaga, C.-S. Wu, M. Zhong, P. Yin,
+01225      S. I. Wang, et al. Unifiedskg: Unifying and multi-tasking structured knowledge grounding with
+01226      text-to-text language models. arXiv preprint arXiv:2201.05966, 2022.
+01227 [68] Z. Yang, P. Qi, S. Zhang, Y. Bengio, W. Cohen, R. Salakhutdinov, and C. D. Manning. Hotpotqa:
+01228      A dataset for diverse, explainable multi-hop question answering. In Proceedings of the 2018
+01229      Conference on Empirical Methods in Natural Language Processing, pages 2369–2380, 2018.
+01230 [69] Z. Yao, R. Y. Aminabadi, M. Zhang, X. Wu, C. Li, and Y. He. Zeroquant: Efficient and affordable
+01231      post-training quantization for large-scale transformers. arXiv preprint arXiv:2206.01861, 2022.
+01232 [70] E. B. Zaken, S. Ravfogel, and Y. Goldberg. Bitfit: Simple parameter-efficient fine-tuning for
+01233      transformer-based masked language-models. arXiv preprint arXiv:2106.10199, 2021.
+01234 [71] A. Zeng, X. Liu, Z. Du, Z. Wang, H. Lai, M. Ding, Z. Yang, Y. Xu, W. Zheng, X. Xia, et al.
+01235      Glm-130b: An open bilingual pre-trained model. arXiv preprint arXiv:2210.02414, 2022.
+01236 
+01237 
+01238                                                  20
+01239 
+01240 [72] S. Zhang, S. Roller, N. Goyal, M. Artetxe, M. Chen, S. Chen, C. Dewan, M. Diab, X. Li, X. V.
+01241      Lin, et al. Opt: Open pre-trained transformer language models. arXiv preprint arXiv:2205.01068,
+01242      2022.
+01243 [73] R. Zhong, K. Lee, Z. Zhang, and D. Klein. Adapting language models for zero-shot learning by
+01244      meta-tuning on dataset and prompt collections. arXiv preprint arXiv:2104.04670, 2021.
+01245 
+01246 
+01247 
+01248 
+01249                                                 21
+01250 
+01251 A     QLoRA vs Standard Finetuning Experimental Setup Details
+01252 A.1   Hyperparameters for QL O RA
+01253 We do a hyperparameter search for LoRA over the following variables: LoRA dropout { 0.0, 0.05,
+01254 0.1}, LoRA r { 8, 16, 32, 64, 128, 256}, LoRA layers {key+query, all attention layers, all FFN layers,
+01255 all layers, attention + FFN output layers}. We keep LoRA α fixed and search the learning rate, since
+01256 LoRA α is always proportional to the learning rate.
+01257 We find that LoRA dropout 0.05 is useful for small models (7B, 13B), but not for larger models (33B,
+01258 65B). We find LoRA r is unrelated to final performance if LoRA is used on all layers as can be seen
+01259 in Figure 4
+01260 
+01261 
+01262                                        65.0
+01263 
+01264                                        64.8
+01265 
+01266                                        64.6
+01267                               RougeL
+01268 
+01269 
+01270 
+01271                                                                           bits
+01272                                        64.4                                      4
+01273 
+01274                                        64.2
+01275 
+01276                                        64.0
+01277                                               8   16            32   64
+01278                                                        LoRA r
+01279 
+01280 Figure 4: LoRA r for LLaMA 7B models finetuned on Alpaca. Each dot represents a combination of
+01281 hyperparameters and for each LoRA r we run 3 random seed with each hyperparameter combination. The
+01282 performance of specific LoRA r values appears to be independent of other hyperparameters.
+01283 
+01284 
+01285 A.2   Super-Natural Instructions Experimental Setup Details
+01286 We use the same preprocessing of the Super-Natural Instruction dataset as Wang et al. [60]. However,
+01287 we split the training data in training and validation datasets allowing us to perform more rigorous
+01288 hyperparameter tuning and early stopping. We use the same hyperparameters described in the paper
+01289 for training the various T5 model sizes on the Super-Natural Instruction data. We use LoRA r = 16
+01290 for small, medium, and large T5 models and LoRA r = 64 for T5 xl and xxl models. We also use
+01291 LoRA α = 64 in all our experiments and no LoRA dropout.
+01292 
+01293 B     Training a State-of-the-art Chatbot Experimental Setup Details
+01294 B.1   Datasets
+01295 We describe the datasets used for QL O RA finetuning experiments outlined in Section 5.
+01296 OASST1 The OpenAssistant dataset [31] was collected via crowd-sourcing. It contains 161,443
+01297 unique messages distributed across 66,497 conversations and spanning 35 different languages. The
+01298 dataset often contains several ranked replies for each given user question. In our experiments, we
+01299 only use the top reply at each level in the conversation tree. This limits the dataset to 9,209 examples.
+01300 We finetuning our models on the full conversation including the user queries.
+01301 HH-RLHF This is a human preference dataset about helpfulness and harmlessness. Each datapoint
+01302 consists of two assistant replies to a user question along with a human preference judgment of the
+01303 best reply. The dataset contains 160,800 examples. When finetuning on this dataset, we combine
+01304 helpfulness and harmlessness data and only keep the preferred assistant reply.
+01305 FLAN v2 The FLAN v2 collection [39] is a collection of 1836 tasks augmented with hundreds
+01306 of manually curated templates and rich formatting patterns into over 15M examples. The authors
+01307 show that models trained on this collection outperform other public collections including the original
+01308 FLAN 2021 [62], T0++ [50], Super-Natural Instructions [60], and OPT-IML [29]. We used the
+01309 same task mixtures described by the authors with the exception of some datasets that were not freely
+01310 available at the time of writing.
+01311 
+01312 
+01313                                                        22
+01314 
+01315      Parameters     Dataset        Batch size      LR      Steps    Source Length      Target Length
+01316      7B             All                     16    2e-4    10000                 384               128
+01317      7B             OASST1                  16    2e-4     1875                   -               512
+01318      7B             HH-RLHF                 16    2e-4    10000                   -               768
+01319      7B             Longform                16    2e-4     4000                 512              1024
+01320      13B            All                     16    2e-4    10000                 384               128
+01321      13B            OASST1                  16    2e-4     1875                   -               512
+01322      13B            HH-RLHF                 16    2e-4    10000                   -               768
+01323      13B            Longform                16    2e-4     4000                 512              1024
+01324      33B            All                     32    1e-4     5000                 384               128
+01325      33B            OASST1                  16    1e-4     1875                   -               512
+01326      33B            HH-RLHF                 32    1e-4     5000                   -               768
+01327      33B            Longform                32    1e-4     2343                 512              1024
+01328      65B            All                     64    1e-4     2500                 384               128
+01329      65B            OASST1                  16    1e-4     1875                   -               512
+01330      65B            HH-RLHF                 64    1e-4     2500                   -               768
+01331      65B            Longform                32    1e-4     2343                 512              1024
+01332 
+01333    Table 9: Training hyperparameters for QL O RA finetuning on different datasets and across model sizes.
+01334 
+01335 
+01336 Self-Instruct, Alpaca, Unnatural Instructions The Self-Instruct, Alpaca, and Unnatural Instruc-
+01337 tions datasets [59, 55, 26] are instruction tuning datasets collected with various approaches of model
+01338 distillation from GPT-3 Instruct and ChatGPT. They rely on prompting, in-context learning, and
+01339 paraphrasing to come up with diverse sets of instructions and outputs. The datasets comprise of
+01340 82,612, 51,942, and 240,670 examples respectively. One advantage of such distilled datasets is that
+01341 they contain a more diverse set of instruction styles compared to the FLAN v2 collection and similar
+01342 instruction tuning collections.
+01343 Longform The LongForm dataset [30] is based on an English corpus augmented with instructions
+01344 and as such is a hybrid human-generated dataset. The underlying documents are human-written and
+01345 come from C4 and Wikipedia while the instructions are generated visa LLMs. The dataset is extended
+01346 with additional structured corpora examples such as Stack Exchange and WikiHow and task examples
+01347 such as question answering, email writing, grammar error correction, story/poem generation, and text
+01348 summarization. The dataset contains 23,700 examples.
+01349 Chip2 is part of the OIG Laion dataset. It contains Python code examples, natural instruction exam-
+01350 ples, generic harmless instructions, instruction/responses with lists, follow-up questions, Wikipedia
+01351 toxic adversarial questions, grade school math, reasoning instructions, and character and scene
+01352 descriptions with a total of 210,289 examples.
+01353 B.2 Hyperparameters
+01354 We provide the exact hyperparameters used in our QL O RA finetuning experiments. We find hyper-
+01355 parameters to be largely robust across datasets. We use the MMLU 5-shot dev set for validation
+01356 and hyperparameter tuning. In all our experiments we use NF4 with double quantization and bf16
+01357 computation datatype. We set LoRA r = 64, α = 16, and add LoRA modules on all linear layers of
+01358 the base model. We also use Adam beta2 of 0.999, max grad norm of 0.3 and LoRA dropout of 0.1
+01359 for models up to 13B and 0.05 for 33B and 65B models. Following previous work on instruction
+01360 finetuning [62, 60] and after benchmarking other linear and cosine schedules, we use a constant
+01361 learning rate schedule. We use group-by-length to group examples of similar lengths in the same
+01362 batch (note this will produce a oscillating loss curve). The hyperparameters we tune for each model
+01363 size are shown in Table 9.
+01364 B.3 Ablations
+01365 While it is general practice in the literature to only train on the response in instruction following
+01366 datasets, we study the effect of training on the instruction in addition to the response in Table 10. In
+01367 these experiments, we restrict the training data to 52,000 examples and use the 7B model. Over four
+01368 different instruction tuning datasets, we find that only training on the target is beneficial to MMLU
+01369 
+01370 
+01371                                                     23
+01372 
+01373      Dataset                         Unnatural Instructions        Chip2     Alpaca      FLAN v2        Mean
+01374      Train on source and target                           36.2       33.7        38.1          42.0        37.5
+01375      Train on target                                      38.0       34.5        39.0          42.9        38.6
+01376 
+01377 Table 10: MMLU 5-shot test results studying the effect of training on the instructions in addition to the response.
+01378 
+01379 
+01380 performance. We did not evaluate the effect this may have on chatabot performance as measured by
+01381 vicuna or OA benchmarks.
+01382 B.4 What is more important: instruction finetuning dataset size or dataset quality?
+01383 Data set suitability is more important than dataset size. To understand the effects of dataset
+01384 quality vs. dataset size, we experiment with subsampling large datasets with at least 150,000 samples
+01385 (Chip2, FLAN v2, Unnatural Instructions), into datasets of size 50,000, 100,000 and 150,000 and
+01386 examine the resulting trends, as shown in Table 11. We find that increasing the dataset size and
+01387 increasing the number of epochs improves MMLU only marginally (0.0 - 0.5 MMLU), while the
+01388 difference between datasets is up to 40x larger (1.5 - 8.0 MMLU). This is a clear indicator that dataset
+01389 quality rather than dataset size is critical for mean MMLU accuracy. We obtain similar findings for
+01390 chatbot performance as discussed in .
+01391 
+01392 C      Human Evaluation
+01393 We conduct a human evaluation with the same wording given to GPT-4 in the original Vicuna
+01394 evaluation [10], adjusted for an Amazon Mechanical Turk form as show in Figure 5.
+01395 
+01396 D      Pairwise Evaluation with GPT-4
+01397 While we found that the GPT-4 evaluation gave different results depend on which system was
+01398 presented first, when averaged over both options the pairwise results were well-ordered. The
+01399 aggregated pairwise judgments are hown in Table 12. On inspection, it is clear these judgments are
+01400 transitive, i.e., when System A is judged better than System B and System B is judged better than
+01401 System C, it is always the case that System A is judged better than System C. This yields a complete
+01402 ordering, given in Table 13.
+01403 
+01404 E     NormalFloat 4-bit data type
+01405 The exact values of the NF4 data type are as follows:
+01406 [-1.0, -0.6961928009986877, -0.5250730514526367,
+01407 -0.39491748809814453, -0.28444138169288635, -0.18477343022823334,
+01408 -0.09105003625154495, 0.0, 0.07958029955625534, 0.16093020141124725,
+01409 0.24611230194568634, 0.33791524171829224, 0.44070982933044434,
+01410 0.5626170039176941, 0.7229568362236023, 1.0]
+01411 
+01412 F     Normality of Trained Neural Network Weights
+01413 While it is common knowledge that trained neural network weights are mostly normally distributed,
+01414 we perform statistical testing to verify this. We use the Shapiro-Wilk test[53] on the weights of the 7B
+01415 
+01416 
+01417 Table 11: Effect different dataset sizes and finetuning epochs on mean 5-shot MMLU test set accuracy. While
+01418 increasing the dataset size and training for more than 1 epochs helps with MMLU performance, the difference
+01419 between datasets are far larger, indicating that dataset quality affects MMLU performance more than dataset size.
+01420                                        Chip               Unnatural Instructions      FLAN v2
+01421   Datapoints ↓ Epochs →         1        2        3        1         2       3     1      2       3      Mean
+01422     50000                    34.50    35.30   34.70    38.10     42.20   38.10   43.00    43.50    44.10    39.28
+01423     100000                   33.70    33.90   34.00    40.10     41.20   37.00   43.90    43.70    44.90    39.16
+01424     150000                   34.40    34.80   35.10    39.70     41.10   41.50   44.60    45.50    43.50    40.02
+01425     Mean                     34.20    34.67   34.60    39.30     41.50   38.87   43.83    44.23    44.17
+01426 
+01427 
+01428 
+01429                                                         24
+01430 
+01431                        Figure 5: The crowdsourcing form used by human annotators.
+01432 
+01433 
+01434 
+01435 
+01436 LLaMA model [57]. We find that the weights of each hidden unit have different normal distributions.
+01437 As such, we test he weights of each individual hidden unit. This mean for weight W ∈ Rin×out
+01438 we perform tests over the out dimension. Using a 5% significance threshold, we find that 7.5% of
+01439 neurons are non-normally distributed which is about 2.5% more than the expected false-positive
+01440 rate. As such, while almost all pretrained weights appear to be normally distributed there seem to
+01441 be exceptions. Such exceptions might be due to outliers weights [13] or because the p-value of the
+01442 Shaprio-Wilk test is not accurate for large samples sizes[53] that occur in the LLaMA FFN layer
+01443 hidden units. this verifies the claim that neural network weights.
+01444 
+01445 
+01446 
+01447 
+01448 Table 12: Aggregated pairwise GPT-4 judgments between systems where the value of a cell at row x and column
+01449 y is # judgment x is total
+01450                      better than y−# judgment y is better than x
+01451                            # number of judgments
+01452  Model               Guanaco 65B   Guanaco 33B   Vicuna   ChatGPT-3.5 Turbo   Bard    Guanaco 13B   Guanaco 7B
+01453  Guanaco 65B              -            0.21       0.19           0.16         0.72       0.59          0.86
+01454  Guanaco 33B            -0.21            -        0.17           0.10         0.51       0.41          0.68
+01455  Vicuna                 -0.19         -0.17         -            0.10         0.50       0.20          0.57
+01456  ChatGPT-3.5 Turbo      -0.16         -0.10      -0.10             -          0.35       0.19          0.40
+01457  Bard                   -0.72         -0.51      -0.50          -0.35           -        0.12          0.03
+01458  Guanaco 13B            -0.59         -0.41      -0.20          -0.19         -0.12        -           0.20
+01459  Guanaco 7B             -0.86         -0.68      -0.57          -0.40         -0.03      -0.20           -
+01460 
+01461 
+01462 
+01463                                                      25
+01464 
+01465                           Input gradient   Optimizer      Weight gradient     Adapters         Model
+01466 
+01467                  100%
+01468 
+01469 
+01470 
+01471 
+01472                   75%
+01473 
+01474 
+01475 
+01476 
+01477                   50%
+01478 
+01479 
+01480 
+01481 
+01482                   25%
+01483 
+01484 
+01485 
+01486 
+01487                    0%
+01488                              7B (6.9 GB)      13B (11.3 GB)       33B (24.7 GB)          65B (45.0 GB)
+01489 
+01490                                                        LLaMA model size
+01491 
+01492 
+01493 
+01494 Figure 6: Breakdown of the memory footprint of different LLaMA models. The input gradient size is for batch
+01495 size 1 and sequence length 512 and is estimated only for adapters and the base model weights (no attention).
+01496 Numbers on the bars are memory footprint in MB of individual elements of the total footprint. While some
+01497 models do not quite fit on certain GPUs, paged optimzier provide enough memory to make these models fit.
+01498 
+01499 
+01500 G    Memory Footprint
+01501 The memory footpring for QLoRA training with different LLaMA base models can be seen in
+01502 Figure 6. We see that the 33B model does not quite fit into a 24 GB and that paged optimizers
+01503 are needed to train it. Depicted is also batch size 1 with a sequence length of 512 and gradient
+01504 checkpointning. This means, if one uses a larger batch size, or if a long sequence is processed, the
+01505 activation gradient might consume a considerable amount of memory.
+01506 
+01507 
+01508 
+01509 
+01510          Table 13: The complete ordering induced by pairwise GPT-4 judgments between systems
+01511                                   Model                         Params            Size
+01512                                   Guanaco                         65B        41 GB
+01513                                   Guanaco                         33B        21 GB
+01514                                   Vicuna                          13B        26 GB
+01515                                   ChatGPT-3.5 Turbo               N/A         N/A
+01516                                   Bard                            N/A         N/A
+01517                                   Guanaco                         13B        10 GB
+01518                                   Guanaco                         7B          5 GB
+01519 
+01520 
+01521                                                           26
+01522 

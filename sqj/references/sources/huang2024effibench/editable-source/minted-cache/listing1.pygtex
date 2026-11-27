@@ -1,0 +1,17 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{def} \PYG{n+nf}{mergeArrays}\PYG{p}{(}\PYG{n}{array1}\PYG{p}{,} \PYG{n}{array2}\PYG{p}{):}
+    \PYG{c+c1}{\PYGZsh{} Manually concatenating the two arrays}
+    \PYG{n}{merged\PYGZus{}array} \PYG{o}{=} \PYG{p}{[]}
+    \PYG{k}{for} \PYG{n}{element} \PYG{o+ow}{in} \PYG{n}{array1}\PYG{p}{:}
+        \PYG{n}{merged\PYGZus{}array}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{element}\PYG{p}{)}
+    \PYG{k}{for} \PYG{n}{element} \PYG{o+ow}{in} \PYG{n}{array2}\PYG{p}{:}
+        \PYG{n}{merged\PYGZus{}array}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{element}\PYG{p}{)}
+
+    \PYG{n}{n} \PYG{o}{=} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{merged\PYGZus{}array}\PYG{p}{)}
+    \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n}{n}\PYG{p}{):}
+        \PYG{k}{for} \PYG{n}{j} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{n}{n}\PYG{o}{\PYGZhy{}}\PYG{n}{i}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{):}
+            \PYG{k}{if} \PYG{n}{merged\PYGZus{}array}\PYG{p}{[}\PYG{n}{j}\PYG{p}{]} \PYG{o}{\PYGZgt{}} \PYG{n}{merged\PYGZus{}array}\PYG{p}{[}\PYG{n}{j}\PYG{o}{+}\PYG{l+m+mi}{1}\PYG{p}{]:}
+                \PYG{n}{merged\PYGZus{}array}\PYG{p}{[}\PYG{n}{j}\PYG{p}{],} \PYG{n}{merged\PYGZus{}array}\PYG{p}{[}\PYG{n}{j}\PYG{o}{+}\PYG{l+m+mi}{1}\PYG{p}{]} \PYG{o}{=} \PYG{n}{merged\PYGZus{}array}\PYG{p}{[}\PYG{n}{j}\PYG{o}{+}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{n}{merged\PYGZus{}array}\PYG{p}{[}\PYG{n}{j}\PYG{p}{]}
+
+    \PYG{k}{return} \PYG{n}{merged\PYGZus{}array}
+\end{Verbatim}

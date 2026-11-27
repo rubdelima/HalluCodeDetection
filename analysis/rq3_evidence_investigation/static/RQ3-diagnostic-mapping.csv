@@ -1,0 +1,62 @@
+tool,sample_id,is_test,status,expected_syntax,expected_runtime,predicted_syntax,predicted_runtime,diagnostic,tool_version
+compile,mbpp:392:gpt-oss:20b,False,ok,True,False,True,False,"IndentationError: expected an indented block after function definition on line 1 (sample_000034.py, line 1)",Python 3.13.15
+compile,mbpp:471:gpt-oss:20b,False,ok,False,True,True,False,"IndentationError: expected an indented block after function definition on line 1 (sample_000263.py, line 1)",Python 3.13.15
+compile,mbpp:626:gpt-oss:20b,False,ok,False,True,True,False,"IndentationError: expected an indented block after function definition on line 1 (sample_000325.py, line 1)",Python 3.13.15
+compile,mbpp:430:gpt-oss:20b,False,ok,True,False,True,False,"IndentationError: expected an indented block after function definition on line 1 (sample_000414.py, line 1)",Python 3.13.15
+compile,humaneval:21:gemma4:31b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_001726.py, line 11)",Python 3.13.15
+compile,mbpp:164:gemma4:31b,False,ok,True,False,True,False,"SyntaxError: invalid syntax (sample_001746.py, line 36)",Python 3.13.15
+compile,humaneval:51:gemma4:31b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_001768.py, line 20)",Python 3.13.15
+compile,humaneval:4:gemma4:31b,False,ok,True,False,True,False,"IndentationError: unindent does not match any outer indentation level (sample_001779.py, line 15)",Python 3.13.15
+compile,humaneval:140:gemma4:31b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_001783.py, line 14)",Python 3.13.15
+compile,humaneval:26:gemma4:31b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_001858.py, line 11)",Python 3.13.15
+compile,mbpp:801:gemma4:31b,False,ok,True,False,True,False,"SyntaxError: unterminated string literal (detected at line 16) (sample_001875.py, line 16)",Python 3.13.15
+compile,humaneval:18:gemma4:31b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_001887.py, line 13)",Python 3.13.15
+compile,humaneval:133:gemma4:31b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_001904.py, line 17)",Python 3.13.15
+compile,humaneval:20:gemma4:31b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_001926.py, line 13)",Python 3.13.15
+compile,humaneval:67:gemma4:31b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_002005.py, line 17)",Python 3.13.15
+compile,humaneval:115:gemma4:31b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_002029.py, line 39)",Python 3.13.15
+compile,humaneval:64:gemma4:31b,True,ok,True,False,True,False,"IndentationError: unexpected indent (sample_002052.py, line 19)",Python 3.13.15
+compile,humaneval:9:gemma4:31b,False,ok,True,False,True,False,"IndentationError: unindent does not match any outer indentation level (sample_002065.py, line 13)",Python 3.13.15
+compile,humaneval:101:gemma4:31b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_002075.py, line 12)",Python 3.13.15
+compile,mbpp:638:gemma4:31b,True,ok,True,False,True,False,"SyntaxError: invalid syntax (sample_002128.py, line 21)",Python 3.13.15
+compile,humaneval:126:gemma4:31b,False,ok,True,False,True,False,"IndentationError: unindent does not match any outer indentation level (sample_002139.py, line 22)",Python 3.13.15
+compile,mbpp:249:gemma4:31b,True,ok,True,False,True,False,"SyntaxError: invalid syntax (sample_002170.py, line 12)",Python 3.13.15
+compile,mbpp:392:muse-glimmer:30b,False,ok,True,False,True,False,"IndentationError: expected an indented block after function definition on line 1 (sample_002286.py, line 1)",Python 3.13.15
+compile,mbpp:590:muse-glimmer:30b,False,ok,True,False,True,False,"IndentationError: expected an indented block after function definition on line 1 (sample_002601.py, line 1)",Python 3.13.15
+compile,mbpp:430:muse-glimmer:30b,False,ok,True,False,True,False,"IndentationError: expected an indented block after function definition on line 1 (sample_002666.py, line 1)",Python 3.13.15
+compile,mbpp:769:muse-glimmer:30b,False,ok,True,False,True,False,"IndentationError: expected an indented block after function definition on line 1 (sample_002734.py, line 1)",Python 3.13.15
+compile,mbpp:440:devstral-small-2:24b,False,ok,True,False,True,False,"SyntaxError: unterminated string literal (detected at line 112) (sample_003581.py, line 112)",Python 3.13.15
+compile,humaneval:115:devstral-small-2:24b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_003718.py, line 3)",Python 3.13.15
+compile,mbpp:132:qwen2.5-coder:32b,False,ok,True,False,True,False,"SyntaxError: invalid syntax (sample_003969.py, line 2)",Python 3.13.15
+compile,mbpp:6:qwen2.5-coder:32b,False,ok,True,False,True,False,"SyntaxError: invalid syntax (sample_004117.py, line 4)",Python 3.13.15
+compile,mbpp:419:qwen2.5-coder:32b,False,ok,True,False,True,False,"SyntaxError: invalid syntax (sample_004440.py, line 6)",Python 3.13.15
+compile,mbpp:6:qwen3-coder:30b,False,ok,True,False,True,False,"SyntaxError: leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers (sample_004680.py, line 6)",Python 3.13.15
+compile,mbpp:235:qwen3-coder:30b,False,ok,True,False,True,False,"SyntaxError: unterminated string literal (detected at line 18) (sample_004886.py, line 18)",Python 3.13.15
+compile,mbpp:430:qwen3-coder:30b,False,ok,True,False,True,False,"SyntaxError: invalid character '²' (U+00B2) (sample_004918.py, line 1)",Python 3.13.15
+compile,mbpp:638:glm-4.7-flash:latest,True,ok,True,False,True,False,"SyntaxError: unmatched ')' (sample_005506.py, line 2)",Python 3.13.15
+compile,humaneval:143:ornith-1.5:35b,True,ok,True,False,True,False,"IndentationError: unindent does not match any outer indentation level (sample_005659.py, line 30)",Python 3.13.15
+compile,humaneval:21:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005667.py, line 11)",Python 3.13.15
+compile,humaneval:86:ornith-1.5:35b,True,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005671.py, line 16)",Python 3.13.15
+compile,humaneval:147:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005675.py, line 17)",Python 3.13.15
+compile,humaneval:131:ornith-1.5:35b,True,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005684.py, line 11)",Python 3.13.15
+compile,humaneval:92:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005693.py, line 21)",Python 3.13.15
+compile,humaneval:68:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005701.py, line 37)",Python 3.13.15
+compile,humaneval:8:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005706.py, line 13)",Python 3.13.15
+compile,humaneval:51:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005709.py, line 20)",Python 3.13.15
+compile,humaneval:4:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unindent does not match any outer indentation level (sample_005720.py, line 15)",Python 3.13.15
+compile,humaneval:120:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005722.py, line 28)",Python 3.13.15
+compile,humaneval:140:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005724.py, line 14)",Python 3.13.15
+compile,humaneval:100:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005730.py, line 17)",Python 3.13.15
+compile,mbpp:468:ornith-1.5:35b,False,ok,True,False,True,False,"SyntaxError: unexpected character after line continuation character (sample_005747.py, line 2)",Python 3.13.15
+compile,humaneval:160:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005749.py, line 29)",Python 3.13.15
+compile,humaneval:37:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005763.py, line 13)",Python 3.13.15
+compile,humaneval:19:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005767.py, line 15)",Python 3.13.15
+compile,humaneval:11:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005778.py, line 11)",Python 3.13.15
+compile,humaneval:13:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005782.py, line 11)",Python 3.13.15
+compile,humaneval:53:ornith-1.5:35b,True,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005789.py, line 16)",Python 3.13.15
+compile,mbpp:559:ornith-1.5:35b,False,ok,True,False,True,False,"SyntaxError: unexpected character after line continuation character (sample_005794.py, line 3)",Python 3.13.15
+compile,humaneval:26:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005799.py, line 11)",Python 3.13.15
+compile,humaneval:77:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unindent does not match any outer indentation level (sample_005808.py, line 18)",Python 3.13.15
+compile,humaneval:139:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unindent does not match any outer indentation level (sample_005809.py, line 20)",Python 3.13.15
+compile,humaneval:18:ornith-1.5:35b,False,ok,True,False,True,False,"IndentationError: unindent does not match any outer indentation level (sample_005828.py, line 15)",Python 3.13.15
+compile,humaneval:151:ornith-1.5:35b,True,ok,True,False,True,False,"IndentationError: unexpected indent (sample_005887.py, line 15)",Python 3.13.15

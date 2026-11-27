@@ -1,0 +1,25 @@
+{
+  "key": "hui2024qwen25coder",
+  "captures": [
+    {
+      "requested_url": "https://arxiv.org/abs/2409.12186",
+      "file": "arxiv.html",
+      "retrieved_utc": "2026-11-27T13:34:46.555284+00:00",
+      "final_url": "https://arxiv.org/abs/2409.12186",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 44155,
+      "sha256": "3348da44de2c785178b6014c8c750e14fc4c3627267e9220e9127d2273ed05e1"
+    },
+    {
+      "requested_url": "https://arxiv.org/pdf/2409.12186",
+      "file": "paper.pdf",
+      "retrieved_utc": "2026-11-27T13:34:49.837479+00:00",
+      "final_url": "https://arxiv.org/pdf/2409.12186",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "bytes": 1204247,
+      "sha256": "8416ad8d885737ed15f757180499f5202fa93e791180a6d3fcd6f0381d79595e"
+    }
+  ]
+}

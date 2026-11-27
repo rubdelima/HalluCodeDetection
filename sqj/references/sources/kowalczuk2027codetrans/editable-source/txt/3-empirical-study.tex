@@ -1,0 +1,1160 @@
+\section{Empirical Study}\label{cap:empirical-study}
+
+%In the following sections, we present our empirical study designed to investigate the effectiveness of smaller open-source LLMs in translating code and their ability to fix translation errors. The primary objective is to provide insights into the strengths and limitations of these models for practical applications.
+
+% In the following sections, we empirically investigate the capabilities of LLMs in translating source code between programming languages. We make the source code and artefacts available at our GitHub repository~\cite{replication-package}.
+
+\subsection{Research Questions}\label{sec:rqs}
+
+% This study investigates the capabilities of smaller open-source large language models (LLMs) in code translation and error correction through two primary research questions. By analyzing translation effectiveness and error-fixing potential, we aim to identify practical applications and limitations of these models in code transformation tasks.
+
+\textbf{RQ1: How effective are open-source LLMs in translating code?} 
+This question evaluates the capability of open-source LLMs to translate code. This analysis includes three sub-questions exploring critical factors influencing translation performance.
+
+\changed{
+\textbf{RQ1.1: How sensitive are translation outcomes to prompt design,
+and which prompt should be selected for the main comparison?}
+We systematically
+compare prompting techniques including direct code-to-code translation,
+explicit output-format instructions, 1-shot examples, and
+code-to-text-to-code workflows. Rather than searching for a globally
+``optimal'' prompt, this sub-question quantifies the stability of translation
+accuracy across prompt variants and serves as a principled prompt
+selection step: the best-performing variant is held fixed for all subsequent
+experiments, so that the cross-model comparison in RQ1.2--RQ1.4 is not
+confounded by prompt choice.
+}
+
+\textbf{RQ1.2: How well do post-processing strategies generalize across models?}
+This sub-question investigates the development of universal extraction methods for source code from LLM outputs. Through cross-model analysis of output format patterns, we create and evaluate post-processing techniques that standardize code extraction for automated execution, addressing model-specific behavioral differences.
+
+\textbf{RQ1.3: How do programming languages affect translation success?}
+We analyze how language characteristics (syntax, semantics, paradigms, type systems, and verbosity) influence translation accuracy. By comparing translation outcomes across language combinations, we identify patterns in model performance that correlate with linguistic features.
+
+\changed{\textbf{RQ1.4: How are translation errors distributed?}}
+\changed{We analyse how
+unsuccessful translations distribute across compilation, runtime, and
+functional (test-failure) categories, using the error classification produced
+by the test and evaluation component (Fig.~3). Errors are aggregated per
+model, per dataset, and per language pair, which reveals where LLMs
+fail during code translation and complements the aggregate success rates of
+RQ1.3.}
+
+\noindent
+\textbf{RQ2: How effective are LLMs in fixing translation errors?}
+We assess models' ability to correct errors iteratively using feedback from RQ1's findings. This analysis measures both the success rate of error correction and the transformation of error types during the repair process, comparing different models' error-correction capabilities shaped by their training data and fine-tuning approaches.
+
+% By addressing these research questions, this study provides a comprehensive understanding of smaller open-source LLMs' potential for code translation and their capacity to iteratively improve translation outcomes through error correction. The findings will inform practical applications and highlight remaining challenges in this domain.
+
+\begin{comment}
+    To guide our study, we formulate two main research questions and several sub-questions that explore specific aspects of their performance and the translation process.
+Our research questions are designed to address the key challenges and opportunities associated with using LLMs for code translation. 
+We begin by examining the efficacy of smaller open-source LLMs in translating code (RQ1), followed by an investigation into their ability to fix translation errors (RQ2).
+\\\\
+\textbf{RQ1: How effective are smaller open-source LLMs in translating code?}\\
+The primary objective of this research question is to investigate the efficacy of smaller open-source LLMs in translating code, considering their limitations in terms of size and computational resources.
+Answering this question is critical in understanding the potential of these models for practical applications.
+On our modular translation pipeline, we compare the performance of multiple recent LLMs on various datasets and measure the success rate of LLM-generated translations by executing the code and verifying its functionality against the original.
+This allows us to identify the strengths and weaknesses of each model in translating code.
+This research question can be broken down into sub-questions that explore specific aspects, including the influence of different prompt strategies, programming languages, post-processing generalisation, and error distribution.
+\\\\
+\textbf{RQ1.1: What is the impact of various prompt strategies on translation accuracy?}\\
+With the first sub-question, we want to investigate the effect of prompt strategies on the accuracy of source code translation for smaller open-source LLMs. 
+Our goal is to determine the prompting technique yielding the highest translation quality.
+The approach involves designing and implementing multiple prompts based on different strategies, such as direct code-to-code translation, giving detailed instructions on a specified output format, 1-shot prompts with example outputs, and translation from code to textual description to translated code.
+We select a subset of the studied LLMs and compare the performance of the different prompting techniques.
+\\\\
+\textbf{RQ1.2: How well does post-processing generalise across different models?}\\
+This sub-question examines the generalisability of post-processing and, in particular, extraction strategies for translated code from LLM output across different models.
+Our goal is to determine a shared extraction strategy, considering they were trained on different data and exhibit different behaviours.
+To address this question, we study the patterns and variations occurring in the generated outputs' format and develop a post-processing method that extracts the source code from the LLMs' answers.
+We evaluate its effect on all models and analyse which components are needed to define an effective strategy for preparing code for automatic execution.
+\\\\
+\textbf{RQ1.3: To what extent do different programming languages affect the translation success?}\\
+Here, we explore how different programming languages influence LLMs' translation accuracy and effectiveness. 
+We analyse the translation outcomes of different combinations of programming languages, examine whether factors such as differences in syntax, semantics, programming paradigms, type system, and verbosity have an effect, and identify any trends that manifest across different models that can be attributed to the involved languages.
+\\\\
+\textbf{RQ1.4: How are translation errors distributed?}\\
+In the last sub-question, we aim to understand how translation errors are distributed and classified as compile-time errors, runtime errors, and test failures.
+We collect this information while assessing the correctness of translations in the comparison of the different models and prompts.
+Specifically, we examine whether there are specific error types that are more common in certain programming languages or translation scenarios.
+\\\\
+\textbf{RQ2: How effective are the translation error-fixing skills of LLMs?}\\ 
+The primary objective of this research question is to investigate the potency of the translation error-fixing capabilities of LLMs.
+The goal is to investigate whether an iterative approach can boost the performance of small LLMs by leveraging collected error data from RQ1 as feedback.
+We not only measure the portion of additional successful translations but also analyse how error types shift during the repair step to identify this approach's limitations and challenges.
+We apply this technique to a variety of LLMs to see the impact of different training data and fine-tuning strategies on their error-correction abilities.
+\\\\
+By answering these research questions, this study aims to provide a broad understanding of the effectiveness and limitations of smaller open-source LLMs for code translation, as well as their ability to rectify errors in translated code.
+
+\end{comment}
+
+
+
+\subsection{Evaluation Metrics in the Study}
+
+Several studies~\cite{roziere_unsupervised_2020, roziere_leveraging_2022, yan_codetransocean_2023, yang_exploring_2024} have compared match-based (e.g., BLEU, CodeBLEU) and execution-based metrics (e.g., Computational Accuracy, Pass@k) for code translation evaluation. As match-based metrics correlate poorly with functional correctness, in this paper we adopt execution-based metrics, which, although resource-intensive, better reflect practical code quality.
+
+For \textbf{RQ1}, we adopt Computational Accuracy (CA) as the primary metric, defined as the proportion of translated programs that execute without errors and produce outputs identical to the source code under unit tests. CA is widely used in prior work~\cite{roziere_unsupervised_2020, roziere_dobf_2021, szafraniec_code_2023, pan_lost_2024, yang_exploring_2024, yan_codetransocean_2023, macedo_exploring_2024} and is more resource-efficient than sampling-based Pass@k. CA is reported as the ``success rate'' in this study.
+
+For RQ1.2, we compute the rates of post-processing steps required to render translated code executable, assessing the efficacy of our post-processing framework.
+For RQ1.3, we compute the error rates categorized into compile-time errors, runtime errors, and test failures (incorrect semantics), providing insights into error types and their frequencies. 
+For RQ1.4, we analyse how translation errors are distributed across compilation, runtime, and functional categories to understand where LLMs fail during code translation.
+
+% For \textbf{RQ2}, we use a combination of metrics including the \changed{Debugging Success Rate at 1 (DSR@1), i.e., the share of originally unsuccessful translations that become successful after one repair attempt,} and incremental changes in error rates post-repair, tracking shifts in error distribution during mitigation.
+\changed{For \textbf{RQ2}, our primary metric is the Debugging Success Rate
+after one repair attempt (DSR@1): the proportion of samples that pass all
+tests after at most one feedback-driven repair round, i.e., the initial
+successes plus the previously failing translations fixed by the repair step.
+DSR@$k$ generalizes this to $k$ repair rounds. The metric is
+analogous to, but distinct from, pass@$k$: pass@$k$ samples $k$
+independent generations and measures sampling diversity, whereas
+DSR@$k$ measures corrective success given execution feedback on a
+single generation. In addition, we track the incremental changes in error
+rates after repair, i.e., how the distribution of errors shifts across the
+compilation, runtime, and functional categories during mitigation.}
+
+
+\begin{comment}
+    \subsection{Metrics for Evaluating Code Translations}\label{sec:metrics-for-evaluating-code-translations}
+
+Evaluating the quality of code translations is crucial in ensuring that the translated code functions correctly and meets the requirements of its original counterpart.
+Several metrics have been proposed to automatically assess the accuracy of machine-translated code. 
+Some of them draw inspiration from natural language translation assessment methods.
+Code translation metrics can generally be divided into match-based and execution-based approaches.
+
+\subsubsection{Match-Based Metrics}\label{match-based-metrics}
+
+This category of metrics assesses the success of translations by comparing them to reference translations using similarity measuring.
+
+\paragraph{Exact Match}\label{exact-match}
+A naive approach is the \acf{EM} metric~\cite{roziere_unsupervised_2020, lu_codexglue_2021, yang_exploring_2024, yan_codetransocean_2023}, which measures the percentage of translations that match the corresponding reference translation entirely.
+However, this method completely disregards the fact that different implementations of the same code can have the same semantics.
+Moreover, in practice, not all translations may have an available reference translation, which further limits the usefulness of this metric.
+Still, some researchers argue that this is the most meaningful metric, e.g. Chen et al.~\cite{chen_tree--tree_2018}.
+
+\paragraph{Bilingual Evaluation Understudy (BLEU)}\label{sec:bleu}
+
+\acf{BLEU}~\cite{papineni_bleu_2002} is a widely used algorithm and metric for assessing the quality of machine-translated texts from one natural language to another.
+Since source code is also text, many studies also applied this metric to the source code translation problem~\cite{nguyen_lexical_2013, nguyen_divide-and-conquer_2015, nguyen_contexts_2016, karaivanov_phrase-based_2014, chen_tree--tree_2018, roziere_unsupervised_2020, zhu_multilingual_2022, yan_codetransocean_2023}.
+Higher \ac{BLEU} scores indicate better translation quality in the range from 0 to 1.
+While it is challenging for machines to achieve perfect translations, a score above 0.6 or 0.7 is considered exceptional because even professional human translators may express the same idea differently.
+A score of 1 means that the machine-translated text is identical to one of the reference translations provided.
+\ac{BLEU} measures how closely the machine translation aligns with that of a professional human translator by computing the weighted geometric mean of $n$-gram\footnote{$n$-gram models use sequences of $n$ words, referred to as $n$-grams, to estimate language probability distributions and predict the likelihood of a given sequence within a language.} precision scores, with a brevity penalty applied to penalise translations that are too short.
+
+Nonetheless, \ac{BLEU} scores applied to code may be misleading~\cite{tran_does_2019}, as they may yield high ratings for programs with minor syntactical variations that produce drastically different compilation and computation outputs.
+Hence, the metric cannot cover the syntactic correctness of the generations.
+In contrast, distinct implementations of identical functionalities can lead to low \ac{BLEU} scores.
+An empirical study~\cite{tran_does_2019} using human assessment as the benchmark for measuring the semantic correctness of translated code shows that the \ac{BLEU} score fails to accurately reflect translation quality due to its weak correlation with semantic correctness.
+Consequently, a more sophisticated metric than traditional text evaluation methods is required for source code translation to account for the source code's strict specifications and functionality requirements.
+
+\paragraph{CodeBLEU}\label{codebleu}
+
+The CodeBLEU metric~\cite{ren_codebleu_2020} builds upon \ac{BLEU} by incorporating shallow matching with programming languages' syntactic and semantic characteristics.
+It leverages the strengths of \ac{BLEU} in the (shallow) $n$-gram match while injecting additional information from \acp{AST} to capture syntactic nuances and data-flow structures to quantify semantic similarities.
+This multi-faceted evaluation approach enables CodeBLEU to assess code similarity at multiple levels, including shallow matches, syntactic patterns, and semantic relationships.
+CodeBLEU is a weighted combination of these four components: original \ac{BLEU}, weighted $n$-gram match, syntactic \ac{AST} match, and semantic data-flow match.
+However, the approach relies on the ability to compute \acp{AST} and semantic dependencies from the analysed code pieces, which may not be feasible when the predicted code contains errors in its syntax or semantics.
+Further, CodeBLEU is not available for all programming languages.
+Both render this metric unsuitable for the multi-lingual translation task.
+
+\paragraph{CrystalBLEU}\label{crystalbleu}
+
+Also building upon the BLEU score, CrystalBLEU~\cite{eghbali_crystalbleu_2022} presents another strategy for statically assessing code similarity by eliminating trivially shared $n$-grams prior to evaluation.
+This concept refers to recurring patterns specific to a programming language or domain rather than signifying semantic equivalence.
+
+CrystalBLEU analyses a code base to determine these trivially shared $n$-grams as frequently occurring patterns across multiple examples.
+By distinguishing between trivial and meaningful similarities, this metric aims to provide a more nuanced understanding of code similarity that considers the inherent differences between source code and natural language.
+
+Apart from disregarding the compilability and executability of code translations, CrystalBLEU's programming language support is limited to evaluating Java and C++.
+
+\paragraph{Code Semantic Metric}\label{code-semantic-metric}
+
+Taking a slightly different direction, the \ac{CSM}~\cite{yao_empirical_2019} draws inspiration from traditional code plagiarism detection metrics.
+As similarity detection for code has already been studied for nearly half a century, different concepts exist to accurately assess plagiarism.
+\ac{CSM} is an $n$-gram model using a Term Frequency-Inverse Document Frequency weighting scheme and Cosine Similarity.
+\ac{CSM} shows a high correlation with human judgement in evaluating the semantic accuracy of translated code, outperforming mainstream traditional code plagiarism detection methods such as Stanford University's Measure of Software Similarity~\cite{schleimer_winnowing_2003}.
+By considering the semantics and functionality of generated code instead of only its structural similarity, \ac{CSM} provides a more comprehensive approach to evaluating code translation.
+Nevertheless, \ac{CSM} is unable to capture the importance of each included metric and falls short of accurately verifying correct translations.
+\\\\
+This review of the similarity- or match-based metrics highlights the need for an evaluation framework that prioritises syntactic and functional accuracy over (superficial) linguistic similarity.
+At the same time, the metric must be flexible and applicable to all combinations of programming languages.
+
+\subsubsection{Execution-Based Metrics}\label{execution-based-metrics}
+
+Since the underlying goal is an automated metric that can effectively detect the correctness of code translation, other metrics exploit the ability to execute code and compare the execution of the translation with the code behaviour expected from the source language.
+
+\paragraph{Pass@k score}\label{passk-score}
+
+The Pass@$k$~\cite{kulal_spoc_2019} is one such execution-based metric.
+It requires generating $k$ code samples per problem and regards a problem as successfully solved if any of these samples pass its corresponding unit tests.
+The score is equivalent to the resulting total ratio of problems resolved.
+Since the creators of the HumanEval benchmark~\cite{chen_evaluating_2021} observed that this approach to calculating Pass@$k$ can be susceptible to high variance in results, creating more than $k$ samples and estimating the Pass@$k$ rate from the number of correct ones became standard procedure.
+Generating multiple translations per task heavily impacts a code evaluation benchmark's computational demands and resource usage.
+Since we also aim for a sustainable approach to LLM utilisation, we chose not to apply this metric.
+
+\paragraph{Computational Accuracy}\label{execution-accuracy-computational-accuracy}
+
+A more environmentally sustainable metric is \acf{CA}~\cite{roziere_unsupervised_2020}, which evaluates the ability of the translated program to execute without errors and produce an identical outcome as the original source code when subjected to unit tests or input/output-based testing.
+This resembles how a human developer assesses the functionality and correctness of code.
+Unit test-based \ac{CA} is essentially equal to Pass@1, where only one translation per sample is generated.
+A crucial aspect of code translation is ensuring the generated code is syntactically correct and compilable.
+Moreover, runtime errors must be eliminated by checking for language-specific syntax errors.
+This metric leverages that all these conditions have to be met for the translation to execute without errors.
+Further, the translated program should possess equivalent functionality to the source code if it successfully passes all test cases.
+However, limitations exist in evaluating code quality attributes such as reusability, idiomatic coding practices, and maintainability because these can be subjective and are not always directly related to the execution.
+The advantage of input/output-based testing is that it is programming-language-agnostic. This allows to use the same tests for various target languages without having to make any changes.
+Nevertheless, this approach has a drawback: minor discrepancies in parsing inputs or printing outputs can lead to test failures even if the remainder of the translation logic accurately mirrors the source code.
+Notably, these "support codes" are also part of the original program and should be correctly mapped by the translator.
+
+\paragraph{Average Pass Rate}\label{avgpassrate}
+
+Alternatively, there are also proposals for an average pass rate of unit tests corresponding to the number of successful tests per sample on average~\cite{yang_exploring_2024}.
+This metric only makes sense for datasets with multiple tests per code snippet.
+It can give an additional measure of how close the translation is to covering the functionality of the original code.
+
+\paragraph{Debugging Success Rate@k}\label{debuggingsuccessrate}
+
+Yan et al.~\cite{yan_codetransocean_2023} propose a Debugging Success Rate@$k$ DSR@$k$, which corresponds to the ratio of successful samples after $k$ debugging rounds in terms of \ac{CA}~\cite{yan_codetransocean_2023}.
+Consequently, DSR@0 corresponds to \ac{CA}.
+
+
+\subsubsection{Evaluation Metrics in the Study}\label{sec:eval-metric-selection}
+Several studies~\cite{roziere_unsupervised_2020, roziere_leveraging_2022, yan_codetransocean_2023, yang_exploring_2024} applied a subset of the mentioned metrics and compared the results for match-based metrics with execution-based ones, e.g., \ac{BLEU}, CodeBLEU, and \ac{CA}.
+All studies confirmed the limitations of the match-based metrics.
+In particular, they do not correlate well with the functional correctness of the translation as high similarity of code does not imply successful compilation or equal semantics.
+
+We select \ac{CA} as our main metric for evaluating code translation quality since it is the most commonly used execution-based measure in other works on code translation~\cite{roziere_unsupervised_2020, roziere_dobf_2021, roziere_leveraging_2022, szafraniec_code_2023, pan_lost_2024, yang_exploring_2024, yan_codetransocean_2023, macedo_exploring_2024}, and it is more resource-efficient than sampling via Pass@$k$.
+Throughout this study, CA is reported as the "success" rate.
+To evaluate the effectiveness of smaller open-source LLMs in code translation and answer our research questions, we employ a set of metrics that provide insights into the quality and correctness of the translated code. 
+The choice of metrics is based on their relevance to the specific aspects of code translation and error correction.
+
+% Explain code translation evaluation metrics used in the study.
+
+\begin{itemize}
+    \item To answer \textbf{RQ1}, \ac{CA} serves as an overall effectiveness metric, quantifying the percentage of successful translations produced by the evaluated LLMs.%to measure the effectiveness of the different LLMs in translating code.
+    We report \ac{CA} as the success rate of translations, which is the portion of all successfully translated samples per sample set.
+
+%     \item In addition to \ac{CA}, we also report \ac{EA} for \textbf{RQ1.1} and \textbf{RQ1.2}, which evaluates the rate of samples that can be executed without compilation or runtime errors after translation.
+% This metric provides a more nuanced view of code translation quality, as it measures the syntactical correctness of the source code.
+%So, we can destinguish between semantic errors and structural errors.
+
+    \item For \textbf{RQ1.2}, we additionally examine the rates at which post-processing steps are needed to prepare the translated code for execution.
+This helps us understand the effectiveness and generalisability of our post-processing approach and identify areas where improvements can be made.
+
+    \item In \textbf{RQ1.4}, we classify errors into three categories: compile-time errors, runtime errors, and test failures corresponding to incorrect semantics.
+We report error rates for each category, providing insights into the types of errors that occur during code translation and their relative frequencies.
+
+    \item To answer \textbf{RQ2}, we use a combination of metrics to measure the effectiveness of LLMs in correcting errors.
+We evaluate the overall success rate similar to DSR@$k$  and the different error rates after the repair step.
+We also track the incremental change of all these categories to identify shifts in error distribution during the mitigation process.
+\end{itemize}
+
+By employing a range of metrics tailored to each research question, we can comprehensively evaluate the performance of LLMs in code translation and error-fixing tasks.
+\end{comment}
+
+\begin{comment}
+    \subsubsection{Selection Criteria}\label{sec:llm-selection-criteria}
+
+The financial burden of training, deploying, and maintaining extensive neural networks such as the larger LLMs has become increasingly significant.
+Massive general-purpose models with over 70 billion parameters necessitate vast GPU clusters.
+Furthermore, from a responsible AI perspective, the energy consumption of large-scale models is an increasingly pressing concern due to their considerable carbon footprint.
+With LLMs of up to 22 billion active parameters, local inference on reasonably priced hardware becomes a viable option, providing additional privacy and security benefits.
+Especially, models with 7 billion or fewer parameters allow local inference on consumer-grade \acp{GPU}.
+Hence, we focus our research on models of small to moderate size.
+
+Particularly, we adopted the following inclusion and exclusion criteria.
+% We aim for an environmentally sustainable and computationally efficient code translation process that is applicable to diverse programming languages and code samples and allows the switching out of single modules, such as the framework or tooling executing the LLM during inference.
+
+\begin{itemize}
+    \item Parameter size: Since our available computing capacity and GPU memory are restricted, we limit the size of possible models to optimally fit in 16 GB of GPU VRAM or a model that achieves reasonable latency in \ac{CPU} inference.
+    \item Context window: Since a small context window can severely reduce the maximal length of the prompt a model can handle, and this also includes the source code that it is instructed to translate, the size of the context window has to be at a minimum of 4000 (4k)  tokens.
+    \item Instruction tuning: To follow the instruction and output the target language code in a reliable form,  the modes should have undergone instruction fine-tuning.
+    \item Multi-programming language training: The source code translation task demands an LLM having received training or fine-tuning with a dataset with code in multiple programming languages.
+    \item Open weights: The model has to be publicly available for download on HuggingFace~\cite{hugging_face_hugging_2024}, the primary platform for collaboration and publication of AI models and datasets.
+    \item Permissive license: A model's license has to allow usage within our research purposes.
+    \item Runtime Compatibility: For the platform-independent and efficient deployment, the model has to be supported by llamma.cpp and its descendants. It also should be available in the HuggingFace \code{transformers} library~\cite{wolf_huggingfaces_2020} to facilitate further research.
+    
+\end{itemize}
+
+\autoref{tab:model-selection-overview} gives an overview of the presented models and summarises their main features. 
+We select a subset of the presented models based on our selection criteria.
+Models included in our empirical study are marked with bold letters.
+Due to their recent release, these models are not part of previous publications on code translation with the exception of Mixtral.
+They further present a mixture of basic instruction-tuned models, LLMs fine-tuned on source code, and a model explicitly trained for coding tasks.
+For the Dolphin-fine-tuned models, we use version 2.6 of Mistral 7B and Phi-2 as well as version 2.7 of Mixtral 8x7B.
+
+\end{comment}
+
+\input{tables/model_selection}
+
+
+\subsection{LLM Selection}
+
+The study selected a diverse set of models optimized for code generation, instruction-following, or multi-language support. We adopted the following inclusion and exclusion criteria to ensure both technical feasibility and research relevance:
+
+\begin{itemize}
+\item \textbf{Parameter size}: Given our restricted computing capacity and 96 GB GPU VRAM constraint, models must fit within this memory limit.
+\item \textbf{Context window}: A minimum 4000-token context window is required to accommodate extended prompts containing source code for translation. Smaller windows would severely limit the scope of translatable code samples.
+\item \textbf{Instruction tuning}: To ensure reliable output of target language code, models must have undergone explicit instruction fine-tuning. This enables precise task interpretation despite code translation complexities.
+\item \textbf{Multi-programming language training}: The code translation task demands models trained/fine-tuned on datasets containing multiple programming languages. This ensures the model can handle diverse syntax and semantic patterns across languages.
+\end{itemize}
+
+\autoref{tab:model-selection-overview} summarizes the LLM models used in this study, divided by code-related and general-purpose models. These models represent a mix of basic instruction-tuned models, code-focused fine-tuned variants (e.g., Dolphin-fine-tuned Mistral 7B v2.6, Phi-2 v2.6), and specialized coding models like Mixtral 8x7B v2.7. Their inclusion enables comparative analysis of different training approaches (general instruction tuning vs. code-specific fine-tuning) within our evaluation framework. %\Andrea{update with the final selection} More experiments don ebut data is with vera
+
+Codestral~\cite{bartowski_bartowskicodestral-22b-v01-gguf_2024} was included for its code-specific training. Mistral~\cite{jobbins_theblokemistral-7b-instruct-v01-gguf_2023} and Dolphin-Mistral~\cite{jobbins_theblokedolphin-26-mistral-7b-gguf_2023} were chosen for their SFT and Dolphin fine-tuning, respectively, with extended context windows. Mixtral~\cite{jobbins_theblokemixtral-8x7b-instruct-v01-gguf_2023} and Dolphin-Mixtral~\cite{jobbins_theblokedolphin-27-mixtral-8x7b-gguf_2023} were selected for their DPO training and SMoE architecture, while Llama 3~\cite{ollama_llama38b-instruct-q5_k_m_2024} was included for its combination of SFT, PPO, and DPO. The Phi series (Phi-1, Phi-2, and Dolphin-Phi-2~\cite{jobbins_theblokedolphin-2_6-phi-2-gguf_2023}) were selected for their textbook-based training (Phi-1/2) and Dolphin fine-tuning (Dolphin-Phi-2). Phi-3-mini~\cite{quantfactory_quantfactoryphi-3-mini-4k-instruct-gguf_2024} was chosen for its SFT/DPO training and compact size. OpenCodeInterpreter was excluded due to its Python-specific focus, despite its iterative error-correction capabilities via compiler feedback~\cite{hartford_cognitivecomputationsdolphin-coder_2024}. The Dolphin variants (Mistral, Mixtral, Phi-2) were prioritized for their enhanced instruction-following and code generation through fine-tuning on high-quality datasets like Dolphin-Coder and Magicoder~\cite{hartford_dolphin_2023}. All selections aimed to evaluate performance across diverse programming languages and translation tasks, leveraging features such as GQA, SMoE, and extended context windows.
+
+
+\begin{comment}
+    \subsubsection{Mistral}\label{model-mistral}
+
+Mistral 7B~\cite{jiang_mistral_2023} is a decoder-only model developed by Mistral AI.
+This model's architecture resembles that of LLaMa~\cite{touvron_llama1_2023} but with notable modifications, employing \ac{GQA} and \ac{SWA} to replace the traditional \ac{MHA} mechanism used in LLaMa~\cite{touvron_llama1_2023}.   
+This strategic design choice enhances its performance and leads to faster inference times, reducing computational costs and making it a more efficient and cost-effective solution.
+
+Mistral 7B, despite its significantly smaller model size, outperforms LLama-2 13B~\cite{touvron_llama2_2023} on multiple code generation benchmarks such as HumanEval~\cite{chen_evaluating_2021} and MBPP~\cite{austin_program_2021}. 
+The company behind this innovation is Mistral AI\footnote{Mistral AI is a French artificial intelligence firm founded by researchers who previously worked at Meta and Google. 
+Specifically, the founders include Arthur Mensch, Timothée Lacroix, and Guillaume Lample, co-author of the work on the TransCoder models~\cite{roziere_unsupervised_2020}.}.
+
+\subsubsection{Mixtral}\label{model-mixtral}
+
+Mistral AI also developed Mixtral 8x7B~\cite{jiang_mixtral_2024}, a \Ac{SMoE} language model that achieves state-of-the-art results on various benchmarks while being computationally efficient and environmentally sustainable.
+Its feature to expand in size without proportionally increasing computational demands enables the model's scalability.
+More specifically, sparse models such as Mixtral use conditional computations to select the active experts for a specific input, making it suitable for multitasking and continual learning scenarios.
+
+Contrary to a common misconception, Mixtral 8x7B is not a combination of eight 7 billion parameter models.
+Instead, Mixtral has the same architecture as Mistral 7B, with the difference that each feed-forward layer is replaced with an SMoE layer and supports a fully dense context length of 32k tokens.
+Each SMoE layer consists of eight experts, which are feed-forward blocks, and a trainable gating network that determines the layer's two best experts for each input token.
+The output of the SMoE module for a given input is the weighted sum of the outputs from the expert networks, where the weights correspond to the gating network's output, effectively silencing the contributions of all but the two selected experts.
+
+Since only the selected feed-forward networks are involved in the computation, this approach reduces the number of active parameters per token during pre-training and inference.
+Consequently, it allows for a substantial increase in the training dataset and model size while maintaining the training time and inference latency of a dense model that is significantly smaller.
+
+Mixtral 8x7B outperforms or matches Llama 2 70B~\cite{touvron_llama2_2023} and GPT-3.5~\cite{openai_introducing_2022} across all evaluated benchmarks despite using only a subset (12.9 billion) of its 46.7 billion parameters for every token.
+This results in faster inference speed at low batch sizes and higher throughput at large batch sizes.
+The model's active parameter count is directly proportional to the inference compute cost.
+However, the same does not transfer to memory costs and hardware utilisation, which correspond to its around 47 billion sparse parameters.
+Further, the SMoE architecture incurs additional overhead resulting from its routing mechanism.
+So, Mixtral 8x7B achieves a higher inference throughput and quality at the cost of more VRAM.
+
+For instruction fine-tuning, the developers applied \ac{DPO}, a simple \ac{RL}-free algorithm for training language models from preferences.
+\ac{DPO} exploits a distinct configuration of reward model parameterisation that facilitates deriving its optimal policy in closed form without any \ac{RL} training loop.
+
+In conclusion, Mixtral 8x7B is a computationally efficient and environmentally sustainable \ac{SMoE} language model that achieves state-of-the-art results on various benchmarks while using fewer active parameters per token.   
+Its scalability, high performance, and reduced computing cost suit the requirements of our research purposes.
+
+\subsubsection{Codestral}\label{model-codestral}
+In contrast to the other models published by Mistral AI, Codestral~\cite{mistral_ai_codestral_2024}, a 22 billion parameter decoder-only LLM, is trained for coding tasks.
+Its training includes more than 80 programming languages so that it can handle function completion, test generation, and code completion via a fill-in-the-middle mechanism.
+Even though it is smaller than CodeLlama 70B~\cite{roziere_code_2024}, DeepSeekCoder 33B~\cite{guo_deepseek-coder_2024}, and Llama 3 70B~\cite{meta_ai_introducing_2024}, it has a larger context window of 32k tokens and outperforms or matches them in Python coding benchmarks, including HumanEval~\cite{chen_evaluating_2021}, MBPP~\cite{austin_program_2021}, and RepoBench~\cite{liu_repobench_2023}, benchmark for long-range code completion at the repository level.
+The multi-language training comes in effect for HumanEval settings in other programming languages, where it reaches a higher average score than all other models, especially for fill-in-the-middle tasks.
+Since these rankings hint at strong multi-language code generation skills and the size and latency of the model fit with our requirements, we chose to also include the model in our evaluation.
+
+\subsubsection{Llama 3}\label{model-llama-3}
+
+Meta AI's Llama 3 models~\cite{meta_ai_introducing_2024} with 8 billion and 70 billion parameters feature an increased vocabulary size of 128K tokens compared to their predecessor, Llama 2~\cite{touvron_llama2_2023}.
+Some other variants, including the model with 400 billion parameters, were published more recently.
+The architecture employs \ac{GQA} to optimise inference efficiency.
+The models are trained on a dataset that is seven times larger than the one of Llama 2.
+It comprises over 15 trillion tokens from publicly available sources and quadruple more source code.
+The multi-faceted approach to training data quality assurance combines heuristic filters, \ac{NSFW} content filtering, semantic deduplication techniques, and text classifiers predicting data quality.
+The post-training process includes \ac{SFT}, rejection sampling, proximal policy optimisation (PPO), and \ac{DPO}.
+
+\subsubsection{Phi-1}\label{model-phi-1}
+
+Microsoft presents Phi-1~\cite{gunasekar_textbooks_2023}, a Python-specific 1.3 billion parameter LLM trained to generate code based on descriptive text, specifically docstrings.
+The authors argue that high-quality training data is crucial for achieving good performance in code generation.
+They want to reveal the impact of improving training data quality on scaling laws, allowing smaller LLMs to match the proficiency of large-scale models.
+The model's architecture consists of a decoder-only transformer model with 32 attention heads using the FlashAttention implementation of MHA as well as rotary position embedding.
+Gunasekar et al. highlight several challenges in creating high-quality datasets. 
+These include ensuring relevant content and concept coverage, balancing representation, and avoiding repetition or contamination.
+To address these issues, they propose using a language model-based classifier to filter code-language datasets, namely The Stack~\cite{kocetkov_stack_2022}, competition level code~\cite{li_competition-level_2022}, and StackOverflow~\cite{stack_exchange_stack_2024}, and generate synthetic textbook data with GPT-3.5.
+The resulting dataset should only contain clear, self-contained, instructive, and balanced samples to obtain textbook quality.
+The model is trained on the curated textbook data and fine-tuned on a synthetic dataset of Python exercises and solutions, resulting in a comparably strong performance on HumanEval~\cite{chen_evaluating_2021} and MBPP~\cite{austin_program_2021} benchmarks.
+To avoid contamination of their training data with tasks similar to the benchmarks, the authors propose a novel method for pruning datasets based on a combination of the distance of both embeddings and abstract syntax trees.
+This pruning approach can reduce training dataset size while maintaining model performance.
+The authors acknowledge that Phi-1 has several limitations, like its specialisation in Python programming and lack of domain-specific knowledge like uncommon libraries or \ac{API} usage.
+Moreover, the model's performance is vulnerable to stylistic variations and errors in the input prompt because the training data is limited in linguistic diversity and style and has a very structured quality.
+This research underlines the importance of creating high-quality datasets for training language models and proposes novel methods for filtering and pruning data to improve model robustness and generalisation.
+
+\subsubsection{Phi-1.5}\label{phi-1.5}
+
+In subsequent work~\cite{li_textbooks_2023}, the authors present the Phi-1.5 model family, a set of 1.3 billion parameter LLMs based on the textbook approach introduced with Phi-1~\cite{gunasekar_textbooks_2023}.
+While these models have the same architecture as Phi-1, their skills focus on common sense reasoning in natural language processing instead of coding.
+The researchers experiment with the optimal balance of filtered web data and a synthetic dataset for training, training three models: one version solely trained on filtered web data, one on a combination of the synthetic dataset with filtered web data, and the last exclusively on synthetically generated data.
+This approach allows for improved control over the training process and reduces concerns about toxic or biased content.
+Each model also receives training with the respective part of Phi-1's programming training data.
+While the best model's coding ability is close to its counterpart trained purely for code generation, these models remain unsuitable for tasks in other programming languages.
+Altogether, the article shows that there are approaches to LLM development using synthetic data and high-quality filtered web data that offer advantages over traditional methods in controllability, cost and energy efficiency, and performance.
+
+\subsubsection{Phi-2}\label{model-phi-2}
+
+Phi-2~\cite{hughes_phi-2_2023} is an LLM developed by Microsoft with a decoder-only architecture that also leverages the textbook approach.
+This comparatively compact model features 2.7 billion parameters and is notable for its substantial training dataset of approximately 1.4 terabytes of synthetic and filtered data.
+In addition to coding capabilities, Phi-2 has also been trained in common sense reasoning and general knowledge. 
+This encompasses various topics, including science, theory of mind, and everyday activities.
+Unfortunately, limited information is available regarding this model's exact training protocol and dataset because there is no accompanying academic publication.
+The only published information indicates that the creators leveraged the 1.3 billion parameter model Phi-1.5~\cite{li_textbooks_2023} as a starting point, subsequently embedding its knowledge within the larger Phi-2 model.
+This scaled knowledge transfer facilitates accelerated convergence during training and enables the integration of existing knowledge into the new architecture.
+
+Experiments demonstrate, similar to previous work, that the quality of the training data is a crucial factor in determining a model's performance, in addition to the quantity of data used.
+This finding underscores how important it is to cautiously assemble and filter large datasets for optimal results.
+
+Once again, Phi-2 demonstrates promising results on code generation benchmarks such as HumanEval~\cite{chen_evaluating_2021}, particularly for Python. 
+However, in practice, the model still exhibits several limitations, including:
+\begin{itemize}
+    \item Language bias: Phi-2 tends to generate code mainly in Python and may struggle with other programming languages.
+    \item Hallucination: The model sometimes outputs training data similar to the task or repeats itself, indicating a need for post-processing techniques to filter out irrelevant parts of the response.
+    \item Lack of instruction tuning: Compared to other models, Phi-2 is only published as a base model and, as such, not specifically fine-tuned for instruction-following tasks, which may impact its performance in specific scenarios.
+\end{itemize}
+
+To mitigate some of these problems, we employ a fine-tuned version of Phi-2, namely Dolphin-2.6.
+Details on the Dolphin models can be found in \autoref{sec:model-dolphin-llms}.
+
+\subsubsection{Phi-3}\label{model-phi-3}
+
+The newest publication of the Phi model series is the Phi-3 model family~\cite{abdin_phi-3_2024}, including the 3.8B model Phi-3-mini, the 7B model Phi-3-small, and the 14B version Phi-3-medium.
+These models are all trained on an expanded version (3.3-3.63 trillion tokens) of the Phi-2~\cite{hughes_phi-2_2023} training dataset.
+The model architecture follows the Transformer decoder-only style. 
+Whereas the mini version has a block structure and tokeniser similar to Llama 2~\cite{touvron_llama2_2023}, the other models utilise \ac{GQA} and a novel block sparse attention module to speed up training and inference.
+Notably, all models received chat fine-tuning through \ac{SFT} and \ac{DPO}.
+The model supposedly achieved scores on various benchmarks in the range of Mixtral 8x7B, GPT-3.5 and even Llama-3 8B, which was published around the same time.
+We chose to include the 3.8B parameter model in our evaluation to evaluate its improvements in comparison with Phi-2~\cite{hughes_phi-2_2023}and see if the rankings in the benchmarks translate to our task.
+
+%\subsubsection{Other models:}\label{other-models}
+
+%While LLMs such as
+%Google's Gemma  The scores in coding benchmarks such as HumanEval paint a better picture than the performance in reality, not selected for the study.
+
+\subsubsection{OpenCodeInterpreter}\label{opencodeinterpreter-model-family}
+
+Researchers introduced the OpenCodeInterpreter concept~\cite{zheng_opencodeinterpreter_2024}, which represents a novel and practical approach for enhancing the code generation capabilities of LLMs.
+The proposed framework comprises multiple published OpenCodeInterpreter models, a family of open-source code systems designed for generating, executing, and iteratively repairing and improving code.
+The authors use base models such as CodeLlama~\cite{roziere_code_2024} and DeepSeekCoder~\cite{guo_deepseek-coder_2024}.
+The fine-tuning process involves combining high-quality single-turn data from the WizardCoder 110k dataset~\cite{luo_wizardcoder_2023} at a ratio of 2:1 with the CodeFeedback dataset, which consists of 68K multi-turn interactions between users, code models, and compilers.
+The design of the CodeFeedback dataset ensures that it meets specific criteria. 
+The training samples offer diverse and complex queries derived from real-world tasks, a multi-turn dialogue structure with execution as well as human feedback, and interleaved text and code responses.
+To achieve this, the authors filter coding challenges from LeetCode~\cite{leetcode_leetcode_2024} and select the most challenging queries from four open-source datasets: Magicoder-OSS-Instruct~\cite{wei_magicoder_2023, wei_ise-uiucmagicoder-oss-instruct-75k_2024}, the Python code subset of ShareGPT~\cite{bawase_ajibawa-2023python-code-23k-sharegpt_2023}, Magicoder-Evol-Instruct~\cite{wei_magicoder_2023, wei_ise-uiucmagicoder-evol-instruct-110k_2024}, and Evol-Instruct-Code~\cite{roshdieh_nickroshevol-instruct-code-80k-v1_2024}.
+They then group single-turn query-response pairs into multi-turn formats using a $k$-nearest neighbours algorithm and randomly selecting two or three closest counterparts.
+
+GPT-3.5 generated preliminary responses to these queries are improved based on execution feedback from compilers and GPT-4-synthesised human insights until a correct solution is reached.
+Additionally, the authors generate error correction interactions by intentionally producing incorrect code snippets from queries via GPT-4 and prompting for the correct solutions, ensuring the model learns from both successful and failed attempts.
+Thus, the models can use compiler and execution diagnostics to rectify errors and human insights to refine code generation.
+The main advantage of this approach is that it does not require the massive resources typically associated with proprietary models such as OpenAI's GPT-4 and Anthropic's Claude 3 Opus or other large-scale LLMs, which necessitate significant computational power and memory.
+Instead, the coding performance of modestly sized OpenCodeInterpreter models with 7 billion to 33 billion parameters can compete with these giant proprietary models.
+The study evaluates the OpenCodeInterpreter models in three scenarios: execution feedback, synthetic human feedback, and synthetic human feedback with Oracle guidance.
+The results demonstrate the models' performance in coding benchmarks such as EvalPlus~\cite{liu_is_2023}, showcasing their potential for practical applications in software development.
+They further highlight how essential high-quality single-turn data and diverse multi-turn feedback mechanisms are for the model's code generation, debugging, and refinement capabilities.
+
+Similar to our work, these models employ an iterative approach to code generation. 
+The LLM-generated code is executed, feedback is collected on errors that occur during execution or compilation, and based on this the LLM refines its solution through subsequent iterations.
+The generated code and feedback are fed back into the model in each iteration.
+This approach is highly effective for coding tasks since they inherently have the advantage of available runtime information.
+
+However, it is essential to note that OpenCodeInterpreter's implementation is currently limited to Python code execution and error handling with training data consisting solely of Python error examples.
+In contrast, code translation tasks involve multiple programming languages, including Rust, Java, C\#, and Go.
+As a result, applying OpenCodeInterpreter models to this discipline would necessitate executing code in other languages and parsing compiler/runtime errors specific to each language.
+These are capabilities that the implementation does not have.
+Given the limitations of OpenCodeInterpreter's current abilities, it is unsuitable for our study, which demands a more versatile approach to accommodate diverse programming languages.
+
+\subsubsection{Dolphin-Fine-Tuned Models for Code}\label{sec:model-dolphin-llms}
+
+Since most of the described models are not explicitly trained for coding tasks,
+we investigated variants of these models that are fine-tuned on open-source datasets to enhance their programming skills and ability to follow instructions.
+Building on the idea that imitation learning from large \acp{FM} can augment the performance of smaller models, researchers at Microsoft propose a strategy to systematically generate large-scale fine-tuning data of high quality with GPT-4~\cite{mukherjee_orca_2023}.
+By training on this diverse set of explanation traces, step-by-step thought processes, and complex instructions, as well as employing the GPT-3.5 version of ChatGPT as a teacher, Microsoft's Orca models learn to not only imitate but also the reasoning process of much larger LLMs.
+The Dolphin dataset~\cite{hartford_cognitivecomputationsdolphin_2024} is an open-source replication of the training data for the Orca models created by duplicating and adopting the same methodology~\cite{hartford_dolphin_2023}.
+There is a variety of published models fine-tuned on this data.
+Later iterations of these models are trained on a deduplicated mix of the Dolphin dataset, single-turn synthetic GPT-4 data~\cite{durbin_jondurbinairoboros-221_2024}, the multi-turn synthetic Capybara dataset~\cite{daniele_amplify-instruct_2024}, the Dolphin-Coder dataset~\cite{hartford_cognitivecomputationsdolphin-coder_2024}, which is a combination of LeetCode tasks~\cite{leetcode_leetcode_2024} and Rosetta Code samples ~\cite{rosetta_code_rosetta_2023} in various programming languages, and training data the OpenCodeInterpreter dataset is build upon, namely Magicoder-OSS-Instruct~\cite{wei_magicoder_2023, wei_ise-uiucmagicoder-oss-instruct-75k_2024}, Magicoder-Evol-Instruct~\cite{wei_magicoder_2023, wei_ise-uiucmagicoder-evol-instruct-110k_2024}, and Evol-Instruct-Code~\cite{roshdieh_nickroshevol-instruct-code-80k-v1_2024}.
+% Additionally, the fine-tuning expands --> context size (ask!!!)
+Hence, the Dolphin variants of the base models and instruction-tuned LLMs introduced above have a higher capacity for generating code in various languages and carrying out instructions more precisely.
+We expect that this training aligns well with the source code translation task.
+
+
+
+\end{comment}
+
+\subsection{Prompt Strategies}\label{sec:prompt_strategies}
+Prompt engineering is critical to unlocking the full potential of large language models (LLMs). Research demonstrates that well-crafted system prompts enhance performance by providing clear contextual guidance~\cite{zheng_is_2023}. Crucially, assigned roles must be meaningful and task-relevant, while misleading or ambiguous information can degrade model performance~\cite{yan_codetransocean_2023}. Direct, explicit task formulations---reinforced by repeating key details like programming languages---outperform indirect instructions. Example-based prompting (1-shot/multi-shot) activates transfer learning capabilities, enabling more accurate responses.
+
+\subsubsection{Prompts for RQ1}\label{sec:prompts_rq1}
+For \textbf{RQ1}, we evaluated three strategies: the minimal prompt from Pan et al. (RP)~\cite{pan_lost_2024}, the detailed prompt from Macedo et al. (RM)~\cite{macedo_exploring_2024}, and two novel designs. First, the \textit{MD prompt} employs 1-shot prompting with explicit formatting instructions, requiring translations to be enclosed in Markdown code blocks tagged with the target language. This strategy includes a language-specific example with syntax comments to reinforce output consistency (see \autoref{lst:controlled_md_template}). Second, the \textit{VT strategy} (via text) decomposes translation into two steps: first generating a code description, then producing the final translation from that description (see \autoref{lst:via_description_translation_template_1}, \autoref{lst:via_description_translation_template_2}).
+
+All prompts define the model's role explicitly, as system/user message separation varies across models. Each template incorporates model-specific chat formatting from technical reports, with curly-brace variables dynamically populated with translation context. The \textit{controlled prompt} in \autoref{lst:controlled_template} exemplifies this approach, combining role definition, task description, and output expectations.
+
+\subsubsection{Prompts for RQ2}\label{sec:prompts_rq2}
+To address \textbf{RQ2}, we designed error-specific repair prompts integrating: (1) original task descriptions with source code and post-processed translations; (2) error feedback from compilation, execution, or test failures. The template in \autoref{lst:compile_runtime_error_template} handles compilation/execution errors, while \autoref{lst:test_failure_io_based_template} addresses test failures by including input/output pairs from failed cases. These prompts simulate interactive sessions, concatenating historical context to guide iterative fixes. Since translations are already enclosed in Markdown code fences, repair prompts focus exclusively on error resolution without redundant formatting examples.
+
+\changed{The repair prompt is thus selected automatically by error class:
+compile-time and runtime errors are handled by the template of Listing~6,
+which embeds the compiler or runtime \texttt{stderr}, whereas test failures
+are handled by the template of Listing~7, which embeds the failing inputs
+together with the expected and actual outputs. Operationally, the test
+harness (Fig.~3) distinguishes the two as follows: a runtime error is
+an uncaught exception, crash, or timeout raised while executing the compiled
+(or interpreted) program, whereas a test failure is a program that runs
+to completion but produces output different from the expected output. This
+definition applies uniformly to statically- and dynamically-typed target
+languages; the distinction is meaningful for repair because the two classes
+receive different feedback (an error trace vs.\ an input/expected/actual
+triple).}
+
+\begin{comment}
+    \subsection{Prompt Strategies}\label{sec:prompt_strategies}
+Prompting is a crucial factor in leveraging the capabilities of LLMs. 
+Research has demonstrated that well-crafted system prompts can enhance the performance of LLMs by providing a clear context for the task at hand~\cite{zheng_is_2023}. 
+To achieve optimal results, the assigned role in the system prompt must be meaningful and relevant to the task.
+Conversely, incorporating misleading or confusing information can negatively impact model performance~\cite{yan_codetransocean_2023}.
+So, it is essential to formulate the task directly and explicitly rather than relying on indirect or ambiguous instructions. 
+Repeating key information (e.g. the involved programming languages) can also serve to reinforce the instructions and ensure that the model understands its objectives.
+Examples provided through 1-shot or multi-shot prompting strategies can effectively activate the transfer learning capabilities of LLMs, allowing for more accurate and informed responses (see \autoref{sec:prompting}).
+Based on these guidelines, we evaluated multiple prompting strategies for translating code.
+
+\subsubsection{Prompts for RQ1}\label{sec:prompts_rq1}
+As part of \textbf{RQ1}, we compared the simple prompt used by Pan et al.~\cite{pan_lost_2024} (denoted as RP) and the sophisticated prompt of Macedo et al.~\cite{macedo_exploring_2024} (RM) with our own designs.
+As can be seen in \autoref{lst:lit_template}, the prompt of Pan et al.~\cite{pan_lost_2024} is fairly simple and gives little guidance to the model.
+In comparison, the prompt designed by Macedo et al.~\cite{macedo_exploring_2024} is more specific.
+\autoref{lst:controlled_template} shows how the controlled prompt sets the role of the LLM, defines the task and instructs the model on the expected output format.
+Based on our observations, we devised two other strategies:
+\begin{itemize}
+    \item We apply the 1-shot prompting technique in the prompt that asks to directly translate the source code.
+    Our refined prompt not only gives explicit instructions to enclose the translation within a Markdown code block but also provides a target language-specific example of this format containing a comment in the target language syntax.
+    Additionally, the language tag of the target language is added to the Markdown code fence at the end of the prompt.
+    We hypothesise that this strategy guides LLMs towards a more consistent output format and reinforces their understanding of which language the code should be translated into.
+    This prompt, dubbed the MD prompt, is illustrated in \autoref{lst:controlled_md_template}.
+    \item Additionally, we develop a pair of prompts for a prompt chaining approach.
+    The idea is to translate the source code in two steps: first, the model is asked to formulate a description of the input source code; subsequently, the model receives the description and is tasked with generating the translation from it.
+    The prompts requesting the description and the final translation are displayed in \autoref{lst:via_description_translation_template_1} and \autoref{lst:via_description_translation_template_2}, respectively.
+    We name this strategy VT for via text.
+\end{itemize}
+
+Both prompts assign a clear role to the model that is commonly provided as a system prompt.
+Since not all models divide prompts between a system message and user messages, we include the role definition directly in the prompt.
+Additionally, we customise each prompt with the chat templates used by each model. 
+These are defined by the developers in the respective model cards or accompanying technical reports.
+The variables in curly braces are filled in with the respective information on the translation sample.
+
+\subsubsection{Prompts for RQ2}\label{sec:prompts_rq2}
+
+
+To answer \textbf{RQ2}, we apply different prompts based on the general error type detected in the translation.
+Both prompts consist of the original task description with the source code, the post-processed translation, and feedback in the form of errors collected during the compilation and execution of the generated code.
+This design resembles how multiple consecutive prompts would be sent in an interactive session with an LLM.
+In this scenario, the entire session history, consisting of the previous user prompts and the model's answers, is also concatenated and given as context to a new prompt.
+For all errors pertaining to compilation or execution, the template in \autoref{lst:compile_runtime_error_template}, whereas for test failures, the one in \autoref{lst:test_failure_io_based_template} is used.
+The latter also provides the input/output pair of the failed test case, similar to the information a developer would have to fix the issue.
+Because the generated translation is already enclosed in Markdown code fences, the repair prompts do not contain an additional example of what a correct Markdown code block should look like.
+
+%\input{txt/misc/prompt_templates_repair}
+\end{comment}
+
+
+
+
+
+\subsection{Benchmarks}\label{sec:benchmarks}
+Selecting a benchmark for evaluating large language models (LLMs) in translating source code between programming languages requires careful consideration of multiple criteria to ensure comprehensive and meaningful results. The benchmark must support diverse programming language pairs across paradigms, such as functional, object-oriented, and procedural styles. A particular focus is on translating Python, Java, and Go code to Python, Java, Go, C\#, and Rust. These languages are widely used in industries like web development, enterprise software, and data science, with Python being known for its readability and dynamic typing, Java for its strict type system and object orientation, Go for its concurrency features and compiler-enforced rules, and Rust for its memory safety and ownership model. This selection allows evaluation of how well LLMs handle varying syntax complexity, type systems, and programming paradigms.
+
+% The dataset must be sufficiently large and diverse, representing a broad range of coding styles, domains, and real-world scenarios. Including a mix of simple, moderate, and complex code snippets ensures the benchmark tests the model's ability to handle different levels of difficulty and context lengths. Code samples should be organized in a processable format, such as JSON, to facilitate evaluation through execution and testing. Correctness Accuracy (CA) is chosen as the primary metric, requiring test cases to verify translations.
+
+% Ideally, the dataset should reflect real-world programming scenarios with domain-specific APIs and libraries. If not, it should be collected from diverse sources to cover the languages' full scope. Training data overlap between the LLMs and the benchmark must be minimized to avoid bias and ensure generalization. The benchmark must also be publicly available under an open-source license, with an accessible format and a flexible design to adapt to new languages and technologies.
+
+% Community adoption and peer-reviewed publication are critical for credibility and reproducibility. A widely accepted benchmark enables comparisons across studies, while peer review ensures methodological rigor. These factors collectively ensure the benchmark remains relevant, reliable, and reflective of real-world challenges in code translation.
+
+\subsubsection{Dataset Selection}\label{sec:datasets}
+
+\changed{Code translation benchmarks vary in scope and evaluation criteria. We
+surveyed the available options against two requirements: (i)~execution-based
+evaluation must be possible, i.e., tasks must ship with test cases rather than
+only reference translations, and (ii)~the languages of
+\autoref{sec:benchmarks} must be covered as source or target languages.
+Several established datasets (CodeXGLUE~\cite{lu_codexglue_2021}, 
+XL-CoST~\cite{zhu_xlcost_2022}) lack sufficient test cases, limiting evaluation to
+match-based metrics. Others (CodeTransOcean~\cite{yan_codetransocean_2023}, TransCoder~\cite{roziere_unsupervised_2020},
+G-Trans-Eval~\cite{jiao_evaluation_2023}, HumanEval-X~\cite{zheng_codegeex_2023}, EvalPlus~\cite{liu_is_2023},
+do not cover the full set of languages we study. MBXP~\cite{athiwaratkun_multi-lingual_2023}
+and MultiPL-E~\cite{cassano_multipl-e_2022} rely on rule-based translations of HumanEval and MBPP
+but lack reliable test coverage for validation.}
+
+\changed{Four candidate datasets satisfy both requirements: CodeScope~\cite{yan_codescope_2023},
+xCodeEval~\cite{khan_xcodeeval_2023}, CodeNet~\cite{puri_codenet_2021}, and AVATAR~\cite{ahmad_avatar_2023}. From
+these candidates, we selected CodeNet and AVATAR for this study. Both use
+input/output-based tests, which permits flexible selection of the target
+language; AVATAR additionally provides high test coverage with multiple test
+cases per snippet and parallel solutions that allow direct comparison between
+Java-to-Python and Python-to-Java translation. Both derive from programming
+contest problems with diverse complexities, avoid dependency-heavy
+environments, minimize overlap with common training corpora, and strictly
+separate training and test data. Established baselines~\cite{pan_lost_2024,
+yang2024unitrans} further validate them. CodeScope and xCodeEval also met our
+criteria but were not used in this study; we consider them valuable for
+extending the evaluation in future work and did not include them here to keep
+the experimental campaign tractable.}
+
+\changed{In addition to these two existing datasets, we constructed
+BitHacks, a third dataset of 14 translation tasks inspired by Bit
+Twiddling Hacks~\cite{anderson_bit_2011}, to probe language-specific
+features (type inference, bit-level operations, and API mapping) that
+contest-style problems under-represent. The canonical implementations of these
+algorithms are written in C; we therefore manually completed the tasks in the
+studied languages and verified each against the C reference behavior and
+standard-library solutions, which provides reliable ground truth for
+feature-level semantics. A script automates test-case generation from
+input--output pairs (Listing~8 shows the task of computing an integer's
+absolute value). Because the tasks are hand-written and recent, BitHacks also
+serves as a (small) probe with reduced risk of overlap with model training
+corpora (see \autoref{sec:threats-to-validity}).}
+
+\changed{In summary, the study uses three datasets: CodeNet, AVATAR, and
+BitHacks. retained after sanitization. \autoref{tab:faulty_source_files_stats} reports, per dataset and source language, the samples
+retained after sanitization. We note that all
+tasks are at function/program-snippet granularity; class-level and multi-file
+translation, which recent work shows to be considerably
+harder~\cite{10.1145/3728940}, is outside the scope of this study.}
+
+% \subsubsection{Available Benchmarks}\label{sec:available_benchmarks}
+
+% Code translation benchmarks vary in language coverage and evaluation criteria (\autoref{tab:benchmarks-all}). The first three benchmarks (CodeXGLUE\cite{lu_codexglue_2021}, CoST\cite{zhu_multilingual_2022}, XL-CoST\cite{zhu_xlcost_2022}) lack sufficient test cases, limiting evaluation to match-based metrics. Other benchmarks (CodeTransOcean\cite{yan_codetransocean_2023}, TransCoder\cite{roziere_unsupervised_2020}, G-Trans-Eval\cite{jiao_evaluation_2023}, HumanEval-X\cite{zheng_codegeex_2023}, EvalPlus\cite{liu_is_2023}, SUT\cite{qi_sut_2023}) exclude full programming language coverage. MBXP\cite{athiwaratkun_multi-lingual_2023} and MultiPL-E\cite{cassano_multipl-e_2022} rely on rule-based translations of HumanEval\cite{chen_evaluating_2021} and MBPP\cite{austin_program_2021}, but lack reliable test coverage for validation.
+
+% Four benchmarks meet our criteria: CodeScope\cite{yan_codescope_2023}, xCodeEval\cite{khan_xcodeeval_2023}, CodeNet\cite{puri_codenet_2021, pan_lost_2024}, and AVATAR\cite{ahmad_avatar_2023, pan_lost_2024}. CodeNet and AVATAR use input/output-based tests, enabling flexible target language selection. AVATAR provides high test coverage with multiple test cases per snippet, ensuring robust evaluation. Their uniform structure facilitates cross-dataset comparisons and model benchmarking. Both datasets derive from programming contest problems with diverse complexities, avoiding dependency-heavy environments. CodeNet and AVATAR also minimize overlap with common training corpora and strictly separate training/test data, ensuring unbiased evaluation. AVATAR's parallel solutions allow direct comparison between Java-to-Python and Python-to-Java translations. Established baselines~\cite{pan_lost_2024, yang_exploring_2024} further validate these benchmarks. 
+
+% % \subsubsection{Custom Benchmark}\label{sec:BitHacks_benchmark}
+% Additionally, we used a fifth dataset of 14 translation tasks, inspired by Bit Twiddling Hacks~\cite{anderson_bit_2011}, to evaluate language-specific features. Translations were manually completed and verified against C equivalents and standard solutions. Key requirements include type inference, bit operations, and API mapping. A script automates test case generation from input-output pairs, ensuring rigorous validation (\autoref{lst:BitHacks_003} demonstrates calculating an integer's absolute value). This benchmark tests LLMs' understanding of language-specific syntax and libraries in complex translation scenarios.
+
+\begin{comment}
+    \subsection{Benchmarks}\label{sec:benchmarks}
+
+
+Different priorities can be set when selecting a benchmark for evaluating LLMs in translating source code between programming languages.
+We apply the following criteria:
+
+\begin{enumerate}
+    \item Language pairs and programming paradigms: The benchmark has to support multiple programming language pairs across programming paradigms, such as different typing systems and functional or object-oriented programming.
+    We are particularly interested in the translation of Python, Java, and Go code to Python, Java, Go, C\#, and Rust.
+    These languages are used across various industries, including web development, mobile app development, cloud computing, enterprise software development, data science, machine learning, and system administration.
+    The source languages are three of the most widely used programming languages~\cite{tiobe_tiobe_2024}, with a large and active community, ensuring that there is a vast amount of code available and the training data of the LLMs is more likely to provide a good understanding of the programming languages.
+
+\begin{itemize}
+    \item As a popular language known for its simplicity, readability, and extensive libraries, Python is often used in research, prototyping, and development. 
+    Its relatively simple syntax and nature make it an attractive choice for translation, allowing us to evaluate the LLM's ability to handle dynamic typing and indentation-based block structure.
+    Since Python is an interpreted language, we see the value in translating it to faster, modern languages, such as the others on our list.
+    \item Java is a well-established language with a vast framework, library, and tooling ecosystem.
+    Its verbose syntax, strict type system, and object orientation allow us to assess the LLMs' ability to handle complex code structures, maintain compatibility with the target languages, and adhere to the object orientation.
+    \item Go (also known as Golang) has gained significant traction in recent years due to its simplicity, concise syntax, concurrency features, and performance benefits. Some stringent rules enforced by the Go compiler provide an interesting challenge to LLMs since these have to be implicitly learned during training, e.g., unused imports or variables are forbidden.
+    \item C\# is a modern, object-oriented language developed by Microsoft. It also has extensive libraries and is widely adopted in the industry, making it an attractive target for code translation, particularly in the enterprise software development domain.
+    Its complex, static type system, object-oriented programming paradigm, and syntax (influenced by Java) provide opportunities for comparative analysis with Java.
+    \item Rust is a systems programming language that prioritises memory safety, performance, and concurrency. Its growing popularity makes it an important language to support in code translation, especially for systems-level programming tasks. 
+    The ownership model and borrow checker make it unique compared to other languages, providing an opportunity to evaluate the LLM's ability to handle complex, statically typed languages with strict memory management.
+\end{itemize}
+
+The selection of these languages offers a diverse range of characteristics:
+\begin{itemize}
+    \item The syntax of Python is relatively simple, while Java and C\# have more verbose syntax. In addition, Go's simplicity and Rust's complexity provide contrasting challenges. 
+    \item All languages are widely used and well-established, with Python, Java, and C\# being more prominent and Go and Rust gaining popularity. Hence, there can be a disparity in the representation of these languages in the training data of the evaluated LLMs. This offers opportunities to assess the models' ability to adapt to new languages.
+    \item While Python is an interpreted language, the other are compiled before execution. This provides a good motivation for porting performance-relevant code.
+    \item The selected languages represent different programming paradigms (imperative, object-oriented, functional, and procedural), allowing for a comprehensive evaluation of the LLM's ability to translate code from diverse language families.
+    \item Additionally, they employ different type systems; while Python is strong, dynamically typed and does not require explicit type annotations, the other languages use static typing. This diversity provides an opportunity to evaluate the LLM's ability to correctly infer types during translation.
+\end{itemize}
+
+So, translating code between these languages allows us to assess the versatility and adaptability of the LLMs in handling different programming paradigms, syntaxes, and \acp{API}. 
+This will provide valuable insights into the strengths and limitations of their ability to bridge gaps and map between various programming languages.
+
+\item Size and diversity: The dataset needs a sufficient number of samples to provide a robust evaluation. 
+Ideally, various programming languages, coding styles, and domains are represented.
+It is difficult to generalise results to real-world scenarios if a small or homogeneous dataset is used because it may not cover the full range of possible language constructs, e.g. classes, functions, and loops.
+
+\item Code complexity and length: A mixture of simple, moderate, and complex code in the form of code snippets and full programs of varying lengths is needed. Then, a benchmark can test the model's ability to handle different levels of difficulty and context lengths.
+
+\item Format: The code samples have to be organised in a format that is easy to process, e.g. separate code files or JSON, since intermediate representations or \acp{AST} would require to recover the original source code before translating.
+
+\item Evaluation metrics: While different types of evaluation metrics are available, we selected \ac{CA} as our main metric (see \autoref{sec:eval-metric-selection}). 
+Hence, the benchmark should enable a way to verify correctness via execution and provide test cases for every sample. 
+
+
+\item Domain knowledge and sources: Ideally, the dataset should reflect real-world programming scenarios with domain-specific concepts, \acp{API}, and libraries.
+Alternatively, the dataset should be collected from diverse sources to allow a comprehensive assessment and cover a major part of the programming languages' scope.
+
+\item LLM training data overlap: The overlap between the data used to train the LLMs and the test data in the benchmark has to be minimised. This helps to evaluate the LLM's ability to generalise and adapt to new code snippets, making the evaluation more representative of real-world scenarios.
+Otherwise, it would be biased toward specific training data.
+
+\item Availability and accessibility: The benchmark has to be publicly available with an open-source licence and easy to use.
+
+
+\item Flexibility for future updates: Since new programming languages and  technologies can emerge, a rigid benchmark may become outdated quickly as it is less effective for evaluating models in these cases.
+In contrast, a flexible design enables continuous adaptation and relevance.
+Hence, the chosen benchmark should be designed with flexibility in mind, allowing for easy updates or modifications such as additional programming languages.
+
+\item Community acceptance and adoption: The benchmark should be widely adopted by the research community, assuring that results can be compared and replicated across studies. A benchmark with limited use or recognition may not provide a comprehensive picture of model performance. In contrast, widespread adoption facilitates comparisons to well-established baselines of other studies in the field.
+
+\item Peer-reviewed publication: The chosen benchmark should have been published, reviewed, and presented at a conference because this signifies scientific credibility.
+We set this requirement because methodological issues or inaccuracies can be missed if it has not undergone a thorough peer-review process.
+Thus, relying on peer-reviewed publications guarantees a higher level of quality control and confidence in the results.
+%\item Verified translations: If the dataset contains parallel translations, they should be verified for correctness. 
+\end{enumerate}
+
+%%%%%
+
+\subsubsection{Available Benchmarks}\label{sec:available_benchmarks}
+
+A variety of code translation evaluation datasets and benchmarks are published.
+We analysed them for the criteria defined above and summarised the main characteristics in \autoref{tab:benchmarks-all}. 
+
+
+\input{tables/code_transl_bench}
+
+Because of a lack of test cases, the first three benchmarks (CodeXGLUE~\cite{lu_codexglue_2021}, CoST~\cite{zhu_multilingual_2022}, XL-CoST~\cite{zhu_xlcost_2022}) can only be evaluated with match-based metrics.
+CodeTransOcean~\cite{yan_codetransocean_2023}, TransCoder~\cite{roziere_unsupervised_2020, roziere_leveraging_2022}, G-Trans-Eval~\cite{jiao_evaluation_2023}, HumanEval-X (the dataset of CodeGeeX)~\cite{zheng_codegeex_2023}, the EvalPlus~\cite{liu_is_2023} translation by Pan et al.~\cite{pan_lost_2024}, and SUT~\cite{qi_sut_2023}, which has no public repository, do not cover all programming languages, we aim to include in our study.
+Furthermore, adding target programming languages to these benchmarks requires translating the unit tests for all included samples.
+
+Both MBXP~\cite{athiwaratkun_multi-lingual_2023} and MultiPL-E~\cite{cassano_multipl-e_2022} are translations of existing code generation benchmarks, namely HumanEval~\cite{chen_evaluating_2021} and MBPP~\cite{austin_program_2021}, that challenge LLMs to complete functions based on the description in a docstring.
+However, the creators of the new datasets use a rule-based conversion to automatically translate the function signature, docstrings, and test statements of these samples.
+In the case of MBXP, the function bodies of the reference solutions are generated via an LLM and only verified against the included test cases. 
+As the authors of EvalPlus~\cite{liu_is_2023}, which augment HumanEval and MBPP with additional tests, already show that the test coverage of the original benchmarks is insufficient to verify the correctness of generated solutions, it is unclear if these translations are, in fact, correct.
+In contrast, MultiPL-E\cite{cassano_multipl-e_2022} does not have any function bodies for all programming languages apart from Python, making it unsuitable for direct code translation tasks from one programming language to another.
+The translations with this benchmark more closely resemble code generation from docstrings with guidance through mapped function signatures.
+
+Only four benchmarks can fulfil our language criteria: CodeScope~\cite{yan_codescope_2023}, xCodeEval~\cite{khan_xcodeeval_2023}, CodeNet~\cite{puri_codenet_2021, pan_lost_2024}, and AVATAR~\cite{ahmad_avatar_2023, pan_lost_2024}.
+Since the XCodeEval, CodeNet and AVATAR datasets use input/output-based tests to verify the translation accuracy, the target programming language can be freely chosen as long as the test pipeline is extended to additional languages.
+Moreover, AVATAR offers high test coverage with multiple tests for each code snippet, unlike other benchmarks such as CodeNet, which only provides one test case per sample. 
+This ensures that translations are thoroughly evaluated across various scenarios and edge cases.
+
+
+
+One key advantage of CodeNet and AVATAR is their uniform structure, which allows for a similar setup and testing framework across both CodeNet and AVATAR. 
+This facilitates comparing results between the datasets and against different models. 
+The test framework can also be extended to accommodate additional languages, making it a versatile tool for evaluating LLMs. 
+Furthermore, the datasets are based on the solutions to tasks with diverse difficulties in programming contests, which simulate real-world scenarios where code translation may involve complex and nuanced transformations.
+However, this design does not require a complex environment with an extensive list of dependencies for all evaluated programming languages.
+Since the source of the CodeScope and xCodeEval datasets is also part of the sources of the other two datasets, it is possible that there would be an overlap between the included tasks.
+
+It's worth noting that the code samples in the CodeNet and AVATAR datasets are not part of a highly frequented programming tutorial platform like GeeksForGeeks, reducing the likelihood of being crawled for general text generation training data. 
+Since the original datasets of both CodeNet and AVATAR are strictly divided into training and testing data, we assume that developers of LLMs adhere to this division and do not train their models on the test set.
+Both points ensure that the selected models are evaluated on unseen data and provide more accurate results.
+Because the AVATAR dataset consists of parallel solutions to the same tasks, it is also possible to make direct comparisons between translations from Java to Python and Python to Java.
+Finally, established baselines from multiple recent publications are available~\cite{pan_lost_2024, yang_exploring_2024} and provide a solid foundation for evaluating the performance of the LLMs in our study, which is not the case for xCodeEval~\cite{khan_xcodeeval_2023}.
+
+By leveraging these two benchmarks with varied data sources, we aim to cover the verbosity of the selected programming languages and diverse programming scenarios.
+So, we can gain valuable insights into the effectiveness of our code translation approach and compare it with established baselines in the field.
+
+
+\subsubsection{Custom Benchmark}\label{sec:BitHacks_benchmark}
+
+
+In addition to these established benchmarking datasets, we curated a small dataset of 14 translation tasks.
+They are all inspired by the Bit Twiddling Hacks collected by Sean Eron Anderson at Stanford University~\cite {anderson_bit_2011}.
+We collected some translations from a GitHub project by Brayoni Baraza~\cite{baraza_ianbrayonibithacks_2024}, manually translated the remainder of the BitHacks to Python and converted them into relatively short programs of 16 to 46 lines.
+Successful translation of these samples requires correct type inference, correct input parsing and output formatting, bit operations, the use of logical syntax and mapping of library or API calls.
+So, these bit manipulation tasks bring another facet of language coverage to our study and help evaluate how well LLMs have internalised the entirety of a programming language and are able to map its components to another language.
+
+To verify the correctness of all Python translations, we use a combination of the equivalent BitHacks in C equivalents and the conventional way to complete the same tasks.
+We developed a short script to automatically generate test cases from user-issued inputs and their computed expected outputs to ease the creation of a test suite for the dataset.
+This tool can also be used to augment other input/output-based translation samples with more test cases.
+
+\autoref{lst:BitHacks_003} displays one of the samples in the BitHacks dataset where the absolute value of an integer is calculated.
+
+
+
+\subsubsection{Pre-Processing}\label{sec:pre-processing}
+
+To prepare the source code samples of the benchmarks for translation, two main steps are applied: first, verifying that the samples can be compiled and pass all their associated test cases, and then sanitising characters in comments or docstrings that are not included in the \ac{ASCII} character encoding standard.
+As mentioned in \autoref{sec:benchmarks}, the samples in the CodeNet and AVATAR datasets are programs collected either from online programming competitions, code judging platforms, or platforms about programming.
+This implies that they are written by a diverse set of developers with varying skills and native languages.
+The files can contain syntactic or semantic errors if the dataset is not filtered to only include correct solutions. 
+Moreover, some developers write comments in code in their first language instead of English and use, e.g. UTF-8 Unicode characters like Chinese symbols, umlauts, or emojis.
+
+We verify the samples' correctness by applying our framework's test pipeline to the source code files.
+This includes compiling the files and executing all test cases. 
+For more information on the test pipeline, please refer to \autoref{sec:test_evaluation_pipeline}.
+\autoref{tab:faulty_source_files_stats} displays the statistics on the filtered datasets.
+All correct files remain in the datasets for our study.
+There are several errors that lead to the exclusion of a total of ten CodeNet files (1.67\myPercent) and 54 AVATAR files (10.82\myPercent). 
+While the tests for the CodeNet dataset are correct, most of the errors in the AVATAR dataset are test failures. 
+In some cases, the output format expected by the tests does not fit the one specified in the source code; in others, the results are entirely different. 
+In either case, we exclude these samples from our study since their tests cannot be used to check the translation correctness needed for \ac{CA}.
+In total, 27 files are not executable and fail during compilation or at runtime. 
+Most of these are runtime errors in the AVATAR dataset due to incorrect input parsing or the \code{fractions.gcd} function, which has been moved to the \code{math} library module in Python 3.9.
+A further six files of the CodeNet dataset still produce Unicode errors after removing all non-\ac{ASCII} characters from comments in the code. 
+Instead of fixing these bugs, we decided to exclude all 64 erroneous files from our study.
+
+\input{tables/source_file_overview}
+
+In the second step, the samples are cleaned of characters outside the \ac{ASCII} range since such characters distract from the task and can impair the translation process.
+The sanitisation step is designed to preserve the integrity of the code while ensuring compliance with the \ac{ASCII} character standard.
+To ensure no code characters are removed during the sanitisation process, we first extract comments and docstrings from the input files using the Python library \code{comment-parser}~\cite{aviles_comment-parser_2022}, which is capable of parsing comments in multiple programming languages.
+With the information from the comment parser, the corresponding passages in the files can be accurately identified. 
+This allows the removal of non-ASCII characters from comments and docstrings only while preserving the original code structure and syntax.
+While all samples of the AVATAR dataset already comply with the \ac{ASCII} and are not changed by the sanitisation step, the CodeNet files are not standardised and 25 Go, 20 Java, and nine Python samples require sanitisation.
+
+
+\subsubsection{Post-Processing}\label{sec:post-processing}
+
+When assessing code translations generated by LLMs, it is crucial to consider the structure of their output~\cite{macedo_exploring_2024}. 
+Direct automated evaluation via execution or match-based metrics can be misleading if other textual elements are included in the predicted output. 
+Our initial experiments corroborate this finding.
+
+We observe that the outputs from various LLMs, particularly instruction-tuned models or chat models, often include additional text alongside the generated code when the LLMs are presented with translation prompts.
+They often prepend an introductory line and append explanations after the generated code. 
+There are multiple possible strategies to deal with this issue, either by directing the LLM via prompting towards a specific output format or by using post-processing methods to extract the source code.
+The success of the former depends on the model's instruction tuning. 
+In particular, negatively formulated orders can lead to poor results because assignments like "Do not add any additional text or explanations to the code" are ignored by the model.
+We argue further that expecting adherence to Markdown syntax is unfair to models that are well-versed in the task of code translation but have not perfectly learned to always place code in Markdown blocks.
+Our goal is to evaluate LLMs on the translation task and not how well they adhere to formatting guidelines.
+When benchmarking multiple LLMs on the translation task, the challenge is to find an approach that is generally applicable.
+So, we need to develop an effective method for accurately extracting the source code from the text.
+
+The idea is to exploit both Markdown syntax and the unique features and patterns that source code exhibits and natural language text does not.
+We propose utilising a scoring system that can effectively distinguish between code and accompanying explanations or comments that a model includes in its response.
+It is important to factor in that these explanations also contain excerpts of the source code with patterns that would otherwise not be present in natural language text, such as types, identifiers or function names, or operators and keywords.
+Fortunately, LLMs often use common patterns in their answers that can help discriminate between explanations and source code.
+They tend to start explanations with distinct words that are unlikely to occur in source code.
+
+Our method involves code filtering via a heuristic approach, which works well for LLM output. 
+In this system, we assign positive scores to indicators of source code and negative scores to indicators of natural text.
+As can be seen in \autoref{tab:scoring_system_code_heuristic}, strong indicators receive a higher weight than patterns that might occur in both.
+By combining these indicators, we can accurately detect source code in LLM responses.
+
+\input{tables/scoring_system}
+
+Strong indicators of natural language sections in LLM outputs include sentence beginnings that are consistently used by many models in their explanations.
+These words or phrases are unlikely to appear in code and are characteristic of LLM comments.
+For instance, prefixes like "Sure" and "Here" frequently initiate introductory lines, while phrases like "Note", "Please", "In", and "Explanation" typically follow translations. 
+Interestingly, these patterns are observable across multiple models rather than being specific to single models or model families. 
+The post-processor is equipped with an extensive list of over thirty phrases identified through pattern search and manual examination of LLM outputs. 
+
+
+As the example in \autoref{lst:code_heuristic_example} shows, each line is assigned a score. Code has a positive score, empty lines or Markdown code fences a neutral score, and natural text a negative one.
+
+% post-processing steps
+Equipped with this code heuristic, the post-processing component of our framework employs a multi-step process to extract source code from the generated LLM outputs. 
+This involves fixing escaped underscores, such as in snake case identifiers, balancing Markdown code fences, and removing fences that interrupt code segments. 
+If there are nested Markdown code fences, they cannot be balanced correctly, and the heuristic-based extraction method is triggered. 
+Alternatively, if no fences are present, natural text, such as the introductory remarks and trailing explanations, is removed from the output before extracting the code via the devised heuristic. 
+Ultimately, the output only contains code or well-balanced Markdown code fences that wrap lines of code. 
+In the case of the latter, the code is extracted from the Markdown code blocks.
+Finally, the post-processor ensures that no natural language text remains before or after the code and removes such sections based on the identified patterns.
+
+% code fence balancing
+Since instruction-tuned LLMs often learn to place code inside Markdown code blocks, these can indicate which sections of the output are code.
+Ideally, the output is structured as the example in \autoref{lst:code_heuristic_example} with one or more code blocks.
+Per Markdown syntax, a code block begins with either triple backticks (\code{```}) or triple backticks followed by a language identifier and is closed by triple backticks.
+However, LLMs use a stochastic process to generate their output, which can lead to imperfections, so they do not always use the Markdown code fences correctly.
+Instead of the target language tag, the opening code fence can either have no language tag or the wrong one, be absent, or occur without a closing one in between.
+The last case describes what we call nested code fences.
+Similarly, a closing code fence can be missing from the output.
+In order to identify whether the code fences are properly balanced, meaning that every opening code fence has a corresponding closing one and vice versa, the order of all fences is checked.
+The challenge is identifying whether triple backticks are an opening tag or a closing one.
+In this case, the code detection heuristic is utilised to decide whether the section before or after the marker is code and which type of code fence is missing.
+The post-processing step that balances these markers ensures that missing code fences are added in such a way that all source code is inside code blocks and can be easily extracted via \acp{RegEx}.
+
+
+To verify whether our post-processing approach leads to higher benchmarking results for all models, we also implement three simpler approaches:
+\begin{itemize}
+    \item The baseline approach assumes that all models follow the format provided by the prompt. 
+    Accordingly, all outputs contain code within Markdown code blocks and no additional text is added.
+    So, it only removes all Markdown code fences.
+    \item The naive approach consists of two steps: deleting known natural text from the output with the identified patterns in the LLM answers by removing single lines or cutting off the output and then deleting Markdown code fences. This approach assumes that all output variations can be covered by the list of patterns that a natural text line starts with or that always occur after the code.
+    This comparison allows us to quantify how much of the text can be covered by our list of prefixes.
+    \item The last approach always places an opening Markdown code fence at the beginning of the generated text and uses a \ac{RegEx} to extract all code inside Markdown code blocks of the target programming language. 
+    The underlying assumption is that the models can always be controlled in their output format with the prompt, directly answer with code followed by triple backticks and that no natural text is included in the output before the code. 
+\end{itemize}
+
+% java classname = filename
+Since the Java compiler expects that the name of the main class of a file is the same as the filename, we identify this class and rename it and its instances via a combination of \acp{RegEx}.
+The main class of a translation is either the public class in the file or one that is neither private nor static.
+In the latter case, the class with the name \code{Main} is picked as the main class of the file and converted to a public class.
+Instances where no public class or \code{Main} class is defined in the generated code are reported and fail during compilation.
+These samples either are not correctly translated, are incomplete, or would require more complex logic to identify the correct class out of multiple ones.
+Hence, they are marked as unsuccessful translations.
+\end{comment}
+
+% \subsection{Procedure}\label{sec:procdeure}
+
+% To answer our research questions, we developed a modular and extendable LLM code translation benchmarking pipeline called \ctb. 
+% We designed the system for modularity to facilitate smooth switching out of models, LLM execution frameworks, prompt strategies and datasets.
+
+% % The code and artefacts of our study are available at our GitHub repository~\cite{kowalczuk_large_2024}.
+
+% \begin{figure}
+%     \centering
+%     \includegraphics[width=0.9\textwidth]{txt/img/CodeTransBenchmark_Diagramm.pdf}
+%     \caption{Overview of the \ctb{} components. The blue components leverage LLMs.}
+%     \label{fig:codetransbenchmark_system}
+% \end{figure}
+
+% The main components of the \ctbs system can be seen in \autoref{fig:codetransbenchmark_system}. 
+% Each component represents a processing step in our pipeline: pre-processing the samples in the datasets, source code translation through LLMs, cleanup of the generated output via post-processing, and the testing framework that evaluates the correctness of the translations. 
+% The last step, the iterative error repair, concerns the translation error-fixing approach of RQ2.
+% On a high level, the components have the following purpose and connections.
+% As detailed in \autoref{sec:pre-processing}, the pre-processing component creates a list of erroneous samples in the datasets to exclude from the study and sanitises the input samples.
+% In the next step, the examined model is prompted to translate the sanitised code samples.
+% Two modules support the translation step, namely, one building the prompt to the LLM and the other abstracting from the underlying LLM and model runtime framework.
+% All LLM-generated texts are cleaned during post-processing, and the translated code is extracted (see \autoref{sec:post-processing}).
+% The testing and evaluation framework compiles, executes, and tests these translations with the test cases included in the dataset, producing a report on the translation's success and feedback on errors.
+% We leverage these reports in our analysis and the iterative repair step, where the same LLM is tasked to improve its erroneous translations.
+% A central script orchestrates these components to streamline all steps involved in benchmarking LLMs on code translation.
+% It allows batch processing of one or multiple datasets with all pairs of programming languages.
+% This automation reduces manual effort and ensures consistency and replication. 
+% Due to the significant processing time required for inference on all translations and repairs, as well as the execution of the test framework, it is crucial to include mechanisms that enable task interruption and resumption.
+
+% The remainder of this section delves into the technical specifics of all components except for the pre-processing component and the post-processing approach, thoroughly addressed in \autoref{sec:pre-processing} and \autoref{sec:post-processing}, respectively.
+
+% \subsubsection{Translator}\label{sec:codetransbenchmark-translator}
+
+% \begin{figure}[t]
+%     \centering
+%     \includegraphics[width=0.7\textwidth]{txt/img/codetransbench_translation.pdf}
+%     \caption{Translator of \ctb}
+%     \label{fig:codetransbenchmark-translation}
+% \end{figure}
+
+% In the translation component, the sanitised code samples are combined with the language pair and translated via the specified LLM.
+% The abstraction layer for the models and LLM runtime framework and the prompts used for the translation leverages LangChain~\cite{chase_langchain_2022}, a development framework dedicated to building applications with integrated LLMs.
+% LangChain allows the combination of various language models, including LLMs, with external sources and user input components such as templating for prompts.
+% It currently is the most used open-source framework in applications utilising LLMs.
+% Its module-based design facilitates exchanging or adding models, inference engines, and prompt strategies.
+% As depicted in \autoref{fig:codetransbenchmark-translation}, the prompt templates are filled based on the programming languages and the sanitised source code.
+% Before invoking the translation, the prompt is customised with the model's chat template, and it is verified that the length of the tokenised prompt does not exceed the model's context window.
+% An LLM wrapper automatically provides the selected translation model for inference.
+
+% The LLM wrapper is implemented based on LangChain LLM components and provides the llama.cpp-based inference engines Llamafile~\cite{tunney_llamafile_2024} and Ollama~\cite{ollama_ollama_2024} and a generation pipeline for the HuggingFace \code{transformers} library~\cite{wolf_huggingfaces_2020}.
+% The former runtimes load the selected models and provide a REST API via a local server.
+% The LangChain components for these inference engines handle the communication with the server.
+% While a basic implementation using the Python-based \code{transformers} component is already included in our LLM wrapper to facilitate future experiments with unquantised models, we utilised the llama.cpp-based engines for our experiments.
+% The primary advantage of these engines lies in their native C++ implementation, which is optimised for local LLM inference and the native support for quantised models (see \autoref{ggml-gguf-and-k-quants}).
+% Specifically, Llamafile offers explicit control over the number of model layers loaded into the GPU's VRAM, thereby enabling fine-grained management of system resources. 
+% Additionally, no installation is required, and it supported the Windows operating system before Ollama. 
+% On the other hand, Ollama benefits from a larger development community and automated model downloading capabilities if a model is part of the Ollama library.
+
+
+
+
+% \subsubsection{Translation Test und Evaluation System}\label{sec:test_evaluation_pipeline}
+
+% The test and evaluation component evaluates the correctness of all cleaned translations and classifies errors.
+% \autoref{fig:codetransbenchmark-testing} illustrates the overall process.
+% We gather all errors from the compiler, runtime environment, and tests.
+% First, the compiler of the target programming language compiles the translation and logs errors.
+% If the compilation of the translation is successful and produces an executable program file, it is executed.
+% The test framework communicates with the sample under test via standard input (stdin) and standard output (stdout).
+% It writes the inputs for each test case to stdin and collects everything from stdout.
+% We set the timeout for each test case at 100 seconds; if the execution exceeds the timeout, the system kills the process, and a timeout error is logged. 
+% We count these errors towards functional errors in the evaluation.
+% If there is no runtime or timeout error during test execution, the actual output is compared to the expected output, and end-of-line symbols are normalised, which is important for operating system independent testing.
+% If a sample passes all tests, it is reported as successful.
+% All errors are collected in a report: during compilation, at runtime, if the timeout is exceeded, or if the test fails.
+% We use a simple parser to extract C\# errors and filter parts of the messages that the  .NET build system reports, regardless of whether compilation errors exist. 
+
+% The design ensures multiple test runs can be executed in parallel for a streamlined testing phase.
+% Since the executable files of the translations have the same name as the corresponding source code sample, each test run uses a randomly named temporary directory that only exists during the lifetime of the test run.
+% The system currently supports seven programming languages: C, C++, C\#, Go, Java, Python, and Rust.
+
+
+% \begin{figure}[t]
+%     \centering
+%     \includegraphics[width=0.8\textwidth]{txt/img/codetransbenchmark_testing.pdf}
+%     \caption{Translation test and evaluation of \ctb}
+%     \label{fig:codetransbenchmark-testing}
+% \end{figure}
+
+
+% \subsubsection{Translation Error Repair}\label{sec:codetransbenchmark_repair}
+
+% To answer RQ2, we extended \ctbs with an iterative error correction step.
+% It uses the same model, prompting, and inference engine abstractions as the translation component and leverages the error reports collected through the translation testing component:
+% As described in the previous section, the translation evaluation classifies errors as compile-time, runtime-time or test errors. 
+% It further collects information such as error messages by the respective compiler and runtime environment of the target language and from failing test cases.
+% This information is saved for each translation and retrieved for the repair process.
+% There, the LLM is tasked to fix its mistakes and prompted to regenerate the translation.
+% As mentioned in \autoref{sec:prompts_rq2}, the correct repair prompt is automatically selected depending on the error class.
+% With the same technology as in the translation component, the prompt is filled with the pre-processed source code, information on the programming languages involved, the erroneous translation, and the collected feedback information specified by the prompt template before inserting it in the model's chat template.
+% Since the repair prompts comprise the previous translations, the latter are sanitised of all non-ASCII characters in comments, using the same technique as in the pre-processing step.
+% It is essential to verify that the final prompt does not exceed the context window of the model because error messages and test information, e.g. test inputs, can be rather extensive.
+% We leverage the tokenisers of the LLMs to convert the prompts into tokens and ensure not to regenerate translations for samples whose tokenised prompts are longer than the respective limit.
+% The remainder of the process is the same as for the initial translation.
+% The combined repair loop with regeneration, post-processing and testing can be applied iteratively for a fixed number of rounds or until the success rate saturates.
+
+% % hyper param, technical details
+% % We use the Q5\_K\_M GGUF files instead of the models at full or half-precision to further increase the computational efficiency.
+
+% % Q5_K	GH	5-bit quantisation (q). Super-blocks have eight blocks, and each block has 32 weights. Weight formula: w = q * block_scale(6-bit) + block_min(6-bit), resulting in 5.5 bits-per-weight.
+% % https://www.megaputer.com/mastering-language-models-a-deep-dive-into-input-parameters/#section2
+
+% \subsubsection{Technical Evaluation Setup}\label{sec:technical_setup}
+
+% % Machine setup
+% We run our pipelines locally on one machine with an Intel Xenon w7-2495X \ac{CPU} that has 24 cores and 46 logical processors, 128~GB \ac{RAM}, and an NVIDIA RTX A4000 GPU with 16~GB VRAM.
+
+% % Versions of the programming languages
+% Because we use a Windows machine, we use the following versions of the compilers and runtimes to compile and test the translations: 
+% \begin{itemize}
+%     \item C\#: .NET 7.0.306 with MSBuild version 17.6.8+c70978d4d for .NET
+%     \item Go: GoLang 1.12.1
+%     \item Java: OpenJDK 17.0.10
+%     \item Python: Python 3.11.1, including installed packages such as Numpy and Pandas
+%     \item Rust: Rust 1.75.0
+% \end{itemize}
+
+
+% % Setup for inference:
+% Because of the missing Windows support of Ollama when we began our study, we used Lamafile for all translations except those with Llama 3.
+% The support for the Llama 3 architecture was added to Ollama before Llamafile, so we generated the Llama 3-based translations with Ollama version 0.1.46.
+% Due to the fast development of the tooling for LLMs, we frequently updated the LLamafile version throughout our study to support newer models. 
+% So, we used versions 0.6, 0.6.2, 0.8.1, and 0.8.6.
+
+% % Quantisation
+% Since we run all our experiments locally and aim for a sustainable and efficient translation process, we use quantised versions of the selected models instead of full or half-precision weights. 
+% This reduces the required memory to load the models during inference, increases the computational efficiency of our framework, and speeds up the translation process. 
+% Background information on quantisation is detailed in \autoref{ggml-gguf-and-k-quants}.
+% Be specifically loaded the Q5\_K\_M GGUF files from HuggingFace, which use a combination of five-bit and six-bit quantisation resulting in 5.5 bits per weight.
+
+% % Hyperparameters
+% \autoref{tab:hyperparameters} lists the hyperparameter settings applied throughout our study.
+% A temperature of 0.7 reduces randomness in generations (see \autoref{llm-parameters-temperature}).
+% The selection for the next token is limited to the 50 most probable tokens and the tokens with a cumulative probability above 95\myPercent.
+% Additionally, a token needs a minimum probability of 5\myPercent{} relative to the probability of the most likely token to be considered.
+% Since code can be somewhat repetitive, we do not penalise repeated tokens.
+
+% \input{tables/hyperparam}
+
+\input{tables/source_file_overview}
+
+\subsection{Procedure}\label{sec:rq_procedure}
+
+First, we checked and sanitized all code samples across all datasets. 
+For CodeNet samples, comments and docstrings are extracted using the \code{comment-parser} library~\cite{aviles_comment-parser_2022}, enabling targeted removal of non-ASCII characters while preserving code syntax. While 25 Go, 20 Java, and nine Python samples required sanitization, AVATAR files already complied with ASCII standards. Notably, six CodeNet samples retained Unicode errors post-sanitization, leading to the exclusion of 64 erroneous files. Compilation and runtime failures (27 total, primarily in AVATAR due to Python 3.9 compatibility issues) further reduced the dataset (see \autoref{tab:faulty_source_files_stats}).
+
+% Concerning RQ1, we have done.....\\
+Concerning RQ1, we evaluated the code translation performance of all eight selected models (Codestral, Mistral, Dolphin-Mistral, Mixtral, Dolphin-Mixtral, Dolphin-Phi-2, Phi-3-mini, and Llama 3) through the \ctbs framework on three datasets, namely the two selected datasets CodeNet and AVATAR from existing benchmarks, and our BitHacks dataset. 
+For each of the datasets, we evaluated all selected programming language pairs as specified in \autoref{sec:benchmarks}, whose source language is in the dataset (twelve pairs for CodeNet, eight pairs for AVATAR, and four pairs for the BitHacks).
+\changed{Across the study, these evaluated directions cover Go, Java, and Python as source languages and C\#, Go, Java, Python, and Rust as target languages, depending on dataset availability.}
+
+To address RQ1.1, we evaluated the four translation prompts defined in \autoref{sec:prompts_rq1}, namely the two reference prompts RP and RM and our own variations MD and VT, with \ctbs on the CodeNet and AVATAR datasets.
+
+% We use a subset of the studied LLMs for this evaluation (Dolphin-Mistral, Dolphin-Phi-2, Mistral, and Mixtral) and measure the translation success in terms of CA. We started with RP translations with Mistral and Dolphin-Mistral to establish a baseline and evaluated all four models in the subset on the RM and MD prompts. Since the prompt chaining approach VT showed a significantly worse performance in terms of runtime and translation success, we only evaluated it with the two Mistral models and chose to save computational resources by not investigating it further with other models. We used the best prompt strategy of RQ1.1 (MD) for all subsequent evaluations across all eight models and all datasets.
+
+\changed{RQ1.1 is a preliminary prompt-sensitivity study whose purpose is to select the prompt used in all subsequent experiments. We therefore evaluated a representative subset of four models spanning the study's size and training-regime spectrum (Dolphin-Mistral, Dolphin-Phi-2, Mistral, and Mixtral) rather than all eight. The evaluation was incremental: we first ran the minimal reference prompt RP on Mistral and Dolphin-Mistral to establish a baseline, then evaluated all four subset models on RM and MD. Since the prompt-chaining approach VT showed clearly worse translation success and runtime already on the two Mistral
+models, we did not extend it to the remaining models. The empty cells of
+\autoref{tab:prompt_templates_success} correspond exactly to these choices. The best strategy (MD) was then used for all subsequent evaluations across all eight models and all datasets, so all cross-model findings (RQ1.2--RQ1.4, RQ2) rest on the full model set under a single fixed prompt.}
+
+To assess the post-processing generalisation in RQ1.2, we collected reports on the steps of our primary post-processing approach that are applied to the output and contributed to the final extracted translation.
+% We also executed the cleaning and testing phases of \ctbs for translations with our main template MD and the three simpler post-processing approaches.
+To validate \ctbs heuristic's effectiveness, we compare it against three simpler approaches:
+
+\begin{itemize}
+    \item Baseline: Assumes all code is enclosed in Markdown fences, removing only fences.
+    \item Naive: Removes natural text using predefined prefixes and fences.
+    \item Regex-only: Extracts code within target-language fences, assuming strict format adherence.
+    \item These comparisons quantify the heuristic's ability to handle diverse output patterns, ensuring robust code extraction for accurate benchmarking.
+\end{itemize}
+
+
+For RQ1.3, we studied differences between the evaluated programming languages and how the translation effectiveness of the models is influenced.
+\begin{comment}
+    RQ1.4 leverages the reports of the test and evaluation phase of \ctbs the evaluated prompting for all eight LLMs. 
+We analysed how the classified translation errors are distributed.
+This allows us to compare the differences between the translation mistakes of different models across multiple programming languages and models.
+\end{comment}
+
+To answer RQ2, we utilise the translation error repair process of \ctb on all the unsuccessful translations generated with the MD prompting strategy.
+
+% Due to the computational demands of the experiments with LLM-based error correction, we selected a subset of the evaluated LLMs of RQ1: Mistral, Dolphin-Mistral, Mixtral, Dolphin-Mixtral, and Codestral.
+% This selection of Mistral AI models represents the best mixture of LLMs in our study that are either instruction-tuned, code-fine-tuned, or trained directly for coding tasks.
+\changed{For RQ2 we scope the repair study to a single model
+family. We selected the five Mistral-AI-based models of our
+study---Mistral, Dolphin-Mistral, Mixtral, Dolphin-Mixtral, and
+Codestral---so that base architecture and tokenizer are held (approximately)
+constant while the training regime varies: general instruction tuning
+(Mistral), Dolphin fine-tuning (Dolphin-Mistral, Dolphin-Mixtral), a sparse
+mixture-of-experts variant (Mixtral), and dedicated code training (Codestral).
+This family-controlled design isolates the effect of training regime on
+self-repair capability without confounding it with architectural differences
+across vendors. The trade-off is that our repair findings are established for
+the Mistral family only; whether they transfer to other architectures
+(Llama~3, the Phi series) is an open question that we flag in
+\autoref{sec:threats-to-validity} and consider a natural extension, since the repair
+pipeline is fully automated.}
+All models only received one attempt at rectifying their mistakes based on the evaluation and test feedback collected in RQ1.
+The regenerated translations are cleaned with our devised post-processing strategy and evaluated on the test framework.
+In addition to the overall translation success and resulting translation error distribution, we measured how the number of successful translations as well as the categorisation of underlying error changes.
+
+ %except for both 7B models (D-Mistral and Mistral)
+%These smaller models were evaluated with two attempts.
+
+% To answer RQ3, we have done this, and that \\
+
+%Size of experiments: how many translations have been done in total? across all 
+
+In the course of our study, eight models and four prompt strategies were evaluated for RQ1, resulting in 67,071 translations in total.
+For RQ2, 15,384 translations were regenerated, 3,839 for Mistral, 3,225 for Mixtral, 3,243 for Dolphin-Mistral, 3,243 for Dolphin-Mixtral, and 1,834 for Codestral. 
+%\Andrea{revise these numbers prior to submission. Also include the computing time in days}
+% DOn have the data unfortunately.
+
+% Models involved in RQ1: 8 
+% Templates involved in RQ1:
+% Total translations in RQ1:
+
+% Models involved in RQ2: 5
+% Total regenerations in RQ2:
+% Time???
+
+
+
+
+
+\begin{comment}
+    This section discusses several threats to the validity of our findings and points out how we mitigated them. 
+These concern the implementation, the data and models used for our study, and our evaluation setup.
+
+\textbf{Implementation Threats:}
+Several implementation-related concerns may also threaten the validity of our findings.
+The implementation of the CodeTransBenchmark, including the translation extraction during post-processing and the test case execution setup, may introduce errors or inconsistencies that affect the measured effectiveness of the models and undermine the validity of our study.
+While we use a similar setup as in existing research~\cite{pan_lost_2024}, have employed extensive testing both manually and with unit tests, and relied on popular Python libraries such as LangChain, there is always a risk of undetected bugs or limitations in our tool set.
+Additionally, the use of the llama.cpp-based runtimes (Llamafile and Ollama) instead of the raw PyTorch implementation of the popular \code{transformers} library often used by the research community may affect the performance of the models.
+However, the field of code translation is relatively new, and the tools surrounding it are still under active development, with frequent bug fixes from the vibrant open-source community. 
+This means that no library is fully mature, and undetected bugs could affect the results of the evaluated models.
+
+
+\textbf{Data Threats:}
+Several data-related concerns may threaten the generalisability of our results. 
+Firstly, the datasets used in this study, including CodeNet, AVATAR, and BitHacks, may not be representative of real-world code.
+CodeNet and AVATAR are datasets comprised of solutions to programming contests whose primary focus is on data structures and algorithms. 
+While these challenges typically involve self-contained code with minimal external dependencies apart from standard libraries, they may not accurately reflect real-world coding practices, which often rely on internal or external dependencies and \ac{API} usage.
+To increase the data diversity of our study, we curated a small sample set of bit manipulations.
+Still, our evaluation may not cover all typical situations found in real source code, and this could affect the external validity of our study.
+
+Another concern is data leakage. 
+Although AVATAR and CodeNet are explicitly divided into training and testing samples, it is possible that the evaluated benchmarks are part of the training data used to train the LLMs we evaluate.
+LLMs are trained on vast amounts of data, and model developers do not always disclose all sources for their training data. 
+This means that the models may have seen these or similar samples during training, which could impact our results.
+As other researchers already acknowledged~\cite{yan_codescope_2023, jiao_evaluation_2023}, it is nearly impossible to create an LLM benchmark that is free of data leakage.
+Our manually assembled dataset is based on the list of bit manipulations of Sean Eron Anderson, which is part of a publicly available website~\cite{anderson_bit_2011}, and some samples from a GitHub repository~\cite{baraza_ianbrayonibithacks_2024}.
+While we altered these code snippets and embedded them in functions, and with I/O and testing logic, this threat to internal validity might still not be entirely mitigated.
+
+
+\textbf{Evaluation Threats:}
+The evaluation metrics used in this study, such as compiler and execution-based evaluation, may not accurately capture the success rate estimation if the number of test cases per sample is low or they do not cover the functionality of the entire code.
+An extensive evaluation of the test coverage of the datasets CodeNet and AVATAR would be needed to verify this issue. 
+However, both AVATAR and our custom BitHacks dataset provide multiple test cases per sample, and  we designed the latter in a way that covers edge cases.
+Additional metrics that evaluate code style would be necessary to further verify the code quality of translations.
+
+
+\textbf{Model Selection Threats:}
+The selection of pre-trained open-source LLMs evaluated in this study may not be a representative sample of LLMs.
+We chose models from relatively recent publications to present a current picture of the available capabilities.
+The training data has a significant influence on a model's capabilities, so extensive training on multi-lingual code could change the efficacy of the models. 
+Other architectures or training regimes might lead to different results, and continuous new developments in the field may introduce better-performing models. 
+So, other models of similar size could potentially outperform the selected ones as new developments emerge in the field.
+This limitation affects the external validity and generalisability of our findings.
+
+\textbf{Quantisation Bias:}
+Additionally, the performance of our models could be underestimated since we used quantised instead of full-sized models. 
+This limitation may have introduced a bias towards underestimating the true capabilities of these models and poses a minor threat to the internal validity of our evaluation.
+
+\textbf{Prompting Threats:}
+As we established, designing a good prompt is crucial to the performance of LLMs.
+The prompting used in our study may not lead to maximal translation correctness for all LLMs. 
+We only evaluate a limited set of prompts and may not have found the optimal one for all evaluated models since they could be sensitive to particular words or instruction formats.
+So, other possible configurations (e.g. varying the system prompt or wording of the instructions) could potentially improve the effectiveness of these and other models.
+
+By acknowledging and addressing these potential threats to validity, we aim to increase confidence in our findings and provide a more comprehensive understanding of the limitations and implications of our study.
+\end{comment}

@@ -1,0 +1,262 @@
+\begin{tcolorbox}[breakable, toprule at break=0pt, bottomrule at break=0pt,colback=white]
+\begin{lstlisting}[style=sql]
+CREATE TABLE department (
+department_id number ,
+name text ,
+creation text ,
+ranking number ,
+budget_in_billions number ,
+num_employees number ,
+primary key ( department_id )
+)
+insert into department (department_id, name, creation, ranking, budget_in_billions, num_employees) values (1,'State','1789','1',9.9600000000000008526,30265.999999999999999) ;
+
+CREATE TABLE head (
+head_id number ,
+name text ,
+born_state text ,
+age number ,
+primary key ( head_id )
+)
+insert into head (head_id, name, born_state, age) values (1,'Tiger Woods','Alabama',66.999999999999999998) ;
+
+CREATE TABLE management (
+department_id number ,
+head_id number ,
+temporary_acting text ,
+primary key ( department_id ) ,
+foreign key ( head_id ) references head ( head_id )  ,
+foreign key ( department_id ) references department ( department_id ) 
+)
+insert into management (department_id, head_id, temporary_acting) values (2,5,'Yes') ;
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+Translate the following question into SQL.
+
+(*@\codehl{Question:}@*) In which year were most departments established?
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT creation FROM department GROUP BY creation ORDER BY COUNT(*) DESC LIMIT 1
+
+
+CREATE TABLE city (
+city_id number ,
+official_name text ,
+status text ,
+area_km_2 number ,
+population number ,
+census_ranking text ,
+primary key ( city_id )
+)
+insert into city (city_id, official_name, status, area_km_2, population, census_ranking) values (1,'Grand Falls/Grand-Sault','Town','18.06','5706','636 of 5008') ;
+
+CREATE TABLE farm (
+farm_id number ,
+year number ,
+total_horses number ,
+working_horses number ,
+total_cattle number ,
+oxen number ,
+bulls number ,
+cows number ,
+pigs number ,
+sheep_and_goats number ,
+primary key ( farm_id )
+)
+insert into farm (farm_id, year, total_horses, working_horses, total_cattle, oxen, bulls, cows, pigs, sheep_and_goats) values (1,'1927','5056.5','3900.1','8374.5','805.5','31.6','3852.1','4412.4','7956.3') ;
+
+CREATE TABLE farm_competition (
+competition_id number ,
+year number ,
+theme text ,
+host_city_id number ,
+hosts text ,
+primary key ( competition_id ) ,
+foreign key ( host_city_id ) references city ( city_id ) 
+)
+insert into farm_competition (competition_id, year, theme, host_city_id, hosts) values (1,'2013','Carnival M is back!',1,'Miley Cyrus Jared Leto and Karen Mok') ;
+
+CREATE TABLE competition_record (
+competition_id number ,
+farm_id number ,
+rank number ,
+primary key ( competition_id ) ,
+foreign key ( farm_id ) references farm ( farm_id )  ,
+foreign key ( competition_id ) references farm_competition ( competition_id ) 
+)
+insert into competition_record (competition_id, farm_id, rank) values (1,8,1) ;
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+Translate the following question into SQL.
+
+(*@\codehl{Question:}@*) Show the status of the city that has hosted the greatest number of competitions.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT city.status FROM city JOIN farm_competition ON city.city_id = farm_competition.host_city_id GROUP BY farm_competition.host_city_id ORDER BY COUNT(*) DESC LIMIT 1
+
+
+CREATE TABLE customers (
+customer_id number ,
+customer_name text ,
+customer_details text ,
+primary key ( customer_id )
+)
+insert into customers (customer_id, customer_name, customer_details) values (1, 'Savannah', 'rerum') ;
+
+CREATE TABLE invoices (
+invoice_number number ,
+invoice_date time ,
+invoice_details text ,
+primary key ( invoice_number )
+)
+insert into invoices (invoice_number, invoice_date, invoice_details) values (1, '1989-09-03 16:03:05', 'vitae') ;
+
+CREATE TABLE orders (
+order_id number ,
+customer_id number ,
+order_status text ,
+date_order_placed time ,
+order_details text ,
+primary key ( order_id ),
+foreign key ( customer_id ) references customers ( customer_id )
+)
+insert into orders (order_id, customer_id, order_status, date_order_placed, order_details) values (1, 2, 'Shipped', '2009-02-21 15:26:19', NULL);
+
+CREATE TABLE products (
+product_id number ,
+product_name text ,
+product_details text,
+primary key ( product_id )
+)
+insert into products (product_id, product_name, product_details) values (1, 'food', NULL);
+
+CREATE TABLE order_items (
+order_item_id number ,
+product_id number ,
+order_id number ,
+order_item_status text ,
+order_item_details text ,
+primary key ( order_item_id ) ,
+foreign key ( product_id ) references product ( product_id ) ,
+foreign key ( order_id ) references orders ( order_id )
+)
+insert into order_items (order_item_id, product_id, order_id, order_item_status, order_item_details) values (1, 4, 6, 'Finish', NULL) ;
+
+CREATE TABLE shipments (
+shipment_id number ,
+order_id number ,
+invoice_number number ,
+shipment_tracking_number text ,
+shipment_date time ,
+other_shipment_details text ,
+primary key ( shipment_id ) ,
+foreign key ( invoice_number ) references invoices ( invoices_number ) ,
+foreign key ( order_id ) references order ( order_id )
+)
+insert into shipments (shipment_id, order_id, invoice_number, shipment_tracking_number, shipment_date, other_shipment_details) values (1, 5, 13, '3452', '1983-08-13 22:34:11', NULL) ;
+
+CREATE TABLE shipment_items (
+shipment_id number ,
+order_item_id number ,
+primary key ( ) ,
+foreign key ( shipment_id ) references shipments ( shipment_id ) ,
+foreign key ( order_item_id ) references order_items ( order_item_id )
+)
+insert into shipment_items (shipment_id, order_item_id) values (11, 12) ;
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+Translate the following question into SQL.
+
+(*@\codehl{Question:}@*) Which customers have both "On Road" and "Shipped" as order status? List the customer names.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT customers.customer_name FROM customers JOIN orders ON customers.customer_id = orders.customer_id WHERE orders.order_status = "On Road" INTERSECT SELECT customers.customer_name FROM customers JOIN orders ON customers.customer_id = orders.customer_id WHERE orders.order_status = "Shipped"
+
+
+CREATE TABLE station (
+id number ,
+name text ,
+lat number ,
+long number ,
+dock_count number ,
+city text ,
+installation_date text ,
+primary key ( id )
+)
+insert into station (id, name, lat, long, dock_count, city, installation_date) values (2,'San Jose Diridon Caltrain Station',37.329732,-1.21901782000000011405e+02,27,'San Jose','8/6/2013');
+
+CREATE TABLE status (
+station_id number ,
+bikes_available number ,
+docks_available number ,
+time text ,
+primary key ( ) ,
+foreign key ( station_id ) references station ( id )
+)
+insert into status (station_id, bikes_available, docks_available,time values (3,12,3,'2015-06-02 12:46:02');
+
+CREATE TABLE trip (
+id number ,
+duration number ,
+start_date text ,
+start_station_name text ,
+start_station_id number ,
+end_date text ,
+end_station_name text ,
+end_station_id number ,
+bike_id number ,
+subscription_type text ,
+zip_code number ,
+primary key ( id )
+)
+insert into trip (id, duration, start_date, start_station_name, start_station_id, end_date, end_station_name, end_station_id, bike_id, subscription_type, zip_code) values (900504,384,'8/21/2015 17:03','Howard at 2nd',63,'8/21/2015 17:10','San Francisco Caltrain 2 (330 Townsend)',69,454,'Subscriber',94041);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+Translate the following question into SQL.
+
+(*@\codehl{Question:}@*) What is the average longitude of stations that never had bike availability more than 10?
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT AVG(long) FROM station WHERE id NOT IN (SELECT station_id FROM status GROUP BY station_id HAVING MAX(bikes_available) > 10)
+
+
+CREATE TABLE allergy_type (
+allergy text ,
+allergytype text ,
+primary key ( allergy )
+)
+insert into allergy_type (allergy, allergytype) values ( 'Eggs', 'food' );
+
+CREATE TABLE has_allergy (
+stuid number ,
+allergy text ,
+foreign key ( allergy ) references allergy_type ( allergy ) ,
+foreign key ( stuid ) references student ( stuid )
+)
+insert into has_allergy (stuid, allergy) values ( 1001, 'Cat' );
+
+CREATE TABLE student (
+stuid number ,
+lname text ,
+fname text ,
+age number ,
+sex text ,
+major number ,
+advisor number ,
+city_code text ,
+primary key ( stuid )
+)
+insert into student (stuid, lname, fname, age, sex, major, advisor, city_code) values ( 1001, 'Smith', 'Linda', 18, 'F', 600, 1121,'BAL');
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+Translate the following question into SQL.
+
+(*@\codehl{Question:}@*) Find the number of students who are older than 18 and do not have allergy to either food or animal.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT COUNT(*) FROM student WHERE age > 18 AND stuid NOT IN (SELECT has_allergy.stuid FROM has_allergy JOIN allergy_type ON has_allergy.allergy  = allergy_type.allergy WHERE allergy_type.allergytype = "food" OR allergy_type.allergytype = "animal")
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\inserthl{<insert database schemas and the new question here>}@*)
+\end{lstlisting}
+\end{tcolorbox}

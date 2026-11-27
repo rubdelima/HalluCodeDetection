@@ -1,0 +1,2571 @@
+00001 FAQ — Optuna 5.1.0 documentation
+00002 Key Features
+00003 Code Examples
+00004 Installation
+00005 Dashboard
+00006 OptunaHub
+00007 Blog
+00008 Videos
+00009 Paper
+00010 FAQ
+00011 FAQ
+00012 
+00013 Can I use Optuna with X? (where X is your favorite ML library)
+00014 
+00015 Optuna is compatible with most ML libraries, and it’s easy to use Optuna with those.
+00016 Please refer to
+00017 examples
+00018 .
+00019 How to define objective functions that have own arguments?
+00020 
+00021 There are two ways to realize it.
+00022 First, callable classes can be used for that purpose as follows:
+00023 import
+00024 optuna
+00025 class
+00026 Objective
+00027 :
+00028 def
+00029 __init__
+00030 (
+00031 self
+00032 ,
+00033 min_x
+00034 ,
+00035 max_x
+00036 ):
+00037 # Hold this implementation specific arguments as the fields of the class.
+00038 self
+00039 .
+00040 min_x
+00041 =
+00042 min_x
+00043 self
+00044 .
+00045 max_x
+00046 =
+00047 max_x
+00048 def
+00049 __call__
+00050 (
+00051 self
+00052 ,
+00053 trial
+00054 ):
+00055 # Calculate an objective value by using the extra arguments.
+00056 x
+00057 =
+00058 trial
+00059 .
+00060 suggest_float
+00061 (
+00062 "x"
+00063 ,
+00064 self
+00065 .
+00066 min_x
+00067 ,
+00068 self
+00069 .
+00070 max_x
+00071 )
+00072 return
+00073 (
+00074 x
+00075 -
+00076 2
+00077 )
+00078 **
+00079 2
+00080 # Execute an optimization by using an `Objective` instance.
+00081 study
+00082 =
+00083 optuna
+00084 .
+00085 create_study
+00086 ()
+00087 study
+00088 .
+00089 optimize
+00090 (
+00091 Objective
+00092 (
+00093 -
+00094 100
+00095 ,
+00096 100
+00097 ),
+00098 n_trials
+00099 =
+00100 100
+00101 )
+00102 Second, you can use
+00103 lambda
+00104 or
+00105 functools.partial
+00106 for creating functions (closures) that hold extra arguments.
+00107 Below is an example that uses
+00108 lambda
+00109 :
+00110 import
+00111 optuna
+00112 # Objective function that takes three arguments.
+00113 def
+00114 objective
+00115 (
+00116 trial
+00117 ,
+00118 min_x
+00119 ,
+00120 max_x
+00121 ):
+00122 x
+00123 =
+00124 trial
+00125 .
+00126 suggest_float
+00127 (
+00128 "x"
+00129 ,
+00130 min_x
+00131 ,
+00132 max_x
+00133 )
+00134 return
+00135 (
+00136 x
+00137 -
+00138 2
+00139 )
+00140 **
+00141 2
+00142 # Extra arguments.
+00143 min_x
+00144 =
+00145 -
+00146 100
+00147 max_x
+00148 =
+00149 100
+00150 # Execute an optimization by using the above objective function wrapped by `lambda`.
+00151 study
+00152 =
+00153 optuna
+00154 .
+00155 create_study
+00156 ()
+00157 study
+00158 .
+00159 optimize
+00160 (
+00161 lambda
+00162 trial
+00163 :
+00164 objective
+00165 (
+00166 trial
+00167 ,
+00168 min_x
+00169 ,
+00170 max_x
+00171 ),
+00172 n_trials
+00173 =
+00174 100
+00175 )
+00176 Please also refer to
+00177 sklearn_additional_args.py
+00178 example,
+00179 which reuses the dataset instead of loading it in each trial execution.
+00180 Can I use Optuna without remote RDB servers?
+00181 
+00182 Yes, it’s possible.
+00183 In the simplest form, Optuna works with
+00184 InMemoryStorage
+00185 :
+00186 study
+00187 =
+00188 optuna
+00189 .
+00190 create_study
+00191 ()
+00192 study
+00193 .
+00194 optimize
+00195 (
+00196 objective
+00197 )
+00198 If you want to save and resume studies,  it’s handy to use SQLite as the local storage:
+00199 study
+00200 =
+00201 optuna
+00202 .
+00203 create_study
+00204 (
+00205 study_name
+00206 =
+00207 "foo_study"
+00208 ,
+00209 storage
+00210 =
+00211 "sqlite:///example.db"
+00212 )
+00213 study
+00214 .
+00215 optimize
+00216 (
+00217 objective
+00218 )
+00219 # The state of `study` will be persisted to the local SQLite file.
+00220 Please see
+00221 Saving/Resuming Study with RDB Backend
+00222 for more details.
+00223 How can I save and resume studies?
+00224 
+00225 There are two ways of persisting studies, which depend if you are using
+00226 InMemoryStorage
+00227 (default) or remote databases (RDB). In-memory studies can be
+00228 saved and loaded like usual Python objects using
+00229 pickle
+00230 or
+00231 joblib
+00232 . For
+00233 example, using
+00234 joblib
+00235 :
+00236 study
+00237 =
+00238 optuna
+00239 .
+00240 create_study
+00241 ()
+00242 joblib
+00243 .
+00244 dump
+00245 (
+00246 study
+00247 ,
+00248 "study.pkl"
+00249 )
+00250 And to resume the study:
+00251 study
+00252 =
+00253 joblib
+00254 .
+00255 load
+00256 (
+00257 "study.pkl"
+00258 )
+00259 print
+00260 (
+00261 "Best trial until now:"
+00262 )
+00263 print
+00264 (
+00265 " Value: "
+00266 ,
+00267 study
+00268 .
+00269 best_trial
+00270 .
+00271 value
+00272 )
+00273 print
+00274 (
+00275 " Params: "
+00276 )
+00277 for
+00278 key
+00279 ,
+00280 value
+00281 in
+00282 study
+00283 .
+00284 best_trial
+00285 .
+00286 params
+00287 .
+00288 items
+00289 ():
+00290 print
+00291 (
+00292 f
+00293 "
+00294 {
+00295 key
+00296 }
+00297 :
+00298 {
+00299 value
+00300 }
+00301 "
+00302 )
+00303 Note that Optuna does not support saving/reloading across different Optuna
+00304 versions with
+00305 pickle
+00306 . To save/reload a study across different Optuna versions,
+00307 please use RDBs and
+00308 upgrade storage schema
+00309 if necessary. If you are using RDBs, see
+00310 Saving/Resuming Study with RDB Backend
+00311 for more details.
+00312 How to suppress log messages of Optuna?
+00313 
+00314 By default, Optuna shows log messages at the
+00315 optuna.logging.INFO
+00316 level.
+00317 You can change logging levels by using
+00318 optuna.logging.set_verbosity()
+00319 .
+00320 For instance, you can stop showing each trial result as follows:
+00321 optuna
+00322 .
+00323 logging
+00324 .
+00325 set_verbosity
+00326 (
+00327 optuna
+00328 .
+00329 logging
+00330 .
+00331 WARNING
+00332 )
+00333 study
+00334 =
+00335 optuna
+00336 .
+00337 create_study
+00338 ()
+00339 study
+00340 .
+00341 optimize
+00342 (
+00343 objective
+00344 )
+00345 # Logs like '[I 2020-07-21 13:41:45,627] Trial 0 finished with value:...' are disabled.
+00346 Please refer to
+00347 logging
+00348 for further details.
+00349 How to save machine learning models trained in objective functions?
+00350 
+00351 Optuna saves hyperparameter values with their corresponding objective values to storage,
+00352 but it discards intermediate objects such as machine learning models and neural network weights.
+00353 To save models or weights, we recommend utilizing Optuna’s built-in
+00354 ArtifactStore
+00355 .
+00356 For example, you can use the
+00357 upload_artifact()
+00358 as follows:
+00359 base_path
+00360 =
+00361 "./artifacts"
+00362 os
+00363 .
+00364 makedirs
+00365 (
+00366 base_path
+00367 ,
+00368 exist_ok
+00369 =
+00370 True
+00371 )
+00372 artifact_store
+00373 =
+00374 optuna
+00375 .
+00376 artifacts
+00377 .
+00378 FileSystemArtifactStore
+00379 (
+00380 base_path
+00381 =
+00382 base_path
+00383 )
+00384 def
+00385 objective
+00386 (
+00387 trial
+00388 ):
+00389 svc_c
+00390 =
+00391 trial
+00392 .
+00393 suggest_float
+00394 (
+00395 "svc_c"
+00396 ,
+00397 1e-10
+00398 ,
+00399 1e10
+00400 ,
+00401 log
+00402 =
+00403 True
+00404 )
+00405 clf
+00406 =
+00407 sklearn
+00408 .
+00409 svm
+00410 .
+00411 SVC
+00412 (
+00413 C
+00414 =
+00415 svc_c
+00416 )
+00417 clf
+00418 .
+00419 fit
+00420 (
+00421 X_train
+00422 ,
+00423 y_train
+00424 )
+00425 # Save the model using ArtifactStore
+00426 with
+00427 open
+00428 (
+00429 "model.pickle"
+00430 ,
+00431 "wb"
+00432 )
+00433 as
+00434 fout
+00435 :
+00436 pickle
+00437 .
+00438 dump
+00439 (
+00440 clf
+00441 ,
+00442 fout
+00443 )
+00444 artifact_id
+00445 =
+00446 optuna
+00447 .
+00448 artifacts
+00449 .
+00450 upload_artifact
+00451 (
+00452 artifact_store
+00453 =
+00454 artifact_store
+00455 ,
+00456 file_path
+00457 =
+00458 "model.pickle"
+00459 ,
+00460 study_or_trial
+00461 =
+00462 trial
+00463 .
+00464 study
+00465 ,
+00466 )
+00467 trial
+00468 .
+00469 set_user_attr
+00470 (
+00471 "artifact_id"
+00472 ,
+00473 artifact_id
+00474 )
+00475 return
+00476 1.0
+00477 -
+00478 accuracy_score
+00479 (
+00480 y_valid
+00481 ,
+00482 clf
+00483 .
+00484 predict
+00485 (
+00486 X_valid
+00487 ))
+00488 study
+00489 =
+00490 optuna
+00491 .
+00492 create_study
+00493 ()
+00494 study
+00495 .
+00496 optimize
+00497 (
+00498 objective
+00499 ,
+00500 n_trials
+00501 =
+00502 100
+00503 )
+00504 To retrieve models or weights, you can list and download them using
+00505 get_all_artifact_meta()
+00506 and
+00507 download_artifact()
+00508 as shown below:
+00509 # List all models
+00510 for
+00511 artifact_meta
+00512 in
+00513 optuna
+00514 .
+00515 artifacts
+00516 .
+00517 get_all_artifact_meta
+00518 (
+00519 study_or_trial
+00520 =
+00521 study
+00522 ):
+00523 print
+00524 (
+00525 artifact_meta
+00526 )
+00527 # Download the best model
+00528 trial
+00529 =
+00530 study
+00531 .
+00532 best_trial
+00533 best_artifact_id
+00534 =
+00535 trial
+00536 .
+00537 user_attrs
+00538 [
+00539 "artifact_id"
+00540 ]
+00541 optuna
+00542 .
+00543 artifacts
+00544 .
+00545 download_artifact
+00546 (
+00547 artifact_store
+00548 =
+00549 artifact_store
+00550 ,
+00551 file_path
+00552 =
+00553 'best_model.pickle'
+00554 ,
+00555 artifact_id
+00556 =
+00557 best_artifact_id
+00558 ,
+00559 )
+00560 For a more comprehensive guide, refer to the
+00561 ArtifactStore tutorial
+00562 .
+00563 How can I obtain reproducible optimization results?
+00564 
+00565 To make the parameters suggested by Optuna reproducible, you can specify a fixed random seed via
+00566 seed
+00567 argument of an instance of
+00568 samplers
+00569 as follows:
+00570 sampler
+00571 =
+00572 TPESampler
+00573 (
+00574 seed
+00575 =
+00576 10
+00577 )
+00578 # Make the sampler behave in a deterministic way.
+00579 study
+00580 =
+00581 optuna
+00582 .
+00583 create_study
+00584 (
+00585 sampler
+00586 =
+00587 sampler
+00588 )
+00589 study
+00590 .
+00591 optimize
+00592 (
+00593 objective
+00594 )
+00595 To make the pruning by
+00596 HyperbandPruner
+00597 reproducible, please specify a fixed
+00598 study_name
+00599 of
+00600 Study
+00601 in addition to the
+00602 seed
+00603 argument.
+00604 However, there are two caveats.
+00605 First, when optimizing a study in distributed or parallel mode, there is inherent non-determinism.
+00606 Thus it is very difficult to reproduce the same results in such condition.
+00607 We recommend executing optimization of a study sequentially if you would like to reproduce the result.
+00608 Second, if your objective function behaves in a non-deterministic way (i.e., it does not return the same value even if the same parameters were suggested), you cannot reproduce an optimization.
+00609 To deal with this problem, please set an option (e.g., random seed) to make the behavior deterministic if your optimization target (e.g., an ML library) provides it.
+00610 How are exceptions from trials handled?
+00611 
+00612 Trials that raise exceptions without catching them will be treated as failures, i.e. with the
+00613 FAIL
+00614 status.
+00615 By default, all exceptions except
+00616 TrialPruned
+00617 raised in objective functions are propagated to the caller of
+00618 optimize()
+00619 .
+00620 In other words, studies are aborted when such exceptions are raised.
+00621 It might be desirable to continue a study with the remaining trials.
+00622 To do so, you can specify in
+00623 optimize()
+00624 which exception types to catch using the
+00625 catch
+00626 argument.
+00627 Exceptions of these types are caught inside the study and will not propagate further.
+00628 You can find the failed trials in log messages.
+00629 [
+00630 W
+00631 2018
+00632 -12-07
+00633 16
+00634 :38:36,889
+00635 ]
+00636 Trial
+00637 0
+00638 failed
+00639 with
+00640 parameters:
+00641 {
+00642 'x'
+00643 :
+00644 7
+00645 }
+00646 because
+00647 of
+00648 the
+00649 following
+00650 error:
+00651 ValueError
+00652 (
+00653 'A sample error in objective.'
+00654 )
+00655 .
+00656 [
+00657 W
+00658 2018
+00659 -12-07
+00660 16
+00661 :38:36,889
+00662 ]
+00663 Trial
+00664 0
+00665 failed
+00666 with
+00667 value
+00668 None.
+00669 You can also find the failed trials by checking the trial states as follows:
+00670 study
+00671 .
+00672 trials_dataframe
+00673 ()
+00674 number
+00675 value
+00676 …
+00677 params_x
+00678 state
+00679 0
+00680 …
+00681 7
+00682 FAIL
+00683 1
+00684 1269.0
+00685 …
+00686 5
+00687 COMPLETE
+00688 See also
+00689 The
+00690 catch
+00691 argument in
+00692 optimize()
+00693 .
+00694 How are NaNs returned by trials handled?
+00695 
+00696 Trials that return NaN (
+00697 float('nan')
+00698 ) are treated as failures, but they will not abort studies.
+00699 Trials which return NaN are shown as follows:
+00700 [
+00701 W
+00702 2018
+00703 -12-07
+00704 16
+00705 :41:59,000
+00706 ]
+00707 Trial
+00708 2
+00709 failed
+00710 with
+00711 parameters:
+00712 {
+00713 'x'
+00714 :
+00715 3
+00716 }
+00717 because
+00718 of
+00719 the
+00720 following
+00721 error:
+00722 The
+00723 value
+00724 nan
+00725 is
+00726 not
+00727 acceptable.
+00728 [
+00729 W
+00730 2018
+00731 -12-07
+00732 16
+00733 :41:59,000
+00734 ]
+00735 Trial
+00736 2
+00737 failed
+00738 with
+00739 value
+00740 nan.
+00741 What happens when I dynamically alter a search space?
+00742 
+00743 Since parameters search spaces are specified in each call to the suggestion API, e.g.
+00744 suggest_float()
+00745 and
+00746 suggest_int()
+00747 ,
+00748 it is possible to, in a single study, alter the range by sampling parameters from different search
+00749 spaces in different trials.
+00750 The behavior when altered is defined by each sampler individually.
+00751 Note
+00752 Discussion about the TPE sampler.
+00753 https://github.com/optuna/optuna/issues/822
+00754 How can I use two GPUs for evaluating two trials simultaneously?
+00755 
+00756 If your optimization target supports GPU (CUDA) acceleration and you want to specify which GPU is used in your script,
+00757 main.py
+00758 , the easiest way is to set
+00759 CUDA_VISIBLE_DEVICES
+00760 environment variable:
+00761 # On a terminal.
+00762 #
+00763 # Specify to use the first GPU, and run an optimization.
+00764 $
+00765 export
+00766 CUDA_VISIBLE_DEVICES
+00767 =
+00768 0
+00769 $
+00770 python
+00771 main.py
+00772 # On another terminal.
+00773 #
+00774 # Specify to use the second GPU, and run another optimization.
+00775 $
+00776 export
+00777 CUDA_VISIBLE_DEVICES
+00778 =
+00779 1
+00780 $
+00781 python
+00782 main.py
+00783 Please refer to
+00784 CUDA C Programming Guide
+00785 for further details.
+00786 How can I test my objective functions?
+00787 
+00788 When you test objective functions, you may prefer fixed parameter values to sampled ones.
+00789 In that case, you can use
+00790 FixedTrial
+00791 , which suggests fixed parameter values based on a given dictionary of parameters.
+00792 For instance, you can input arbitrary values of
+00793 \(x\)
+00794 and
+00795 \(y\)
+00796 to the objective function
+00797 \(x + y\)
+00798 as follows:
+00799 def
+00800 objective
+00801 (
+00802 trial
+00803 ):
+00804 x
+00805 =
+00806 trial
+00807 .
+00808 suggest_float
+00809 (
+00810 "x"
+00811 ,
+00812 -
+00813 1.0
+00814 ,
+00815 1.0
+00816 )
+00817 y
+00818 =
+00819 trial
+00820 .
+00821 suggest_int
+00822 (
+00823 "y"
+00824 ,
+00825 -
+00826 5
+00827 ,
+00828 5
+00829 )
+00830 return
+00831 x
+00832 +
+00833 y
+00834 objective
+00835 (
+00836 FixedTrial
+00837 ({
+00838 "x"
+00839 :
+00840 1.0
+00841 ,
+00842 "y"
+00843 :
+00844 -
+00845 1
+00846 }))
+00847 # 0.0
+00848 objective
+00849 (
+00850 FixedTrial
+00851 ({
+00852 "x"
+00853 :
+00854 -
+00855 1.0
+00856 ,
+00857 "y"
+00858 :
+00859 -
+00860 4
+00861 }))
+00862 # -5.0
+00863 Using
+00864 FixedTrial
+00865 , you can write unit tests as follows:
+00866 # A test function of pytest
+00867 def
+00868 test_objective
+00869 ():
+00870 assert
+00871 1.0
+00872 ==
+00873 objective
+00874 (
+00875 FixedTrial
+00876 ({
+00877 "x"
+00878 :
+00879 1.0
+00880 ,
+00881 "y"
+00882 :
+00883 0
+00884 }))
+00885 assert
+00886 -
+00887 1.0
+00888 ==
+00889 objective
+00890 (
+00891 FixedTrial
+00892 ({
+00893 "x"
+00894 :
+00895 0.0
+00896 ,
+00897 "y"
+00898 :
+00899 -
+00900 1
+00901 }))
+00902 assert
+00903 0.0
+00904 ==
+00905 objective
+00906 (
+00907 FixedTrial
+00908 ({
+00909 "x"
+00910 :
+00911 -
+00912 1.0
+00913 ,
+00914 "y"
+00915 :
+00916 1
+00917 }))
+00918 How do I avoid running out of memory (OOM) when optimizing studies?
+00919 
+00920 If the memory footprint increases as you run more trials, try to periodically run the garbage collector.
+00921 Specify
+00922 gc_after_trial
+00923 to
+00924 True
+00925 when calling
+00926 optimize()
+00927 or call
+00928 gc.collect()
+00929 inside a callback.
+00930 def
+00931 objective
+00932 (
+00933 trial
+00934 ):
+00935 x
+00936 =
+00937 trial
+00938 .
+00939 suggest_float
+00940 (
+00941 "x"
+00942 ,
+00943 -
+00944 1.0
+00945 ,
+00946 1.0
+00947 )
+00948 y
+00949 =
+00950 trial
+00951 .
+00952 suggest_int
+00953 (
+00954 "y"
+00955 ,
+00956 -
+00957 5
+00958 ,
+00959 5
+00960 )
+00961 return
+00962 x
+00963 +
+00964 y
+00965 study
+00966 =
+00967 optuna
+00968 .
+00969 create_study
+00970 ()
+00971 study
+00972 .
+00973 optimize
+00974 (
+00975 objective
+00976 ,
+00977 n_trials
+00978 =
+00979 10
+00980 ,
+00981 gc_after_trial
+00982 =
+00983 True
+00984 )
+00985 # `gc_after_trial=True` is more or less identical to the following.
+00986 study
+00987 .
+00988 optimize
+00989 (
+00990 objective
+00991 ,
+00992 n_trials
+00993 =
+00994 10
+00995 ,
+00996 callbacks
+00997 =
+00998 [
+00999 lambda
+01000 study
+01001 ,
+01002 trial
+01003 :
+01004 gc
+01005 .
+01006 collect
+01007 ()])
+01008 There is a performance trade-off for running the garbage collector, which could be non-negligible depending on how fast your objective function otherwise is. Therefore,
+01009 gc_after_trial
+01010 is
+01011 False
+01012 by default.
+01013 Note that the above examples are similar to running the garbage collector inside the objective function, except for the fact that
+01014 gc.collect()
+01015 is called even when errors, including
+01016 TrialPruned
+01017 are raised.
+01018 How can I output a log only when the best value is updated?
+01019 
+01020 Here’s how to replace the logging feature of optuna with your own logging callback function.
+01021 The implemented callback can be passed to
+01022 optimize()
+01023 .
+01024 Here’s an example:
+01025 import
+01026 optuna
+01027 # Turn off optuna log notes.
+01028 optuna
+01029 .
+01030 logging
+01031 .
+01032 set_verbosity
+01033 (
+01034 optuna
+01035 .
+01036 logging
+01037 .
+01038 WARN
+01039 )
+01040 def
+01041 objective
+01042 (
+01043 trial
+01044 ):
+01045 x
+01046 =
+01047 trial
+01048 .
+01049 suggest_float
+01050 (
+01051 "x"
+01052 ,
+01053 0
+01054 ,
+01055 1
+01056 )
+01057 return
+01058 x
+01059 **
+01060 2
+01061 def
+01062 logging_callback
+01063 (
+01064 study
+01065 ,
+01066 frozen_trial
+01067 ):
+01068 previous_best_value
+01069 =
+01070 study
+01071 .
+01072 user_attrs
+01073 .
+01074 get
+01075 (
+01076 "previous_best_value"
+01077 ,
+01078 None
+01079 )
+01080 if
+01081 previous_best_value
+01082 !=
+01083 study
+01084 .
+01085 best_value
+01086 :
+01087 study
+01088 .
+01089 set_user_attr
+01090 (
+01091 "previous_best_value"
+01092 ,
+01093 study
+01094 .
+01095 best_value
+01096 )
+01097 print
+01098 (
+01099 f
+01100 "Trial
+01101 {
+01102 frozen_trial
+01103 .
+01104 number
+01105 }
+01106 finished with best value:
+01107 {
+01108 frozen_trial
+01109 .
+01110 value
+01111 }
+01112 and parameters:
+01113 {
+01114 frozen_trial
+01115 .
+01116 params
+01117 }
+01118 . "
+01119 )
+01120 study
+01121 =
+01122 optuna
+01123 .
+01124 create_study
+01125 ()
+01126 study
+01127 .
+01128 optimize
+01129 (
+01130 objective
+01131 ,
+01132 n_trials
+01133 =
+01134 100
+01135 ,
+01136 callbacks
+01137 =
+01138 [
+01139 logging_callback
+01140 ])
+01141 Note that this callback may show incorrect values when you try to optimize an objective function with
+01142 n_jobs!=1
+01143 (or other forms of distributed optimization) due to its reads and writes to storage that are prone to race conditions.
+01144 How do I suggest variables which represent the proportion, that is, are in accordance with Dirichlet distribution?
+01145 
+01146 When you want to suggest
+01147 \(n\)
+01148 variables which represent the proportion, that is,
+01149 \(p[0], p[1], ..., p[n-1]\)
+01150 which satisfy
+01151 \(0 \le p[k] \le 1\)
+01152 for any
+01153 \(k\)
+01154 and
+01155 \(p[0] + p[1] + ... + p[n-1] = 1\)
+01156 , try the below.
+01157 For example, these variables can be used as weights when interpolating the loss functions.
+01158 These variables are in accordance with the flat
+01159 Dirichlet distribution
+01160 .
+01161 import
+01162 numpy
+01163 as
+01164 np
+01165 import
+01166 matplotlib.pyplot
+01167 as
+01168 plt
+01169 import
+01170 optuna
+01171 def
+01172 objective
+01173 (
+01174 trial
+01175 ):
+01176 n
+01177 =
+01178 5
+01179 x
+01180 =
+01181 []
+01182 for
+01183 i
+01184 in
+01185 range
+01186 (
+01187 n
+01188 ):
+01189 x
+01190 .
+01191 append
+01192 (
+01193 -
+01194 np
+01195 .
+01196 log
+01197 (
+01198 trial
+01199 .
+01200 suggest_float
+01201 (
+01202 f
+01203 "x_
+01204 {
+01205 i
+01206 }
+01207 "
+01208 ,
+01209 0
+01210 ,
+01211 1
+01212 )))
+01213 p
+01214 =
+01215 []
+01216 for
+01217 i
+01218 in
+01219 range
+01220 (
+01221 n
+01222 ):
+01223 p
+01224 .
+01225 append
+01226 (
+01227 x
+01228 [
+01229 i
+01230 ]
+01231 /
+01232 sum
+01233 (
+01234 x
+01235 ))
+01236 for
+01237 i
+01238 in
+01239 range
+01240 (
+01241 n
+01242 ):
+01243 trial
+01244 .
+01245 set_user_attr
+01246 (
+01247 f
+01248 "p_
+01249 {
+01250 i
+01251 }
+01252 "
+01253 ,
+01254 p
+01255 [
+01256 i
+01257 ])
+01258 return
+01259 0
+01260 study
+01261 =
+01262 optuna
+01263 .
+01264 create_study
+01265 (
+01266 sampler
+01267 =
+01268 optuna
+01269 .
+01270 samplers
+01271 .
+01272 RandomSampler
+01273 ())
+01274 study
+01275 .
+01276 optimize
+01277 (
+01278 objective
+01279 ,
+01280 n_trials
+01281 =
+01282 1000
+01283 )
+01284 n
+01285 =
+01286 5
+01287 p
+01288 =
+01289 []
+01290 for
+01291 i
+01292 in
+01293 range
+01294 (
+01295 n
+01296 ):
+01297 p
+01298 .
+01299 append
+01300 ([
+01301 trial
+01302 .
+01303 user_attrs
+01304 [
+01305 f
+01306 "p_
+01307 {
+01308 i
+01309 }
+01310 "
+01311 ]
+01312 for
+01313 trial
+01314 in
+01315 study
+01316 .
+01317 trials
+01318 ])
+01319 axes
+01320 =
+01321 plt
+01322 .
+01323 subplots
+01324 (
+01325 n
+01326 ,
+01327 n
+01328 ,
+01329 figsize
+01330 =
+01331 (
+01332 20
+01333 ,
+01334 20
+01335 ))[
+01336 1
+01337 ]
+01338 for
+01339 i
+01340 in
+01341 range
+01342 (
+01343 n
+01344 ):
+01345 for
+01346 j
+01347 in
+01348 range
+01349 (
+01350 n
+01351 ):
+01352 axes
+01353 [
+01354 j
+01355 ][
+01356 i
+01357 ]
+01358 .
+01359 scatter
+01360 (
+01361 p
+01362 [
+01363 i
+01364 ],
+01365 p
+01366 [
+01367 j
+01368 ],
+01369 marker
+01370 =
+01371 "."
+01372 )
+01373 axes
+01374 [
+01375 j
+01376 ][
+01377 i
+01378 ]
+01379 .
+01380 set_xlim
+01381 (
+01382 0
+01383 ,
+01384 1
+01385 )
+01386 axes
+01387 [
+01388 j
+01389 ][
+01390 i
+01391 ]
+01392 .
+01393 set_ylim
+01394 (
+01395 0
+01396 ,
+01397 1
+01398 )
+01399 axes
+01400 [
+01401 j
+01402 ][
+01403 i
+01404 ]
+01405 .
+01406 set_xlabel
+01407 (
+01408 f
+01409 "p_
+01410 {
+01411 i
+01412 }
+01413 "
+01414 )
+01415 axes
+01416 [
+01417 j
+01418 ][
+01419 i
+01420 ]
+01421 .
+01422 set_ylabel
+01423 (
+01424 f
+01425 "p_
+01426 {
+01427 j
+01428 }
+01429 "
+01430 )
+01431 plt
+01432 .
+01433 savefig
+01434 (
+01435 "sampled_ps.png"
+01436 )
+01437 This method is justified in the following way:
+01438 First, if we apply the transformation
+01439 \(x = - \log (u)\)
+01440 to the variable
+01441 \(u\)
+01442 sampled from the uniform distribution
+01443 \(Uni(0, 1)\)
+01444 in the interval
+01445 \([0, 1]\)
+01446 , the variable
+01447 \(x\)
+01448 will follow the exponential distribution
+01449 \(Exp(1)\)
+01450 with scale parameter
+01451 \(1\)
+01452 .
+01453 Furthermore, for
+01454 \(n\)
+01455 variables
+01456 \(x[0], ..., x[n-1]\)
+01457 that follow the exponential distribution of scale parameter
+01458 \(1\)
+01459 independently, normalizing them with
+01460 \(p[i] = x[i] / \sum_i x[i]\)
+01461 , the vector
+01462 \(p\)
+01463 follows the Dirichlet distribution
+01464 \(Dir(\alpha)\)
+01465 of scale parameter
+01466 \(\alpha = (1, ..., 1)\)
+01467 .
+01468 You can verify the transformation by calculating the elements of the Jacobian.
+01469 How can I optimize a model with some constraints?
+01470 
+01471 When you want to optimize a model with constraints, you can use the following classes:
+01472 TPESampler
+01473 ,
+01474 NSGAIISampler
+01475 ,
+01476 NSGAIIISampler
+01477 ,
+01478 GPSampler
+01479 or
+01480 BoTorchSampler
+01481 .
+01482 Note that
+01483 AutoSampler
+01484 can also handle constraints.
+01485 The following example is a benchmark of Binh and Korn function, a multi-objective optimization, with constraints using
+01486 NSGAIISampler
+01487 . This one has two constraints
+01488 \(c_0 = (x-5)^2 + y^2 - 25 \le 0\)
+01489 and
+01490 \(c_1 = -(x - 8)^2 - (y + 3)^2 + 7.7 \le 0\)
+01491 and finds the optimal solution satisfying these constraints.
+01492 import
+01493 optuna
+01494 def
+01495 objective
+01496 (
+01497 trial
+01498 ):
+01499 # Binh and Korn function with constraints.
+01500 x
+01501 =
+01502 trial
+01503 .
+01504 suggest_float
+01505 (
+01506 "x"
+01507 ,
+01508 -
+01509 15
+01510 ,
+01511 30
+01512 )
+01513 y
+01514 =
+01515 trial
+01516 .
+01517 suggest_float
+01518 (
+01519 "y"
+01520 ,
+01521 -
+01522 15
+01523 ,
+01524 30
+01525 )
+01526 # Constraints which are considered feasible if less than or equal to zero.
+01527 # The feasible region is basically the intersection of a circle centered at (x=5, y=0)
+01528 # and the complement to a circle centered at (x=8, y=-3).
+01529 c0
+01530 =
+01531 (
+01532 x
+01533 -
+01534 5
+01535 )
+01536 **
+01537 2
+01538 +
+01539 y
+01540 **
+01541 2
+01542 -
+01543 25
+01544 c1
+01545 =
+01546 -
+01547 ((
+01548 x
+01549 -
+01550 8
+01551 )
+01552 **
+01553 2
+01554 )
+01555 -
+01556 (
+01557 y
+01558 +
+01559 3
+01560 )
+01561 **
+01562 2
+01563 +
+01564 7.7
+01565 # Set constraints
+01566 trial
+01567 .
+01568 set_constraint
+01569 (
+01570 "c0"
+01571 ,
+01572 c0
+01573 )
+01574 trial
+01575 .
+01576 set_constraint
+01577 (
+01578 "c1"
+01579 ,
+01580 c1
+01581 )
+01582 v0
+01583 =
+01584 4
+01585 *
+01586 x
+01587 **
+01588 2
+01589 +
+01590 4
+01591 *
+01592 y
+01593 **
+01594 2
+01595 v1
+01596 =
+01597 (
+01598 x
+01599 -
+01600 5
+01601 )
+01602 **
+01603 2
+01604 +
+01605 (
+01606 y
+01607 -
+01608 5
+01609 )
+01610 **
+01611 2
+01612 return
+01613 v0
+01614 ,
+01615 v1
+01616 sampler
+01617 =
+01618 optuna
+01619 .
+01620 samplers
+01621 .
+01622 NSGAIISampler
+01623 ()
+01624 study
+01625 =
+01626 optuna
+01627 .
+01628 create_study
+01629 (
+01630 directions
+01631 =
+01632 [
+01633 "minimize"
+01634 ,
+01635 "minimize"
+01636 ],
+01637 sampler
+01638 =
+01639 sampler
+01640 ,
+01641 )
+01642 study
+01643 .
+01644 optimize
+01645 (
+01646 objective
+01647 ,
+01648 n_trials
+01649 =
+01650 32
+01651 ,
+01652 timeout
+01653 =
+01654 600
+01655 )
+01656 print
+01657 (
+01658 "Number of finished trials: "
+01659 ,
+01660 len
+01661 (
+01662 study
+01663 .
+01664 trials
+01665 ))
+01666 print
+01667 (
+01668 "Pareto front:"
+01669 )
+01670 trials
+01671 =
+01672 sorted
+01673 (
+01674 study
+01675 .
+01676 best_trials
+01677 ,
+01678 key
+01679 =
+01680 lambda
+01681 t
+01682 :
+01683 t
+01684 .
+01685 values
+01686 )
+01687 for
+01688 trial
+01689 in
+01690 trials
+01691 :
+01692 print
+01693 (
+01694 f
+01695 "  Trial#
+01696 {
+01697 trial
+01698 .
+01699 number
+01700 }
+01701 "
+01702 )
+01703 print
+01704 (
+01705 f
+01706 "    Values: Values=
+01707 {
+01708 trial
+01709 .
+01710 values
+01711 }
+01712 , Constraint=
+01713 {
+01714 trial
+01715 .
+01716 constraints
+01717 }
+01718 "
+01719 )
+01720 print
+01721 (
+01722 f
+01723 "    Params:
+01724 {
+01725 trial
+01726 .
+01727 params
+01728 }
+01729 "
+01730 )
+01731 If you are interested in an example for
+01732 BoTorchSampler
+01733 , please refer to
+01734 this sample code
+01735 .
+01736 There are two kinds of constrained optimizations, one with soft constraints and the other with hard constraints.
+01737 Soft constraints do not have to be satisfied, but an objective function is penalized if they are unsatisfied. On the other hand, hard constraints must be satisfied.
+01738 Optuna is adopting the soft one and
+01739 DOES NOT
+01740 support the hard one. In other words, Optuna
+01741 DOES NOT
+01742 have built-in samplers for the hard constraints.
+01743 How can I parallelize optimization?
+01744 
+01745 The variations of parallelization are in the following three cases.
+01746 Multi-threading parallelization with single node
+01747 Multi-processing parallelization with single node
+01748 Multi-processing parallelization with multiple nodes
+01749 1. Multi-threading parallelization with a single node
+01750 
+01751 Parallelization can be achieved by setting the argument
+01752 n_jobs
+01753 in
+01754 optuna.study.Study.optimize()
+01755 .
+01756 However, the python code will not be faster due to GIL because
+01757 optuna.study.Study.optimize()
+01758 with
+01759 n_jobs!=1
+01760 uses multi-threading.
+01761 While optimizing, it will be faster in limited situations, such as waiting for other server requests or C/C++ processing with numpy, etc., but it will not be faster in other cases.
+01762 For more information about 1., see
+01763 APIReference
+01764 .
+01765 2. Multi-processing parallelization with single node
+01766 
+01767 This can be achieved by using
+01768 JournalFileBackend
+01769 or client/server RDBs (such as PostgreSQL and MySQL).
+01770 For more information about 2., see
+01771 TutorialEasyParallelization
+01772 .
+01773 3. Multi-processing parallelization with multiple nodes
+01774 
+01775 This can be achieved by using client/server RDBs (such as PostgreSQL and MySQL).
+01776 However, if you are in the environment where you can not install a client/server RDB, you can not run multi-processing parallelization with multiple nodes.
+01777 For more information about 3., see
+01778 TutorialEasyParallelization
+01779 .
+01780 How can I solve the error that occurs when performing parallel optimization with SQLite3?
+01781 
+01782 We would never recommend SQLite3 for parallel optimization in the following reasons.
+01783 To concurrently evaluate trials enqueued by
+01784 enqueue_trial()
+01785 ,
+01786 RDBStorage
+01787 uses
+01788 SELECT … FOR UPDATE
+01789 syntax, which is unsupported in
+01790 SQLite3
+01791 .
+01792 As described in
+01793 the SQLAlchemy’s documentation
+01794 ,
+01795 SQLite3 (and pysqlite driver) does not support a high level of concurrency.
+01796 You may get a “database is locked” error, which occurs when one thread or process has an exclusive lock on a database connection (in reality a file handle) and another thread times out waiting for the lock to be released.
+01797 You can increase the default
+01798 timeout
+01799 value like
+01800 optuna.storages.RDBStorage(“sqlite:///example.db”, engine_kwargs={“connect_args”: {“timeout”: 20.0}})
+01801 though.
+01802 For distributed optimization via NFS, SQLite3 does not work as described at
+01803 FAQ section of sqlite.org
+01804 .
+01805 If you want to use a file-based Optuna storage for these scenarios, please consider using
+01806 JournalFileBackend
+01807 instead.
+01808 import
+01809 optuna
+01810 from
+01811 optuna.storages
+01812 import
+01813 JournalStorage
+01814 from
+01815 optuna.storages.journal
+01816 import
+01817 JournalFileBackend
+01818 storage
+01819 =
+01820 JournalStorage
+01821 (
+01822 JournalFileBackend
+01823 (
+01824 "optuna_journal_storage.log"
+01825 ))
+01826 study
+01827 =
+01828 optuna
+01829 .
+01830 create_study
+01831 (
+01832 storage
+01833 =
+01834 storage
+01835 )
+01836 ...
+01837 See
+01838 the Medium blog post
+01839 for details.
+01840 Can I monitor trials and make them failed automatically when they are killed unexpectedly?
+01841 
+01842 Note
+01843 Heartbeat mechanism is experimental. API would change in the future.
+01844 A process running a trial could be killed unexpectedly, typically by a job scheduler in a cluster environment.
+01845 If trials are killed unexpectedly, they will be left on the storage with their states
+01846 RUNNING
+01847 until we remove them or update their state manually.
+01848 For such a case, Optuna supports monitoring trials using
+01849 heartbeat
+01850 mechanism.
+01851 Using heartbeat, if a process running a trial is killed unexpectedly,
+01852 Optuna will automatically change the state of the trial that was running on that process to
+01853 FAIL
+01854 from
+01855 RUNNING
+01856 .
+01857 import
+01858 optuna
+01859 def
+01860 objective
+01861 (
+01862 trial
+01863 ):
+01864 (
+01865 Very
+01866 time
+01867 -
+01868 consuming
+01869 computation
+01870 )
+01871 # Recording heartbeats every 60 seconds.
+01872 # Other processes' trials where more than 120 seconds have passed
+01873 # since the last heartbeat was recorded will be automatically failed.
+01874 storage
+01875 =
+01876 optuna
+01877 .
+01878 storages
+01879 .
+01880 RDBStorage
+01881 (
+01882 url
+01883 =
+01884 "sqlite:///:memory:"
+01885 ,
+01886 heartbeat_interval
+01887 =
+01888 60
+01889 ,
+01890 grace_period
+01891 =
+01892 120
+01893 )
+01894 study
+01895 =
+01896 optuna
+01897 .
+01898 create_study
+01899 (
+01900 storage
+01901 =
+01902 storage
+01903 )
+01904 study
+01905 .
+01906 optimize
+01907 (
+01908 objective
+01909 ,
+01910 n_trials
+01911 =
+01912 100
+01913 )
+01914 Note
+01915 The heartbeat is supposed to be used with
+01916 optimize()
+01917 . If you use
+01918 ask()
+01919 and
+01920 tell()
+01921 , please change the state of the killed trials by calling
+01922 tell()
+01923 explicitly.
+01924 from
+01925 datetime
+01926 import
+01927 datetime
+01928 import
+01929 optuna
+01930 study
+01931 =
+01932 optuna
+01933 .
+01934 create_study
+01935 (
+01936 storage
+01937 =...
+01938 )
+01939 # User needs to tweak here. For example, the case below assumes that if trial is running
+01940 # for 1 day, this trial is probably a zombie.
+01941 grace_period
+01942 =
+01943 3600
+01944 *
+01945 24
+01946 for
+01947 t
+01948 in
+01949 study
+01950 .
+01951 get_trials
+01952 (
+01953 states
+01954 =
+01955 [
+01956 optuna
+01957 .
+01958 trial
+01959 .
+01960 TrialState
+01961 .
+01962 RUNNING
+01963 ]):
+01964 if
+01965 (
+01966 datetime
+01967 .
+01968 now
+01969 ()
+01970 -
+01971 t
+01972 .
+01973 datetime_start
+01974 )
+01975 .
+01976 total_seconds
+01977 ()
+01978 >
+01979 grace_period
+01980 :
+01981 study
+01982 .
+01983 tell
+01984 (
+01985 t
+01986 ,
+01987 state
+01988 =
+01989 optuna
+01990 .
+01991 trial
+01992 .
+01993 TrialState
+01994 .
+01995 FAIL
+01996 )
+01997 You can also execute a callback function to process heartbeat-stale trials.
+01998 Optuna provides a callback to retry heartbeat-stale trials as
+01999 RetryHeartbeatStaleTrialCallback
+02000 . Note that a callback is invoked at
+02001 the beginning of each trial, which means
+02002 RetryHeartbeatStaleTrialCallback
+02003 will retry heartbeat-stale trials when
+02004 a new trial starts to evaluate.
+02005 import
+02006 optuna
+02007 from
+02008 optuna.storages
+02009 import
+02010 RetryHeartbeatStaleTrialCallback
+02011 storage
+02012 =
+02013 optuna
+02014 .
+02015 storages
+02016 .
+02017 RDBStorage
+02018 (
+02019 url
+02020 =
+02021 "sqlite:///:memory:"
+02022 ,
+02023 heartbeat_interval
+02024 =
+02025 60
+02026 ,
+02027 grace_period
+02028 =
+02029 120
+02030 ,
+02031 heartbeat_stale_trial_callback
+02032 =
+02033 RetryHeartbeatStaleTrialCallback
+02034 (
+02035 max_retry
+02036 =
+02037 3
+02038 ),
+02039 )
+02040 study
+02041 =
+02042 optuna
+02043 .
+02044 create_study
+02045 (
+02046 storage
+02047 =
+02048 storage
+02049 )
+02050 How can I deal with permutation as a parameter?
+02051 
+02052 Although it is not straightforward to deal with combinatorial search spaces like permutations with existing API, there exists a convenient technique for handling them.
+02053 It involves re-parametrization of permutation search space of
+02054 \(n\)
+02055 items as an independent
+02056 \(n\)
+02057 -dimensional integer search space.
+02058 This technique is based on the concept of
+02059 Lehmer code
+02060 .
+02061 A Lehmer code of a sequence is the sequence of integers in the same size, whose
+02062 \(i\)
+02063 -th entry denotes how many inversions the
+02064 \(i\)
+02065 -th entry of the permutation has after itself.
+02066 In other words, the
+02067 \(i\)
+02068 -th entry of the Lehmer code represents the number of entries that are located after and are smaller than the
+02069 \(i\)
+02070 -th entry of the original sequence.
+02071 For instance, the Lehmer code of the permutation
+02072 \((3, 1, 4, 2, 0)\)
+02073 is
+02074 \((3, 1, 2, 1, 0)\)
+02075 .
+02076 Not only does the Lehmer code provide a unique encoding of permutations into an integer space, but it also has some desirable properties.
+02077 For example, the sum of Lehmer code entries is equal to the minimum number of adjacent transpositions necessary to transform the corresponding permutation into the identity permutation.
+02078 Additionally, the lexicographical order of the encodings of two permutations is the same as that of the original sequence.
+02079 Therefore, Lehmer code preserves “closeness” among permutations in some sense, which is important for the optimization algorithm.
+02080 An Optuna implementation example to solve Euclid TSP is as follows:
+02081 import
+02082 numpy
+02083 as
+02084 np
+02085 import
+02086 optuna
+02087 def
+02088 decode
+02089 (
+02090 lehmer_code
+02091 :
+02092 list
+02093 [
+02094 int
+02095 ])
+02096 ->
+02097 list
+02098 [
+02099 int
+02100 ]:
+02101 """Decode Lehmer code to permutation.
+02102 This function decodes Lehmer code represented as a list of integers to a permutation.
+02103 """
+02104 all_indices
+02105 =
+02106 list
+02107 (
+02108 range
+02109 (
+02110 n
+02111 ))
+02112 output
+02113 =
+02114 []
+02115 for
+02116 k
+02117 in
+02118 lehmer_code
+02119 :
+02120 value
+02121 =
+02122 all_indices
+02123 [
+02124 k
+02125 ]
+02126 output
+02127 .
+02128 append
+02129 (
+02130 value
+02131 )
+02132 all_indices
+02133 .
+02134 remove
+02135 (
+02136 value
+02137 )
+02138 return
+02139 output
+02140 # Euclidean coordinates of cities for TSP.
+02141 city_coordinates
+02142 =
+02143 np
+02144 .
+02145 array
+02146 (
+02147 [[
+02148 0.0
+02149 ,
+02150 0.0
+02151 ],
+02152 [
+02153 1.0
+02154 ,
+02155 0.0
+02156 ],
+02157 [
+02158 0.0
+02159 ,
+02160 1.0
+02161 ],
+02162 [
+02163 1.0
+02164 ,
+02165 1.0
+02166 ],
+02167 [
+02168 2.0
+02169 ,
+02170 2.0
+02171 ],
+02172 [
+02173 -
+02174 1.0
+02175 ,
+02176 -
+02177 1.0
+02178 ]]
+02179 )
+02180 n
+02181 =
+02182 len
+02183 (
+02184 city_coordinates
+02185 )
+02186 def
+02187 objective
+02188 (
+02189 trial
+02190 :
+02191 optuna
+02192 .
+02193 Trial
+02194 )
+02195 ->
+02196 float
+02197 :
+02198 # Suggest a permutation in the Lehmer code representation.
+02199 lehmer_code
+02200 =
+02201 [
+02202 trial
+02203 .
+02204 suggest_int
+02205 (
+02206 f
+02207 "x
+02208 {
+02209 i
+02210 }
+02211 "
+02212 ,
+02213 0
+02214 ,
+02215 n
+02216 -
+02217 i
+02218 -
+02219 1
+02220 )
+02221 for
+02222 i
+02223 in
+02224 range
+02225 (
+02226 n
+02227 )]
+02228 permutation
+02229 =
+02230 decode
+02231 (
+02232 lehmer_code
+02233 )
+02234 # Calculate the total distance of the suggested path.
+02235 total_distance
+02236 =
+02237 0.0
+02238 for
+02239 i
+02240 in
+02241 range
+02242 (
+02243 n
+02244 ):
+02245 total_distance
+02246 +=
+02247 np
+02248 .
+02249 linalg
+02250 .
+02251 norm
+02252 (
+02253 city_coordinates
+02254 [
+02255 permutation
+02256 [
+02257 i
+02258 ]]
+02259 -
+02260 city_coordinates
+02261 [
+02262 np
+02263 .
+02264 roll
+02265 (
+02266 permutation
+02267 ,
+02268 1
+02269 )[
+02270 i
+02271 ]]
+02272 )
+02273 return
+02274 total_distance
+02275 study
+02276 =
+02277 optuna
+02278 .
+02279 create_study
+02280 ()
+02281 study
+02282 .
+02283 optimize
+02284 (
+02285 objective
+02286 ,
+02287 n_trials
+02288 =
+02289 10
+02290 )
+02291 lehmer_code
+02292 =
+02293 study
+02294 .
+02295 best_params
+02296 .
+02297 values
+02298 ()
+02299 print
+02300 (
+02301 decode
+02302 (
+02303 lehmer_code
+02304 ))
+02305 How can I ignore duplicated samples?
+02306 
+02307 Optuna may sometimes suggest parameters evaluated in the past and if you would like to avoid this problem, you can try out the following workaround:
+02308 import
+02309 optuna
+02310 from
+02311 optuna.trial
+02312 import
+02313 TrialState
+02314 def
+02315 objective
+02316 (
+02317 trial
+02318 ):
+02319 # Sample parameters.
+02320 x
+02321 =
+02322 trial
+02323 .
+02324 suggest_int
+02325 (
+02326 "x"
+02327 ,
+02328 -
+02329 5
+02330 ,
+02331 5
+02332 )
+02333 y
+02334 =
+02335 trial
+02336 .
+02337 suggest_int
+02338 (
+02339 "y"
+02340 ,
+02341 -
+02342 5
+02343 ,
+02344 5
+02345 )
+02346 # Fetch all the trials to consider.
+02347 # In this example, we use only completed trials, but users can specify other states
+02348 # such as TrialState.PRUNED and TrialState.FAIL.
+02349 states_to_consider
+02350 =
+02351 (
+02352 TrialState
+02353 .
+02354 COMPLETE
+02355 ,)
+02356 trials_to_consider
+02357 =
+02358 trial
+02359 .
+02360 study
+02361 .
+02362 get_trials
+02363 (
+02364 deepcopy
+02365 =
+02366 False
+02367 ,
+02368 states
+02369 =
+02370 states_to_consider
+02371 )
+02372 # Check whether we already evaluated the sampled `(x, y)`.
+02373 for
+02374 t
+02375 in
+02376 reversed
+02377 (
+02378 trials_to_consider
+02379 ):
+02380 if
+02381 trial
+02382 .
+02383 params
+02384 ==
+02385 t
+02386 .
+02387 params
+02388 :
+02389 # Use the existing value as trial duplicated the parameters.
+02390 return
+02391 t
+02392 .
+02393 value
+02394 # Compute the objective function if the parameters are not duplicated.
+02395 # We use the 2D sphere function in this example.
+02396 return
+02397 x
+02398 **
+02399 2
+02400 +
+02401 y
+02402 **
+02403 2
+02404 study
+02405 =
+02406 optuna
+02407 .
+02408 create_study
+02409 ()
+02410 study
+02411 .
+02412 optimize
+02413 (
+02414 objective
+02415 ,
+02416 n_trials
+02417 =
+02418 100
+02419 )
+02420 How can I delete all the artifacts uploaded to a study?
+02421 
+02422 Optuna supports
+02423 artifacts
+02424 for large data storage during an optimization.
+02425 After you conduct enormous amount of experiments, you may want to remove the artifacts stored during optimizations.
+02426 We strongly recommend to create a new directory or bucket for each study so that all the artifacts linked to a study can be entirely removed by deleting the directory or the bucket.
+02427 However, if it is necessary to remove artifacts from a Python script, users can use the following code:
+02428 Warning
+02429 add_trial()
+02430 and
+02431 copy_study()
+02432 do not copy artifact files linked to
+02433 Study
+02434 or
+02435 Trial
+02436 .
+02437 Please make sure
+02438 NOT
+02439 to delete the artifacts from the source study or trial.
+02440 Failing to do so may lead to unexpected behaviors as Optuna does not guarantee expected behaviors when users call
+02441 remove()
+02442 externally.
+02443 Due to the Optuna software design, it is hard to officially support the delete feature and we are not planning to support this feature in the future either.
+02444 from
+02445 optuna.artifacts
+02446 import
+02447 get_all_artifact_meta
+02448 def
+02449 remove_artifacts
+02450 (
+02451 study
+02452 ,
+02453 artifact_store
+02454 ):
+02455 # NOTE: ``artifact_store.remove`` is discouraged to use because it is an internal feature.
+02456 storage
+02457 =
+02458 study
+02459 .
+02460 _storage
+02461 for
+02462 trial
+02463 in
+02464 study
+02465 .
+02466 trials
+02467 :
+02468 for
+02469 artifact_meta
+02470 in
+02471 get_all_artifact_meta
+02472 (
+02473 trial
+02474 ,
+02475 storage
+02476 =
+02477 storage
+02478 ):
+02479 # For each trial, remove the artifacts uploaded to ``base_path``.
+02480 artifact_store
+02481 .
+02482 remove
+02483 (
+02484 artifact_meta
+02485 .
+02486 artifact_id
+02487 )
+02488 for
+02489 artifact_meta
+02490 in
+02491 get_all_artifact_meta
+02492 (
+02493 study
+02494 ):
+02495 # Remove the artifacts uploaded to ``base_path``.
+02496 artifact_store
+02497 .
+02498 remove
+02499 (
+02500 artifact_meta
+02501 .
+02502 artifact_id
+02503 )
+02504 Can I specify parameter starting points before optimization?
+02505 
+02506 Yes, it’s possible.
+02507 For a more comprehensive guide, refer to the
+02508 Specify Hyperparameters Manually
+02509 .
+02510 How can I resolve case sensitivity issues with MySQL?
+02511 
+02512 By default, MySQL performs case-insensitive string comparisons.
+02513 However, Optuna treats strings in a case-sensitive manner, leading to conflicts in MySQL if parameter names differ only by case.
+02514 For example,
+02515 def
+02516 objective
+02517 (
+02518 trial
+02519 ):
+02520 a
+02521 =
+02522 trial
+02523 .
+02524 suggest_int
+02525 (
+02526 "a"
+02527 ,
+02528 0
+02529 ,
+02530 10
+02531 )
+02532 A
+02533 =
+02534 trial
+02535 .
+02536 suggest_int
+02537 (
+02538 "A"
+02539 ,
+02540 0
+02541 ,
+02542 10
+02543 )
+02544 return
+02545 a
+02546 +
+02547 A
+02548 In this case, Optuna treats
+02549 a
+02550 and
+02551 A
+02552 distinctively while MySQL does not due to its default collation settings.
+02553 As a result, only one of the parameters will be registered in MySQL.
+02554 The following workarounds should be considered:
+02555 Use a different storage backend.
+02556 Please consider using PostgreSQL or SQLite, which supports case-sensitive handling.
+02557 Rename the parameters to avoid case conflicts.
+02558 For example, use
+02559 a
+02560 and
+02561 b
+02562 instead of
+02563 a
+02564 and
+02565 A
+02566 .
+02567 Change MySQL’s collation settings to be case-sensitive.
+02568 You can configure case sensitivity at the database, table, or column level.
+02569 We defer to
+02570 the MySQL documentation
+02571 for more details.

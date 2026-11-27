@@ -1,0 +1,56 @@
+issue_id,source,reviewer_point,affected_claim,resolution_type,evidence,quantitative_result,action_taken,residual_limitation,status
+S-01,Supervisor,Reduce subsections drastically; 20-heading outline,Structure,TEXT_CORRECTION,sqj/sections/*.tex,19 numbered headings; no third-level result headings,Merged Methods/Setup; removed Discussion; results as paragraphs,Minor deviation from 20,RESOLVED
+S-02,Supervisor,"Unify thesis on interception, diagnosis, false alarms",Abstract/Intro/Conclusion,TEXT_CORRECTION,00_introduction; main.tex abstract,Thesis stated in all three,Rewritten,none,RESOLVED
+S-03,Supervisor,Recognize specialization benefits,RQ2,VERIFIED_EXISTING_DATA_ANALYSIS,tables/rq2_informedness.csv,Exact 575->971; precision 36.5->65.6; J 0.312->0.579,"New J column, positive framing",Recall cost retained,RESOLVED
+S-04,Supervisor,Revision as complementary evaluation,RQ3,TEXT_CORRECTION,06_results_rq3.tex,No control; 542 tasks; retrospective initial,Separated from detector; no causal claim,Extraction drift unquantified,RESOLVED_WITH_LIMITATION
+S-05,Supervisor,Always-Correct as imbalance-aware reference,RQ1/RQ2,TEXT_CORRECTION,04/05 sections,72.4% CI 66.0-78.3,"Framed as reference, not threshold",none,RESOLVED
+S-06,Supervisor,Multilabel outcomes as manifestations,Methods,TEXT_CORRECTION,02_methodology,25 overlap; input-dependent,Explicit statement,none,RESOLVED
+S-07,Supervisor,Consolidate limitations,Threats,TEXT_CORRECTION,08_threats,One consolidated section,Rewritten,none,RESOLVED
+S-08,Supervisor,Preserve frozen data/results; limited new analyses,All,JUSTIFIED_DESIGN_CHOICE,baseline/; scripts,Only existing records; new CIs/sensitivity,No labels changed,none,RESOLVED
+S-09,Supervisor,Keep title and three RQs,Front matter,JUSTIFIED_DESIGN_CHOICE,main.tex; 00_introduction,Title and RQs verbatim,Unchanged,none,RESOLVED
+S-10,Supervisor,Remove jargon; <=18 pages incl declarations,Presentation,TEXT_CORRECTION,main.pdf,15 pages without declarations; 0 overfull,Jargon removed; declarations blocked,Author metadata absent,RESOLVED_WITH_LIMITATION
+M-01,Major,No single thesis; claims outrun evidence,Abstract/Intro,TEXT_CORRECTION,00_introduction; abstract,Thesis unified,Rewritten,none,RESOLVED
+M-02,Major,"""Detecting and repairing require different evidence"" unsupported",Abstract/Conclusion,TEXT_CORRECTION,abstract; 09_conclusion,Claim removed,Replaced with reference-agreement statement,none,RESOLVED
+M-03,Major,Agreement claim lacks unanimity denominator,RQ1,VERIFIED_EXISTING_DATA_ANALYSIS,rq1_unanimity.csv,"100 full sets, 91 exact, 9 wrong; 98 all-alert/84 failing; 69 all-silent/65 correct",Added denominators and conditional rates,Small denominator,RESOLVED
+M-04,Major,"""Small"" qualifier does little analytic work",RQ1/RQ2,TEXT_CORRECTION,03_setup; 04_results,Hosted comparators on same frontier,Operational SLM definition; no causal scale claim,Roster purposive,RESOLVED
+M-05,Major,"RQ2 ""trade, not improvement"" unsupported",RQ2,VERIFIED_EXISTING_DATA_ANALYSIS,rq2_informedness*.csv,J +0.229 [0.152-0.380]; +0.243 [0.152-0.360],Positive gains plus recall cost,No ingredient ablation,RESOLVED
+M-06,Major,Informedness checks 31.2/57.9/56.9/51.3/50.6,RQ2,VERIFIED_EXISTING_DATA_ANALYSIS,rq2_informedness.csv,0.312/0.579/0.569/0.513/0.506,Added with CIs and paired diffs,Single threshold,RESOLVED
+M-07,Major,False alarms not decomposed by label,RQ2,VERIFIED_EXISTING_DATA_ANALYSIS,rq2_false_alarm_decomp.csv,556=445F+59R+33S+19M; 130=118F+5R+7S,Added; format minority,none,RESOLVED
+M-08,Major,Optuna search size/retention unreported,Setup/RQ2,TEXT_CORRECTION,provenance/PROVENANCE-CHECK.md,"29 trials, 21 complete; 4 checkpoints with metrics",Added,2 trials running,RESOLVED_WITH_LIMITATION
+M-09,Major,Circular compile 17/17,RQ3,TEXT_CORRECTION,05_RQ3_EVIDENCE.md,15 grammar/1 unusable/1 contract,Framed as consistency check,Archived extractor,RESOLVED
+M-10,Major,Pyright harness-context artifact,RQ3,VERIFIED_EXISTING_DATA_ANALYSIS,rq3_pyright_groups.csv,23 candidates/460 cells; 200 List cells; name-binding 100 reg/18 corr,Group decomposition added,No rerun with imports,RESOLVED_WITH_LIMITATION
+M-11,Major,Feedback aggregation confound,RQ3,VERIFIED_EXISTING_DATA_ANALYSIS,rq3_one_response_sensitivity.csv,exact -0.96 vs -1.07; recall +5.26,One-response sensitivity; direction unchanged,Rules still differ,RESOLVED_WITH_LIMITATION
+M-12,Major,No feedback CIs,RQ3,VERIFIED_EXISTING_DATA_ANALYSIS,rq3_feedback_ci.csv,exact -4.48..1.63; recall 1.30..10.22; FPR -0.09..10.23,Added; exact not distinguishable from zero,Paired/exploratory,RESOLVED
+M-13,Major,20 detectors not enumerated; means not SLMs,RQ3,TEXT_CORRECTION,06_results; Table 7 caption,20=14+4+2,Enumerated in Setup and table note,none,RESOLVED
+M-14,Major,Revision no iteration-only control,RQ3,NEW_OR_REINFORCED_LIMITATION,08_threats; 06_results,Bundle effect only,Disclosed in results and threats,New control out of scope,RESOLVED_WITH_LIMITATION
+M-15,Major,Initial/final extraction versions differ,RQ3,NEW_OR_REINFORCED_LIMITATION,Table 8 caption; Threats,Initial retrospective,Disclosed,Drift unquantified,RESOLVED_WITH_LIMITATION
+M-16,Major,Single vs dual agent confounded by stopping,RQ3,TEXT_CORRECTION,06_results,985 vs 405 caps,Stated; no superiority claim,No new control,RESOLVED_WITH_LIMITATION
+M-17,Major,Evaluation leans on discredited exact metric,RQ1/RQ2,TEXT_CORRECTION,04/05 sections,Multiple endpoints,Exact framed as one endpoint,none,RESOLVED
+M-18,Major,Table 4 lacks CIs; small ranking differences,RQ1,VERIFIED_EXISTING_DATA_ANALYSIS,rq1_metrics_ci.csv,"CIs added; Gemma 31B +0.4 [-3.6,4.3]",CI columns and caution,none,RESOLVED
+M-19,Major,No cost-sensitive analysis or scenario,RQ2,VERIFIED_EXISTING_DATA_ANALYSIS,rq2_decision_cost.csv,"r=1,2,5,10 optima",Parametric curves; scenario statement,Costs hypothetical,RESOLVED_WITH_LIMITATION
+M-20,Major,Diagnosis non-identifiable from code,RQ1/Methods,TEXT_CORRECTION,02_methodology; 04_results,25 overlap; 17 timeouts,Manifestations framing; timeout limit,Inputs absent,RESOLVED
+M-21,Major,756 breakdown leaves 22,RQ1,VERIFIED_EXISTING_DATA_ANALYSIS,rq1_runtime756.csv,20 syntax + 2 empty,Reconciled in text,none,RESOLVED
+M-22,Major,Unanimous errors not audited,RQ1,VERIFIED_EXISTING_DATA_ANALYSIS,rq1_unanimity.csv,9 wrong full sets,Denominators reported; not hand-audited,No manual audit,RESOLVED_WITH_LIMITATION
+m-01,Minor,Quantization/backend confounds,Threats,NEW_OR_REINFORCED_LIMITATION,08_threats,Config differences,Disclosed,none,RESOLVED
+m-02,Minor,"Temperature-0 unanimity; ""reliably"" undefined",RQ1/Methods,TEXT_CORRECTION,04_results; 02_methodology,Repeat agreement 85.1-99.8%,Reliability defined; repeats descriptive,none,RESOLVED
+m-03,Minor,Parse/empty rates unreported,RQ1,VERIFIED_EXISTING_DATA_ANALYSIS,rq1_parse_repeat.csv,0 invalid/empty; agreement range,Added,none,RESOLVED
+m-04,Minor,Placeholders and internal jargon,Front matter/Results,TEXT_CORRECTION,main.tex; sections,15 pages; jargon removed,Author metadata still blocked,BLOCKED_METADATA,RESOLVED
+m-05,Minor,Table 7 precision not TP/FP ratio,RQ3,TEXT_CORRECTION,Table 7 note,Mean of ratios 0.483 vs 0.442,Note added,none,RESOLVED
+m-06,Minor,Reference mismatches (Qwen/MiMo/Kowalczuk),References,QUALIFIED,provenance/PROVENANCE-CHECK.md,Qwen entry Max; MiMo -RL URL; Kowalczuk 2027 online 2026,Qwen described as 27B; MiMo V2.6; no invented cites,Primary source for 27B not verified,RESOLVED_WITH_LIMITATION
+m-07,Minor,Caveats repeated,All,TEXT_CORRECTION,08_threats,Consolidated,Rewritten,none,RESOLVED
+m-08,Minor,Related-work novelty by conjunction,Intro/Related,TEXT_CORRECTION,00_introduction; 01_background,No first-to-combine claim,Gap reframed,none,RESOLVED
+Sg-1,Suggestion,Pick one thesis; binary primary; soften claims,Abstract/Intro/Results,TEXT_CORRECTION,00/04/05/09,Thesis applied,Rewritten,none,RESOLVED
+Sg-2a,Suggestion,Add CIs to Table 4 and feedback,RQ1/RQ3,VERIFIED_EXISTING_DATA_ANALYSIS,rq1_metrics_ci; rq3_feedback_ci,CIs added,Tables/text,none,RESOLVED
+Sg-2b,Suggestion,Recall-vs-false-alarm/informedness; threshold control,RQ2,VERIFIED_EXISTING_DATA_ANALYSIS,rq2_informedness,J with CIs and diffs,No logprob threshold control (not stored),No logprobs,RESOLVED_WITH_LIMITATION
+Sg-2c,Suggestion,Decompose false alarms,RQ2,VERIFIED_EXISTING_DATA_ANALYSIS,rq2_false_alarm_decomp,445 Functional of 556,Added,none,RESOLVED
+Sg-2d,Suggestion,Unanimous counts and accuracy,RQ1,VERIFIED_EXISTING_DATA_ANALYSIS,rq1_unanimity,100/91/9,Added,none,RESOLVED
+Sg-2e,Suggestion,Expected-cost curves,RQ2,VERIFIED_EXISTING_DATA_ANALYSIS,rq2_decision_cost,r-grid optima,Added; supplement,Hypothetical,RESOLVED_WITH_LIMITATION
+Sg-3a,Suggestion,Single-response no-feedback baseline,RQ3,VERIFIED_EXISTING_DATA_ANALYSIS,rq3_one_response,-0.96 vs -1.07,Sensitivity added,Not a rerun,RESOLVED_WITH_LIMITATION
+Sg-3b,Suggestion,Rerun Pyright with harness imports,RQ3,NEW_EXECUTION_OUT_OF_SCOPE,rq3_pyright_groups,200 List cells,Diagnostic groups; no rerun,Requires new execution,OUT_OF_SCOPE
+Sg-3c,Suggestion,Single extractor initial/final,RQ3,NEW_EXECUTION_OUT_OF_SCOPE,Table 8 note,Initial retrospective,Disclosed,Requires re-evaluation,OUT_OF_SCOPE
+Sg-3d,Suggestion,Iteration-only control or demote revision,RQ3,NEW_EXECUTION_OUT_OF_SCOPE,06_results,Complementary framing,Demoted to complementary,No control,OUT_OF_SCOPE
+Sg-4,Suggestion,Clarify motivating scenario,Intro/Threats,TEXT_CORRECTION,00_introduction,Pre-test triage; finite oracle,Scenario stated,No cost measurement,RESOLVED
+Sg-5a,Suggestion,Enumerate 20 detectors,Setup,TEXT_CORRECTION,03_setup; Table 7,20=14+4+2,Enumerated,none,RESOLVED
+Sg-5b,Suggestion,Reconcile 756,RQ1,VERIFIED_EXISTING_DATA_ANALYSIS,rq1_runtime756,20+2,Reconciled,none,RESOLVED
+Sg-5c,Suggestion,Explain Table 7 precision,RQ3,TEXT_CORRECTION,Table 7 note,Mean of ratios,Note added,none,RESOLVED
+Sg-5d,Suggestion,Consolidate caveats; fix references,Threats/Refs,TEXT_CORRECTION,08_threats; refs.bib,Consolidated; Qwen/MiMo qualified,Rewritten,27B source unverified,RESOLVED_WITH_LIMITATION

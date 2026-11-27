@@ -1,0 +1,336 @@
+GitHub - microsoft/pyright: Static Type Checker for Python · GitHub
+Skip to content
+Navigation Menu
+Sign in
+Products
+Platform
+GitHub
+Repository hosting, code review, and collaboration
+Copilot
+AI coding agent for tasks, projects, and automated work
+Build & Ship
+Actions
+CI/CD and automation
+Code Quality
+Quality analysis, fixes, and enforcement
+Codespaces
+Cloud development environments
+Secure
+Code Security
+Vulnerability detection and remediation
+Secret Protection
+Secret scanning and leak prevention
+All Features
+Developers
+Learn
+Documentation
+Training
+Certifications
+Build
+Build with Copilot
+Customize Copilot
+Integrations
+Explore
+Trending repos
+GitHub Sponsors
+Developer articles
+Changelog
+Changelog
+Your source for the latest features, improvements, and fixes across GitHub products, all in one place.
+Businesses
+By Stage
+Enterprises
+Team
+Startups
+Nonprofits
+By Industry
+Healthcare
+Financial services
+Manufacturing
+Government
+See all industries
+Evaluate GitHub
+Why GitHub
+Customer Stories
+Business insights
+Trust Center
+Add-ons
+GitHub Advanced Security
+Enterprise-grade code security
+Copilot for business
+Enterprise-grade AI features
+Premium Support
+Enterprise-grade 24/7 support
+Resources
+Learn & Connect
+Documentation
+Resource center
+Blog
+Events & webinars
+Community Forum
+Customer Stories
+Integrations
+Support
+Customer support
+Training
+GitHub Status
+Company
+About
+Partners
+Changelog
+GitHub Universe
+GitHub Universe
+The event for developers, by developers — talks, workshops, and what’s next for GitHub.
+Pricing
+Search
+/
+Sign in
+Sign up
+Appearance settings
+You signed in with another tab or window.
+Reload
+to refresh your session.
+You signed out in another tab or window.
+Reload
+to refresh your session.
+You switched accounts on another tab or window.
+Reload
+to refresh your session.
+Dismiss alert
+microsoft
+pyright
+Repository navigation
+Code
+Issues
+306
+(
+306
+)
+Pull requests
+112
+(
+112
+)
+Discussions
+Actions
+Security and quality
+Insights
+More
+items
+pyright
+Public
+Notifications
+You must be signed in to change notification settings
+Fork
+1.9k
+(
+1.9k
+)
+Star
+15.8k
+(
+15.8k
+)
+You must be signed in to star a repository
+About
+Static Type Checker for Python
+Resources
+Readme
+License
+Code of conduct
+Code of conduct
+Contributing
+Contributing
+Security policy
+Security policy
+Activity
+Custom properties
+Stars
+15.8k
+stars
+Watchers
+125
+watching
+Forks
+1.9k
+forks
+Report repository
+main
+Branches
+Tags
+Go to file
+Code
+Open more actions menu
+Latest commit
+History
+8,735 Commits
+8,735 Commits
+Folders and files
+Name
+Name
+Last commit message
+Last commit date
+.github
+.github
+.rpg
+.rpg
+.vscode
+.vscode
+architecture/
+generated
+architecture/
+generated
+build
+build
+docs
+docs
+packages
+packages
+.eslintrc.json
+.eslintrc.json
+.gitattributes
+.gitattributes
+.gitignore
+.gitignore
+.npmrc
+.npmrc
+.prettierignore
+.prettierignore
+.prettierrc
+.prettierrc
+AGENTS.md
+AGENTS.md
+AI_POLICY.md
+AI_POLICY.md
+CONTRIBUTING.md
+CONTRIBUTING.md
+LICENSE.txt
+LICENSE.txt
+README.md
+README.md
+SECURITY.md
+SECURITY.md
+eslint.config.cjs
+eslint.config.cjs
+lerna.json
+lerna.json
+package.json
+package.json
+pnpm-lock.yaml
+pnpm-lock.yaml
+pnpm-workspace.yaml
+pnpm-workspace.yaml
+tsconfig.json
+tsconfig.json
+View all files
+Repository files navigation
+README
+Code of conduct
+Contributing
+License
+Security
+More
+items
+Static Type Checker for Python
+Pyright is a full-featured, standards-based static type checker for Python. It is designed for high performance and can be used with large Python source bases.
+Pyright includes both a
+command-line tool
+and an
+extension for Visual Studio Code
+.
+Pyright Playground
+Try Pyright in your browser using the
+Pyright Playground
+.
+Documentation
+Refer to
+the documentation
+for installation, configuration, and usage details.
+For local development, install Node.js 24 and run these commands from the repository root:
+npm run installPinnedPackageManager
+pnpm run install:all
+See the
+contributor setup guide
+for prerequisites and troubleshooting,
+and
+building and debugging
+for CLI and VS Code extension workflows.
+Performance
+The
+weekly type checker benchmark
+compares Pyright with other Python type checkers.
+The
+Pyright release history
+tracks per-package execution time and peak memory across releases.
+Environment variables
+If Pyright fails to create a temporary directory (for example in remote/server environments where the OS temp directory doesn't exist or isn't writable), you can override the temp directory root:
+PYRIGHT_TMPDIR
+: Absolute path to a directory that Pyright can use for temporary files/directories. Pyright will create it if needed.
+Pyright otherwise relies on the platform temp directory (for example
+TMPDIR
+,
+TMP
+,
+TEMP
+, or the OS default).
+Community
+Do you have questions about Pyright or Python type annotations in general? Post your questions in
+the discussion section
+.
+If you would like to report a bug or request an enhancement, file a new issue in either the
+pyright
+or
+pylance-release
+issue tracker. In general, core type checking functionality is associated with Pyright while language service functionality is associated with Pylance, but the same contributors monitor both repos. For best results, provide the information requested in the issue template.
+Contributing
+This project welcomes contributions and suggestions. For feature and complex bug fix contributions, it is recommended that you first discuss the proposed change with Pyright’s maintainers before submitting the pull request. Most contributions require you to agree to a Contributor License Agreement (CLA) declaring that you have the right to, and actually do, grant us the rights to use your contribution. For details, visit
+https://cla.microsoft.com
+.
+When you submit a pull request, a CLA-bot will automatically determine whether you need to provide a CLA and decorate the PR appropriately (e.g., label, comment). Simply follow the instructions provided by the bot. You will only need to do this once across all repos using our CLA.
+This project has adopted the
+Microsoft Open Source Code of Conduct
+. For more information see the
+Code of Conduct FAQ
+or contact
+opencode@microsoft.com
+with any additional questions or comments.
+About
+Static Type Checker for Python
+Resources
+Readme
+License
+Code of conduct
+Code of conduct
+Contributing
+Contributing
+Security policy
+Security policy
+Activity
+Custom properties
+Stars
+15.8k
+stars
+Watchers
+125
+watching
+Forks
+1.9k
+forks
+Report repository
+Releases
+Used by
+Contributors
+Languages
+Footer
+© 2026 GitHub, Inc.
+Footer navigation
+Terms
+Privacy
+Security
+Status
+Community
+Docs
+Contact
+Manage cookies
+Do not share my personal information
+You can’t perform that action at this time.

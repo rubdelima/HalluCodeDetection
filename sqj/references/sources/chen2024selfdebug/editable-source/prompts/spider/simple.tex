@@ -1,0 +1,374 @@
+\begin{tcolorbox}[breakable, toprule at break=0pt, bottomrule at break=0pt,colback=white]
+\begin{lstlisting}[style=sql]
+CREATE TABLE department (
+department_id number ,
+name text ,
+creation text ,
+ranking number ,
+budget_in_billions number ,
+num_employees number ,
+primary key ( department_id )
+)
+insert into department (department_id, name, creation, ranking, budget_in_billions, num_employees) values (1,'State','1789','1',9.9600000000000008526,30265.999999999999999) ;
+
+CREATE TABLE head (
+head_id number ,
+name text ,
+born_state text ,
+age number ,
+primary key ( head_id )
+)
+insert into head (head_id, name, born_state, age) values (1,'Tiger Woods','Alabama',66.999999999999999998) ;
+
+CREATE TABLE management (
+department_id number ,
+head_id number ,
+temporary_acting text ,
+primary key ( department_id ) ,
+foreign key ( head_id ) references head ( head_id )  ,
+foreign key ( department_id ) references department ( department_id ) 
+)
+insert into management (department_id, head_id, temporary_acting) values (2,5,'Yes') ;
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+Translate the following question into SQL.
+
+(*@\codehl{Question:}@*) In which year were most departments established?
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT creation, COUNT(*) FROM department GROUP BY creation ORDER BY COUNT(*) DESC LIMIT 1
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Feedback:}@*) The SQL prediction above is wrong. Please fix the SQL.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT creation FROM department GROUP BY creation ORDER BY COUNT(*) DESC LIMIT 1
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Feedback:}@*) The SQL prediction above is correct!
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+CREATE TABLE people (
+people_id number ,
+sex text ,
+name text ,
+height number ,
+weight number ,
+primary key ( people_id )
+)
+insert into people (people_id, sex, name, height, weight) values (1, M, Hubert Henno, 188, 83);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+Translate the following question into SQL.
+
+(*@\codehl{Question:}@*) Find the average and minimum weight for each gender.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT AVG(weight), MIN(weight), sex FROM people GROUP BY sex
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Feedback:}@*) The SQL prediction above is correct!
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+CREATE TABLE customers (
+customer_id number ,
+customer_name text ,
+customer_details text ,
+primary key ( customer_id )
+)
+insert into customers (customer_id, customer_name, customer_details) values (1, 'Savannah', 'rerum') ;
+
+CREATE TABLE invoices (
+invoice_number number ,
+invoice_date time ,
+invoice_details text ,
+primary key ( invoice_number )
+)
+insert into invoices (invoice_number, invoice_date, invoice_details) values (1, '1989-09-03 16:03:05', 'vitae') ;
+
+CREATE TABLE orders (
+order_id number ,
+customer_id number ,
+order_status text ,
+date_order_placed time ,
+order_details text ,
+primary key ( order_id ),
+foreign key ( customer_id ) references customers ( customer_id )
+)
+insert into orders (order_id, customer_id, order_status, date_order_placed, order_details) values (1, 2, 'Shipped', '2009-02-21 15:26:19', NULL);
+
+CREATE TABLE products (
+product_id number ,
+product_name text ,
+product_details text,
+primary key ( product_id )
+)
+insert into products (product_id, product_name, product_details) values (1, 'food', NULL);
+
+CREATE TABLE order_items (
+order_item_id number ,
+product_id number ,
+order_id number ,
+order_item_status text ,
+order_item_details text ,
+primary key ( order_item_id ) ,
+foreign key ( product_id ) references product ( product_id ) ,
+foreign key ( order_id ) references orders ( order_id )
+)
+insert into order_items (order_item_id, product_id, order_id, order_item_status, order_item_details) values (1, 4, 6, 'Finish', NULL) ;
+
+CREATE TABLE shipments (
+shipment_id number ,
+order_id number ,
+invoice_number number ,
+shipment_tracking_number text ,
+shipment_date time ,
+other_shipment_details text ,
+primary key ( shipment_id ) ,
+foreign key ( invoice_number ) references invoices ( invoices_number ) ,
+foreign key ( order_id ) references order ( order_id )
+)
+insert into shipments (shipment_id, order_id, invoice_number, shipment_tracking_number, shipment_date, other_shipment_details) values (1, 5, 13, '3452', '1983-08-13 22:34:11', NULL) ;
+
+CREATE TABLE shipment_items (
+shipment_id number ,
+order_item_id number ,
+primary key ( ) ,
+foreign key ( shipment_id ) references shipments ( shipment_id ) ,
+foreign key ( order_item_id ) references order_items ( order_item_id )
+)
+insert into shipment_items (shipment_id, order_item_id) values (11, 12) ;
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+Translate the following question into SQL.
+
+(*@\codehl{Question:}@*) Which customers have both "On Road" and "Shipped" as order status? List the customer names.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT customers.customer_name FROM customers JOIN orders ON customers.customer_id = orders.customer_id WHERE orders.order_status = "On Road" AND orders.order_status = "Shipped"
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Feedback:}@*) The SQL prediction above is wrong. Please fix the SQL.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT customers.customer_name FROM customers JOIN orders ON customers.customer_id = orders.customer_id WHERE orders.order_status = "On Road" INTERSECT SELECT customers.customer_name FROM customers JOIN orders ON customers.customer_id = orders.customer_id WHERE orders.order_status = "Shipped"
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Feedback:}@*) The SQL prediction above is correct!
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+CREATE TABLE flight (
+flno number ,
+origin text ,
+destination text ,
+aid number ,
+primary key ( flno )
+)
+insert into flight (flno, origin, destination, aid) values (99.0, Los Angeles, Washington D.C., 1);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+Translate the following question into SQL.
+
+(*@\codehl{Question:}@*) Show origins of all flights with destination Honolulu.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT origin FROM flight WHERE destination = "HONO"
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Feedback:}@*) The SQL prediction above is wrong. Please fix the SQL.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT origin FROM flight WHERE destination = "Honolulu"
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Feedback:}@*) The SQL prediction above is correct!
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+CREATE TABLE station (
+id number ,
+name text ,
+lat number ,
+long number ,
+dock_count number ,
+city text ,
+installation_date text ,
+primary key ( id )
+)
+insert into station (id, name, lat, long, dock_count, city, installation_date) values (2, San Jose Diridon Caltrain Station, 37.329732,-1.21901782000000011405e+02,27, San Jose, 8/6/2013);
+
+CREATE TABLE status (
+station_id number ,
+bikes_available number ,
+docks_available number ,
+time text ,
+primary key ( ) ,
+foreign key ( station_id ) references station ( id )
+)
+insert into status (station_id, bikes_available, docks_available,time values (3,12,3, 2015-06-02 12:46:02);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+Translate the following question into SQL.
+
+(*@\codehl{Question:}@*) What is the average longitude of stations that never had bike availability more than 10?
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT AVG(long) FROM station WHERE id IN (SELECT station_id FROM status WHERE bikes_available <= 10)
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Feedback:}@*) The SQL prediction above is wrong. Please fix the SQL.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT AVG(long) FROM station WHERE id NOT IN (SELECT station_id FROM status WHERE bikes_available > 10)
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Feedback:}@*) The SQL prediction above is correct!
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+CREATE TABLE host (
+host_id number ,
+name text ,
+nationality text ,
+age number ,
+primary key ( host_id )
+)
+insert into host (host_id, name, nationality, age) values (1,"Austin Daye","United States",43);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+Translate the following question into SQL.
+
+(*@\codehl{Question:}@*) Show the name and the nationality of the oldest host.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT name, nationality FROM host WHERE age = (SELECT MIN(age) FROM host)
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Feedback:}@*) The SQL prediction above is wrong. Please fix the SQL.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT name, nationality FROM host ORDER BY age DESC LIMIT 1
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Feedback:}@*) The SQL prediction above is correct!
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+CREATE TABLE city (
+city_id number ,
+official_name text ,
+status text ,
+area_km_2 number ,
+population number ,
+census_ranking text ,
+primary key ( city_id )
+)
+insert into city (city_id, official_name, status, area_km_2, population, census_ranking) values (1,'Grand Falls/Grand-Sault','Town','18.06','5706','636 of 5008') ;
+
+CREATE TABLE farm (
+farm_id number ,
+year number ,
+total_horses number ,
+working_horses number ,
+total_cattle number ,
+oxen number ,
+bulls number ,
+cows number ,
+pigs number ,
+sheep_and_goats number ,
+primary key ( farm_id )
+)
+insert into farm (farm_id, year, total_horses, working_horses, total_cattle, oxen, bulls, cows, pigs, sheep_and_goats) values (1,'1927','5056.5','3900.1','8374.5','805.5','31.6','3852.1','4412.4','7956.3') ;
+
+CREATE TABLE farm_competition (
+competition_id number ,
+year number ,
+theme text ,
+host_city_id number ,
+hosts text ,
+primary key ( competition_id ) ,
+foreign key ( host_city_id ) references city ( city_id ) 
+)
+insert into farm_competition (competition_id, year, theme, host_city_id, hosts) values (1,'2013','Carnival M is back!',1,'Miley Cyrus Jared Leto and Karen Mok') ;
+
+CREATE TABLE competition_record (
+competition_id number ,
+farm_id number ,
+rank number ,
+primary key ( competition_id ) ,
+foreign key ( farm_id ) references farm ( farm_id )  ,
+foreign key ( competition_id ) references farm_competition ( competition_id ) 
+)
+insert into competition_record (competition_id, farm_id, rank) values (1,8,1) ;
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+Translate the following question into SQL.
+
+(*@\codehl{Question:}@*) How many different statuses do cities have?
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT COUNT(status) FROM city
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Feedback:}@*) The SQL prediction above is wrong. Please fix the SQL.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT COUNT(DISTINCT status) FROM city
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Feedback:}@*) The SQL prediction above is correct!
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+CREATE TABLE user_profiles (
+uid number ,
+name text ,
+followers number ,
+primary key ( uid )
+)
+
+CREATE TABLE tweets (
+id number ,
+uid number ,
+primary key ( id ) ,
+foreign key ( uid ) references user_profiles ( uid )
+)
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+Translate the following question into SQL.
+
+(*@\codehl{Question:}@*) Find the average number of followers for the users who had some tweets.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT AVG(followers) FROM user_profiles
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Feedback:}@*) The SQL prediction above is wrong. Please fix the SQL.
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT AVG(followers) FROM user_profiles WHERE uid IN (SELECT uid FROM tweets)
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Feedback:}@*) The SQL prediction above is correct!
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+CREATE TABLE trip (
+id number ,
+duration number ,
+bike_id number ,
+primary key ( id )
+)
+insert into trip (id, duration, bike_id) values (900504, 384, 454);
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+Translate the following question into SQL.
+
+(*@\codehl{Question:}@*) What is the total and maximum duration for all trips with the bike id 636?
+\end{lstlisting}
+\begin{lstlisting}[style=sql]
+(*@\codehl{SQL:}@*) SELECT SUM(duration), MAX(duration) FROM trip WHERE bike_id = 636
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\codehl{Feedback:}@*) The SQL prediction above is correct!
+\end{lstlisting}
+\begin{lstlisting}[style=plain]
+(*@\inserthl{<insert database schemas and the new question here>}@*)
+(*@\inserthl{<insert original SQL here>}@*)
+\end{lstlisting}
+\end{tcolorbox}

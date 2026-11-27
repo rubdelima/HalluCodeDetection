@@ -1,0 +1,11 @@
+id,conflict,anchor,evidence,status
+X1,detector input called normalized,02_methodology:107,run.py:109 raw,OPEN
+X2,all inference 0.0,03_setup:5,71,corpus T=1.0,OPEN
+X3,MiMo V2.5 roster vs V2.6 table,03:62,83; 04:80,phase4 v2.6; phase6 v2.5,OPEN
+X4,17/17 called raw-input,06_rq3:20,phase5 pre-fix normalizer,OPEN
+X5,McNemar/Holm for revision,02:156-166,stored table different cohort,OPEN
+X6,placeholder metadata,main.tex:41-42,literal placeholders,OPEN
+X7,declarations absent,main.tex:72-75,scaffold only,OPEN
+X8,310B parameter count,03:62,official card 309B,OPEN
+X9,hosted presented as protocol,06:121-155,direct code path,OPEN
+X10,542 tasks stated as all protocols cover,06:126,563 runs; 542 paired,OPEN

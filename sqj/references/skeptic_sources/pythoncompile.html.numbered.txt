@@ -1,0 +1,1694 @@
+000001	Built-in Functions — Python 3.13.18 documentation
+000002	Theme
+000003	Auto
+000004	Light
+000005	Dark
+000006	Previous topic
+000007	Built-in Constants
+000008	Next topic
+000009	Built-in Exceptions
+000010	This page
+000011	Report a bug
+000012	Show source
+000013	Navigation
+000014	index
+000015	modules |
+000016	next |
+000017	previous |
+000018	Python »
+000019	3.13.18 Documentation »
+000020	Python built-ins reference »
+000021	Built-in Functions
+000022	|
+000023	Theme
+000024	Auto
+000025	Light
+000026	Dark
+000027	|
+000028	Built-in Functions¶
+000029	The Python interpreter has a number of functions and types built into it that
+000030	are always available.  They are listed here in alphabetical order.
+000031	Built-in Functions
+000032	A
+000033	abs()
+000034	aiter()
+000035	all()
+000036	anext()
+000037	any()
+000038	ascii()
+000039	B
+000040	bin()
+000041	bool()
+000042	breakpoint()
+000043	bytearray()
+000044	bytes()
+000045	C
+000046	callable()
+000047	chr()
+000048	classmethod()
+000049	compile()
+000050	complex()
+000051	D
+000052	delattr()
+000053	dict()
+000054	dir()
+000055	divmod()
+000056	E
+000057	enumerate()
+000058	eval()
+000059	exec()
+000060	F
+000061	filter()
+000062	float()
+000063	format()
+000064	frozenset()
+000065	G
+000066	getattr()
+000067	globals()
+000068	H
+000069	hasattr()
+000070	hash()
+000071	help()
+000072	hex()
+000073	I
+000074	id()
+000075	input()
+000076	int()
+000077	isinstance()
+000078	issubclass()
+000079	iter()
+000080	L
+000081	len()
+000082	list()
+000083	locals()
+000084	M
+000085	map()
+000086	max()
+000087	memoryview()
+000088	min()
+000089	N
+000090	next()
+000091	O
+000092	object()
+000093	oct()
+000094	open()
+000095	ord()
+000096	P
+000097	pow()
+000098	print()
+000099	property()
+000100	R
+000101	range()
+000102	repr()
+000103	reversed()
+000104	round()
+000105	S
+000106	set()
+000107	setattr()
+000108	slice()
+000109	sorted()
+000110	staticmethod()
+000111	str()
+000112	sum()
+000113	super()
+000114	T
+000115	tuple()
+000116	type()
+000117	V
+000118	vars()
+000119	Z
+000120	zip()
+000121	_
+000122	__import__()
+000123	abs(number, /)¶
+000124	Return the absolute value of a number.  The argument may be an
+000125	integer, a floating-point number, or an object implementing
+000126	__abs__().
+000127	If the argument is a complex number, its magnitude is returned.
+000128	aiter(async_iterable, /)¶
+000129	Return an asynchronous iterator for an asynchronous iterable.
+000130	Equivalent to calling x.__aiter__().
+000131	Note: Unlike iter(), aiter() has no 2-argument variant.
+000132	Added in version 3.10.
+000133	all(iterable, /)¶
+000134	Return True if all elements of the iterable are true (or if the iterable
+000135	is empty).  Equivalent to:
+000136	def all(iterable):
+000137	for element in iterable:
+000138	if not element:
+000139	return False
+000140	return True
+000141	awaitable anext(async_iterator, /)¶
+000142	awaitable anext(async_iterator, default, /)
+000143	When awaited, return the next item from the given asynchronous
+000144	iterator, or default if given and the iterator is exhausted.
+000145	This is the async variant of the next() builtin, and behaves
+000146	similarly.
+000147	This calls the __anext__() method of async_iterator,
+000148	returning an awaitable. Awaiting this returns the next value of the
+000149	iterator. If default is given, it is returned if the iterator is exhausted,
+000150	otherwise StopAsyncIteration is raised.
+000151	Added in version 3.10.
+000152	any(iterable, /)¶
+000153	Return True if any element of the iterable is true.  If the iterable
+000154	is empty, return False.  Equivalent to:
+000155	def any(iterable):
+000156	for element in iterable:
+000157	if element:
+000158	return True
+000159	return False
+000160	ascii(object, /)¶
+000161	As repr(), return a string containing a printable representation of an
+000162	object, but escape the non-ASCII characters in the string returned by
+000163	repr() using \x, \u, or \U escapes.  This generates a string
+000164	similar to that returned by repr() in Python 2.
+000165	bin(integer, /)¶
+000166	Convert an integer number to a binary string prefixed with “0b”. The result
+000167	is a valid Python expression. If integer is not a Python int object, it
+000168	has to define an __index__() method that returns an integer. Some
+000169	examples:
+000170	>>> bin(3)
+000171	'0b11'
+000172	>>> bin(-10)
+000173	'-0b1010'
+000174	If the prefix “0b” is desired or not, you can use either of the following ways.
+000175	>>> format(14, '#b'), format(14, 'b')
+000176	('0b1110', '1110')
+000177	>>> f'{14:#b}', f'{14:b}'
+000178	('0b1110', '1110')
+000179	See also enum.bin() to represent negative values as twos-complement.
+000180	See also format() for more information.
+000181	class bool(object=False, /)¶
+000182	Return a Boolean value, i.e. one of True or False.  The argument
+000183	is converted using the standard truth testing procedure.
+000184	If the argument is false
+000185	or omitted, this returns False; otherwise, it returns True.  The
+000186	bool class is a subclass of int (see Numeric Types — int, float, complex).
+000187	It cannot be subclassed further.  Its only instances are False and
+000188	True (see Boolean Type - bool).
+000189	Changed in version 3.7: The parameter is now positional-only.
+000190	breakpoint(*args, **kws)¶
+000191	This function drops you into the debugger at the call site.  Specifically,
+000192	it calls sys.breakpointhook(), passing args and kws straight
+000193	through.  By default, sys.breakpointhook() calls
+000194	pdb.set_trace() expecting no arguments.  In this case, it is
+000195	purely a convenience function so you don’t have to explicitly import
+000196	pdb or type as much code to enter the debugger.  However,
+000197	sys.breakpointhook() can be set to some other function and
+000198	breakpoint() will automatically call that, allowing you to drop into
+000199	the debugger of choice.
+000200	If sys.breakpointhook() is not accessible, this function will
+000201	raise RuntimeError.
+000202	By default, the behavior of breakpoint() can be changed with
+000203	the PYTHONBREAKPOINT environment variable.
+000204	See sys.breakpointhook() for usage details.
+000205	Note that this is not guaranteed if sys.breakpointhook()
+000206	has been replaced.
+000207	Raises an auditing event builtins.breakpoint with argument breakpointhook.
+000208	Added in version 3.7.
+000209	class bytearray(source=b'')
+000210	class bytearray(source, encoding, errors='strict')
+000211	Return a new array of bytes.  The bytearray class is a mutable
+000212	sequence of integers in the range 0 <= x < 256.  It has most of the usual
+000213	methods of mutable sequences, described in Mutable Sequence Types, as well
+000214	as most methods that the bytes type has, see Bytes and Bytearray Operations.
+000215	The optional source parameter can be used to initialize the array in a few
+000216	different ways:
+000217	If it is a string, you must also give the encoding (and optionally,
+000218	errors) parameters; bytearray() then converts the string to
+000219	bytes using str.encode().
+000220	If it is an integer, the array will have that size and will be
+000221	initialized with null bytes.
+000222	If it is an object conforming to the buffer interface,
+000223	a read-only buffer of the object will be used to initialize the bytes array.
+000224	If it is an iterable, it must be an iterable of integers in the range
+000225	0 <= x < 256, which are used as the initial contents of the array.
+000226	Without an argument, an array of size 0 is created.
+000227	See also Binary Sequence Types — bytes, bytearray, memoryview and Bytearray Objects.
+000228	class bytes(source=b'')
+000229	class bytes(source, encoding, errors='strict')
+000230	Return a new “bytes” object which is an immutable sequence of integers in
+000231	the range 0 <= x < 256.  bytes is an immutable version of
+000232	bytearray – it has the same non-mutating methods and the same
+000233	indexing and slicing behavior.
+000234	Accordingly, constructor arguments are interpreted as for bytearray().
+000235	Bytes objects can also be created with literals, see String and Bytes literals.
+000236	See also Binary Sequence Types — bytes, bytearray, memoryview, Bytes Objects, and Bytes and Bytearray Operations.
+000237	callable(object, /)¶
+000238	Return True if the object argument appears callable,
+000239	False if not.  If this returns True, it is still possible that a
+000240	call fails, but if it is False, calling object will never succeed.
+000241	Note that classes are callable (calling a class returns a new instance);
+000242	instances are callable if their class has a __call__() method.
+000243	Added in version 3.2: This function was first removed in Python 3.0 and then brought back
+000244	in Python 3.2.
+000245	chr(codepoint, /)¶
+000246	Return the string representing a character with the specified Unicode code point.
+000247	For example, chr(97) returns the string 'a', while
+000248	chr(8364) returns the string '€'. This is the inverse of ord().
+000249	The valid range for the argument is from 0 through 1,114,111 (0x10FFFF in
+000250	base 16).  ValueError will be raised if it is outside that range.
+000251	@classmethod¶
+000252	Transform a method into a class method.
+000253	A class method receives the class as an implicit first argument, just like an
+000254	instance method receives the instance. To declare a class method, use this
+000255	idiom:
+000256	class C:
+000257	@classmethod
+000258	def f(cls, arg1, arg2): ...
+000259	The @classmethod form is a function decorator – see
+000260	Function definitions for details.
+000261	A class method can be called either on the class (such as C.f()) or on an instance (such
+000262	as C().f()).  The instance is ignored except for its class. If a class
+000263	method is called for a derived class, the derived class object is passed as the
+000264	implied first argument.
+000265	Class methods are different than C++ or Java static methods. If you want those,
+000266	see staticmethod() in this section.
+000267	For more information on class methods, see The standard type hierarchy.
+000268	Changed in version 3.9: Class methods can now wrap other descriptors such as
+000269	property().
+000270	Changed in version 3.10: Class methods now inherit the method attributes
+000271	(__module__, __name__,
+000272	__qualname__, __doc__ and
+000273	__annotations__) and have a new __wrapped__
+000274	attribute.
+000275	Deprecated since version 3.11, removed in version 3.13: Class methods can no longer wrap other descriptors such as
+000276	property().
+000277	compile(source, filename, mode, flags=0, dont_inherit=False, optimize=-1)¶
+000278	Compile the source into a code or AST object.  Code objects can be executed
+000279	by exec() or eval().  source can either be a normal string, a
+000280	byte string, or an AST object.  Refer to the ast module documentation
+000281	for information on how to work with AST objects.
+000282	The filename argument should give the file from which the code was read;
+000283	pass some recognizable value if it wasn’t read from a file ('<string>' is
+000284	commonly used).
+000285	The mode argument specifies what kind of code must be compiled; it can be
+000286	'exec' if source consists of a sequence of statements, 'eval' if it
+000287	consists of a single expression, or 'single' if it consists of a single
+000288	interactive statement (in the latter case, expression statements that
+000289	evaluate to something other than None will be printed).
+000290	The optional arguments flags and dont_inherit control which
+000291	compiler options should be activated
+000292	and which future features should be allowed. If neither
+000293	is present (or both are zero) the code is compiled with the same flags that
+000294	affect the code that is calling compile(). If the flags
+000295	argument is given and dont_inherit is not (or is zero) then the compiler
+000296	options and the future statements specified by the flags argument are used
+000297	in addition to those that would be used anyway. If dont_inherit is a
+000298	non-zero integer then the flags argument is it – the flags (future
+000299	features and compiler options) in the surrounding code are ignored.
+000300	Compiler options and future statements are specified by bits which can be
+000301	bitwise ORed together to specify multiple options. The bitfield required to
+000302	specify a given future feature can be found as the
+000303	compiler_flag attribute on the
+000304	_Feature instance in the __future__ module.
+000305	Compiler flags can be found in ast
+000306	module, with PyCF_ prefix.
+000307	The argument optimize specifies the optimization level of the compiler; the
+000308	default value of -1 selects the optimization level of the interpreter as
+000309	given by -O options.  Explicit levels are 0 (no optimization;
+000310	__debug__ is true), 1 (asserts are removed, __debug__ is false)
+000311	or 2 (docstrings are removed too).
+000312	This function raises SyntaxError if the compiled source is invalid,
+000313	including a source containing a null character or that cannot be decoded;
+000314	ValueError if mode or flags is invalid,
+000315	or if a string source contains surrogate characters;
+000316	MemoryError or RecursionError if source is too complex
+000317	to parse or compile,
+000318	for example an expression with many thousands of nested operators;
+000319	and OverflowError if source is too large.
+000320	If you want to parse Python code into its AST representation, see
+000321	ast.parse().
+000322	Raises an auditing event compile with arguments
+000323	source and filename. This event may also be raised by implicit
+000324	compilation.
+000325	Note
+000326	When compiling a string with multi-line code in 'single' or
+000327	'eval' mode, input must be terminated by at least one newline
+000328	character.  This is to facilitate detection of incomplete and complete
+000329	statements in the code module.
+000330	Warning
+000331	It is possible to crash the Python interpreter with a
+000332	sufficiently large/complex string when compiling to an AST
+000333	object due to stack depth limitations in Python’s AST compiler.
+000334	Changed in version 3.2: Allowed use of Windows and Mac newlines.  Also, input in 'exec' mode
+000335	does not have to end in a newline anymore.  Added the optimize parameter.
+000336	Changed in version 3.5: Previously, TypeError was raised when null bytes were encountered
+000337	in source.
+000338	Changed in version 3.8: ast.PyCF_ALLOW_TOP_LEVEL_AWAIT can now be passed in flags to enable
+000339	support for top-level await, async for, and async with.
+000340	Changed in version 3.12: SyntaxError is raised instead of ValueError when null bytes
+000341	are encountered in source.
+000342	class complex(number=0, /)¶
+000343	class complex(string, /)
+000344	class complex(real=0, imag=0)
+000345	Convert a single string or number to a complex number, or create a
+000346	complex number from real and imaginary parts.
+000347	Examples:
+000348	>>> complex('+1.23')
+000349	(1.23+0j)
+000350	>>> complex('-4.5j')
+000351	-4.5j
+000352	>>> complex('-1.23+4.5j')
+000353	(-1.23+4.5j)
+000354	>>> complex('\t( -1.23+4.5J )\n')
+000355	(-1.23+4.5j)
+000356	>>> complex('-Infinity+NaNj')
+000357	(-inf+nanj)
+000358	>>> complex(1.23)
+000359	(1.23+0j)
+000360	>>> complex(imag=-4.5)
+000361	-4.5j
+000362	>>> complex(-1.23, 4.5)
+000363	(-1.23+4.5j)
+000364	If the argument is a string, it must contain either a real part (in the
+000365	same format as for float()) or an imaginary part (in the same
+000366	format but with a 'j' or 'J' suffix), or both real and imaginary
+000367	parts (the sign of the imaginary part is mandatory in this case).
+000368	The string can optionally be surrounded by whitespaces and the round
+000369	parentheses '(' and ')', which are ignored.
+000370	The string must not contain whitespace between '+', '-', the
+000371	'j' or 'J' suffix, and the decimal number.
+000372	For example, complex('1+2j') is fine, but complex('1 + 2j') raises
+000373	ValueError.
+000374	More precisely, the input must conform to the complexvalue
+000375	production rule in the following grammar, after parentheses and leading and
+000376	trailing whitespace characters are removed:
+000377	complexvalue ::= floatvalue |
+000378	floatvalue ("j" | "J") |
+000379	floatvalue sign absfloatvalue ("j" | "J")
+000380	If the argument is a number, the constructor serves as a numeric
+000381	conversion like int and float.
+000382	For a general Python object x, complex(x) delegates to
+000383	x.__complex__().
+000384	If __complex__() is not defined then it falls back
+000385	to __float__().
+000386	If __float__() is not defined then it falls back
+000387	to __index__().
+000388	If two arguments are provided or keyword arguments are used, each argument
+000389	may be any numeric type (including complex).
+000390	If both arguments are real numbers, return a complex number with the real
+000391	component real and the imaginary component imag.
+000392	If both arguments are complex numbers, return a complex number with the real
+000393	component real.real-imag.imag and the imaginary component
+000394	real.imag+imag.real.
+000395	If one of arguments is a real number, only its real component is used in
+000396	the above expressions.
+000397	If all arguments are omitted, returns 0j.
+000398	The complex type is described in Numeric Types — int, float, complex.
+000399	Changed in version 3.6: Grouping digits with underscores as in code literals is allowed.
+000400	Changed in version 3.8: Falls back to __index__() if __complex__() and
+000401	__float__() are not defined.
+000402	delattr(object, name, /)¶
+000403	This is a relative of setattr().  The arguments are an object and a
+000404	string.  The string must be the name of one of the object’s attributes.  The
+000405	function deletes the named attribute, provided the object allows it.  For
+000406	example, delattr(x, 'foobar') is equivalent to del x.foobar.
+000407	name need not be a Python identifier (see setattr()).
+000408	class dict(**kwargs)
+000409	class dict(mapping, /, **kwargs)
+000410	class dict(iterable, /, **kwargs)
+000411	Create a new dictionary.  The dict object is the dictionary class.
+000412	See also Mapping Types — dict for documentation about this class.
+000413	For other containers see the built-in list, set, and
+000414	tuple classes, as well as the collections module.
+000415	dir()¶
+000416	dir(object, /)
+000417	Without arguments, return the list of names in the current local scope.  With an
+000418	argument, attempt to return a list of valid attributes for that object.
+000419	If the object has a method named __dir__(),
+000420	this method will be called and
+000421	must return the list of attributes. This allows objects that implement a custom
+000422	__getattr__() or __getattribute__() function
+000423	to customize the way
+000424	dir() reports their attributes.
+000425	If the object does not provide __dir__(),
+000426	the function tries its best to gather information from the object’s
+000427	__dict__ attribute, if defined, and
+000428	from its type object.  The resulting list is not necessarily complete and may
+000429	be inaccurate when the object has a custom __getattr__().
+000430	The default dir() mechanism behaves differently with different types of
+000431	objects, as it attempts to produce the most relevant, rather than complete,
+000432	information:
+000433	If the object is a module object, the list contains the names of the module’s
+000434	attributes.
+000435	If the object is a type or class object, the list contains the names of its
+000436	attributes, and recursively of the attributes of its bases.
+000437	Otherwise, the list contains the object’s attributes’ names, the names of its
+000438	class’s attributes, and recursively of the attributes of its class’s base
+000439	classes.
+000440	The resulting list is sorted alphabetically.  For example:
+000441	>>> import struct
+000442	>>> dir()   # show the names in the module namespace
+000443	['__builtins__', '__name__', 'struct']
+000444	>>> dir(struct)   # show the names in the struct module
+000445	['Struct', '__all__', '__builtins__', '__cached__', '__doc__', '__file__',
+000446	'__initializing__', '__loader__', '__name__', '__package__',
+000447	'_clearcache', 'calcsize', 'error', 'pack', 'pack_into',
+000448	'unpack', 'unpack_from']
+000449	>>> class Shape:
+000450	...     def __dir__(self):
+000451	...         return ['area', 'perimeter', 'location']
+000452	...
+000453	>>> s = Shape()
+000454	>>> dir(s)
+000455	['area', 'location', 'perimeter']
+000456	Note
+000457	Because dir() is supplied primarily as a convenience for use at an
+000458	interactive prompt, it tries to supply an interesting set of names more
+000459	than it tries to supply a rigorously or consistently defined set of names,
+000460	and its detailed behavior may change across releases.  For example,
+000461	metaclass attributes are not in the result list when the argument is a
+000462	class.
+000463	divmod(a, b, /)¶
+000464	Take two (non-complex) numbers as arguments and return a pair of numbers
+000465	consisting of their quotient and remainder when using integer division.  With
+000466	mixed operand types, the rules for binary arithmetic operators apply.  For
+000467	integers, the result is the same as (a // b, a % b). For floating-point
+000468	numbers the result is (q, a % b), where q is usually math.floor(a /
+000469	b) but may be 1 less than that.  In any case q * b + a % b is very
+000470	close to a, if a % b is non-zero it has the same sign as b, and 0
+000471	<= abs(a % b) < abs(b).
+000472	enumerate(iterable, start=0)¶
+000473	Return an enumerate object. iterable must be a sequence, an
+000474	iterator, or some other object which supports iteration.
+000475	The __next__() method of the iterator returned by
+000476	enumerate() returns a tuple containing a count (from start which
+000477	defaults to 0) and the values obtained from iterating over iterable.
+000478	>>> seasons = ['Spring', 'Summer', 'Fall', 'Winter']
+000479	>>> list(enumerate(seasons))
+000480	[(0, 'Spring'), (1, 'Summer'), (2, 'Fall'), (3, 'Winter')]
+000481	>>> list(enumerate(seasons, start=1))
+000482	[(1, 'Spring'), (2, 'Summer'), (3, 'Fall'), (4, 'Winter')]
+000483	Equivalent to:
+000484	def enumerate(iterable, start=0):
+000485	n = start
+000486	for elem in iterable:
+000487	yield n, elem
+000488	n += 1
+000489	eval(source, /, globals=None, locals=None)¶
+000490	Parameters:
+000491	source (str | code object) – A Python expression.
+000492	globals (dict | None) – The global namespace (default: None).
+000493	locals (mapping | None) – The local namespace (default: None).
+000494	Returns:
+000495	The result of the evaluated expression.
+000496	Raises:
+000497	Syntax errors are reported as exceptions.
+000498	Warning
+000499	This function executes arbitrary code. Calling it with
+000500	untrusted user-supplied input will lead to security vulnerabilities.
+000501	The source argument is parsed and evaluated as a Python expression
+000502	(technically speaking, an expression list)
+000503	using the globals and locals mappings as global and local namespace.
+000504	If the globals dictionary is present and does not contain a value for the
+000505	key __builtins__, a
+000506	reference to the dictionary of the built-in module builtins is
+000507	inserted under that key before source is parsed.
+000508	Overriding __builtins__ can be used to restrict or change the available
+000509	names, but this is not a security mechanism: the executed code can
+000510	still access all builtins.
+000511	If the locals mapping is omitted it defaults to the
+000512	globals dictionary.  If both mappings are omitted, the source is
+000513	executed with the globals and locals in the environment where
+000514	eval() is called.  Note, eval() will only have access to the
+000515	nested scopes (non-locals) in the enclosing
+000516	environment if they are already referenced in the scope that is calling
+000517	eval() (e.g. via a nonlocal statement).
+000518	Example:
+000519	>>> x = 1
+000520	>>> eval('x+1')
+000521	2
+000522	>>> eval("1, 2")
+000523	(1, 2)
+000524	This function can also be used to execute arbitrary code objects (such as
+000525	those created by compile()).  In this case, pass a code object instead
+000526	of a string.  If the code object has been compiled with 'exec' as the
+000527	mode argument, eval()'s return value will be None.
+000528	Hints: dynamic execution of statements is supported by the exec()
+000529	function.  The globals() and locals() functions
+000530	return the current global and local dictionary, respectively, which may be
+000531	useful to pass around for use by eval() or exec().
+000532	If the given source is a string, then leading and trailing spaces and tabs
+000533	are stripped.
+000534	See ast.literal_eval() for a function to evaluate strings
+000535	with expressions containing only literals.
+000536	Raises an auditing event exec with the code object
+000537	as the argument. Code compilation events may also be raised.
+000538	Changed in version 3.13: The globals and locals arguments can now be passed as keywords.
+000539	Changed in version 3.13: The semantics of the default locals namespace have been adjusted as
+000540	described for the locals() builtin.
+000541	exec(source, /, globals=None, locals=None, *, closure=None)¶
+000542	Warning
+000543	This function executes arbitrary code. Calling it with
+000544	untrusted user-supplied input will lead to security vulnerabilities.
+000545	This function supports dynamic execution of Python code. source must be
+000546	either a string or a code object.  If it is a string, the string is parsed as
+000547	a suite of Python statements which is then executed (unless a syntax error
+000548	occurs). [1] If it is a code object, it is simply executed.  In all cases,
+000549	the code that’s executed is expected to be valid as file input (see the
+000550	section File input in the Reference Manual). Be aware that the
+000551	nonlocal, yield,  and return
+000552	statements may not be used outside of
+000553	function definitions even within the context of code passed to the
+000554	exec() function. The return value is None.
+000555	In all cases, if the optional parts are omitted, the code is executed in the
+000556	current scope.  If only globals is provided, it must be a dictionary
+000557	(and not a subclass of dictionary), which
+000558	will be used for both the global and the local variables.  If globals and
+000559	locals are given, they are used for the global and local variables,
+000560	respectively.  If provided, locals can be any mapping object.  Remember
+000561	that at the module level, globals and locals are the same dictionary.
+000562	Note
+000563	When exec gets two separate objects as globals and locals, the
+000564	code will be executed as if it were embedded in a class definition. This
+000565	means functions and classes defined in the executed code will not be able
+000566	to access variables assigned at the top level (as the “top level”
+000567	variables are treated as class variables in a class definition).
+000568	If the globals dictionary does not contain a value for the key
+000569	__builtins__, a reference to the dictionary of the built-in module
+000570	builtins is inserted under that key.
+000571	Overriding __builtins__ can be used to restrict or change the available
+000572	names, but this is not a security mechanism: the executed code can
+000573	still access all builtins.
+000574	The closure argument specifies a closure–a tuple of cellvars.
+000575	It’s only valid when the object is a code object containing
+000576	free (closure) variables.
+000577	The length of the tuple must exactly match the length of the code object’s
+000578	co_freevars attribute.
+000579	Raises an auditing event exec with the code object
+000580	as the argument. Code compilation events may also be raised.
+000581	Note
+000582	The built-in functions globals() and locals() return the current
+000583	global and local namespace, respectively, which may be useful to pass around
+000584	for use as the second and third argument to exec().
+000585	Note
+000586	The default locals act as described for function locals() below.
+000587	Pass an explicit locals dictionary if you need to see effects of the
+000588	code on locals after function exec() returns.
+000589	Changed in version 3.11: Added the closure parameter.
+000590	Changed in version 3.13: The globals and locals arguments can now be passed as keywords.
+000591	Changed in version 3.13: The semantics of the default locals namespace have been adjusted as
+000592	described for the locals() builtin.
+000593	filter(function, iterable, /)¶
+000594	Construct an iterator from those elements of iterable for which function
+000595	is true.  iterable may be either a sequence, a container which
+000596	supports iteration, or an iterator.  If function is None, the identity
+000597	function is assumed, that is, all elements of iterable that are false are
+000598	removed.
+000599	Note that filter(function, iterable) is equivalent to the generator
+000600	expression (item for item in iterable if function(item)) if function is
+000601	not None and (item for item in iterable if item) if function is
+000602	None.
+000603	See itertools.filterfalse() for the complementary function that returns
+000604	elements of iterable for which function is false.
+000605	class float(number=0.0, /)¶
+000606	class float(string, /)
+000607	Return a floating-point number constructed from a number or a string.
+000608	Examples:
+000609	>>> float('+1.23')
+000610	1.23
+000611	>>> float('   -12345\n')
+000612	-12345.0
+000613	>>> float('1e-003')
+000614	0.001
+000615	>>> float('+1E6')
+000616	1000000.0
+000617	>>> float('-Infinity')
+000618	-inf
+000619	If the argument is a string, it should contain a decimal number, optionally
+000620	preceded by a sign, and optionally embedded in whitespace.  The optional
+000621	sign may be '+' or '-'; a '+' sign has no effect on the value
+000622	produced.  The argument may also be a string representing a NaN
+000623	(not-a-number), or positive or negative infinity.
+000624	More precisely, the input must conform to the floatvalue
+000625	production rule in the following grammar, after leading and trailing
+000626	whitespace characters are removed:
+000627	sign          ::= "+" | "-"
+000628	infinity      ::= "Infinity" | "inf"
+000629	nan           ::= "nan"
+000630	digit         ::= <a Unicode decimal digit, i.e. characters in Unicode general category Nd>
+000631	digitpart     ::= digit (["_"] digit)*
+000632	number        ::= [digitpart] "." digitpart | digitpart ["."]
+000633	exponent      ::= ("e" | "E") [sign] digitpart
+000634	floatnumber   ::= number [exponent]
+000635	absfloatvalue ::= floatnumber | infinity | nan
+000636	floatvalue    ::= [sign] absfloatvalue
+000637	Case is not significant, so, for example, “inf”, “Inf”, “INFINITY”, and
+000638	“iNfINity” are all acceptable spellings for positive infinity.
+000639	Otherwise, if the argument is an integer or a floating-point number, a
+000640	floating-point number with the same value (within Python’s floating-point
+000641	precision) is returned.  If the argument is outside the range of a Python
+000642	float, an OverflowError will be raised.
+000643	For a general Python object x, float(x) delegates to
+000644	x.__float__().  If __float__() is not defined then it falls back
+000645	to __index__().
+000646	If no argument is given, 0.0 is returned.
+000647	The float type is described in Numeric Types — int, float, complex.
+000648	Changed in version 3.6: Grouping digits with underscores as in code literals is allowed.
+000649	Changed in version 3.7: The parameter is now positional-only.
+000650	Changed in version 3.8: Falls back to __index__() if __float__() is not defined.
+000651	format(value, format_spec='', /)¶
+000652	Convert a value to a “formatted” representation, as controlled by
+000653	format_spec.  The interpretation of format_spec will depend on the type
+000654	of the value argument; however, there is a standard formatting syntax that
+000655	is used by most built-in types: Format specification mini-language.
+000656	The default format_spec is an empty string which usually gives the same
+000657	effect as calling str(value).
+000658	A call to format(value, format_spec) is translated to
+000659	type(value).__format__(value, format_spec) which bypasses the instance
+000660	dictionary when searching for the value’s __format__() method.
+000661	A TypeError exception is raised if the method search reaches
+000662	object and the format_spec is non-empty, or if either the
+000663	format_spec or the return value are not strings.
+000664	Changed in version 3.4: object().__format__(format_spec) raises TypeError
+000665	if format_spec is not an empty string.
+000666	class frozenset(iterable=(), /)
+000667	Return a new frozenset object, optionally with elements taken from
+000668	iterable.  frozenset is a built-in class.  See also
+000669	Set Types — set, frozenset for documentation about this class.
+000670	For other containers see the built-in set, list,
+000671	tuple, and dict classes, as well as the collections
+000672	module.
+000673	getattr(object, name, /)¶
+000674	getattr(object, name, default, /)
+000675	Return the value of the named attribute of object.  name must be a string.
+000676	If the string is the name of one of the object’s attributes, the result is the
+000677	value of that attribute.  For example, getattr(x, 'foobar') is equivalent to
+000678	x.foobar.  If the named attribute does not exist, default is returned if
+000679	provided, otherwise AttributeError is raised.
+000680	name need not be a Python identifier (see setattr()).
+000681	Note
+000682	Since private name mangling happens at
+000683	compilation time, one must manually mangle a private attribute’s
+000684	(attributes with two leading underscores) name in order to retrieve it with
+000685	getattr().
+000686	globals()¶
+000687	Return the dictionary implementing the current module namespace. For code within
+000688	functions, this is set when the function is defined and remains the same
+000689	regardless of where the function is called.
+000690	hasattr(object, name, /)¶
+000691	The arguments are an object and a string.  The result is True if the
+000692	string is the name of one of the object’s attributes, False if not. (This
+000693	is implemented by calling getattr(object, name) and seeing whether it
+000694	raises an AttributeError or not.)
+000695	hash(object, /)¶
+000696	Return the hash value of the object (if it has one).  Hash values are
+000697	integers.  They are used to quickly compare dictionary keys during a
+000698	dictionary lookup.  Numeric values that compare equal have the same hash
+000699	value (even if they are of different types, as is the case for 1 and 1.0).
+000700	Note
+000701	For objects with custom __hash__() methods,
+000702	note that hash()
+000703	truncates the return value based on the bit width of the host machine.
+000704	help()¶
+000705	help(request)
+000706	Invoke the built-in help system.  (This function is intended for interactive
+000707	use.)  If no argument is given, the interactive help system starts on the
+000708	interpreter console.  If the argument is a string, then the string is looked up
+000709	as the name of a module, function, class, method, keyword, or documentation
+000710	topic, and a help page is printed on the console.  If the argument is any other
+000711	kind of object, a help page on the object is generated.
+000712	Note that if a slash(/) appears in the parameter list of a function when
+000713	invoking help(), it means that the parameters prior to the slash are
+000714	positional-only. For more info, see
+000715	the FAQ entry on positional-only parameters.
+000716	This function is added to the built-in namespace by the site module.
+000717	Changed in version 3.4: Changes to pydoc and inspect mean that the reported
+000718	signatures for callables are now more comprehensive and consistent.
+000719	hex(integer, /)¶
+000720	Convert an integer number to a lowercase hexadecimal string prefixed with
+000721	“0x”. If integer is not a Python int object, it has to define an
+000722	__index__() method that returns an integer. Some examples:
+000723	>>> hex(255)
+000724	'0xff'
+000725	>>> hex(-42)
+000726	'-0x2a'
+000727	If you want to convert an integer number to an uppercase or lower hexadecimal
+000728	string with prefix or not, you can use either of the following ways:
+000729	>>> '%#x' % 255, '%x' % 255, '%X' % 255
+000730	('0xff', 'ff', 'FF')
+000731	>>> format(255, '#x'), format(255, 'x'), format(255, 'X')
+000732	('0xff', 'ff', 'FF')
+000733	>>> f'{255:#x}', f'{255:x}', f'{255:X}'
+000734	('0xff', 'ff', 'FF')
+000735	See also format() for more information.
+000736	See also int() for converting a hexadecimal string to an
+000737	integer using a base of 16.
+000738	Note
+000739	To obtain a hexadecimal string representation for a float, use the
+000740	float.hex() method.
+000741	id(object, /)¶
+000742	Return the “identity” of an object.  This is an integer which
+000743	is guaranteed to be unique and constant for this object during its lifetime.
+000744	Two objects with non-overlapping lifetimes may have the same id()
+000745	value.
+000746	CPython implementation detail: This is the address of the object in memory.
+000747	Raises an auditing event builtins.id with argument id.
+000748	input()¶
+000749	input(prompt, /)
+000750	If the prompt argument is present, it is written to standard output without
+000751	a trailing newline.  The function then reads a line from input, converts it
+000752	to a string (stripping a trailing newline), and returns that.  When EOF is
+000753	read, EOFError is raised.  Example:
+000754	>>> s = input('--> ')
+000755	--> Monty Python's Flying Circus
+000756	>>> s
+000757	"Monty Python's Flying Circus"
+000758	If the readline module was loaded, then input() will use it
+000759	to provide elaborate line editing and history features.
+000760	Raises an auditing event builtins.input with
+000761	argument prompt before reading input
+000762	Raises an auditing event builtins.input/result
+000763	with the result after successfully reading input.
+000764	class int(number=0, /)¶
+000765	class int(string, /, base=10)
+000766	Return an integer object constructed from a number or a string, or return
+000767	0 if no arguments are given.
+000768	Examples:
+000769	>>> int(123.45)
+000770	123
+000771	>>> int('123')
+000772	123
+000773	>>> int('   -12_345\n')
+000774	-12345
+000775	>>> int('FACE', 16)
+000776	64206
+000777	>>> int('0xface', 0)
+000778	64206
+000779	>>> int('01110011', base=2)
+000780	115
+000781	If the argument defines __int__(),
+000782	int(x) returns x.__int__().  If the argument defines __index__(),
+000783	it returns x.__index__().  If the argument defines __trunc__(),
+000784	it returns x.__trunc__().
+000785	For floating-point numbers, this truncates towards zero.
+000786	If the argument is not a number or if base is given, then it must be a string,
+000787	bytes, or bytearray instance representing an integer
+000788	in radix base.  Optionally, the string can be preceded by + or -
+000789	(with no space in between), have leading zeros, be surrounded by whitespace,
+000790	and have single underscores interspersed between digits.
+000791	A base-n integer string contains digits, each representing a value from 0 to
+000792	n-1. The values 0–9 can be represented by any Unicode decimal digit. The
+000793	values 10–35 can be represented by a to z (or A to Z). The
+000794	default base is 10. The allowed bases are 0 and 2–36. Base-2, -8, and -16
+000795	strings can be optionally prefixed with 0b/0B, 0o/0O, or
+000796	0x/0X, as with integer literals in code.  For base 0, the string is
+000797	interpreted in a similar way to an integer literal in code,
+000798	in that the actual base is 2, 8, 10, or 16 as determined by the prefix. Base
+000799	0 also disallows leading zeros: int('010', 0) is not legal, while
+000800	int('010') and int('010', 8) are.
+000801	The integer type is described in Numeric Types — int, float, complex.
+000802	Changed in version 3.4: If base is not an instance of int and the base object has a
+000803	base.__index__ method, that method is called
+000804	to obtain an integer for the base.  Previous versions used
+000805	base.__int__ instead of base.__index__.
+000806	Changed in version 3.6: Grouping digits with underscores as in code literals is allowed.
+000807	Changed in version 3.7: The first parameter is now positional-only.
+000808	Changed in version 3.8: Falls back to __index__() if __int__() is not defined.
+000809	Changed in version 3.11: The delegation to __trunc__() is deprecated.
+000810	Changed in version 3.11: int string inputs and string representations can be limited to
+000811	help avoid denial of service attacks. A ValueError is raised when
+000812	the limit is exceeded while converting a string to an int or
+000813	when converting an int into a string would exceed the limit.
+000814	See the integer string conversion length limitation documentation.
+000815	isinstance(object, classinfo, /)¶
+000816	Return True if the object argument is an instance of the classinfo
+000817	argument, or of a (direct, indirect, or virtual) subclass thereof.  If object is not
+000818	an object of the given type, the function always returns False.
+000819	If classinfo is a tuple of type objects (or recursively, other such
+000820	tuples) or a Union Type of multiple types, return True if
+000821	object is an instance of any of the types.
+000822	If classinfo is not a type or tuple of types and such tuples,
+000823	a TypeError exception is raised. TypeError may not be
+000824	raised for an invalid type if an earlier check succeeds.
+000825	Changed in version 3.10: classinfo can be a Union Type.
+000826	issubclass(class, classinfo, /)¶
+000827	Return True if class is a subclass (direct, indirect, or virtual) of classinfo.  A
+000828	class is considered a subclass of itself. classinfo may be a tuple of class
+000829	objects (or recursively, other such tuples)
+000830	or a Union Type, in which case return True if class is a
+000831	subclass of any entry in classinfo.  In any other case, a TypeError
+000832	exception is raised.
+000833	Changed in version 3.10: classinfo can be a Union Type.
+000834	iter(iterable, /)¶
+000835	iter(callable, sentinel, /)
+000836	Return an iterator object.  The first argument is interpreted very
+000837	differently depending on the presence of the second argument. Without a
+000838	second argument, the single argument must be a collection object which supports the
+000839	iterable protocol (the __iter__() method),
+000840	or it must support
+000841	the sequence protocol (the __getitem__() method with integer arguments
+000842	starting at 0).  If it does not support either of those protocols,
+000843	TypeError is raised. If the second argument, sentinel, is given,
+000844	then the first argument must be a callable object.  The iterator created in this case
+000845	will call callable with no arguments for each call to its
+000846	__next__() method; if the value returned is equal to
+000847	sentinel, StopIteration will be raised, otherwise the value will
+000848	be returned.
+000849	See also Iterator Types.
+000850	One useful application of the second form of iter() is to build a
+000851	block-reader. For example, reading fixed-width blocks from a binary
+000852	database file until the end of file is reached:
+000853	from functools import partial
+000854	with open('mydata.db', 'rb') as f:
+000855	for block in iter(partial(f.read, 64), b''):
+000856	process_block(block)
+000857	len(object, /)¶
+000858	Return the length (the number of items) of an object.  The argument may be a
+000859	sequence (such as a string, bytes, tuple, list, or range) or a collection
+000860	(such as a dictionary, set, or frozen set).
+000861	CPython implementation detail: len raises OverflowError on lengths larger than
+000862	sys.maxsize, such as range(2 ** 100).
+000863	class list(iterable=(), /)
+000864	Rather than being a function, list is actually a mutable
+000865	sequence type, as documented in Lists and Sequence Types — list, tuple, range.
+000866	locals()¶
+000867	Return a mapping object representing the current local symbol table, with
+000868	variable names as the keys, and their currently bound references as the
+000869	values.
+000870	At module scope, as well as when using exec() or eval() with
+000871	a single namespace, this function returns the same namespace as
+000872	globals().
+000873	At class scope, it returns the namespace that will be passed to the
+000874	metaclass constructor.
+000875	When using exec() or eval() with separate local and global
+000876	arguments, it returns the local namespace passed in to the function call.
+000877	In all of the above cases, each call to locals() in a given frame of
+000878	execution will return the same mapping object. Changes made through
+000879	the mapping object returned from locals() will be visible as assigned,
+000880	reassigned, or deleted local variables, and assigning, reassigning, or
+000881	deleting local variables will immediately affect the contents of the
+000882	returned mapping object.
+000883	In an optimized scope (including functions, generators, and
+000884	coroutines), each call to locals() instead returns a fresh dictionary
+000885	containing the current bindings of the function’s local variables and any
+000886	nonlocal cell references. In this case, name binding changes made via the
+000887	returned dict are not written back to the corresponding local variables
+000888	or nonlocal cell references, and assigning, reassigning, or deleting local
+000889	variables and nonlocal cell references does not affect the contents
+000890	of previously returned dictionaries.
+000891	Calling locals() as part of a comprehension in a function, generator, or
+000892	coroutine is equivalent to calling it in the containing scope, except that
+000893	the comprehension’s initialised iteration variables will be included. In
+000894	other scopes, it behaves as if the comprehension were running as a nested
+000895	function.
+000896	Calling locals() as part of a generator expression is equivalent to
+000897	calling it in a nested generator function.
+000898	Changed in version 3.12: The behaviour of locals() in a comprehension has been updated as
+000899	described in PEP 709.
+000900	Changed in version 3.13: As part of PEP 667, the semantics of mutating the mapping objects
+000901	returned from this function are now defined. The behavior in
+000902	optimized scopes is now as described above.
+000903	Aside from being defined, the behaviour in other scopes remains
+000904	unchanged from previous versions.
+000905	map(function, iterable, *iterables)¶
+000906	Return an iterator that applies function to every item of iterable,
+000907	yielding the results.  If additional iterables arguments are passed,
+000908	function must take that many arguments and is applied to the items from all
+000909	iterables in parallel.  With multiple iterables, the iterator stops when the
+000910	shortest iterable is exhausted.  For cases where the function inputs are
+000911	already arranged into argument tuples, see itertools.starmap().
+000912	max(iterable, /, *, key=None)¶
+000913	max(iterable, /, *, default, key=None)
+000914	max(arg1, arg2, /, *args, key=None)
+000915	Return the largest item in an iterable or the largest of two or more
+000916	arguments.
+000917	If one positional argument is provided, it should be an iterable.
+000918	The largest item in the iterable is returned.  If two or more positional
+000919	arguments are provided, the largest of the positional arguments is
+000920	returned.
+000921	There are two optional keyword-only arguments. The key argument specifies
+000922	a one-argument ordering function like that used for list.sort(). The
+000923	default argument specifies an object to return if the provided iterable is
+000924	empty. If the iterable is empty and default is not provided, a
+000925	ValueError is raised.
+000926	If multiple items are maximal, the function returns the first one
+000927	encountered.  This is consistent with other sort-stability preserving tools
+000928	such as sorted(iterable, key=keyfunc, reverse=True)[0] and
+000929	heapq.nlargest(1, iterable, key=keyfunc).
+000930	Changed in version 3.4: Added the default keyword-only parameter.
+000931	Changed in version 3.8: The key can be None.
+000932	class memoryview(object)
+000933	Return a “memory view” object created from the given argument.  See
+000934	Memory Views for more information.
+000935	min(iterable, /, *, key=None)¶
+000936	min(iterable, /, *, default, key=None)
+000937	min(arg1, arg2, /, *args, key=None)
+000938	Return the smallest item in an iterable or the smallest of two or more
+000939	arguments.
+000940	If one positional argument is provided, it should be an iterable.
+000941	The smallest item in the iterable is returned.  If two or more positional
+000942	arguments are provided, the smallest of the positional arguments is
+000943	returned.
+000944	There are two optional keyword-only arguments. The key argument specifies
+000945	a one-argument ordering function like that used for list.sort(). The
+000946	default argument specifies an object to return if the provided iterable is
+000947	empty. If the iterable is empty and default is not provided, a
+000948	ValueError is raised.
+000949	If multiple items are minimal, the function returns the first one
+000950	encountered.  This is consistent with other sort-stability preserving tools
+000951	such as sorted(iterable, key=keyfunc)[0] and heapq.nsmallest(1,
+000952	iterable, key=keyfunc).
+000953	Changed in version 3.4: Added the default keyword-only parameter.
+000954	Changed in version 3.8: The key can be None.
+000955	next(iterator, /)¶
+000956	next(iterator, default, /)
+000957	Retrieve the next item from the iterator by calling its
+000958	__next__() method.  If default is given, it is returned
+000959	if the iterator is exhausted, otherwise StopIteration is raised.
+000960	class object¶
+000961	This is the ultimate base class of all other classes. It has methods
+000962	that are common to all instances of Python classes. When the constructor
+000963	is called, it returns a new featureless object. The constructor does not
+000964	accept any arguments.
+000965	Note
+000966	object instances do not have __dict__
+000967	attributes, so you can’t assign arbitrary attributes to an instance of
+000968	object.
+000969	oct(integer, /)¶
+000970	Convert an integer number to an octal string prefixed with “0o”.  The result
+000971	is a valid Python expression. If integer is not a Python int object, it
+000972	has to define an __index__() method that returns an integer. For
+000973	example:
+000974	>>> oct(8)
+000975	'0o10'
+000976	>>> oct(-56)
+000977	'-0o70'
+000978	If you want to convert an integer number to an octal string either with the prefix
+000979	“0o” or not, you can use either of the following ways.
+000980	>>> '%#o' % 10, '%o' % 10
+000981	('0o12', '12')
+000982	>>> format(10, '#o'), format(10, 'o')
+000983	('0o12', '12')
+000984	>>> f'{10:#o}', f'{10:o}'
+000985	('0o12', '12')
+000986	See also format() for more information.
+000987	open(file, mode='r', buffering=-1, encoding=None, errors=None, newline=None, closefd=True, opener=None)¶
+000988	Open file and return a corresponding file object.  If the file
+000989	cannot be opened, an OSError is raised. See
+000990	Reading and Writing Files for more examples of how to use this function.
+000991	file is a path-like object giving the pathname (absolute or
+000992	relative to the current working directory) of the file to be opened or an
+000993	integer file descriptor of the file to be wrapped.  (If a file descriptor is
+000994	given, it is closed when the returned I/O object is closed unless closefd
+000995	is set to False.)
+000996	mode is an optional string that specifies the mode in which the file is
+000997	opened.  It defaults to 'r' which means open for reading in text mode.
+000998	Other common values are 'w' for writing (truncating the file if it
+000999	already exists), 'x' for exclusive creation, and 'a' for appending
+001000	(which on some Unix systems, means that all writes append to the end of
+001001	the file regardless of the current seek position).  In text mode, if
+001002	encoding is not specified the encoding used is platform-dependent:
+001003	locale.getencoding() is called to get the current locale encoding.
+001004	(For reading and writing raw bytes use binary mode and leave
+001005	encoding unspecified.)  The available modes are:
+001006	Character
+001007	Meaning
+001008	'r'
+001009	open for reading (default)
+001010	'w'
+001011	open for writing, truncating the file first
+001012	'x'
+001013	open for exclusive creation, failing if the file already exists
+001014	'a'
+001015	open for writing, appending to the end of file if it exists
+001016	'b'
+001017	binary mode
+001018	't'
+001019	text mode (default)
+001020	'+'
+001021	open for updating (reading and writing)
+001022	The default mode is 'r' (open for reading text, a synonym of 'rt').
+001023	Modes 'w+' and 'w+b' open and truncate the file.  Modes 'r+'
+001024	and 'r+b' open the file with no truncation.
+001025	As mentioned in the Overview, Python distinguishes between binary
+001026	and text I/O.  Files opened in binary mode (including 'b' in the mode
+001027	argument) return contents as bytes objects without any decoding.  In
+001028	text mode (the default, or when 't' is included in the mode argument),
+001029	the contents of the file are returned as str, the bytes having been
+001030	first decoded using a platform-dependent encoding or using the specified
+001031	encoding if given.
+001032	Note
+001033	Python doesn’t depend on the underlying operating system’s notion of text
+001034	files; all the processing is done by Python itself, and is therefore
+001035	platform-independent.
+001036	buffering is an optional integer used to set the buffering policy.  Pass 0
+001037	to switch buffering off (only allowed in binary mode), 1 to select line
+001038	buffering (only usable when writing in text mode), and an integer > 1 to indicate the size
+001039	in bytes of a fixed-size chunk buffer. Note that specifying a buffer size this
+001040	way applies for binary buffered I/O, but TextIOWrapper (i.e., files opened
+001041	with mode='r+') would have another buffering. To disable buffering in
+001042	TextIOWrapper, consider using the write_through flag for
+001043	io.TextIOWrapper.reconfigure(). When no buffering argument is
+001044	given, the default buffering policy works as follows:
+001045	Binary files are buffered in fixed-size chunks; the size of the buffer is
+001046	chosen using a heuristic trying to determine the underlying device’s “block
+001047	size” and falling back on io.DEFAULT_BUFFER_SIZE.  On many systems,
+001048	the buffer will typically be 4096 or 8192 bytes long.
+001049	“Interactive” text files (files for which isatty()
+001050	returns True) use line buffering.  Other text files use the policy
+001051	described above for binary files.
+001052	encoding is the name of the encoding used to decode or encode the file.
+001053	This should only be used in text mode.  The default encoding is platform
+001054	dependent (whatever locale.getencoding() returns), but any
+001055	text encoding supported by Python can be used.
+001056	See the codecs module for the list of supported encodings.
+001057	errors is an optional string that specifies how encoding and decoding
+001058	errors are to be handled—this cannot be used in binary mode.
+001059	A variety of standard error handlers are available
+001060	(listed under Error Handlers), though any
+001061	error handling name that has been registered with
+001062	codecs.register_error() is also valid.  The standard names
+001063	include:
+001064	'strict' to raise a ValueError exception if there is
+001065	an encoding error.  The default value of None has the same
+001066	effect.
+001067	'ignore' ignores errors.  Note that ignoring encoding errors
+001068	can lead to data loss.
+001069	'replace' causes a replacement marker (such as '?') to be inserted
+001070	where there is malformed data.
+001071	'surrogateescape' will represent any incorrect bytes as low
+001072	surrogate code units ranging from U+DC80 to U+DCFF.
+001073	These surrogate code units will then be turned back into
+001074	the same bytes when the surrogateescape error handler is used
+001075	when writing data.  This is useful for processing files in an
+001076	unknown encoding.
+001077	'xmlcharrefreplace' is only supported when writing to a file.
+001078	Characters not supported by the encoding are replaced with the
+001079	appropriate XML character reference &#nnn;.
+001080	'backslashreplace' replaces malformed data by Python’s backslashed
+001081	escape sequences.
+001082	'namereplace' (also only supported when writing)
+001083	replaces unsupported characters with \N{...} escape sequences.
+001084	newline determines how to parse newline characters from the stream.
+001085	It can be None, '', '\n', '\r', and
+001086	'\r\n'.  It works as follows:
+001087	When reading input from the stream, if newline is None, universal
+001088	newlines mode is enabled.  Lines in the input can end in '\n',
+001089	'\r', or '\r\n', and these are translated into '\n' before
+001090	being returned to the caller.  If it is '', universal newlines mode is
+001091	enabled, but line endings are returned to the caller untranslated.  If it
+001092	has any of the other legal values, input lines are only terminated by the
+001093	given string, and the line ending is returned to the caller untranslated.
+001094	When writing output to the stream, if newline is None, any '\n'
+001095	characters written are translated to the system default line separator,
+001096	os.linesep.  If newline is '' or '\n', no translation
+001097	takes place.  If newline is any of the other legal values, any '\n'
+001098	characters written are translated to the given string.
+001099	If closefd is False and a file descriptor rather than a filename was
+001100	given, the underlying file descriptor will be kept open when the file is
+001101	closed.  If a filename is given closefd must be True (the default);
+001102	otherwise, an error will be raised.
+001103	A custom opener can be used by passing a callable as opener. The underlying
+001104	file descriptor for the file object is then obtained by calling opener with
+001105	(file, flags). opener must return an open file descriptor (passing
+001106	os.open as opener results in functionality similar to passing
+001107	None).
+001108	The newly created file is non-inheritable.
+001109	The following example uses the dir_fd parameter of the
+001110	os.open() function to open a file relative to a given directory:
+001111	>>> import os
+001112	>>> dir_fd = os.open('somedir', os.O_RDONLY)
+001113	>>> def opener(path, flags):
+001114	...     return os.open(path, flags, dir_fd=dir_fd)
+001115	...
+001116	>>> with open('spamspam.txt', 'w', opener=opener) as f:
+001117	...     print('This will be written to somedir/spamspam.txt', file=f)
+001118	...
+001119	>>> os.close(dir_fd)  # don't leak a file descriptor
+001120	The type of file object returned by the open() function
+001121	depends on the mode.  When open() is used to open a file in a text
+001122	mode ('w', 'r', 'wt', 'rt', etc.), it returns a subclass of
+001123	io.TextIOBase (specifically io.TextIOWrapper).  When used
+001124	to open a file in a binary mode with buffering, the returned class is a
+001125	subclass of io.BufferedIOBase.  The exact class varies: in read
+001126	binary mode, it returns an io.BufferedReader; in write binary and
+001127	append binary modes, it returns an io.BufferedWriter, and in
+001128	read/write mode, it returns an io.BufferedRandom.  When buffering is
+001129	disabled, the raw stream, a subclass of io.RawIOBase,
+001130	io.FileIO, is returned.
+001131	See also the file handling modules, such as fileinput, io
+001132	(where open() is declared), os, os.path, tempfile,
+001133	and shutil.
+001134	Raises an auditing event open with arguments path, mode, flags.
+001135	The mode and flags arguments may have been modified or inferred from
+001136	the original call.
+001137	Changed in version 3.3:
+001138	The opener parameter was added.
+001139	The 'x' mode was added.
+001140	IOError used to be raised, it is now an alias of OSError.
+001141	FileExistsError is now raised if the file opened in exclusive
+001142	creation mode ('x') already exists.
+001143	Changed in version 3.4:
+001144	The file is now non-inheritable.
+001145	Changed in version 3.5:
+001146	If the system call is interrupted and the signal handler does not raise an
+001147	exception, the function now retries the system call instead of raising an
+001148	InterruptedError exception (see PEP 475 for the rationale).
+001149	The 'namereplace' error handler was added.
+001150	Changed in version 3.6:
+001151	Support added to accept objects implementing os.PathLike.
+001152	On Windows, opening a console buffer may return a subclass of
+001153	io.RawIOBase other than io.FileIO.
+001154	Changed in version 3.11: The 'U' mode has been removed.
+001155	ord(character, /)¶
+001156	Return the ordinal value of a character.
+001157	If the argument is a one-character string, return the Unicode code point
+001158	of that character.  For example,
+001159	ord('a') returns the integer 97 and ord('€') (Euro sign)
+001160	returns 8364.  This is the inverse of chr().
+001161	If the argument is a bytes or bytearray object of
+001162	length 1, return its single byte value.
+001163	For example, ord(b'a') returns the integer 97.
+001164	pow(base, exp, mod=None)¶
+001165	Return base to the power exp; if mod is present, return base to the
+001166	power exp, modulo mod (computed more efficiently than
+001167	pow(base, exp) % mod). The two-argument form pow(base, exp) is
+001168	equivalent to using the power operator: base**exp.
+001169	When arguments are builtin numeric types with mixed operand types, the
+001170	coercion rules for binary arithmetic operators apply.  For int
+001171	operands, the result has the same type as the operands (after coercion)
+001172	unless the second argument is negative; in that case, all arguments are
+001173	converted to float and a float result is delivered.  For example, pow(10, 2)
+001174	returns 100, but pow(10, -2) returns 0.01.  For a negative base of
+001175	type int or float and a non-integral exponent, a complex
+001176	result is delivered.  For example, pow(-9, 0.5) returns a value close
+001177	to 3j. Whereas, for a negative base of type int or float
+001178	with an integral exponent, a float result is delivered. For example,
+001179	pow(-9, 2.0) returns 81.0.
+001180	For int operands base and exp, if mod is present, mod must
+001181	also be of integer type and mod must be nonzero. If mod is present and
+001182	exp is negative, base must be relatively prime to mod. In that case,
+001183	pow(inv_base, -exp, mod) is returned, where inv_base is an inverse to
+001184	base modulo mod.
+001185	Here’s an example of computing an inverse for 38 modulo 97:
+001186	>>> pow(38, -1, mod=97)
+001187	23
+001188	>>> 23 * 38 % 97 == 1
+001189	True
+001190	Changed in version 3.8: For int operands, the three-argument form of pow now allows
+001191	the second argument to be negative, permitting computation of modular
+001192	inverses.
+001193	Changed in version 3.8: Allow keyword arguments.  Formerly, only positional arguments were
+001194	supported.
+001195	print(*objects, sep=' ', end='\n', file=None, flush=False)¶
+001196	Print objects to the text stream file, separated by sep and followed
+001197	by end.  sep, end, file, and flush, if present, must be given as keyword
+001198	arguments.
+001199	All non-keyword arguments are converted to strings like str() does and
+001200	written to the stream, separated by sep and followed by end.  Both sep
+001201	and end must be strings; they can also be None, which means to use the
+001202	default values.  If no objects are given, print() will just write
+001203	end.
+001204	The file argument must be an object with a write(string) method; if it
+001205	is not present or None, sys.stdout will be used.  Since printed
+001206	arguments are converted to text strings, print() cannot be used with
+001207	binary mode file objects.  For these, use file.write(...) instead.
+001208	Output buffering is usually determined by file.
+001209	However, if flush is true, the stream is forcibly flushed.
+001210	Changed in version 3.3: Added the flush keyword argument.
+001211	class property(fget=None, fset=None, fdel=None, doc=None)¶
+001212	Return a property attribute.
+001213	fget is a function for getting an attribute value.  fset is a function
+001214	for setting an attribute value. fdel is a function for deleting an attribute
+001215	value.  And doc creates a docstring for the attribute.
+001216	A typical use is to define a managed attribute x:
+001217	class C:
+001218	def __init__(self):
+001219	self._x = None
+001220	def getx(self):
+001221	return self._x
+001222	def setx(self, value):
+001223	self._x = value
+001224	def delx(self):
+001225	del self._x
+001226	x = property(getx, setx, delx, "I'm the 'x' property.")
+001227	If c is an instance of C, c.x will invoke the getter,
+001228	c.x = value will invoke the setter, and del c.x the deleter.
+001229	If given, doc will be the docstring of the property attribute. Otherwise, the
+001230	property will copy fget’s docstring (if it exists).  This makes it possible to
+001231	create read-only properties easily using @property as a decorator:
+001232	class Parrot:
+001233	def __init__(self):
+001234	self._voltage = 100000
+001235	@property
+001236	def voltage(self):
+001237	"""Get the current voltage."""
+001238	return self._voltage
+001239	The @property decorator turns the voltage() method into a “getter”
+001240	for a read-only attribute with the same name, and it sets the docstring for
+001241	voltage to “Get the current voltage.”
+001242	@getter¶
+001243	@setter¶
+001244	@deleter¶
+001245	A property object has getter, setter,
+001246	and deleter methods usable as decorators that create a
+001247	copy of the property with the corresponding accessor function set to the
+001248	decorated function.  This is best explained with an example:
+001249	class C:
+001250	def __init__(self):
+001251	self._x = None
+001252	@property
+001253	def x(self):
+001254	"""I'm the 'x' property."""
+001255	return self._x
+001256	@x.setter
+001257	def x(self, value):
+001258	self._x = value
+001259	@x.deleter
+001260	def x(self):
+001261	del self._x
+001262	This code is exactly equivalent to the first example.  Be sure to give the
+001263	additional functions the same name as the original property (x in this
+001264	case.)
+001265	The returned property object also has the attributes fget, fset, and
+001266	fdel corresponding to the constructor arguments.
+001267	Changed in version 3.5: The docstrings of property objects are now writeable.
+001268	__name__¶
+001269	Attribute holding the name of the property. The name of the property
+001270	can be changed at runtime.
+001271	Added in version 3.13.
+001272	class range(stop, /)
+001273	class range(start, stop, step=1, /)
+001274	Rather than being a function, range is actually an immutable
+001275	sequence type, as documented in Ranges and Sequence Types — list, tuple, range.
+001276	repr(object, /)¶
+001277	Return a string containing a printable representation of an object.  For many
+001278	types, this function makes an attempt to return a string that would yield an
+001279	object with the same value when passed to eval(); otherwise, the
+001280	representation is a string enclosed in angle brackets that contains the name
+001281	of the type of the object together with additional information often
+001282	including the name and address of the object.  A class can control what this
+001283	function returns for its instances
+001284	by defining a __repr__() method.
+001285	If sys.displayhook() is not accessible, this function will raise
+001286	RuntimeError.
+001287	This class has a custom representation that can be evaluated:
+001288	class Person:
+001289	def __init__(self, name, age):
+001290	self.name = name
+001291	self.age = age
+001292	def __repr__(self):
+001293	return f"Person('{self.name}', {self.age})"
+001294	reversed(object, /)¶
+001295	Return a reverse iterator.  The argument must be an object which has
+001296	a __reversed__() method or supports the sequence protocol (the
+001297	__len__() method and the __getitem__() method
+001298	with integer arguments starting at 0).
+001299	round(number, ndigits=None)¶
+001300	Return number rounded to ndigits precision after the decimal
+001301	point.  If ndigits is omitted or is None, it returns the
+001302	nearest integer to its input.
+001303	For the built-in types supporting round(), values are rounded to the
+001304	closest multiple of 10 to the power minus ndigits; if two multiples are
+001305	equally close, rounding is done toward the even choice (so, for example,
+001306	both round(0.5) and round(-0.5) are 0, and round(1.5) is
+001307	2).  Any integer value is valid for ndigits (positive, zero, or
+001308	negative).  The return value is an integer if ndigits is omitted or
+001309	None.
+001310	Otherwise, the return value has the same type as number.
+001311	For a general Python object number, round delegates to
+001312	number.__round__.
+001313	Note
+001314	The behavior of round() for floats can be surprising: for example,
+001315	round(2.675, 2) gives 2.67 instead of the expected 2.68.
+001316	This is not a bug: it’s a result of the fact that most decimal fractions
+001317	can’t be represented exactly as a float.  See Floating-Point Arithmetic:  Issues and Limitations for
+001318	more information.
+001319	class set(iterable=(), /)
+001320	Return a new set object, optionally with elements taken from
+001321	iterable.  set is a built-in class.  See also
+001322	Set Types — set, frozenset for documentation about this class.
+001323	For other containers see the built-in frozenset, list,
+001324	tuple, and dict classes, as well as the collections
+001325	module.
+001326	setattr(object, name, value, /)¶
+001327	This is the counterpart of getattr().  The arguments are an object, a
+001328	string, and an arbitrary value.  The string may name an existing attribute or a
+001329	new attribute.  The function assigns the value to the attribute, provided the
+001330	object allows it.  For example, setattr(x, 'foobar', 123) is equivalent to
+001331	x.foobar = 123.
+001332	name need not be a Python identifier as defined in Identifiers and keywords
+001333	unless the object chooses to enforce that, for example in a custom
+001334	__getattribute__() or via __slots__.
+001335	An attribute whose name is not an identifier will not be accessible using
+001336	the dot notation, but is accessible through getattr() etc..
+001337	Note
+001338	Since private name mangling happens at
+001339	compilation time, one must manually mangle a private attribute’s
+001340	(attributes with two leading underscores) name in order to set it with
+001341	setattr().
+001342	class slice(stop, /)¶
+001343	class slice(start, stop, step=None, /)
+001344	Return a slice object representing the set of indices specified by
+001345	range(start, stop, step).  The start and step arguments default to
+001346	None.
+001347	Slice objects have read-only data attributes start,
+001348	stop, and step which merely return the argument
+001349	values (or their default).  They have no other explicit functionality;
+001350	however, they are used by NumPy and other third-party packages.
+001351	start¶
+001352	stop¶
+001353	step¶
+001354	Slice objects are also generated when extended indexing syntax is used.  For
+001355	example: a[start:stop:step] or a[start:stop, i].  See
+001356	itertools.islice() for an alternate version that returns an
+001357	iterator.
+001358	Changed in version 3.12: Slice objects are now hashable (provided start,
+001359	stop, and step are hashable).
+001360	sorted(iterable, /, *, key=None, reverse=False)¶
+001361	Return a new sorted list from the items in iterable.
+001362	Has two optional arguments which must be specified as keyword arguments.
+001363	key specifies a function of one argument that is used to extract a comparison
+001364	key from each element in iterable (for example, key=str.lower).  The
+001365	default value is None (compare the elements directly).
+001366	reverse is a boolean value.  If set to True, then the list elements are
+001367	sorted as if each comparison were reversed.
+001368	Use functools.cmp_to_key() to convert an old-style cmp function to a
+001369	key function.
+001370	The built-in sorted() function is guaranteed to be stable. A sort is
+001371	stable if it guarantees not to change the relative order of elements that
+001372	compare equal — this is helpful for sorting in multiple passes (for
+001373	example, sort by department, then by salary grade).
+001374	The sort algorithm uses only < comparisons between items.  While
+001375	defining an __lt__() method will suffice for sorting,
+001376	PEP 8 recommends that all six rich comparisons be implemented.  This will help avoid bugs when using
+001377	the same data with other ordering tools such as max() that rely
+001378	on a different underlying method.  Implementing all six comparisons
+001379	also helps avoid confusion for mixed type comparisons which can call
+001380	the reflected __gt__() method.
+001381	For sorting examples and a brief sorting tutorial, see Sorting Techniques.
+001382	@staticmethod¶
+001383	Transform a method into a static method.
+001384	A static method does not receive an implicit first argument. To declare a static
+001385	method, use this idiom:
+001386	class C:
+001387	@staticmethod
+001388	def f(arg1, arg2, argN): ...
+001389	The @staticmethod form is a function decorator – see
+001390	Function definitions for details.
+001391	A static method can be called either on the class (such as C.f()) or on
+001392	an instance (such as C().f()).
+001393	Moreover, the static method descriptor is also callable, so it can
+001394	be used in the class definition (such as f()).
+001395	Static methods in Python are similar to those found in Java or C++. Also, see
+001396	@classmethod for a variant that is useful for creating alternate class
+001397	constructors.
+001398	Like all decorators, it is also possible to call staticmethod as
+001399	a regular function and do something with its result.  This is needed
+001400	in some cases where you need a reference to a function from a class
+001401	body and you want to avoid the automatic transformation to instance
+001402	method.  For these cases, use this idiom:
+001403	def regular_function():
+001404	...
+001405	class C:
+001406	method = staticmethod(regular_function)
+001407	For more information on static methods, see The standard type hierarchy.
+001408	Changed in version 3.10: Static methods now inherit the method attributes
+001409	(__module__, __name__,
+001410	__qualname__, __doc__ and
+001411	__annotations__), have a new __wrapped__ attribute,
+001412	and are now callable as regular functions.
+001413	class str(*, encoding='utf-8', errors='strict')
+001414	class str(object)
+001415	class str(object, encoding, errors='strict')
+001416	class str(object, *, errors)
+001417	Return a str version of object.  See str() for details.
+001418	str is the built-in string class.  For general information
+001419	about strings, see Text Sequence Type — str.
+001420	sum(iterable, /, start=0)¶
+001421	Sums start and the items of an iterable from left to right and returns the
+001422	total.  The iterable’s items are normally numbers, and the start value is not
+001423	allowed to be a string.
+001424	For some use cases, there are good alternatives to sum().
+001425	The preferred, fast way to concatenate a sequence of strings is by calling
+001426	''.join(sequence).  To add floating-point values with extended precision,
+001427	see math.fsum().  To concatenate a series of iterables, consider using
+001428	itertools.chain().
+001429	Changed in version 3.8: The start parameter can be specified as a keyword argument.
+001430	Changed in version 3.12: Summation of floats switched to an algorithm
+001431	that gives higher accuracy and better commutativity on most builds.
+001432	class super¶
+001433	class super(type, object_or_type=None, /)
+001434	Return a proxy object that delegates method calls to a parent or sibling
+001435	class of type.  This is useful for accessing inherited methods that have
+001436	been overridden in a class.
+001437	The object_or_type determines the method resolution order
+001438	to be searched.  The search starts from the class right after the
+001439	type.
+001440	For example, if __mro__ of object_or_type is
+001441	D -> B -> C -> A -> object and the value of type is B,
+001442	then super() searches C -> A -> object.
+001443	The __mro__ attribute of the class corresponding to
+001444	object_or_type lists the method resolution search order used by both
+001445	getattr() and super().  The attribute is dynamic and can change
+001446	whenever the inheritance hierarchy is updated.
+001447	If the second argument is omitted, the super object returned is unbound.  If
+001448	the second argument is an object, isinstance(obj, type) must be true.  If
+001449	the second argument is a type, issubclass(type2, type) must be true (this
+001450	is useful for classmethods).
+001451	When called directly within an ordinary method of a class, both arguments may
+001452	be omitted (“zero-argument super()”). In this case, type will be the
+001453	enclosing class, and obj will be the first argument of the immediately
+001454	enclosing function (typically self). (This means that zero-argument
+001455	super() will not work as expected within nested functions, including
+001456	generator expressions, which implicitly create nested functions.)
+001457	There are two typical use cases for super.  In a class hierarchy with
+001458	single inheritance, super can be used to refer to parent classes without
+001459	naming them explicitly, thus making the code more maintainable.  This use
+001460	closely parallels the use of super in other programming languages.
+001461	The second use case is to support cooperative multiple inheritance in a
+001462	dynamic execution environment.  This use case is unique to Python and is
+001463	not found in statically compiled languages or languages that only support
+001464	single inheritance.  This makes it possible to implement “diamond diagrams”
+001465	where multiple base classes implement the same method.  Good design dictates
+001466	that such implementations have the same calling signature in every case (because the
+001467	order of calls is determined at runtime, because that order adapts
+001468	to changes in the class hierarchy, and because that order can include
+001469	sibling classes that are unknown prior to runtime).
+001470	For both use cases, a typical superclass call looks like this:
+001471	class C(B):
+001472	def method(self, arg):
+001473	super().method(arg)    # This does the same thing as:
+001474	# super(C, self).method(arg)
+001475	In addition to method lookups, super() also works for attribute
+001476	lookups.  One possible use case for this is calling descriptors
+001477	in a parent or sibling class.
+001478	Note that super() is implemented as part of the binding process for
+001479	explicit dotted attribute lookups such as super().__getitem__(name).
+001480	It does so by implementing its own __getattribute__() method
+001481	for searching
+001482	classes in a predictable order that supports cooperative multiple inheritance.
+001483	Accordingly, super() is undefined for implicit lookups using statements or
+001484	operators such as super()[name].
+001485	Also note that, aside from the zero argument form, super() is not
+001486	limited to use inside methods.  The two argument form specifies the
+001487	arguments exactly and makes the appropriate references.  The zero
+001488	argument form only works inside a class definition, as the compiler fills
+001489	in the necessary details to correctly retrieve the class being defined,
+001490	as well as accessing the current instance for ordinary methods.
+001491	For practical suggestions on how to design cooperative classes using
+001492	super(), see guide to using super().
+001493	class tuple(iterable=(), /)
+001494	Rather than being a function, tuple is actually an immutable
+001495	sequence type, as documented in Tuples and Sequence Types — list, tuple, range.
+001496	class type(object, /)¶
+001497	class type(name, bases, dict, /, **kwargs)
+001498	With one argument, return the type of an object.  The return value is a
+001499	type object and generally the same object as returned by
+001500	object.__class__.
+001501	The isinstance() built-in function is recommended for testing the type
+001502	of an object, because it takes subclasses into account.
+001503	With three arguments, return a new type object.  This is essentially a
+001504	dynamic form of the class statement. The name string is
+001505	the class name and becomes the __name__ attribute.
+001506	The bases tuple contains the base classes and becomes the
+001507	__bases__ attribute; if empty, object, the
+001508	ultimate base of all classes, is added.  The dict dictionary contains
+001509	attribute and method definitions for the class body; it may be copied
+001510	or wrapped before becoming the __dict__ attribute.
+001511	The following two statements create identical type objects:
+001512	>>> class X:
+001513	...     a = 1
+001514	...
+001515	>>> X = type('X', (), dict(a=1))
+001516	See also:
+001517	Documentation on attributes and methods on classes.
+001518	Type Objects
+001519	Keyword arguments provided to the three argument form are passed to the
+001520	appropriate metaclass machinery (usually __init_subclass__())
+001521	in the same way that keywords in a class
+001522	definition (besides metaclass) would.
+001523	Unlike a class statement, the three argument form does not
+001524	call the metaclass __prepare__ method (see Preparing the class namespace).  Use
+001525	types.new_class() to dynamically create a class using the
+001526	appropriate metaclass.
+001527	See also Customizing class creation.
+001528	Changed in version 3.6: Subclasses of type which don’t override type.__new__ may no
+001529	longer use the one-argument form to get the type of an object.
+001530	vars()¶
+001531	vars(object, /)
+001532	Return the __dict__ attribute for a module, class, instance,
+001533	or any other object with a __dict__ attribute.
+001534	Objects such as modules and instances have an updateable __dict__
+001535	attribute; however, other objects may have write restrictions on their
+001536	__dict__ attributes (for example, classes use a
+001537	types.MappingProxyType to prevent direct dictionary updates).
+001538	Without an argument, vars() acts like locals().
+001539	A TypeError exception is raised if an object is specified but
+001540	it doesn’t have a __dict__ attribute (for example, if
+001541	its class defines the __slots__ attribute).
+001542	Changed in version 3.13: The result of calling this function without an argument has been
+001543	updated as described for the locals() builtin.
+001544	zip(*iterables, strict=False)¶
+001545	Iterate over several iterables in parallel, producing tuples with an item
+001546	from each one.
+001547	Example:
+001548	>>> for item in zip([1, 2, 3], ['sugar', 'spice', 'everything nice']):
+001549	...     print(item)
+001550	...
+001551	(1, 'sugar')
+001552	(2, 'spice')
+001553	(3, 'everything nice')
+001554	More formally: zip() returns an iterator of tuples, where the i-th
+001555	tuple contains the i-th element from each of the argument iterables.
+001556	Another way to think of zip() is that it turns rows into columns, and
+001557	columns into rows.  This is similar to transposing a matrix.
+001558	zip() is lazy: The elements won’t be processed until the iterable is
+001559	iterated on, e.g. by a for loop or by wrapping in a
+001560	list.
+001561	One thing to consider is that the iterables passed to zip() could have
+001562	different lengths; sometimes by design, and sometimes because of a bug in
+001563	the code that prepared these iterables.  Python offers three different
+001564	approaches to dealing with this issue:
+001565	By default, zip() stops when the shortest iterable is exhausted.
+001566	It will ignore the remaining items in the longer iterables, cutting off
+001567	the result to the length of the shortest iterable:
+001568	>>> list(zip(range(3), ['fee', 'fi', 'fo', 'fum']))
+001569	[(0, 'fee'), (1, 'fi'), (2, 'fo')]
+001570	zip() is often used in cases where the iterables are assumed to be
+001571	of equal length.  In such cases, it’s recommended to use the strict=True
+001572	option. Its output is the same as regular zip():
+001573	>>> list(zip(('a', 'b', 'c'), (1, 2, 3), strict=True))
+001574	[('a', 1), ('b', 2), ('c', 3)]
+001575	Unlike the default behavior, it raises a ValueError if one iterable
+001576	is exhausted before the others:
+001577	>>> for item in zip(range(3), ['fee', 'fi', 'fo', 'fum'], strict=True):
+001578	...     print(item)
+001579	...
+001580	(0, 'fee')
+001581	(1, 'fi')
+001582	(2, 'fo')
+001583	Traceback (most recent call last):
+001584	...
+001585	ValueError: zip() argument 2 is longer than argument 1
+001586	Without the strict=True argument, any bug that results in iterables of
+001587	different lengths will be silenced, possibly manifesting as a hard-to-find
+001588	bug in another part of the program.
+001589	Shorter iterables can be padded with a constant value to make all the
+001590	iterables have the same length.  This is done by
+001591	itertools.zip_longest().
+001592	Edge cases: With a single iterable argument, zip() returns an
+001593	iterator of 1-tuples.  With no arguments, it returns an empty iterator.
+001594	Tips and tricks:
+001595	The left-to-right evaluation order of the iterables is guaranteed. This
+001596	makes possible an idiom for clustering a data series into n-length groups
+001597	using zip(*[iter(s)]*n, strict=True).  This repeats the same iterator
+001598	n times so that each output tuple has the result of n calls to the
+001599	iterator. This has the effect of dividing the input into n-length chunks.
+001600	zip() in conjunction with the * operator can be used to unzip a
+001601	list:
+001602	>>> x = [1, 2, 3]
+001603	>>> y = [4, 5, 6]
+001604	>>> list(zip(x, y))
+001605	[(1, 4), (2, 5), (3, 6)]
+001606	>>> x2, y2 = zip(*zip(x, y))
+001607	>>> x == list(x2) and y == list(y2)
+001608	True
+001609	Changed in version 3.10: Added the strict argument.
+001610	__import__(name, globals=None, locals=None, fromlist=(), level=0)¶
+001611	Note
+001612	This is an advanced function that is not needed in everyday Python
+001613	programming, unlike importlib.import_module().
+001614	This function is invoked by the import statement.  It can be
+001615	replaced (by importing the builtins module and assigning to
+001616	builtins.__import__) in order to change semantics of the
+001617	import statement, but doing so is strongly discouraged as it
+001618	is usually simpler to use import hooks (see PEP 302) to attain the same
+001619	goals and does not cause issues with code which assumes the default import
+001620	implementation is in use.  Direct use of __import__() is also
+001621	discouraged in favor of importlib.import_module().
+001622	The function imports the module name, potentially using the given globals
+001623	and locals to determine how to interpret the name in a package context.
+001624	The fromlist gives the names of objects or submodules that should be
+001625	imported from the module given by name.  The standard implementation does
+001626	not use its locals argument at all and uses its globals only to
+001627	determine the package context of the import statement.
+001628	level specifies whether to use absolute or relative imports. 0 (the
+001629	default) means only perform absolute imports.  Positive values for
+001630	level indicate the number of parent directories to search relative to the
+001631	directory of the module calling __import__() (see PEP 328 for the
+001632	details).
+001633	When the name variable is of the form package.module, normally, the
+001634	top-level package (the name up till the first dot) is returned, not the
+001635	module named by name.  However, when a non-empty fromlist argument is
+001636	given, the module named by name is returned.
+001637	For example, the statement import spam results in bytecode resembling the
+001638	following code:
+001639	spam = __import__('spam', globals(), locals(), [], 0)
+001640	The statement import spam.ham results in this call:
+001641	spam = __import__('spam.ham', globals(), locals(), [], 0)
+001642	Note how __import__() returns the toplevel module here because this is
+001643	the object that is bound to a name by the import statement.
+001644	On the other hand, the statement from spam.ham import eggs, sausage as
+001645	saus results in
+001646	_temp = __import__('spam.ham', globals(), locals(), ['eggs', 'sausage'], 0)
+001647	eggs = _temp.eggs
+001648	saus = _temp.sausage
+001649	Here, the spam.ham module is returned from __import__().  From this
+001650	object, the names to import are retrieved and assigned to their respective
+001651	names.
+001652	If you simply want to import a module (potentially within a package) by name,
+001653	use importlib.import_module().
+001654	Changed in version 3.3: Negative values for level are no longer supported (which also changes
+001655	the default value to 0).
+001656	Changed in version 3.9: When the command line options -E or -I are being used,
+001657	the environment variable PYTHONCASEOK is now ignored.
+001658	Footnotes
+001659	[1]
+001660	Note that the parser only accepts the Unix-style end of line convention.
+001661	If you are reading the code from a file, make sure to use newline conversion
+001662	mode to convert Windows or Mac-style newlines.
+001663	Previous topic
+001664	Built-in Constants
+001665	Next topic
+001666	Built-in Exceptions
+001667	This page
+001668	Report a bug
+001669	Show source
+001670	«
+001671	Navigation
+001672	index
+001673	modules |
+001674	next |
+001675	previous |
+001676	Python »
+001677	3.13.18 Documentation »
+001678	Python built-ins reference »
+001679	Built-in Functions
+001680	|
+001681	Theme
+001682	Auto
+001683	Light
+001684	Dark
+001685	|
+001686	© Copyright 2001-2026, Python Software Foundation.
+001687	This page is licensed under the Python Software Foundation License Version 2.
+001688	Examples, recipes, and other code in the documentation are additionally licensed under the Zero Clause BSD License.
+001689	See History and License for more information.
+001690	The Python Software Foundation is a non-profit corporation.
+001691	Please donate.
+001692	Last updated on Oct 26, 2026 (13:10 UTC).
+001693	Found a bug?
+001694	Created using Sphinx 8.2.3.

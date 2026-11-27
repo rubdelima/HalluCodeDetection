@@ -1,0 +1,5 @@
+predicted_category,n,of,definition
+runtime,147,756,majority set contains runtime
+functional,435,756,functional without runtime
+correct,152,756,exactly {correct}
+other,22,756,"syntax, empty, or any other set"

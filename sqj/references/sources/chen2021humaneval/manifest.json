@@ -1,0 +1,37 @@
+{
+  "key": "chen2021humaneval",
+  "retrieved_utc": "2026-11-27T13:37:17.341602+00:00",
+  "files": [
+    {
+      "file": "landing.html",
+      "requested_url": "https://arxiv.org/abs/2107.03374",
+      "final_url": "https://arxiv.org/abs/2107.03374",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "sha256": "34ff318cba0f087e44bb3f8df7914077856973a6aadbbda3a0c0770e194e5502",
+      "bytes": 51120,
+      "retrieved_utc": "2026-11-27T13:35:05.484472+00:00"
+    },
+    {
+      "file": "paper.pdf",
+      "requested_url": "https://arxiv.org/pdf/2107.03374",
+      "final_url": "https://arxiv.org/pdf/2107.03374",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "sha256": "ebae72ea0e8a5eb2ecbccdb985aec6cc1254a7c4d29e6d4de7866db1e66c4855",
+      "bytes": 1885177,
+      "retrieved_utc": "2026-11-27T13:35:07.098919+00:00"
+    },
+    {
+      "file": "source.tar",
+      "requested_url": "https://arxiv.org/src/2107.03374",
+      "final_url": "https://arxiv.org/src/2107.03374",
+      "http_status": 200,
+      "content_type": "application/gzip",
+      "sha256": "95e26236b9567d89b12c5bf37f9195c12631c0f0f2a1e1b2a1a303ab77c1e8d4",
+      "bytes": 1502417,
+      "retrieved_utc": "2026-11-27T13:35:08.859333+00:00"
+    }
+  ],
+  "failures": []
+}

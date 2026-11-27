@@ -1,0 +1,65 @@
+check,value,expected,status,note
+split_rebuild_test_rows,3729,3729,PASS,rows rebuilt from dataset_judge.jsonl; identical to a4_split_dump test list
+split_rebuild_dump_row_identical,True,True,PASS,"3729/3729 test rows match dump on (task_id, sha1, levels); train/validation also match"
+candidates,1243,1243,PASS,candidate_key = task:sha1(generator code):generator
+detectors,20,20,PASS,11 ollama + 3 HF Gemma base + 4 trained + 2 hosted
+rows_per_detector,3729 (all 20),3729,PASS,"one row per (detector, sample_index)"
+replicas_per_candidate,"3 (all 24,860 cells)",3,PASS,"replica histogram over (detector, candidate) is exactly {3: 24860}"
+reference_correct_candidates,900,900,PASS,
+reference_failing_candidates,343,343,PASS,syntax/runtime/functional present
+reference_runtime_candidates,79,79,PASS,54 runtime-only + 25 functional|runtime; plan states Runtime recall n=79
+expected_levels_mismatch_rows,0,0,PASS,"stored expected_levels vs rebuilt reference, all 74,580 rows"
+canonical_key_crosscheck_mismatches,0,0,PASS,sample_index -> candidate_key vs canonical_rq1_rows.csv (cross-check only)
+base_exact,575,575,PASS,google/gemma-4-E4B-it
+base_alerts,875,875,PASS,TP+FP
+base_alert_tp,319,319,PASS,
+base_alert_fp,556,556,PASS,
+accuracy_ckpt_exact,971,971,PASS,trained/gemma-4-e4b-best
+accuracy_ckpt_tp,248,248,PASS,
+accuracy_ckpt_fp,130,130,PASS,
+weighted_ckpt_exact,915,915,PASS,trained/gemma-4-e4b-weighted-macro-f1-best
+weighted_ckpt_tp,278,278,PASS,
+weighted_ckpt_fp,217,217,PASS,
+base_row_level_exact_x3,1725,1725,PASS,"independent path: row-level exact = 3 x 575, no candidate grouping"
+base_row_level_alert_x3,2625,2625,PASS,row-level alert = 3 x 875
+J_base,0.312251,~0.312,PASS,
+J_accuracy_ckpt,0.578588,~0.579,PASS,
+J_weighted_ckpt,0.569385,~0.569,PASS,
+J_muse_glimmer,0.513366,~0.513,PASS,
+J_gpt_oss,0.503071,~0.503,PASS,
+runtime756_runtime_only_candidates,54,54,PASS,
+runtime756_judgments,756,756,PASS,54 candidates x 14 general SLMs
+runtime756_runtime_named,147,147,PASS,
+runtime756_functional_without_runtime,435,435,PASS,
+runtime756_only_correct,152,152,PASS,
+runtime756_other_including_empty,22,22,EXPLAINED,expected 22 = audit's 'other' 20 (all syntax-only) + 'empty' 2; rq1_runtime756.csv stores them as separate rows
+runtime756_syntax_only,20,20,PASS,component of the 22
+runtime756_empty,2,2,PASS,"qwen3-coder:30b 1, glm-4.7-flash:latest 1"
+unanimity_candidates,1243,1243,PASS,
+unanimity_all_alert,98,98,PASS,
+unanimity_all_alert_reference_failing,84,84,PASS,
+unanimity_all_silent,69,69,PASS,
+unanimity_all_silent_reference_correct,65,65,PASS,
+unanimity_only_correct,69,69,PASS,identical to all-silent because no replica anywhere predicts the empty set
+unanimity_only_correct_exact,65,65,PASS,
+unanimity_full_set,100,100,PASS,
+unanimity_full_set_exact,91,91,PASS,
+feedback_attempted,24860,24860,PASS,1243 candidates x 20 detectors
+feedback_phase4_ties,19,19,PASS,"glm-4.7-flash:latest 11, gpt-oss:20b 7, qwen3-coder:30b 1"
+feedback_missing_responses,6,6,PASS,5 detectors on Mbpp/638 + muse-glimmer:30b on Mbpp/260; all store error=true and empty prediction
+feedback_valid,24835,24835,PASS,
+feedback_corrected,1631,1631,PASS,
+feedback_regressed,1896,1896,PASS,
+feedback_both_right,13526,13526,PASS,expected from audit V01-denominators.csv (not in brief); partition identity 13526+7782+1631+1896 = 24835
+feedback_both_wrong,7782,7782,PASS,expected from audit V01-denominators.csv (not in brief)
+feedback_duplicate_phase7_cells,0,0,PASS,"structural expectation: one Phase-7 row per (detector, candidate)"
+feedback_phase7_expected_mismatch,0,0,PASS,structural expectation: Phase-7 expected_levels must equal the reference
+pyright_cells_with_warning,460,460,PASS,23 distinct code candidates x 20 detectors
+pyright_matched,140,140,PASS,reference has runtime label
+pyright_unsupported,320,320,PASS,
+pyright_unique_name_binding,260,260,PASS,brief anchor
+pyright_unique_call_argument,100,100,PASS,expected from audit rq3_pyright_groups.csv (not in brief; brief anchors only name_binding)
+pyright_unique_type_consistency,40,40,PASS,expected from audit rq3_pyright_groups.csv (not in brief)
+pyright_unique_attribute_index,40,40,PASS,expected from audit rq3_pyright_groups.csv (not in brief)
+pyright_unique_optional_value,20,20,PASS,expected from audit rq3_pyright_groups.csv (not in brief)
+pyright_unique_group_total,460,460,PASS,structural identity: sum of the five unique-group counts equals the 460 warning cells

@@ -1,0 +1,94 @@
+\begin{tcolorbox}[breakable, toprule at break=0pt, bottomrule at break=0pt,colback=white]
+\begin{lstlisting}[style=text]
+Below are C++ programs with incorrect Python translations. Using the provided feedback, trace through the execution of the translations to determine what needs to be fixed, and correct the translations.
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=prompt]
+(*@\codehl{[c++]}@*)
+unsigned int program_for_factorial_of_a_number ( unsigned int n ) {
+  if ( n == 0 ) return 1;
+  return n * program_for_factorial_of_a_number ( n - 1 );
+}
+(*@\codehl{[/c++]}@*)
+(*@\codehl{[python]}@*)
+def program_for_factorial_of_a_number(n):
+    return (1 if ((n == 1)) else (n * program_for_factorial_of_a_number((n - 1))))
+(*@\codehl{[/python]}@*)
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=text]
+The Python translation does not do the same thing as the C++ code. These are the results of one failed unit test that tests whether the Python translation's outputs match the C++ program's outputs:
+Failed: assert program_for_factorial_of_a_number(0) == 1
+Actual Result: RecursionError: maximum recursion depth exceeded in comparison
+Trace the execution of the Python translation for program_for_factorial_of_a_number(0).
+(*@\codehl{[trace]}@*)
+Here's how the execution proceeds:
+
+1. The function is called with `n` equals 0.
+2. The function checks if `n` equals 1. Since `n` is 0, this condition is `False`.
+3. The function then calls itself with `n` equals -1 (`n` - 1).
+4. Steps 2 and 3 repeat infinitely because there is no base case to exit the recursion when `n` equals 0.
+
+To fix this issue, the base case should be changed to `n` equals 0.
+(*@\codehl{[/trace]}@*)
+Correct the Python translation.
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=prompt]
+(*@\codehl{[python]}@*)
+def program_for_factorial_of_a_number(n):
+    return (1 if ((n == 0)) else (n * program_for_factorial_of_a_number((n - 1))))
+(*@\codehl{[/python]}@*)
+(*@\codehl{[c++]}@*)
+long long int sum_pairwise_products ( int n ) {
+  long long int sum = 0;
+  for ( int i = 1;
+  i <= n;
+  i ++ ) for ( int j = i;
+  j <= n;
+  j ++ ) sum = sum + i * j;
+  return sum;
+}
+(*@\codehl{[/c++]}@*)
+(*@\codehl{[python]}@*)
+def sum_pairwise_products(n):
+    sum = 0
+    for i in range(n):
+        for j in range(i,((n + 1))):
+            sum = (sum + (i * j))
+    return sum
+(*@\codehl{[/python]}@*)
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=text]
+The Python translation does not do the same thing as the C++ code. These are the results of one failed unit test that tests whether the Python translation's outputs match the C++ program's outputs:
+Failed: assert sum_pairwise_products(3) == 25
+Actual Result: 16
+Trace the execution of the Python translation for sum_pairwise_products(3).
+(*@\codehl{[trace]}@*)
+Here's how the execution proceeds:
+
+1. The function is called with `n` equals 3.
+2. The `i` loop runs from 0 to 2. In C++ code, the loop starts from 1. This is because in Python, the `range()` function starts counting from 0, while in C++, the `for` loop starts counting from the initial value which is 1 in your case.
+3. The `j` loop runs from `i` to 3, which is correct.
+4. The product of `i` and `j` is added to the sum. Because `i` starts from 0 in Python, the sum is less than expected.
+
+To fix the issue, the `i` loop should start from 1, not 0. The Python `range()` function should be `range(1, n + 1)`. This way, `i` will start from 1, just like in the original C++ code.
+(*@\codehl{[/trace]}@*)
+Correct the Python translation.
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=prompt]
+(*@\codehl{[python]}@*)
+def sum_pairwise_products(n):
+    sm = 0
+    for i in range(1, (n + 1)):
+        for j in range(i, (n + 1)):
+            sm = (sm + (i * j))
+    return sm
+(*@\codehl{[/python]}@*)
+\end{lstlisting}\vspace{-\baselineskip}
+\begin{lstlisting}[style=text]
+(*@\codehl{[c++]}@*)
+(*@\inserthl{<insert C++ program here>}@*)
+(*@\codehl{[/c++]}@*)
+(*@\codehl{[python]}@*)
+(*@\inserthl{<insert original Python translation here>}@*)
+(*@\codehl{[/python]}@*)
+\end{lstlisting}
+\end{tcolorbox}

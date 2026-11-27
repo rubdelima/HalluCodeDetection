@@ -1,0 +1,91 @@
+An evaluation study of large language models for addressing code quality issues | Empirical Software Engineering | Springer Nature Link (https://link.springer.com/article/10.1007/s10664-026-10858-8)
+citeturn12view1 [wordlim: 200] Crawled: today; Content type: text/html; Source: open({"ref_id":"https://link.springer.com/article/10.1007/s10664-026-10858-8","lineno":null}); Total lines: 715
+L0: Account
+L1: 
+L2: 【0†Menu】
+L3: 
+L4: 【1†Find a journal】 【2†Publish with us†www.springernature.com】 【3†Track your research†link.springernature.com】
+L5: 
+L6: 【4†Search】
+L7: 
+L8: 【5†Saved research】
+L9: 
+L10: 【6†Cart†order.springer.com】
+L11: # An evaluation study of large language models for addressing code quality issues
+L12: 
+L13:   * 【7†Open access†www.springernature.com】
+L14:   * Published: 13 April 2026
+L15: 
+L16:   * Volume 31, article number 118 (2026)
+L17:   * 【8†Cite this article】
+L18: 
+L19: You have full access to this open access article
+L20: 
+L21: 【9†Download PDF】
+L22: 
+L23: [Input] Save article
+L24: 
+L25: 【5†View saved research】
+L26: 
+L27: 【10†Empirical Software Engineering】 【11†Aims and scope】 【12†Submit manuscript†www.editorialmanager.com】
+L28: An evaluation study of large language models for addressing code quality issues
+L29: 
+L30: 【9†Download PDF】
+L31: 
+L32:   * 【13†Rares Patcas】  【14†ORCID: orcid.org/0009-0000-2919-007X†orcid.org】^{【15†1】} &
+L33:   * 【16†Simona Motogna】  【17†ORCID: orcid.org/0000-0002-8208-6949†orcid.org】^{【15†1】}
+L34: 
+L35:   * 7849 Accesses
+L36: 
+L37:   * 7 Citations
+L38: 
+L39:   * 【18†Explore all metrics】
+L40: ## Abstract
+L41: This empirical study investigates how state-of-the-art Large Language Models (LLMs) can automatically resolve code issues identified by SonarQube, a widely used static analysis tool. As automated maintenance becomes more common, combining AI models with rule-based analysis offers a promising approach to improving code quality. We compare six LLMs, including GPT-4o, Gemini 2.0 Flash, Claude 3 Opus, Mistral Large, Grok 3, and Deep-Seek V3, in performing automated code repair.
+L42: Using a unified prompt strategy, SonarQube issues are mapped into structured prompts, and LLM-generated fixes replace affected functions in the source code.
+L43: We evaluate repairs based on syntactic correctness, reduction in SonarQube reported issues, and introduce the Static Repair Success Rate (SRSR), a strict metric that measures the proportion of syntactically valid repairs that resolve all original issues without introducing new ones, followed by a semantic analysis to assess whether the repaired code preserved the intended program behavior.
+L44: Overall, the average reduction in SonarQube-reported issues, calculated across all models and projects, was about 36.02%. The best result for a single project was achieved by the Grok 3 model, which reduced issues by 71.54%. These findings suggest that LLMs can enhance automated refactoring and help reduce static analysis–reported issues. They offer insights for integrating AI into development workflows, helping companies streamline maintenance, reduce technical debt, and sustain high code quality.
+L45: ### Similar content being viewed by others
+L46: 
+L47: 【19†Image†media.springernature.com】
+L48: 
+L49: ### 【20†Intelligent automated code review and software quality evaluation: a survey of AutoML and large language model techniques】
+L50: 
+L51: Article 21 August 2026
+L52: 
+L53: 【21†Image†media.springernature.com】
+L54: 
+L55: ### 【22†Generating reliable software project task flows using large language models through prompt engineering and robust evaluation】
+L56: 
+L57: Article Open access 08 October 2025
+L58: 
+L59: 【23†Image†media.springernature.com】
+L60: ### 【24†Structuring and Optimization of Personalized Context for Large Language Models in Software Developer’s Support】
+L61: 
+L62: Chapter © 2026
+L63: ## 1 Introduction
+L64: Static code analysis tools are an integral part of modern software development workflows. These tools help developers identify potential issues in source code early in the development cycle by enforcing rule-based checks and flagging noncompliant patterns. This practice improves code quality, reduces technical debt, and supports long-term maintainability (Vassallo et al. 【25†2020】).
+L65: The primary focus of static analysis is detection, and the tools provide diagnostic information but usually do not suggest specific fixes. As a result, developers must interpret and address the issues manually, which can be time-consuming and influenced by the development team’s experience and coding practices.
+L66: Large language models (LLMs) have been applied to various software engineering tasks. Trained on large datasets that include publicly available code and written text, LLMs have demonstrated the ability to recognize programming patterns, generate code snippets, suggest documentation, and perform basic code refactoring. According to Jiang et al. (【26†2024】), recent models show multiple capabilities relevant to code maintenance.
+L67: This study examines wheth-er LLMs can be used to generate context-aware fixes that are compatible with existing codebases and aligned with static analysis rules.
+L68: Our evaluation focuses on the ability of LLMs to generate valid and actionable refactorings that repair code issues reported by the static analysis tool SonarQube. We chose this tool because of its ability to detect a wide variety of coding issues, broad language support, and widespread adoption in both industry and research (Quezada Sarmiento et al. 【27†2017】). An empirical study (Lenarduzzi et al.
+L69: 【28†2023】) shows that it detects a wider range of issues than several other static analysis tools, making it well-suited for comparative evaluations. While SonarQube, like other static analysis tools, sometimes produces false positives, its ability to uncover diverse and meaningful issues still makes it a realistic and rigorous testbed. Moreover, as highlighted by Lefever et al. (【29†2021】), there is a lack of empirical research evaluating automated repair methods using real-world static analysis tools.
+L70: Together, these considerations motivate our use of SonarQube as the foundation for assessing LLM performance.
+L71: In this study, we decided to focus on Python because of its popularity and strong adoption in the software development community. Python is an appropriate choice for use in this software engineering research paper, as it allows us to evaluate a variety of concerns, such as syntax, maintainability, security, and design, ensuring that assessments reflect real-world coding practices and challenges.
+L72: According to the TIOBE Index^{【30†Footnote 1】} (2024), Python has ranked as the most popular programming language for two consecutive years.
+L73: The assessment is based on open-source Python projects from the dataset introduced in Moldovan et al. (【31†2024】), which contains 80 repositories selected for research on code quality, static analysis, and automated repair. From this dataset, a subset of 20 projects was chosen for detailed evaluation to balance representativeness with analytical feasibility.
+L74: The selection focused on repositories with higher fork counts, reflecting their popularity and community engagement, while also confirming sustained development activity through their commit histories. This approach ensured the inclusion of widely used, actively maintained, and diverse Python projects while keeping the analysis tractable and suitable for fine-grained inspection.
+L75: The study evaluates the extent to which six LLMs, namely GPT-4o, Gemini 2.0 Flash, Claude 3 Opus, Mistral Large, Grok 3, and DeepSeek V3, can generate fixes aligned with SonarQube diagnostics. These models represent diverse architectures, enabling a meaningful comparative analysis and highlighting performance variability. Further details on model selection and prompting strategies are discussed in Sections 【32†4.2】 and 【33†4.3】.
+L76: The paper shows that large language models (LLMs) can address SonarQube findings, but performance varies by model and category, with some outputs fixing issues correctly while others introduce new ones. As shown by Jin et al. (【34†2023】), LLMs can generate code, functions, or documentation from natural language prompts, yet automated code repair in response to static analysis diagnostics presents a distinct challenge, requiring precise changes to existing code based on externally defined diagnostic rules.
+L77: This makes static analysis remediation a rigorous benchmark for evaluating LLM capabilities in practical software maintenance.
+L78: ## 2 Theoretical Background
+L79: ### 2.1 Static Code Analysis Tools
+L80: Static code analysis is an essential technique in software engineering used to identify defects without executing the code. It enables developers to detect issues early in the development process, reducing costs and meeting delivery deadlines. According to the study (Yeboah and Popoola 【35†2023】), static analysis is increasingly employed because of its effectiveness in early defect detection.
+L81: That study evaluated four widely used tools, SonarQube, FindBugs, PMD, and Checkstyle, across 50 open source projects in Java, C, C++, and Python. Based on precision, recall, and F1 score, SonarQube achieved the best performance with a precision of 0.83, a recall of 0.87, and an F1 score of 0.85.
+L82: The other tools scored lower: FindBugs obtained a precision of 0.78, a recall of 0.82, and an F1 score of 0.80, PMD reached 0.71 precision, 0.76 recall, and 0.73 F1, while Checkstyle recorded 0.69 precision, 0.71 recall, and 0.70 F1. These results highlight SonarQube’s superior defect detection, especially for multi-language and complex codebases.
+L83: SonarQube is a widely adopted static analysis tool that identifies code quality issues in many programming languages. It analyzes source code against a set of predefined rules and provides immediate feedback and actionable insights without running the code. As explained by Quezada Sarmiento et al.
+L84: (【27†2017】), SonarQube integrates seamlessly into modern development workflows, including IDEs, version control systems, and CI/CD pipelines, making it a practical choice for enforcing coding standards and maintaining long-term software health.
+L85: The architecture of SonarQube consists of three main components. The Analyzer scans the code and creates snapshots of its state. The Database stores configurations, metrics, and snapshots to enable tracking and comparison over time. The Server provides a user friendly web interface where developers and managers can review results, adjust configurations, and decide on actions to improve code quality.
+L86: Together, these components deliver continuous feedback on code health and help teams manage technical debt throughout the development lifecycle.
+L87: ### 2.2 Large Language Models for Code Repair
+L88: Large Language Models (LLMs) have rapidly become valuable tools in automating software engineering tasks, including the repair of defective or suboptimal code. Among various software maintenance applications, code repair has emerged as a particularly promising use case, where LLMs assist in generating patches that resolve coding issues (Xia et al. 【36†2023】).

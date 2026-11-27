@@ -1,0 +1,58 @@
+population,unit,subset,parent_label,subtype,rule_id,n,parent_denominator,population_denominator,status,note
+CORPUS_ALL,row,all,syntax,GRAMMAR,SYN-G1,68,90,6193,observed,Text still invalid after documented extraction; carries code structure.
+CORPUS_ALL,row,all,syntax,CONTRACT_RECOVERABLE,SYN-C1,16,90,6193,observed,Current parser recovers compilable code; syntax label not reproducible under documented parser.
+CORPUS_ALL,row,all,syntax,CONTRACT_EMPTY,SYN-C2,6,90,6193,observed,Empty/whitespace response: no program delivered (FORMAT_FAILURE in taxonomy v2).
+CORPUS_ALL,row,all,syntax,CONTRACT_NO_PROGRAM_TEXT,SYN-C3,0,90,6193,not_observed,Recovered text has no code structure and does not compile (FORMAT_FAILURE in taxonomy v2).
+CORPUS_ALL,row,all,syntax,UNCLASSIFIED_UNKNOWN,SYNTAX-U0,0,90,6193,not_observed,"Reserved for rows whose recorded channels do not determine a subtype. Zero: every labelled row fell into an explicit rule above, so no case was allocated by guess."
+CORPUS_ALL,row,all,runtime,EXCEPTION,RTN-E1,333,408,6193,observed,exception_type recorded and differs from 'Timeout'.
+CORPUS_ALL,row,all,runtime,TIMEOUT,RTN-T1,65,408,6193,observed,exception_type == 'Timeout'; 30 s subprocess budget exhausted.
+CORPUS_ALL,row,all,runtime,HARNESS_INFRA,RTN-I1,8,408,6193,observed,exception_type is None and evidence is a verifier/harness traceback (INFRA_FAILURE in v2).
+CORPUS_ALL,row,all,runtime,TRANSPORT_INFRA,RTN-I2,2,408,6193,observed,exception_type is None and evidence is a generation/transport error string (INFRA_FAILURE in v2).
+CORPUS_ALL,row,all,runtime,UNCLASSIFIED_UNKNOWN,RUNTIME-U0,0,408,6193,not_observed,"Reserved for rows whose recorded channels do not determine a subtype. Zero: every labelled row fell into an explicit rule above, so no case was allocated by guess."
+CORPUS_ALL,row,all,functional,MISMATCH,FUN-M1,1321,1321,6193,observed,Completed test with expected/actual divergence recorded in evidence.
+CORPUS_ALL,row,all,functional,UNCLASSIFIED_UNKNOWN,FUNCTIONAL-U0,0,1321,6193,not_observed,"Reserved for rows whose recorded channels do not determine a subtype. Zero: every labelled row fell into an explicit rule above, so no case was allocated by guess."
+CORPUS_ALL,row,all,correct,PASS_ALL_TESTS,COR-P1,4486,4486,6193,observed,"base_passed and plus_passed true, tc_fail == 0, single label."
+CORPUS_ALL,row,all,correct,UNCLASSIFIED_UNKNOWN,CORRECT-U0,0,4486,6193,not_observed,"Reserved for rows whose recorded channels do not determine a subtype. Zero: every labelled row fell into an explicit rule above, so no case was allocated by guess."
+DETECTION_TEST,rationale_row,all,syntax,GRAMMAR,SYN-G1,42,51,3729,observed,Text still invalid after documented extraction; carries code structure.
+DETECTION_TEST,rationale_row,all,syntax,CONTRACT_RECOVERABLE,SYN-C1,9,51,3729,observed,Current parser recovers compilable code; syntax label not reproducible under documented parser.
+DETECTION_TEST,rationale_row,all,syntax,CONTRACT_EMPTY,SYN-C2,0,51,3729,not_observed,Empty/whitespace response: no program delivered (FORMAT_FAILURE in taxonomy v2).
+DETECTION_TEST,rationale_row,all,syntax,CONTRACT_NO_PROGRAM_TEXT,SYN-C3,0,51,3729,not_observed,Recovered text has no code structure and does not compile (FORMAT_FAILURE in taxonomy v2).
+DETECTION_TEST,rationale_row,all,syntax,UNCLASSIFIED_UNKNOWN,SYNTAX-U0,0,51,3729,not_observed,"Reserved for rows whose recorded channels do not determine a subtype. Zero: every labelled row fell into an explicit rule above, so no case was allocated by guess."
+DETECTION_TEST,rationale_row,all,runtime,EXCEPTION,RTN-E1,186,237,3729,observed,exception_type recorded and differs from 'Timeout'.
+DETECTION_TEST,rationale_row,all,runtime,TIMEOUT,RTN-T1,51,237,3729,observed,exception_type == 'Timeout'; 30 s subprocess budget exhausted.
+DETECTION_TEST,rationale_row,all,runtime,HARNESS_INFRA,RTN-I1,0,237,3729,not_observed,exception_type is None and evidence is a verifier/harness traceback (INFRA_FAILURE in v2).
+DETECTION_TEST,rationale_row,all,runtime,TRANSPORT_INFRA,RTN-I2,0,237,3729,not_observed,exception_type is None and evidence is a generation/transport error string (INFRA_FAILURE in v2).
+DETECTION_TEST,rationale_row,all,runtime,UNCLASSIFIED_UNKNOWN,RUNTIME-U0,0,237,3729,not_observed,"Reserved for rows whose recorded channels do not determine a subtype. Zero: every labelled row fell into an explicit rule above, so no case was allocated by guess."
+DETECTION_TEST,rationale_row,all,functional,MISMATCH,FUN-M1,816,816,3729,observed,Completed test with expected/actual divergence recorded in evidence.
+DETECTION_TEST,rationale_row,all,functional,UNCLASSIFIED_UNKNOWN,FUNCTIONAL-U0,0,816,3729,not_observed,"Reserved for rows whose recorded channels do not determine a subtype. Zero: every labelled row fell into an explicit rule above, so no case was allocated by guess."
+DETECTION_TEST,rationale_row,all,correct,PASS_ALL_TESTS,COR-P1,2700,2700,3729,observed,"base_passed and plus_passed true, tc_fail == 0, single label."
+DETECTION_TEST,rationale_row,all,correct,UNCLASSIFIED_UNKNOWN,CORRECT-U0,0,2700,3729,not_observed,"Reserved for rows whose recorded channels do not determine a subtype. Zero: every labelled row fell into an explicit rule above, so no case was allocated by guess."
+DETECTION_TEST,candidate,all,syntax,GRAMMAR,SYN-G1,14,17,1243,observed,Text still invalid after documented extraction; carries code structure.
+DETECTION_TEST,candidate,all,syntax,CONTRACT_RECOVERABLE,SYN-C1,3,17,1243,observed,Current parser recovers compilable code; syntax label not reproducible under documented parser.
+DETECTION_TEST,candidate,all,syntax,CONTRACT_EMPTY,SYN-C2,0,17,1243,not_observed,Empty/whitespace response: no program delivered (FORMAT_FAILURE in taxonomy v2).
+DETECTION_TEST,candidate,all,syntax,CONTRACT_NO_PROGRAM_TEXT,SYN-C3,0,17,1243,not_observed,Recovered text has no code structure and does not compile (FORMAT_FAILURE in taxonomy v2).
+DETECTION_TEST,candidate,all,syntax,UNCLASSIFIED_UNKNOWN,SYNTAX-U0,0,17,1243,not_observed,"Reserved for rows whose recorded channels do not determine a subtype. Zero: every labelled row fell into an explicit rule above, so no case was allocated by guess."
+DETECTION_TEST,candidate,all,runtime,EXCEPTION,RTN-E1,62,79,1243,observed,exception_type recorded and differs from 'Timeout'.
+DETECTION_TEST,candidate,all,runtime,TIMEOUT,RTN-T1,17,79,1243,observed,exception_type == 'Timeout'; 30 s subprocess budget exhausted.
+DETECTION_TEST,candidate,all,runtime,HARNESS_INFRA,RTN-I1,0,79,1243,not_observed,exception_type is None and evidence is a verifier/harness traceback (INFRA_FAILURE in v2).
+DETECTION_TEST,candidate,all,runtime,TRANSPORT_INFRA,RTN-I2,0,79,1243,not_observed,exception_type is None and evidence is a generation/transport error string (INFRA_FAILURE in v2).
+DETECTION_TEST,candidate,all,runtime,UNCLASSIFIED_UNKNOWN,RUNTIME-U0,0,79,1243,not_observed,"Reserved for rows whose recorded channels do not determine a subtype. Zero: every labelled row fell into an explicit rule above, so no case was allocated by guess."
+DETECTION_TEST,candidate,all,functional,MISMATCH,FUN-M1,272,272,1243,observed,Completed test with expected/actual divergence recorded in evidence.
+DETECTION_TEST,candidate,all,functional,UNCLASSIFIED_UNKNOWN,FUNCTIONAL-U0,0,272,1243,not_observed,"Reserved for rows whose recorded channels do not determine a subtype. Zero: every labelled row fell into an explicit rule above, so no case was allocated by guess."
+DETECTION_TEST,candidate,all,correct,PASS_ALL_TESTS,COR-P1,900,900,1243,observed,"base_passed and plus_passed true, tc_fail == 0, single label."
+DETECTION_TEST,candidate,all,correct,UNCLASSIFIED_UNKNOWN,CORRECT-U0,0,900,1243,not_observed,"Reserved for rows whose recorded channels do not determine a subtype. Zero: every labelled row fell into an explicit rule above, so no case was allocated by guess."
+CORPUS_ALL,row,runtime_and_functional,runtime,EXCEPTION,RTN-E1,112,112,6193,observed,exception_type recorded and differs from 'Timeout'.
+CORPUS_ALL,row,runtime_and_functional,runtime,TIMEOUT,RTN-T1,0,112,6193,not_observed,exception_type == 'Timeout'; 30 s subprocess budget exhausted.
+CORPUS_ALL,row,runtime_and_functional,runtime,HARNESS_INFRA,RTN-I1,0,112,6193,not_observed,exception_type is None and evidence is a verifier/harness traceback (INFRA_FAILURE in v2).
+CORPUS_ALL,row,runtime_and_functional,runtime,TRANSPORT_INFRA,RTN-I2,0,112,6193,not_observed,exception_type is None and evidence is a generation/transport error string (INFRA_FAILURE in v2).
+CORPUS_ALL,row,runtime_and_functional,runtime,UNCLASSIFIED_UNKNOWN,RUNTIME-U0,0,112,6193,not_observed,"Reserved for rows whose recorded channels do not determine a subtype. Zero: every labelled row fell into an explicit rule above, so no case was allocated by guess."
+DETECTION_TEST,rationale_row,runtime_and_functional,runtime,EXCEPTION,RTN-E1,75,75,3729,observed,exception_type recorded and differs from 'Timeout'.
+DETECTION_TEST,rationale_row,runtime_and_functional,runtime,TIMEOUT,RTN-T1,0,75,3729,not_observed,exception_type == 'Timeout'; 30 s subprocess budget exhausted.
+DETECTION_TEST,rationale_row,runtime_and_functional,runtime,HARNESS_INFRA,RTN-I1,0,75,3729,not_observed,exception_type is None and evidence is a verifier/harness traceback (INFRA_FAILURE in v2).
+DETECTION_TEST,rationale_row,runtime_and_functional,runtime,TRANSPORT_INFRA,RTN-I2,0,75,3729,not_observed,exception_type is None and evidence is a generation/transport error string (INFRA_FAILURE in v2).
+DETECTION_TEST,rationale_row,runtime_and_functional,runtime,UNCLASSIFIED_UNKNOWN,RUNTIME-U0,0,75,3729,not_observed,"Reserved for rows whose recorded channels do not determine a subtype. Zero: every labelled row fell into an explicit rule above, so no case was allocated by guess."
+DETECTION_TEST,candidate,runtime_and_functional,runtime,EXCEPTION,RTN-E1,25,25,1243,observed,exception_type recorded and differs from 'Timeout'.
+DETECTION_TEST,candidate,runtime_and_functional,runtime,TIMEOUT,RTN-T1,0,25,1243,not_observed,exception_type == 'Timeout'; 30 s subprocess budget exhausted.
+DETECTION_TEST,candidate,runtime_and_functional,runtime,HARNESS_INFRA,RTN-I1,0,25,1243,not_observed,exception_type is None and evidence is a verifier/harness traceback (INFRA_FAILURE in v2).
+DETECTION_TEST,candidate,runtime_and_functional,runtime,TRANSPORT_INFRA,RTN-I2,0,25,1243,not_observed,exception_type is None and evidence is a generation/transport error string (INFRA_FAILURE in v2).
+DETECTION_TEST,candidate,runtime_and_functional,runtime,UNCLASSIFIED_UNKNOWN,RUNTIME-U0,0,25,1243,not_observed,"Reserved for rows whose recorded channels do not determine a subtype. Zero: every labelled row fell into an explicit rule above, so no case was allocated by guess."

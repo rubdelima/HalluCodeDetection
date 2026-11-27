@@ -1,0 +1,103 @@
+{
+  "method": "task-clustered paired bootstrap, 113 task clusters, 2000 draws, seed 20261124, percentile",
+  "point": {
+    "ft-best": {
+      "exact_delta": 0.3185840707964602,
+      "prec_delta": 0.2915132275132275,
+      "rec_delta": -0.20699708454810495,
+      "miss_delta": 0.20699708454810498
+    },
+    "ft-weighted-mf1": {
+      "exact_delta": 0.2735317779565567,
+      "prec_delta": 0.19704473304473302,
+      "rec_delta": -0.11953352769679293,
+      "miss_delta": 0.11953352769679301
+    },
+    "ft-balanced-mf1": {
+      "exact_delta": 0.17860016090104586,
+      "prec_delta": 0.09681853281853287,
+      "rec_delta": -0.23323615160349853,
+      "miss_delta": 0.23323615160349856
+    },
+    "ft-balanced-acc": {
+      "exact_delta": 0.2180209171359614,
+      "prec_delta": 0.14401226241569587,
+      "rec_delta": -0.23906705539358597,
+      "miss_delta": 0.239067055393586
+    }
+  },
+  "ci95": {
+    "ft-best": {
+      "exact_delta": [
+        0.251,
+        0.3862
+      ],
+      "prec_delta": [
+        0.2224,
+        0.3657
+      ],
+      "rec_delta": [
+        -0.2952,
+        -0.125
+      ],
+      "miss_delta": [
+        0.125,
+        0.2952
+      ]
+    },
+    "ft-weighted-mf1": {
+      "exact_delta": [
+        0.2124,
+        0.3371
+      ],
+      "prec_delta": [
+        0.143,
+        0.2586
+      ],
+      "rec_delta": [
+        -0.2006,
+        -0.0426
+      ],
+      "miss_delta": [
+        0.0426,
+        0.2006
+      ]
+    },
+    "ft-balanced-mf1": {
+      "exact_delta": [
+        0.1118,
+        0.243
+      ],
+      "prec_delta": [
+        0.0438,
+        0.1497
+      ],
+      "rec_delta": [
+        -0.3381,
+        -0.1387
+      ],
+      "miss_delta": [
+        0.1387,
+        0.3381
+      ]
+    },
+    "ft-balanced-acc": {
+      "exact_delta": [
+        0.1529,
+        0.2888
+      ],
+      "prec_delta": [
+        0.0844,
+        0.2069
+      ],
+      "rec_delta": [
+        -0.3444,
+        -0.1419
+      ],
+      "miss_delta": [
+        0.1419,
+        0.3444
+      ]
+    }
+  }
+}
