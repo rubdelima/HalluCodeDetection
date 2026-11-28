@@ -1,0 +1,22 @@
+\begin{table*}[tbp]
+\centering
+\caption{Paired transitions against the base model.}
+\label{tab:rq2-transitions}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}rrrrrrrr@{}}
+\toprule
+\textbf{Checkpoint} & \textbf{Both} & \textbf{Corrected} & \textbf{Regressed} &
+\textbf{Both} & \textbf{New} & \textbf{Lost} & \textbf{False alarms} &
+\textbf{False alarms} \\
+ & \textbf{right} & & & \textbf{wrong} & \textbf{alerts} & \textbf{alerts} &
+\textbf{added} & \textbf{removed} \\
+\midrule
+Accuracy-oriented & 502 & \textbf{469} & 73 & 199 & 5 & 76 & \textbf{7} & \textbf{433} \\
+Weighted Macro-F1 & 508 & 407 & \textbf{67} & 261 & 10 & \textbf{51} & 25 & 364 \\
+Balanced Macro-F1 & 476 & 321 & 99 & 347 & 6 & 86 & 13 & 290 \\
+Balanced accuracy & 473 & 373 & 102 & 295 & 11 & 93 & 13 & 340 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\parbox{\textwidth}{\footnotesize\textit{Note:} Regressed counts exact-set regressions; Lost counts reference-failing candidates whose binary alert disappears. Of the regressed cases, 60 (accuracy-oriented) and 39 (weighted) also lose an alert. Bold = best by direction, not significance.}
+\end{table*}

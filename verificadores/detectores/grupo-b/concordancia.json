@@ -1,0 +1,1426 @@
+{
+  "n_chunks": 85,
+  "per_detector": {
+    "conpara": {
+      "report": "F:\\Voxar\\HalluCodeDetection\\verificadores\\.runtime\\relatorios\\conpara",
+      "n_chunks": 85,
+      "n_flags": 4,
+      "flagged_ids": [
+        "c030",
+        "c034",
+        "c035",
+        "c080"
+      ],
+      "score_field": "score",
+      "score_mean": -6.193357,
+      "score_median": -8.235742,
+      "score_max": 8.733757,
+      "score_min": -10.823557,
+      "n_ge_0_5": 12
+    },
+    "detectorscope": {
+      "report": "F:\\Voxar\\HalluCodeDetection\\verificadores\\.runtime\\relatorios\\detectorscope",
+      "n_chunks": 85,
+      "n_flags": 0,
+      "flagged_ids": [],
+      "score_field": "p_ai",
+      "score_mean": 0.241364,
+      "score_median": 0.238747,
+      "score_max": 0.369827,
+      "score_min": 0.130903,
+      "n_ge_0_5": 0
+    },
+    "wavedetect": {
+      "report": "F:\\Voxar\\HalluCodeDetection\\verificadores\\.runtime\\relatorios\\wavedetect",
+      "n_chunks": 85,
+      "n_flags": 9,
+      "flagged_ids": [
+        "c005",
+        "c006",
+        "c025",
+        "c026",
+        "c037",
+        "c044",
+        "c048",
+        "c057",
+        "c080"
+      ],
+      "score_field": "ai_score",
+      "score_mean": 0.223686,
+      "score_median": 0.142922,
+      "score_max": 0.96617,
+      "score_min": 0.005033,
+      "n_ge_0_5": 9
+    }
+  },
+  "concordance": {
+    "0": 73,
+    "1": 11,
+    "2": 1
+  },
+  "two_or_more": [
+    "c080"
+  ],
+  "chunks": [
+    {
+      "id": "c001",
+      "section": "Abstract",
+      "n_chars": 26,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -4.020524024963379,
+        "detectorscope": 0.3310745358467102,
+        "wavedetect": 0.012801626697182655
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c002",
+      "section": "Abstract",
+      "n_chars": 53,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -4.414558410644531,
+        "detectorscope": 0.28187793493270874,
+        "wavedetect": 0.024062197655439377
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c003",
+      "section": "Abstract",
+      "n_chars": 938,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -10.656627655029297,
+        "detectorscope": 0.18499842286109924,
+        "wavedetect": 0.44114601612091064
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c004",
+      "section": "Abstract",
+      "n_chars": 707,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -8.47922420501709,
+        "detectorscope": 0.18481625616550446,
+        "wavedetect": 0.09147824347019196
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c005",
+      "section": "Introduction",
+      "n_chars": 444,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": true
+      },
+      "scores": {
+        "conpara": -8.771979331970215,
+        "detectorscope": 0.2580925524234772,
+        "wavedetect": 0.9661702513694763
+      },
+      "n_flags": 1
+    },
+    {
+      "id": "c006",
+      "section": "Introduction",
+      "n_chars": 658,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": true
+      },
+      "scores": {
+        "conpara": -8.996023178100586,
+        "detectorscope": 0.26903343200683594,
+        "wavedetect": 0.5076257586479187
+      },
+      "n_flags": 1
+    },
+    {
+      "id": "c007",
+      "section": "Introduction",
+      "n_chars": 886,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.908836364746094,
+        "detectorscope": 0.3052225112915039,
+        "wavedetect": 0.3228520154953003
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c008",
+      "section": "Introduction",
+      "n_chars": 373,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.088360786437988,
+        "detectorscope": 0.32779091596603394,
+        "wavedetect": 0.0849011093378067
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c009",
+      "section": "Introduction",
+      "n_chars": 336,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": 1.88509202003479,
+        "detectorscope": 0.3174537420272827,
+        "wavedetect": 0.2767491042613983
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c010",
+      "section": "Introduction",
+      "n_chars": 802,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.415435791015625,
+        "detectorscope": 0.26453614234924316,
+        "wavedetect": 0.1910209059715271
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c011",
+      "section": "Introduction",
+      "n_chars": 1023,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -10.078729629516602,
+        "detectorscope": 0.17969205975532532,
+        "wavedetect": 0.07055934518575668
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c012",
+      "section": "Introduction",
+      "n_chars": 27,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -4.29417610168457,
+        "detectorscope": 0.321952760219574,
+        "wavedetect": 0.4277818202972412
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c013",
+      "section": "Introduction",
+      "n_chars": 620,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -8.09058666229248,
+        "detectorscope": 0.2782331705093384,
+        "wavedetect": 0.33889222145080566
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c014",
+      "section": "Code Failure Detection and Execution-Based Validation",
+      "n_chars": 463,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -4.828598976135254,
+        "detectorscope": 0.27394989132881165,
+        "wavedetect": 0.10569502413272858
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c015",
+      "section": "Code Failure Detection and Execution-Based Validation",
+      "n_chars": 667,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.73599624633789,
+        "detectorscope": 0.22465410828590393,
+        "wavedetect": 0.051192235201597214
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c016",
+      "section": "Specialized Detectors and Rationale-Based Supervision",
+      "n_chars": 813,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.508459091186523,
+        "detectorscope": 0.2921940088272095,
+        "wavedetect": 0.22211512923240662
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c017",
+      "section": "Static Analysis and Feedback",
+      "n_chars": 786,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -10.236808776855469,
+        "detectorscope": 0.22997403144836426,
+        "wavedetect": 0.43787676095962524
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c018",
+      "section": "Research Design and Benchmark",
+      "n_chars": 635,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.694293022155762,
+        "detectorscope": 0.29029205441474915,
+        "wavedetect": 0.3242005705833435
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c019",
+      "section": "Research Design and Benchmark",
+      "n_chars": 621,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -8.802149772644043,
+        "detectorscope": 0.26278233528137207,
+        "wavedetect": 0.20018072426319122
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c020",
+      "section": "Research Design and Benchmark",
+      "n_chars": 479,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -8.402787208557129,
+        "detectorscope": 0.23066575825214386,
+        "wavedetect": 0.08979837596416473
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c021",
+      "section": "Reference Outcomes and Failure Taxonomy",
+      "n_chars": 514,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.775421142578125,
+        "detectorscope": 0.27023258805274963,
+        "wavedetect": 0.4159186780452728
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c022",
+      "section": "Reference Outcomes and Failure Taxonomy",
+      "n_chars": 485,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -4.998016357421875,
+        "detectorscope": 0.22972145676612854,
+        "wavedetect": 0.370299756526947
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c023",
+      "section": "Reference Outcomes and Failure Taxonomy",
+      "n_chars": 191,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": 2.3654751777648926,
+        "detectorscope": 0.29052892327308655,
+        "wavedetect": 0.04945579543709755
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c024",
+      "section": "Reference Outcomes and Failure Taxonomy",
+      "n_chars": 667,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -8.60637378692627,
+        "detectorscope": 0.28212040662765503,
+        "wavedetect": 0.10558580607175827
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c025",
+      "section": "Evaluation and Statistical Analysis",
+      "n_chars": 657,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": true
+      },
+      "scores": {
+        "conpara": -9.889395713806152,
+        "detectorscope": 0.1714353710412979,
+        "wavedetect": 0.8295561671257019
+      },
+      "n_flags": 1
+    },
+    {
+      "id": "c026",
+      "section": "Evaluation and Statistical Analysis",
+      "n_chars": 861,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": true
+      },
+      "scores": {
+        "conpara": -9.85328197479248,
+        "detectorscope": 0.1779612898826599,
+        "wavedetect": 0.7819666266441345
+      },
+      "n_flags": 1
+    },
+    {
+      "id": "c027",
+      "section": "Evaluation and Statistical Analysis",
+      "n_chars": 661,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.871562004089355,
+        "detectorscope": 0.15852299332618713,
+        "wavedetect": 0.23320455849170685
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c028",
+      "section": "Models and Inference Configuration",
+      "n_chars": 485,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -8.073305130004883,
+        "detectorscope": 0.1891142576932907,
+        "wavedetect": 0.18268661201000214
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c029",
+      "section": "Models and Inference Configuration",
+      "n_chars": 621,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.866162300109863,
+        "detectorscope": 0.22980304062366486,
+        "wavedetect": 0.1614273339509964
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c030",
+      "section": "Models and Inference Configuration",
+      "n_chars": 340,
+      "flags": {
+        "conpara": true,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": 7.855571746826172,
+        "detectorscope": 0.2489035725593567,
+        "wavedetect": 0.006826689466834068
+      },
+      "n_flags": 1
+    },
+    {
+      "id": "c031",
+      "section": "Dataset Construction and Detection",
+      "n_chars": 526,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -5.390618324279785,
+        "detectorscope": 0.22528617084026337,
+        "wavedetect": 0.21450603008270264
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c032",
+      "section": "Dataset Construction and Detection",
+      "n_chars": 552,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -6.518093109130859,
+        "detectorscope": 0.22488075494766235,
+        "wavedetect": 0.07635416835546494
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c033",
+      "section": "Specialized Detector Training",
+      "n_chars": 482,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.19485092163086,
+        "detectorscope": 0.2852611839771271,
+        "wavedetect": 0.11240526288747787
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c034",
+      "section": "Specialized Detector Training",
+      "n_chars": 223,
+      "flags": {
+        "conpara": true,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": 8.733757019042969,
+        "detectorscope": 0.25141116976737976,
+        "wavedetect": 0.07986125349998474
+      },
+      "n_flags": 1
+    },
+    {
+      "id": "c035",
+      "section": "Specialized Detector Training",
+      "n_chars": 87,
+      "flags": {
+        "conpara": true,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": 2.9425837993621826,
+        "detectorscope": 0.29074010252952576,
+        "wavedetect": 0.17536278069019318
+      },
+      "n_flags": 1
+    },
+    {
+      "id": "c036",
+      "section": "Specialized Detector Training",
+      "n_chars": 336,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": 2.6777291297912598,
+        "detectorscope": 0.2268531322479248,
+        "wavedetect": 0.47332727909088135
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c037",
+      "section": "Specialized Detector Training",
+      "n_chars": 583,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": true
+      },
+      "scores": {
+        "conpara": -9.951393127441406,
+        "detectorscope": 0.18165920674800873,
+        "wavedetect": 0.718635618686676
+      },
+      "n_flags": 1
+    },
+    {
+      "id": "c038",
+      "section": "Static Analysis and Tool-Assisted Revision",
+      "n_chars": 643,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -8.733241081237793,
+        "detectorscope": 0.2058112919330597,
+        "wavedetect": 0.4070884585380554
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c039",
+      "section": "Static Analysis and Tool-Assisted Revision",
+      "n_chars": 607,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.189594268798828,
+        "detectorscope": 0.28543126583099365,
+        "wavedetect": 0.23919707536697388
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c040",
+      "section": "Static Analysis and Tool-Assisted Revision",
+      "n_chars": 812,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -10.209550857543945,
+        "detectorscope": 0.19996953010559082,
+        "wavedetect": 0.30400893092155457
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c041",
+      "section": "RQ1: Detection Reliability",
+      "n_chars": 408,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -5.27663516998291,
+        "detectorscope": 0.23532970249652863,
+        "wavedetect": 0.07170217484235764
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c042",
+      "section": "RQ1: Detection Reliability",
+      "n_chars": 116,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": 0.7081243991851807,
+        "detectorscope": 0.25781700015068054,
+        "wavedetect": 0.01526826061308384
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c043",
+      "section": "RQ1: Detection Reliability",
+      "n_chars": 603,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -4.38942813873291,
+        "detectorscope": 0.2387467622756958,
+        "wavedetect": 0.02698741853237152
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c044",
+      "section": "RQ1: Detection Reliability",
+      "n_chars": 575,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": true
+      },
+      "scores": {
+        "conpara": -6.162596702575684,
+        "detectorscope": 0.17139045894145966,
+        "wavedetect": 0.5392410755157471
+      },
+      "n_flags": 1
+    },
+    {
+      "id": "c045",
+      "section": "RQ1: Detection Reliability",
+      "n_chars": 755,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -10.476383209228516,
+        "detectorscope": 0.15083521604537964,
+        "wavedetect": 0.1017422005534172
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c046",
+      "section": "RQ1: Detection Reliability",
+      "n_chars": 953,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -10.382071495056152,
+        "detectorscope": 0.20161128044128418,
+        "wavedetect": 0.005173188168555498
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c047",
+      "section": "RQ1: Detection Reliability",
+      "n_chars": 179,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -4.650982856750488,
+        "detectorscope": 0.24017393589019775,
+        "wavedetect": 0.005032626446336508
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c048",
+      "section": "RQ1: Detection Reliability",
+      "n_chars": 605,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": true
+      },
+      "scores": {
+        "conpara": -10.114967346191406,
+        "detectorscope": 0.23312975466251373,
+        "wavedetect": 0.5759702920913696
+      },
+      "n_flags": 1
+    },
+    {
+      "id": "c049",
+      "section": "RQ1: Detection Reliability",
+      "n_chars": 412,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -8.359062194824219,
+        "detectorscope": 0.2530106008052826,
+        "wavedetect": 0.2757004201412201
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c050",
+      "section": "RQ1: Detection Reliability",
+      "n_chars": 540,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -8.99542236328125,
+        "detectorscope": 0.13090306520462036,
+        "wavedetect": 0.34255167841911316
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c051",
+      "section": "RQ2: Specialized Detectors",
+      "n_chars": 406,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -7.200594902038574,
+        "detectorscope": 0.21939826011657715,
+        "wavedetect": 0.13386455178260803
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c052",
+      "section": "RQ2: Specialized Detectors",
+      "n_chars": 912,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.856645584106445,
+        "detectorscope": 0.16800960898399353,
+        "wavedetect": 0.30142706632614136
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c053",
+      "section": "RQ2: Specialized Detectors",
+      "n_chars": 466,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -7.723933219909668,
+        "detectorscope": 0.2082623839378357,
+        "wavedetect": 0.2821788787841797
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c054",
+      "section": "RQ2: Specialized Detectors",
+      "n_chars": 637,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -10.143320083618164,
+        "detectorscope": 0.1464700996875763,
+        "wavedetect": 0.1263425201177597
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c055",
+      "section": "RQ2: Specialized Detectors",
+      "n_chars": 663,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -10.823556900024414,
+        "detectorscope": 0.18063324689865112,
+        "wavedetect": 0.36236587166786194
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c056",
+      "section": "RQ2: Specialized Detectors",
+      "n_chars": 607,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.709806442260742,
+        "detectorscope": 0.23134975135326385,
+        "wavedetect": 0.36488795280456543
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c057",
+      "section": "RQ2: Specialized Detectors",
+      "n_chars": 453,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": true
+      },
+      "scores": {
+        "conpara": -7.5076165199279785,
+        "detectorscope": 0.15411683917045593,
+        "wavedetect": 0.9069461822509766
+      },
+      "n_flags": 1
+    },
+    {
+      "id": "c058",
+      "section": "RQ2: Specialized Detectors",
+      "n_chars": 509,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -5.845678329467773,
+        "detectorscope": 0.26900050044059753,
+        "wavedetect": 0.07751483470201492
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c059",
+      "section": "RQ3: Static Analysis and Tool Feedback",
+      "n_chars": 261,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -4.863694190979004,
+        "detectorscope": 0.2968025505542755,
+        "wavedetect": 0.023812150582671165
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c060",
+      "section": "RQ3: Static Analysis and Tool Feedback",
+      "n_chars": 945,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -10.104351043701172,
+        "detectorscope": 0.22230474650859833,
+        "wavedetect": 0.03171854466199875
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c061",
+      "section": "RQ3: Static Analysis and Tool Feedback",
+      "n_chars": 621,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -6.962841033935547,
+        "detectorscope": 0.16893884539604187,
+        "wavedetect": 0.019265657290816307
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c062",
+      "section": "RQ3: Static Analysis and Tool Feedback",
+      "n_chars": 873,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -8.23574161529541,
+        "detectorscope": 0.18465997278690338,
+        "wavedetect": 0.019012674689292908
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c063",
+      "section": "RQ3: Static Analysis and Tool Feedback",
+      "n_chars": 480,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -8.27334213256836,
+        "detectorscope": 0.26426011323928833,
+        "wavedetect": 0.12802740931510925
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c064",
+      "section": "RQ3: Static Analysis and Tool Feedback",
+      "n_chars": 970,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.319551467895508,
+        "detectorscope": 0.2492230087518692,
+        "wavedetect": 0.006113645154982805
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c065",
+      "section": "RQ3: Static Analysis and Tool Feedback",
+      "n_chars": 666,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.792171478271484,
+        "detectorscope": 0.18273480236530304,
+        "wavedetect": 0.11420602351427078
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c066",
+      "section": "RQ3: Static Analysis and Tool Feedback",
+      "n_chars": 742,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -5.558773994445801,
+        "detectorscope": 0.2017614245414734,
+        "wavedetect": 0.029309935867786407
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c067",
+      "section": "RQ3: Static Analysis and Tool Feedback",
+      "n_chars": 837,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.462381362915039,
+        "detectorscope": 0.19492296874523163,
+        "wavedetect": 0.15693451464176178
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c068",
+      "section": "RQ3: Static Analysis and Tool Feedback",
+      "n_chars": 201,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -4.219933986663818,
+        "detectorscope": 0.23534394800662994,
+        "wavedetect": 0.012242785654962063
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c069",
+      "section": "RQ3: Static Analysis and Tool Feedback",
+      "n_chars": 594,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.165477752685547,
+        "detectorscope": 0.2775590717792511,
+        "wavedetect": 0.29417452216148376
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c070",
+      "section": "Threats to Validity",
+      "n_chars": 1015,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -10.507207870483398,
+        "detectorscope": 0.25452059507369995,
+        "wavedetect": 0.36135682463645935
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c071",
+      "section": "Threats to Validity",
+      "n_chars": 1056,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -9.074403762817383,
+        "detectorscope": 0.18107479810714722,
+        "wavedetect": 0.03982719033956528
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c072",
+      "section": "Threats to Validity",
+      "n_chars": 137,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": 2.2217681407928467,
+        "detectorscope": 0.3010813891887665,
+        "wavedetect": 0.01435041893273592
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c073",
+      "section": "Threats to Validity",
+      "n_chars": 608,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -7.156086444854736,
+        "detectorscope": 0.2861982583999634,
+        "wavedetect": 0.08465777337551117
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c074",
+      "section": "Threats to Validity",
+      "n_chars": 551,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -5.068182945251465,
+        "detectorscope": 0.2758913040161133,
+        "wavedetect": 0.2497512251138687
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c075",
+      "section": "Conclusion",
+      "n_chars": 473,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -4.795598983764648,
+        "detectorscope": 0.3156428635120392,
+        "wavedetect": 0.010746896266937256
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c076",
+      "section": "Conclusion",
+      "n_chars": 510,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -8.222256660461426,
+        "detectorscope": 0.2832637429237366,
+        "wavedetect": 0.08349957317113876
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c077",
+      "section": "Conclusion",
+      "n_chars": 683,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -8.070305824279785,
+        "detectorscope": 0.22764240205287933,
+        "wavedetect": 0.2343437671661377
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c078",
+      "section": "Funding",
+      "n_chars": 43,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -0.8480955958366394,
+        "detectorscope": 0.3205473721027374,
+        "wavedetect": 0.06740981340408325
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c079",
+      "section": "Competing interests",
+      "n_chars": 43,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": 2.3404133319854736,
+        "detectorscope": 0.3163985013961792,
+        "wavedetect": 0.14292164146900177
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c080",
+      "section": "Author contributions",
+      "n_chars": 350,
+      "flags": {
+        "conpara": true,
+        "detectorscope": false,
+        "wavedetect": true
+      },
+      "scores": {
+        "conpara": 6.28736686706543,
+        "detectorscope": 0.36982667446136475,
+        "wavedetect": 0.9509333372116089
+      },
+      "n_flags": 2
+    },
+    {
+      "id": "c081",
+      "section": "Data availability",
+      "n_chars": 195,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": 2.5893735885620117,
+        "detectorscope": 0.15341396629810333,
+        "wavedetect": 0.040394872426986694
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c082",
+      "section": "Code availability",
+      "n_chars": 98,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": 0.9580169916152954,
+        "detectorscope": 0.30027222633361816,
+        "wavedetect": 0.2107871025800705
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c083",
+      "section": "Ethics approval and consent to participate",
+      "n_chars": 57,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -0.5079086422920227,
+        "detectorscope": 0.30627989768981934,
+        "wavedetect": 0.012555675581097603
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c084",
+      "section": "Consent for publication",
+      "n_chars": 57,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -0.356681764125824,
+        "detectorscope": 0.315915048122406,
+        "wavedetect": 0.013982744887471199
+      },
+      "n_flags": 0
+    },
+    {
+      "id": "c085",
+      "section": "Use of generative AI",
+      "n_chars": 220,
+      "flags": {
+        "conpara": false,
+        "detectorscope": false,
+        "wavedetect": false
+      },
+      "scores": {
+        "conpara": -2.271881580352783,
+        "detectorscope": 0.20430408418178558,
+        "wavedetect": 0.02131270058453083
+      },
+      "n_flags": 0
+    }
+  ]
+}

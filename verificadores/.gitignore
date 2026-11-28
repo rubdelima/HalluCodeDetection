@@ -1,0 +1,9 @@
+# Runtime pesado de verificadores (ambientes, fontes, cache HF, relatorios)
+.runtime/
+relatorios/
+fontes/
+repos/
+out/
+core/vale/
+__pycache__/
+*.log

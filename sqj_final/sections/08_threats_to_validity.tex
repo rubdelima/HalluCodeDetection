@@ -1,0 +1,55 @@
+% ============================================================================
+% 08_threats_to_validity.tex -- Threats (Guide 23, consolidated)
+% ============================================================================
+
+\section{Threats to Validity}\label{sec:threats}
+
+\textbf{Construct validity.} The reference labels are observed failure
+manifestations under a finite test suite, not semantic correctness; a fault
+the tests do not expose can survive as Correct. Syntax combines grammar
+failures with delivery-contract violations, and Runtime combines exceptions
+with process timeouts, so both are analysis labels rather than a defect
+taxonomy. Runtime and Functional can co-occur, and the category a candidate
+receives can depend on which test exposes it. The detector read the stored
+response while the oracle scored a recovered candidate, so part of the Syntax
+boundary reflects that pipeline difference. Most of the net false-alarm reduction occurs among Functional-only predictions
+rather than Syntax-only predictions; the influence of response formatting
+cannot be isolated. Observed informedness improvements do not establish
+discrimination across alternative thresholds. Reference
+agreement is not universal semantic correctness, and the study does not
+measure run-to-run reliability.
+
+\textbf{Internal validity.} Conditions differ in quantization, backend, and
+prompt history, and the roster is purposive rather than a random sample of
+models. The specialized comparison is one base family with four checkpoints;
+the training procedure bundles rationales, class weighting, balancing, and
+checkpoint selection, and no label-only or rationale-only arm isolates an
+ingredient. The feedback comparison changes a whole prompt block, including
+instructions about diagnostic reliability, so the effect is of the block, not
+of a single sentence. The diagnostic-group analysis uses stored Pyright
+warnings; the analyzer lacked harness-supplied imports in at least 200 cells,
+and rerunning it with the full context was not performed. Feedback and no-
+feedback aggregation differ historically, and although the one-response
+sensitivity preserves the direction, the rules are not identical. Revision has
+no iteration-only control; initial and final outcomes used different
+extraction versions, and the fifth-round stopping rules differ between the two
+protocols. The data therefore support within-cohort before/after descriptions,
+not causal claims about diagnostics, revision, or agent architecture.
+
+\textbf{Conclusion validity.} The analyses are task-conditioned and exploratory, the roster is fixed, and the
+reported intervals were not preregistered. Some
+metrics have wide intervals, and model ranks that differ by a few candidates
+are not evidence of superiority. The decision-cost curves use hypothetical
+cost ratios; no review time, latency, token cost, or deployment workload was
+measured. All four checkpoints map to local trial records. The search snapshot contains
+54 trials across three databases: 41 are complete, 9 pruned, 1 failed, and
+3 still running. Provenance is inspectable but partial.
+
+\textbf{External validity.} The evidence comes from function-level Python in
+HumanEval+ and MBPP+, not from repositories, other languages, or deployed
+validation workflows. The hosted comparators are reference conditions, not
+evidence of a causal model-size effect. Task-disjoint splits prevent overlap
+between partitions but cannot rule out benchmark exposure during pretraining,
+and specialization results are limited to the evaluated Gemma checkpoints. The
+results do not extend to larger systems with dependencies, build environments,
+or real test budgets.

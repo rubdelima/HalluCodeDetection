@@ -1,0 +1,96 @@
+% !TeX program = pdflatex
+% ============================================================================
+% HalluCodeDetection -- Software Quality Journal submission
+% Special collection: Artificial Intelligence and agentic-based automation
+% for software testing. Submission deadline: 15 January 2027.
+%
+% This file holds ONLY the front matter (title, authors, abstract, keywords)
+% and the \input of each section. Section prose lives in sqj/sections/.
+%
+% Current venue requirements: see TEMPLATE_AND_SUBMISSION.md.
+%   - official class sn-jnl, single-blind review, Original Paper;
+%   - abstract 150 to 250 words, no citations, no undefined abbreviations;
+%   - 4 to 6 keywords; decimal headings with at most three levels;
+%   - no citations in the conclusion;
+%   - no em dash or en dash as sentence punctuation in paper prose;
+%   - every numerical claim must come from a validated results artifact.
+% ============================================================================
+
+\documentclass[pdflatex,iicol,sn-apa]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\let\orcidlogo\relax
+\usepackage{orcidlink}
+
+\graphicspath{{figures/}}
+% Retain working links without colored text or visible link borders.
+\hypersetup{hidelinks}
+% APA-style abbreviated citations from the first mention. Add new multi-author
+% references here when extending refs.bib. Bibliography names remain unchanged.
+\AtBeginDocument{\shortcites{liu2023evalplus,tian2025codehalu,dou2026wrongcode,lee2025hallucination,liu2024evalperf,kowalczuk2027codetrans,zhan2026judge,andriushchenko2026efficient,hsieh2023distilling,dolcetti2026feedback,chen2024selfdebug,huang2024effibench,rastogi2025devstral,gemmateam2025gemma3,gemmateam2026gemma4,openai2025gptoss,hui2024qwen25coder,qwenteam2026qwen38,hu2022lora,dettmers2023qlora,akiba2019optuna,chen2021humaneval,austin2021mbpp,giagnorio2026quantization}}
+
+\begin{document}
+
+\title[Can Small Language Models Reliably Detect Failures in Generated Code?]{Can Small Language Models Reliably Detect Failures in Generated Code? An Empirical Study of Automated Validation and Static-Analysis Feedback}
+
+\author*[1,2]{\fnm{Rubens Nascimento} \sur{de Lima}
+    \orcidlink{0009-0001-9864-9582}}
+\email{rnl2@cin.ufpe.br}
+
+\author[1]{\fnm{Willams} \sur{Costa}}
+
+\author[1,2]{\fnm{Cristiano} \sur{Araújo}}
+
+\author[1,2]{\fnm{Verônica} \sur{Teichrieb}}
+
+\affil[1]{
+    \orgname{Voxar Labs},
+    \orgaddress{\city{Recife}, \country{Brazil}}
+}
+
+\affil[2]{
+    \orgdiv{CIn},
+    \orgname{Federal University of Pernambuco},
+    \orgaddress{\city{Recife}, \country{Brazil}}
+}
+
+
+% ----------------------------------------------------------------------------
+% Abstract (150 to 250 words, no citations). Order: problem, gap, empirical
+% comparison, scale, main findings, constraint and implication. Every
+% bracketed slot must be filled from a validated results artifact; do not copy
+% numbers from the pre-revision manuscript.
+% ----------------------------------------------------------------------------
+\abstract{\textbf{Background:} Automated validation of generated code must decide whether to accept, investigate, or revise a candidate before the reference tests run. A single accuracy score hides whether a detector intercepts failures, names their category, or raises unsupported alerts. \textbf{Objective:} We characterize these dimensions for small language models (SLMs), test whether matched specialization changes them, and evaluate static diagnostics and tool-assisted revision. \textbf{Methods:} We study 1,243 execution-verified Python candidates from 113 held-out EvalPlus tasks. Fourteen general-purpose SLMs, two hosted comparators, and four specialized Gemma 4 E4B checkpoints judge these candidates. We add task-clustered intervals, paired feedback, and a separate revision cohort. \textbf{Results:} An always-Correct rule matches 900 of 1,243 reference sets (72.4\%). General detectors trade failure recall against false alarms, and Runtime is rarely named even when a failure is alerted. The accuracy-oriented checkpoint improves exact agreement (575 to 971), alert precision (36.5\% to 65.6\%), and informedness (0.312 to 0.579). It reduces false alarms from 556 to 130, but raises missed failures from 24 to 95. Static feedback leaves exact agreement essentially unchanged (-1.07 points) and raises alert recall by 5.15 points. Revision is net positive within its cohorts but has no iteration-only control. \textbf{Conclusions:} Reliability requires reporting interception, diagnosis, and false alarms together. Specialization moves the operating point with real gains. Static feedback raises observed alert recall without establishing a gain in exact agreement. Revision complements rather than replaces detector evaluation.}
+
+\keywords{Small Language Models; Automated Software Testing; Code Failure Detection; Code Validation; Static Analysis; AI-Generated Code}
+
+\maketitle
+
+% Keep short pages ragged; prevents an overfull page box when consecutive
+% headings have little body text (official template setting).
+\raggedbottom
+
+\input{sections/00_introduction}
+\input{sections/01_background_related_work}
+\input{sections/02_methodology}
+\input{sections/03_experimental_setup}
+\input{sections/04_results_rq1}
+\input{sections/05_results_rq2}
+\input{sections/06_results_rq3}
+% Separate Discussion omitted: RQ1-RQ3 already carry bounded answers and
+% guide 14 asks for a compact manuscript without a separate Discussion.
+% The file remains for future use.
+\input{sections/08_threats_to_validity}
+\input{sections/09_conclusion}
+% Author-confirmed declarations, included for the final submission.
+\input{sections/10_statements_declarations}
+
+\bibliography{refs}
+
+\end{document}

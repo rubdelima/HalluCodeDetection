@@ -1,0 +1,36 @@
+{
+  "name": "@local/proseqa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ProseQA — QA deterministico de prosa academica (anti-AI-slop, contrato de evidencia, LaTeX gates) exposto como ferramentas locais do DeepSeek Harness.",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json",
+    "./engine": "./lib/engine.js",
+    "./latex": "./lib/latex.js",
+    "./rules": "./lib/ruleset.js"
+  },
+  "files": [
+    "index.js",
+    "cli.mjs",
+    "cordis.patch.yml",
+    "lib"
+  ],
+  "bin": {
+    "proseqa": "./cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "audit": "node cli.mjs audit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT"
+}

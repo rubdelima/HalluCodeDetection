@@ -1,0 +1,40 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage[backend=biber,style=authoryear]{biblatex}
+\addbibresource{refs.bib}
+\usepackage{hyperref}
+
+\title{Teste de estrutura}
+\author{Autor}
+
+\begin{document}
+\maketitle
+
+\section{Introdução}
+No cenário atual, é importante notar que o monitoramento desempenha um papel crucial.
+O método segue a proposta de \cite{good2024}, e o trabalho de \cite{missing2025} é citado sem entrada.
+A Figura~\ref{fig:semrotulo} mostra o resultado, e a Tabela~\ref{tab:inexistente} não existe.
+
+\begin{figure}
+	\includegraphics{C:/caminho/absoluto/figura.png}
+\end{figure}
+
+\begin{table}
+	\centering
+	\caption{Tabela com legenda.}
+	\begin{tabular}{cc}
+		\toprule
+		a & b \\
+		\midrule
+		1 & 2 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+A temperatura medida foi \SI{42.5}{\celsius}, conforme \cite{good2024}. TODO revisar.
+
+\printbibliography
+\end{document}

@@ -1,0 +1,41 @@
+\begin{table}[htbp]
+\centering
+\caption{Model roster, roles, and sources.}
+\label{tab:models}
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.40\columnwidth}>{\raggedright\arraybackslash}p{0.09\columnwidth}>{\raggedright\arraybackslash}p{0.13\columnwidth}>{\raggedright\arraybackslash}p{0.30\columnwidth}@{}}
+\toprule
+\textbf{Model} & \textbf{Size} & \textbf{Role} & \textbf{Source} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Local generators and detectors}} \\
+Gemma 3 4B & 4B & G, D & \citep{gemmateam2025gemma3} \\
+Gemma 4 31B & 31B & G, D & \citep{gemmateam2026gemma4} \\
+GPT-OSS 20B & 20B & G, D & \citep{openai2025gptoss} \\
+Devstral Small 2 & 24B & G, D & \citep{rastogi2025devstral,mistralai2025devstral2} \\
+GLM 4.7 Flash & 30B & G, D & \citep{zai2026glm47flash} \\
+Muse Glimmer 30B & 30B & G, D, T & \citep{meta2026museglimmer} \\
+Ornith 1.5 35B & 35B & G, D, T & \citep{ornithteam2026ornith15} \\
+Qwen 2.5 Coder 7B & 7B & G, D & \citep{hui2024qwen25coder} \\
+Qwen 2.5 Coder 32B & 32B & G, D & \citep{hui2024qwen25coder} \\
+Qwen 3 Coder 30B & 30B & G, D & \citep{qwenteam2025qwen3coder30b} \\
+Qwen 3.8 27B & 27B & G, D, T & \citep{qwenteam2026qwen38} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Base checkpoints}} \\
+Gemma 3 4B IT & 4B & D & \citep{gemmateam2025gemma3} \\
+Gemma 4 E2B IT & E2B & D & \citep{gemmateam2026gemma4} \\
+Gemma 4 E4B IT & E4B & D & \citep{gemmateam2026gemma4} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Specialized detectors}} \\
+Accuracy-oriented & E4B & D & This study \\
+Weighted Macro-F1 & E4B & D & This study \\
+Balanced Macro-F1 & E4B & D & This study \\
+Balanced accuracy & E4B & D & This study \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Hosted detection comparators}} \\
+DeepSeek V4.1 Flash & 552B & D & \citep{deepseekai2026deepseekv41flash} \\
+MiMo V2.6 Flash & 309B & D & \citep{xiaomimimo2026mimov26flash} \\
+\bottomrule
+\end{tabular}
+\par\smallskip\parbox{\linewidth}{\footnotesize\textit{Note:} G = generation, D = detection, T = teacher. Specialized variants use Gemma 4 E4B; hosted comparators are separate.}
+\end{table}

@@ -32,11 +32,11 @@ assessment, static analysis, and iterative repair in one workflow
 \citep{dolcetti2026feedback}, and self-debugging shows that execution feedback
 can improve generated programs \citep{chen2024selfdebug}. These works show that
 models can judge code, that specialization can help, and that feedback can
-guide repair. What they do not establish jointly, on matched candidates with
-execution-derived labels, is how failure interception, exact diagnosis, and
-false alarms trade against one another, how matched specialization changes that
-trade, or how one detector's judgment changes when selected static diagnostics
-are supplied.
+guide repair. None of these works jointly establishes, on matched candidates with
+execution-derived labels, how failure interception, exact diagnosis, and
+false alarms trade against one another. They also leave open how matched
+specialization changes that trade, and how one detector's judgment changes when
+selected static diagnostics are supplied.
 
 This study treats a small language model (SLM) judgment as a prospective
 validation signal and measures its reliability against execution-derived
@@ -60,26 +60,26 @@ reference tests \citep{liu2023evalplus,liu2024evalperf}; detector comparisons us
 candidates from a task-held-out subset of 113 tasks. Each judgment assigns a
 set of four labels (Syntax, Runtime, Functional, Correct), where Correct means
 the candidate passed the available tests rather than that it holds for every
-input. The three questions share that reference and differ in condition:
-general-purpose SLMs as detectors, a matched base model against four
-specialized Gemma 4 E4B checkpoints, and compiler and Pyright diagnostics
-evaluated alone, combined retrospectively with fixed predictions, or supplied
-as feedback. Single-agent and dual-agent revision protocols are scored by the
-same tests on a separate cohort and serve as a complementary evaluation.
+input. The three questions share that reference and differ in condition. The
+first uses general-purpose SLMs as detectors. The second compares a matched
+base model with four specialized Gemma 4 E4B checkpoints. The third evaluates
+compiler and Pyright diagnostics alone, combined retrospectively with fixed
+predictions, or supplied as feedback. Single-agent and dual-agent revision
+protocols are scored by the same tests on a separate cohort and serve as a
+complementary evaluation.
 
 A rule that always returns Correct matches 900 of the 1,243 held-out reference
 label sets (72.4\%) while naming no
 failure. Most general-purpose detectors fall below that level on exact sets,
-yet several intercept most failing candidates: detection and diagnosis come
+yet the highest-recall detectors intercept most failing candidates: detection and diagnosis come
 apart. Unanimous agreement is also not a guarantee, because 100 candidates
 receive the same full label set from all 14 general SLMs and 9 of those sets
-are wrong. Specialization is associated with genuine gains: the
+are wrong. Specialization is associated with genuine gains. The
 accuracy-oriented checkpoint raises exact agreement from 575 to 971 of 1,243,
-alert precision from 36.5\% to 65.6\%, and informedness from 0.312 to 0.579,
-while missing 95 rather than 24 failing candidates. Static feedback shifts the
-same detector toward more alerts while exact agreement remained near zero, not
-a clear improvement,
-and revision is net positive within its cohorts but has no iteration-only
+alert precision from 36.5\% to 65.6\%, and informedness from 0.312 to 0.579.
+It also misses 95 rather than 24 failing candidates. Static feedback shifts the
+same detector toward more alerts, while exact agreement remains near zero: not
+a clear improvement. Revision is net positive within its cohorts but has no iteration-only
 control. Exact diagnosis, failure interception, and false alarms therefore
 support different conclusions about validation reliability.
 

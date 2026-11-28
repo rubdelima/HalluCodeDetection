@@ -1,0 +1,585 @@
+{
+  "version": "1.0.0",
+  "source": "Rubrica derivada de Wikipedia:WikiProject AI Cleanup (Signs of AI writing), Kobak et al. 2024 (excess vocabulary), Liang et al. 2023, RAID 2024, mais editais de periódicos e checklists de escrita científica. Cada regra e uma heuristica lexical explicavel, não um veredito.",
+  "categories": {
+    "hype": {
+      "label": "Adjetivo de venda / promessa",
+      "weight": 3,
+      "advice": "Troque o adjetivo por medida: quanto melhorou, em que condição, contra qual baseline."
+    },
+    "framing": {
+      "label": "Moldura vazia (meta-discurso)",
+      "weight": 2,
+      "advice": "Corte a moldura e comece pela afirmação. 'E importante notar que X' -> 'X'."
+    },
+    "vague": {
+      "label": "Atribuição vaga",
+      "weight": 3,
+      "advice": "Nomeie a fonte: autor-ano, instituicao, n amostral, ou remova a afirmação."
+    },
+    "connective": {
+      "label": "Conectivo de enfeite",
+      "weight": 2,
+      "advice": "So use conectivo quando a relação lógica não estiver óbvia pelo conteudo; caso contrario, corte."
+    },
+    "meta": {
+      "label": "Anuncio de estrutura",
+      "weight": 2,
+      "advice": "Não anuncie o que vai fazer; faca. Remova 'nesta seção veremos'."
+    },
+    "empty": {
+      "label": "Palavra de preenchimento",
+      "weight": 2,
+      "advice": "Substitua por substancia (o que, quanto, onde) ou delete."
+    },
+    "hedge": {
+      "label": "Hedge vazio / duplo",
+      "weight": 2,
+      "advice": "Um hedge por afirmação, com escopo explicito: sob a condição X, em n=Y."
+    },
+    "cliche": {
+      "label": "Clichê de abertura/fechamento",
+      "weight": 3,
+      "advice": "Delete a frase; o parágrafo deve comecar no conteudo."
+    },
+    "structure": {
+      "label": "Padrao sintatico de LLM",
+      "weight": 2,
+      "advice": "Reescreva quebrando o paralelismo artificial; frases longas so quando a causalidade exige."
+    },
+    "translation": {
+      "label": "Tique de traducao / anglicismo",
+      "weight": 2,
+      "advice": "Prefira a construcao da lingua do manuscrito; evite calco do ingles."
+    }
+  },
+  "rules": [
+    {
+      "id": "en-delve",
+      "lang": "en",
+      "cat": "empty",
+      "sev": 3,
+      "re": "\\bdelv(e|es|ed|ing)\\b",
+      "advice": "Ninguém 'delves'. Escreva o verbo concreto: medimos, comparamos, estimamos, revisamos."
+    },
+    {
+      "id": "en-crucial-role",
+      "lang": "en",
+      "cat": "hype",
+      "sev": 3,
+      "re": "\\b(plays?|played|play)\\s+a\\s+(crucial|vital|pivotal|critical|key|significant)\\s+role\\b",
+      "advice": "Diga o mecanismo: o que faz, quanto muda."
+    },
+    {
+      "id": "en-important-to-note",
+      "lang": "en",
+      "cat": "framing",
+      "sev": 3,
+      "re": "\\bit\\s+is\\s+(important|worth|essential|necessary)\\s+to\\s+(note|mention|highlight|emphasi[sz]e|remember)\\b",
+      "advice": "Corte a moldura: 'X' em vez de 'it is important to note that X'."
+    },
+    {
+      "id": "en-ever-evolving-landscape",
+      "lang": "en",
+      "cat": "cliche",
+      "sev": 3,
+      "re": "\\b(ever[- ](evolving|changing|growing)|rapidly\\s+evolving|fast[- ]paced)\\s+(world|landscape|field|domain|environment|era)\\b",
+      "advice": "Clichê de abertura; substitua por dados do estado da arte citados."
+    },
+    {
+      "id": "en-tapestry-testament",
+      "lang": "en",
+      "cat": "cliche",
+      "sev": 3,
+      "re": "\\b(tapestry|testament|beacon|cornerstone|bedrock|realm|myriad|plethora)\\b",
+      "advice": "Metafora de brochure. Use o termo tecnico."
+    },
+    {
+      "id": "en-not-only-but-also",
+      "lang": "en",
+      "cat": "structure",
+      "sev": 2,
+      "re": "\\bnot\\s+only\\b[^.!?]{0,120}\\bbut\\s+(also\\s+)?",
+      "advice": "Paralelismo de marketing. Separe em duas afirmações com evidencia própria."
+    },
+    {
+      "id": "en-seamless-robust",
+      "lang": "en",
+      "cat": "hype",
+      "sev": 2,
+      "re": "\\b(seamless(ly)?|robust(ly)?|cutting[- ]edge|state[- ]of[- ]the[- ]art|world[- ]class|innovative|powerful|revolutionary|game[- ]chang(er|ing)|unlock(s|ing)?|empower(s|ing)?)\\b",
+      "advice": "Sem métrica, é adjetivo de venda. 'robust' exige teste de robustez citado; 'state-of-the-art' exige baseline."
+    },
+    {
+      "id": "en-leverage",
+      "lang": "en",
+      "cat": "empty",
+      "sev": 2,
+      "re": "\\bleverag(e|es|ed|ing)\\b",
+      "advice": "Use o verbo real: usa, aplica, combina, deriva de."
+    },
+    {
+      "id": "en-in-todays",
+      "lang": "en",
+      "cat": "cliche",
+      "sev": 3,
+      "re": "\\bin\\s+today'?s\\s+(world|society|digital\\s+age|era|economy)\\b",
+      "advice": "Clichê absoluto no abstract/introducao."
+    },
+    {
+      "id": "en-experts-say",
+      "lang": "en",
+      "cat": "vague",
+      "sev": 3,
+      "re": "\\b(experts|researchers|scholars|studies|many\\s+studies|several\\s+studies|it\\s+has\\s+been\\s+shown|it\\s+is\\s+widely\\s+(believed|known|accepted))\\b(?!\\s*\\()",
+      "advice": "Atribuição sem nome: cite autor-ano ou remova."
+    },
+    {
+      "id": "en-significantly-nostat",
+      "lang": "en",
+      "cat": "hype",
+      "sev": 3,
+      "re": "\\bsignificant(ly)?\\b(?![^.!?]{0,40}(p\\s*[<=>]|CI|confidence|effect\\s+size|\\d))",
+      "advice": "'Significantly' exige teste estatístico: p, IC ou tamanho de efeito."
+    },
+    {
+      "id": "en-in-conclusion-summary",
+      "lang": "en",
+      "cat": "framing",
+      "sev": 2,
+      "re": "\\bin\\s+conclusion,?\\s",
+      "advice": "Em artigo, a conclusão não precisa se anunciar. Comece pela síntese."
+    },
+    {
+      "id": "en-overall-summary",
+      "lang": "en",
+      "cat": "framing",
+      "sev": 1,
+      "re": "^\\s*overall,",
+      "advice": "Abertura de resumo de seção tipica de LLM. Corte ou entregue o dado."
+    },
+    {
+      "id": "en-furthermore-density",
+      "lang": "en",
+      "cat": "connective",
+      "sev": 1,
+      "re": "\\b(furthermore|moreover|additionally|notably|importantly|consequently|thus|hence|thereby)\\b",
+      "advice": "Densidade de conectivos: mantenha no máximo ~1 a cada 120 palavras, e so quando a relação não for óbvia."
+    },
+    {
+      "id": "en-in-this-section-we",
+      "lang": "en",
+      "cat": "meta",
+      "sev": 2,
+      "re": "\\bin\\s+this\\s+(section|paper|study|work),?\\s+(we|this)\\b",
+      "advice": "Anuncio de estrutura. Comece no conteudo."
+    },
+    {
+      "id": "en-comprehensive-framework",
+      "lang": "en",
+      "cat": "hype",
+      "sev": 2,
+      "re": "\\b(comprehensive|holistic|multifaceted|intricate|nuanced|profound|remarkable|meticulous(ly)?)\\s+(framework|approach|analysis|understanding|overview|solution)\\b",
+      "advice": "Genérico. Diga o que o framework cobre e o que não cobre."
+    },
+    {
+      "id": "en-undoubtedly",
+      "lang": "en",
+      "cat": "hype",
+      "sev": 2,
+      "re": "\\b(undoubtedly|unquestionably|certainly|clearly|obviously|of\\s+course)\\b",
+      "advice": "Intensificador sem prova; se for obvio, não precisa dizer."
+    },
+    {
+      "id": "en-paradigm-shift",
+      "lang": "en",
+      "cat": "hype",
+      "sev": 3,
+      "re": "\\b(paradigm\\s+shift|new\\s+era|transformative|groundbreaking|unprecedented)\\b",
+      "advice": "Afirmação historica exige evidencia historica."
+    },
+    {
+      "id": "en-nuanced-navigation",
+      "lang": "en",
+      "cat": "empty",
+      "sev": 2,
+      "re": "\\b(navigat(e|es|ing)\\s+(the|this|these)|deep\\s+understanding|in\\s+depth\\s+understanding)\\b",
+      "advice": "Vazio. Diga o que foi medido."
+    },
+    {
+      "id": "en-rule-of-three-signal",
+      "lang": "en",
+      "cat": "structure",
+      "sev": 1,
+      "re": "\\b\\w+,\\s+\\w+,\\s+and\\s+\\w+\\b",
+      "advice": "Tríade retórica: verifique se os três itens são realmente necessários e evidenciáveis."
+    },
+    {
+      "id": "pt-e-importante-notar",
+      "lang": "pt",
+      "cat": "framing",
+      "sev": 3,
+      "re": "(?:^|\\s)(?:é|e)\\s+importante\\s+(?:notar|destacar|ressaltar|salientar|mencionar|lembrar|frisar)\\b",
+      "advice": "Corte a moldura e comece pela afirmação."
+    },
+    {
+      "id": "pt-vale-destacar",
+      "lang": "pt",
+      "cat": "framing",
+      "sev": 2,
+      "re": "\\b(vale\\s+(a\\s+pena\\s+)?(destacar|ressaltar|notar|mencionar)|cabe\\s+(destacar|ressaltar|notar))\\b",
+      "advice": "Se vale destacar, destaque sem anunciar."
+    },
+    {
+      "id": "pt-papel-crucial",
+      "lang": "pt",
+      "cat": "hype",
+      "sev": 3,
+      "re": "\\b(desempenha|desempenham|exerce|exercem|tem|tem\\s+um)\\s+(um\\s+)?(papel|função|funcao)\\s+(crucial|fundamental|essencial|central|vital|decisiv[oa]|important[ei]ssim[oa])\\b",
+      "advice": "Diga o mecanismo e o tamanho do efeito."
+    },
+    {
+      "id": "pt-cenario-atual",
+      "lang": "pt",
+      "cat": "cliche",
+      "sev": 3,
+      "re": "\\b(no\\s+cenário\\s+atual|nos\\s+dias\\s+(de\\s+hoje|atuais)|na\\s+era\\s+digital|em\\s+um\\s+mundo\\s+cada\\s+vez\\s+mais)\\b",
+      "advice": "Clichê de abertura. Substitua por problema delimitado e citado."
+    },
+    {
+      "id": "pt-cada-vez-mais",
+      "lang": "pt",
+      "cat": "cliche",
+      "sev": 2,
+      "re": "\\bcada\\s+vez\\s+mais\\b",
+      "advice": "Quantifique a tendência ou remova."
+    },
+    {
+      "id": "pt-vem-sendo",
+      "lang": "pt",
+      "cat": "vague",
+      "sev": 1,
+      "re": "\\b(vem\\s+sendo|vêm\\s+sendo|tem\\s+sido|cada\\s+vez\\s+mais\\s+utilizad[oa])\\b",
+      "advice": "Tendência sem dado. Cite levantamento ou número."
+    },
+    {
+      "id": "pt-diversos-estudos",
+      "lang": "pt",
+      "cat": "vague",
+      "sev": 3,
+      "re": "\\b(diversos|vários|varios|muitos|inúmeros|inumeros|alguns)\\s+(estudos|autores|pesquisadores|trabalhos|pesquisas)\\b(?!\\s*\\()",
+      "advice": "Atribuição vaga: cite autor-ano ou remova."
+    },
+    {
+      "id": "pt-segundo-a-literatura",
+      "lang": "pt",
+      "cat": "vague",
+      "sev": 2,
+      "re": "\\b(segundo\\s+a\\s+literatura|de\\s+acordo\\s+com\\s+a\\s+literatura|a\\s+literatura\\s+(aponta|mostra|indica))\\b",
+      "advice": "A literatura precisa de nome e ano."
+    },
+    {
+      "id": "pt-significativo-sem-teste",
+      "lang": "pt",
+      "cat": "hype",
+      "sev": 3,
+      "re": "\\bsignificativ[oa]s?\\b(?![^.!?]{0,40}(p\\s*[<=>]|IC|intervalo|tamanho\\s+de\\s+efeito|\\d))",
+      "advice": "'Significativo' exige teste estatístico (p, IC, tamanho de efeito)."
+    },
+    {
+      "id": "pt-robusto-sem-teste",
+      "lang": "pt",
+      "cat": "hype",
+      "sev": 2,
+      "re": "\\b(robust[oa]s?|sólid[oa]s?|solida?s?|abrangente|compreensiv[oa]|inovador[a]?|revolucionári[oa]|poderos[oa]|transformador[a]?)\\s+(método|metodo|modelo|abordagem|solução|solucao|estratégia|estrategia|framework|arcabouço|arcabouco|análise|analise)\\b",
+      "advice": "Adjetivo de venda. Prove com métrica ou corte."
+    },
+    {
+      "id": "pt-porem-densidade",
+      "lang": "pt",
+      "cat": "connective",
+      "sev": 1,
+      "re": "\\b(além\\s+disso|ademais|outrossim|dessa\\s+forma|dessa\\s+maneira|por\\s+conseguinte|portanto|logo|assim sendo|nesse\\s+sentido|nesse\\s+contexto)\\b",
+      "advice": "Conectivo de enfeite. Mantenha ~1 a cada 120 palavras e so quando a relação lógica não for óbvia."
+    },
+    {
+      "id": "pt-neste-sentido",
+      "lang": "pt",
+      "cat": "connective",
+      "sev": 2,
+      "re": "\\b(neste|nesse)\\s+(sentido|contexto|viés|vies)\\b",
+      "advice": "Conector-ponte tipico de LLM; corte e ligue as ideias pelo conteudo."
+    },
+    {
+      "id": "pt-este-trabalho-esta-organizado",
+      "lang": "pt",
+      "cat": "meta",
+      "sev": 3,
+      "re": "(este|o\\s+presente)\\s+(trabalho|artigo|estudo|texto|l[iv]{1}ivro)\\s+(está|esta|foi|é|e)\\s+(organizad[oa]|estruturad[oa]|dividid[oa])",
+      "advice": "Anuncio de estrutura ('o trabalho esta organizado da seguinte forma'). Remova."
+    },
+    {
+      "id": "pt-na-secao-seguinte",
+      "lang": "pt",
+      "cat": "meta",
+      "sev": 2,
+      "re": "\\b(n[ao]\\s+se[çc][ãa]o\\s+(seguinte|a\\s+seguir)|a\\s+seguir,\\s+(apresenta|discut|veri))",
+      "advice": "Anuncio de estrutura; o leitor não precisa de guia turistico."
+    },
+    {
+      "id": "pt-mundo-mudanca",
+      "lang": "pt",
+      "cat": "cliche",
+      "sev": 3,
+      "re": "\\b(mundo\\s+em\\s+(constante|cont[ií]nua)\\s+(mudan|transforma|evolu)|sociedade\\s+contempor[aâ]nea\\s+enfrenta)\\b",
+      "advice": "Clichê. Delimite o problema e cite."
+    },
+    {
+      "id": "pt-hedge-duplo",
+      "lang": "pt",
+      "cat": "hedge",
+      "sev": 2,
+      "re": "\\b(pode\\s+(ate|até|possa)?\\s*(potencialmente|eventualmente|possivelmente)|possivelmente\\s+pode|talvez\\s+seja\\s+poss[ií]vel)\\b",
+      "advice": "Hedge duplo: escolha um e delimite o escopo (condição, amostra)."
+    },
+    {
+      "id": "pt-merece-destaque",
+      "lang": "pt",
+      "cat": "framing",
+      "sev": 2,
+      "re": "\\b(merece\\s+(destaque|atenção|atencao)|ganha\\s+relevo|assume\\s+protagonismo)\\b",
+      "advice": "Se merece destaque, entregue o dado — não o comentario sobre ele."
+    },
+    {
+      "id": "pt-panorama",
+      "lang": "pt",
+      "cat": "empty",
+      "sev": 2,
+      "re": "\\b(panorama|cenário|cenario)\\s+(geral|atual|completo)\\b",
+      "advice": "Genérico; especifique o recorte."
+    },
+    {
+      "id": "pt-desafios-e-oportunidades",
+      "lang": "pt",
+      "cat": "cliche",
+      "sev": 3,
+      "re": "\\b(desafios\\s+e\\s+(oportunidades|perspectivas)|avanços\\s+e\\s+desafios)\\b",
+      "advice": "Titulo/seção clichê de LLM. Nomeie os desafios."
+    },
+    {
+      "id": "pt-busca-preencher-lacuna",
+      "lang": "pt",
+      "cat": "framing",
+      "sev": 2,
+      "re": "\\b(busca\\s+(preencher|suprir|reduzir)\\s+(a\\s+|essa\\s+|esta\\s+)?(lacuna|gap)|pretende\\s+contribuir\\s+com\\s+a\\s+literatura)\\b",
+      "advice": "Contribuicao genérica. Diga qual lacuna, com que evidencia de que existe."
+    },
+    {
+      "id": "pt-totalidade-vaga",
+      "lang": "pt",
+      "cat": "empty",
+      "sev": 2,
+      "re": "\\b(de\\s+forma\\s+(geral|ampla|abrangente)|de\\s+modo\\s+geral|em\\s+termos\\s+gerais)\\b",
+      "advice": "Generalizacao sem escopo; diga sob quais condições vale."
+    },
+    {
+      "id": "pt-tique-traducao",
+      "lang": "pt",
+      "cat": "translation",
+      "sev": 1,
+      "re": "\\b(fazer\\s+sentido|endereçar|enderecar|suportar\\s+a\\s+ideia|aplicar\\s+esfor[çc]os|no\\s+fim\\s+do\\s+dia|baseado\\s+em)\\b",
+      "advice": "Anglicismo. Prefira: 'faz sentido' -> 'e coerente'; 'baseado em' -> 'a partir de / com base em'."
+    },
+    {
+      "id": "pt-em-sumula",
+      "lang": "pt",
+      "cat": "framing",
+      "sev": 1,
+      "re": "^\\s*(em\\s+s[uú]mula|resumindo|em\\s+suma),",
+      "advice": "Abertura de resumo. Corte."
+    },
+    {
+      "id": "pt-voce-imperativo",
+      "lang": "pt",
+      "cat": "framing",
+      "sev": 2,
+      "re": "\\b(voc[êe]\\s+(pode|deve|precisa|vai)|vamos\\s+(ver|analisar|explorar))\\b",
+      "advice": "Tom de tutorial em texto academico; use voz impessoal ou 'este estudo'."
+    },
+    {
+      "id": "pt-revolucao",
+      "lang": "pt",
+      "cat": "hype",
+      "sev": 3,
+      "re": "\\b(revolucion(ar|ou|ando)|mudou\\s+o\\s+jogo|divisor\\s+de\\s+[aá]guas|sem\\s+precedentes)\\b",
+      "advice": "Claim historico exige evidencia historica."
+    },
+    {
+      "id": "pt-dupla-negacao",
+      "lang": "pt",
+      "cat": "structure",
+      "sev": 1,
+      "re": "\\bn[ãa]o\\s+(apenas|somente)\\b[^.!?]{0,120}\\bmas\\s+(tamb[ée]m|igualmente)\\b",
+      "advice": "Paralelismo de marketing. Separe em duas afirmações com evidencia própria."
+    }
+  ],
+  "signals": {
+    "hedges": {
+      "pt": [
+        "talvez",
+        "possivelmente",
+        "provavelmente",
+        "aparentemente",
+        "parece",
+        "sugere",
+        "indica",
+        "pode ser",
+        "e possível que",
+        "é possível que",
+        "em certa medida",
+        "de certo modo",
+        "relativamente",
+        "em geral",
+        "tende a",
+        "tendem a",
+        "aparentar"
+      ],
+      "en": [
+        "may",
+        "might",
+        "could",
+        "possibly",
+        "probably",
+        "apparently",
+        "seems",
+        "suggests",
+        "indicates",
+        "arguably",
+        "somewhat",
+        "relatively",
+        "in general",
+        "tends to",
+        "tend to"
+      ]
+    },
+    "boosterVague": {
+      "pt": [
+        "muito",
+        "extremamente",
+        "altamente",
+        "fortemente",
+        "completamente",
+        "totalmente",
+        "absolutamente",
+        "realmente",
+        "de fato"
+      ],
+      "en": [
+        "very",
+        "extremely",
+        "highly",
+        "strongly",
+        "completely",
+        "totally",
+        "absolutely",
+        "really",
+        "indeed",
+        "truly"
+      ]
+    },
+    "claimVerbs": {
+      "pt": [
+        "mostra",
+        "mostram",
+        "demonstra",
+        "demonstram",
+        "evidencia",
+        "evidenciam",
+        "comprova",
+        "confirma",
+        "revela",
+        "indica",
+        "indicam",
+        "sugere",
+        "sugerem",
+        "aumenta",
+        "aumentam",
+        "reduz",
+        "reduzem",
+        "melhora",
+        "melhoram",
+        "piora",
+        "impacta",
+        "afeta",
+        "causa",
+        "observamos",
+        "observou-se",
+        "encontramos",
+        "obtivemos",
+        "medimos",
+        "verificamos",
+        "corrobora",
+        "contradiz",
+        "diverge",
+        "converge",
+        "supera",
+        "excede",
+        "atinge",
+        "resulta",
+        "implica",
+        "sustenta",
+        "reforça",
+        "superior a",
+        "inferior a",
+        "maior que",
+        "menor que"
+      ],
+      "en": [
+        "shows",
+        "show",
+        "demonstrates",
+        "demonstrate",
+        "evidences",
+        "proves",
+        "confirms",
+        "reveals",
+        "indicates",
+        "indicate",
+        "suggests",
+        "suggest",
+        "increases",
+        "increase",
+        "reduces",
+        "reduce",
+        "improves",
+        "improve",
+        "worsens",
+        "impacts",
+        "affects",
+        "causes",
+        "we observe",
+        "we observed",
+        "we found",
+        "we obtained",
+        "we measured",
+        "corroborates",
+        "contradicts",
+        "diverges",
+        "converges",
+        "outperforms",
+        "exceeds",
+        "reaches",
+        "results in",
+        "implies",
+        "supports",
+        "reinforces",
+        "higher than",
+        "lower than",
+        "greater than",
+        "less than"
+      ]
+    },
+    "statMarkers": "p\\s*[<=>]\\s*0?\\.\\d+|IC\\s*95|95\\s*%\\s*(CI|IC)|n\\s*=\\s*\\d+|d\\s*=\\s*0?\\.\\d+|\\b(OR|RR|HR|β|b)\\s*=\\s*[-−]?0?\\.\\d+|\\b\\d+([.,]\\d+)?\\s*(%|por\\s+cento|mg|kg|mL|mm|cm|km|s|ms|min|h|°C|U\\b)"
+  },
+  "gamingNote": "Este arquivo e um diagnostico lexical, não um objetivo. Reescrever apenas para zerar estes contadores produz texto pior. A regra e: cada praca de slop removida precisa ser substituida por evidencia (número, citação, condição)."
+}

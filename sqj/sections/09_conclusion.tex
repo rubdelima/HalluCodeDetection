@@ -13,7 +13,7 @@ task-conditioned operating points, not a ranking of models.
 
 Specialization changes the picture in both directions. The accuracy-oriented
 Gemma 4 E4B checkpoint improves exact agreement, alert precision, and
-informedness on matched candidates, but misses more failing programs; the
+informedness on matched candidates, but misses more failing programs. The
 weighted checkpoint preserves more recall with smaller precision gains. The
 preferred checkpoint depends on whether a validation setting penalizes false
 alarms or missed failures more heavily. This is a genuine improvement on some
@@ -21,8 +21,8 @@ endpoints, not a pure trade and not universal improvement.
 
 Static tools are a consistency check for Syntax and a sparse, partly
 unsupported Runtime signal. Supplying diagnostics to the same detector raises
-alert coverage while the exact-set estimate remains negative with an interval
-including zero; regressions occurred in cases involving diagnostics
+alert coverage, while the exact-set estimate remains negative with an interval
+including zero. Regressions occurred in cases involving diagnostics
 unsupported by the Runtime reference, including missing harness context. Iterative revision is
 net positive within its cohorts, but it is a complementary evaluation of a
 bundled protocol with no iteration-only control. Reliable validation therefore

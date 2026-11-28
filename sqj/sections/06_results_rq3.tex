@@ -11,7 +11,7 @@ they measure different things.
 
 \paragraph{Standalone tools.} Compilation matched the archived Syntax labels on
 all 17 held-out positives, with no false positives. This is a consistency check,
-not independent validation: the Syntax label includes compilation failure, and
+not independent validation. The Syntax label includes compilation failure, and
 the 17 positives are 15 grammar failures, one response with no usable code, and
 one contract-recoverable response whose normalized code compiles under the
 current extractor. The archived signal was produced by an earlier extraction
@@ -26,56 +26,24 @@ runtime exceptions.
 \paragraph{Fixed combinations.} Averaged over the 20 detectors, tools alone
 covered 26 of the 343 failing candidates (7.6\%). The union of detector and tool
 alerts raised mean recall from 0.712 to 0.722, one point, while adding about 6.3
-false alerts per detector; the conjunction reached precision 0.756 only by
+false alerts per detector. The conjunction reached precision 0.756 only by
 dropping mean recall to 0.066 (Table~\ref{tab:rq3-tools}). These are
 retrospective rules over fixed predictions, not a deployed validator, and the
 precision in Panel B is the mean of per-detector ratios rather than the ratio
 of mean counts. The union is dominated by the detector; static tools add a
 small, category-specific increment.
 
-\begin{table*}[tbp]
-\centering
-\caption{Static tools and offline combinations.}
-\label{tab:rq3-tools}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.9cm}rrrrr@{}}
-\toprule
-\textbf{Source or rule} & \textbf{TP} & \textbf{FP} & \textbf{FN} &
-\textbf{Precision} & \textbf{Recall} \\
-\midrule
-\multicolumn{6}{@{}l}{\emph{Panel A: candidate level, 1,243 candidates}} \\
-Archived compilation vs Syntax & 17 & 0 & 0 & 1.000 & 1.000 \\
-Pyright vs Runtime & 7 & 20 & 72 & 0.259 & 0.089 \\
-\midrule
-\multicolumn{6}{@{}l}{\emph{Panel B: mean per detector, 20 conditions}} \\
-Detector only & 243.85 & 308.15 & 98.85 & 0.483 & 0.712 \\
-Tools only & 26.00 & 14.00 & 316.70 & 0.650 & 0.076 \\
-Detector OR tools & \textbf{247.30} & 314.45 & \textbf{95.40} & 0.479 & \textbf{0.722} \\
-Detector AND tools & 22.55 & \textbf{7.70} & 320.15 & \textbf{0.756} & 0.066 \\
-\bottomrule
-\end{tabular}
-\par\smallskip\parbox{\textwidth}{\footnotesize\textit{Note:} Panel A is
-candidate level on 1,243 held-out candidates; compilation is the archived
-historical compilation signal on the extraction used in that run. Panel B
-reports means over 20
-detector conditions; precision is the mean of per-detector ratios. In Panel B,
-bold marks the best mean by direction: higher TP, precision and recall; lower FP
-and FN. Panel A rows have different targets and are not ranked; bold is not a
-significance test.}
-\end{table*}
+\input{tables/tab-rq3-tools}
 
 \paragraph{Feedback to the same detector.}\label{sec:rq3-feedback} Of 24,860 attempted pairs, 24,835 are
-valid; 19 whole-set ties and 6 missing responses are excluded rather than
+valid. The 19 whole-set ties and 6 missing responses are excluded rather than
 scored as empty predictions. Exact decisions were corrected in 1,631 pairs and
 regressed in 1,896, a mean change of -1.07 points (95\% CI -4.58 to 1.56), not
-distinguishable from zero. Alert recall rose 5.15 points (1.23 to 9.85; Figure~\ref{fig:rq3-feedback}),
-while
-the false-alarm rate rose 4.49 points (0.08 to 10.33); an independent seed
+distinguishable from zero. Alert recall rose 5.15 points (1.23 to 9.85; Figure~\ref{fig:rq3-feedback}), while the false-alarm rate rose 4.49 points (0.08 to 10.33). An independent seed
 gives a lower bound of -0.16, so the false-alarm increase is borderline. On the
-failing side, 565 candidates gained an alert and 212 lost one; on the correct
+failing side, 565 candidates gained an alert and 212 lost one. On the correct
 side, 1,639 false alarms appeared against 831 removed. Supplying diagnostics
-shifts the same detector toward more alerts; the exact-set estimate was
+shifts the same detector toward more alerts. The exact-set estimate was
 negative but its interval included zero, so no clear improvement or
 deterioration was established.
 
@@ -105,7 +73,7 @@ are supported by a Runtime reference and 320 are not; the effective sample is
 23 programs, not 460 independent judgments. Name and binding warnings account
 for 260 cells from 13 candidates, 60 supported and 200 unsupported, with 100
 regressions and 18 corrections; ten of those candidates (200 cells) mention an
-undefined \texttt{List}, a harness-context artifact. Call and argument warnings account
+undefined \emph{List}, a harness-context artifact. Call and argument warnings account
 for 100 cells from five candidates, 60 unsupported, with 24 regressions and 5
 corrections. Type-consistency warnings account for 40 cells from two
 candidates, all unsupported, with 16 regressions and 1 correction. Attribute
@@ -113,9 +81,9 @@ and index warnings account for 40 cells from two candidates, all supported,
 with 26 corrections and 1 regression. Optional-value warnings account for 20
 cells from one candidate, all unsupported, with 3 regressions and no
 correction. The groups are not independent, and with 23 programs the pattern is
-descriptive rather than inferential: regressions concentrate in name-binding
-and call/argument warnings, many of which reflect missing harness context,
-while attribute/index warnings are the one group with a positive correction
+descriptive rather than inferential. Regressions concentrate in name-binding
+and call/argument warnings, many of which reflect missing harness context.
+Attribute/index warnings are the one group with a positive correction
 balance. We did not rerun Pyright with the harness imports, so the
 counterfactual effect of that context remains unquantified.
 
@@ -129,32 +97,12 @@ correct and 255 initially correct programs fail, a net +3.64 points (95\% CI 2.5
 regressions, +6.51 points (5.24 to 7.94). Mean rounds are 1.854 and 1.534,
 and 985 and 405 runs reach the five-round cap (Table~\ref{tab:rq3-revision}).
 
-\begin{table*}[tbp]
-\centering
-\caption{Iterative revision by protocol.}
-\label{tab:rq3-revision}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}rrrrr@{}}
-\toprule
-\textbf{Protocol} & \textbf{Evaluable} & \textbf{Failing to} & \textbf{Correct to} &
-\textbf{Net} & \textbf{Net change (95\% CI)} \\
- & & \textbf{correct} & \textbf{failing} & & \\
-\midrule
-Single-agent & 5,962 & 472 & 255 & +217 & +3.64 (2.55 to 4.81) \\
-Dual-agent & 5,957 & 533 & 145 & +388 & +6.51 (5.24 to 7.94) \\
-\bottomrule
-\end{tabular}
-\par\smallskip\parbox{\textwidth}{\footnotesize\textit{Note:} Both protocols
-cover 542 evaluable tasks. Initial outcomes are retrospective evaluations of
-the stored first candidate; final outcomes are the recorded evaluations of the
-submitted candidate. Intervals are task-clustered percentile bootstraps.}
-\end{table*}
+\input{tables/tab-rq3-revision}
 
 These transitions are reference-outcome changes, not proof of semantic repair.
 Initial outcomes were reconstructed after the experiment by evaluating the
-stored first candidate with the current harness, while final outcomes are the
-recorded evaluations from the original run; the two sides used different
+stored first candidate with the current harness. Final outcomes are the
+recorded evaluations from the original run. The two sides used different
 extraction versions, and that drift is not quantified. The protocols also
 differ in stopping behavior: at the fifth round the single-agent loop stops
 before review, while the dual-agent analyzer records a decision but no
@@ -170,9 +118,9 @@ clean static report is not a functional pass.
 
 The RQ3 answer separates three claims. Static tools are a consistency check for
 Syntax and a sparse, often unsupported signal for Runtime. Supplying them to
-the same detector raises alert coverage while the exact-set estimate remains
-negative with an interval including zero; regressions occurred in cases
+the same detector raises alert coverage, while the exact-set estimate remains
+negative with an interval including zero. Regressions occurred in cases
 involving diagnostics unsupported by the Runtime reference, including missing
-harness context. Revision is net positive within its cohorts, but it is a
+harness context. Revision is net positive within its cohorts. The result remains a
 complementary evaluation of a bundled protocol, not evidence that static
 feedback repairs code or that one agent architecture is better.

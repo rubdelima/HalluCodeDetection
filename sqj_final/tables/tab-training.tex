@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\caption{Specialized detector training: search space.}
+\label{tab:training}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Values} \\
+\midrule
+LoRA rank and alpha & 8, 16, 32 \\
+LoRA dropout & 0.05, 0.1 \\
+Learning rate & 5e-5, 1e-4 \\
+Adapter bias & none, all, lora\_only \\
+Epochs & 3, 4 \\
+\bottomrule
+\end{tabular}
+\end{table}

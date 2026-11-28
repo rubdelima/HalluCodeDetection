@@ -1,0 +1,22 @@
+\begin{table*}[tbp]
+\centering
+\caption{Performance and alert risk of specialized detectors on 1,243 held-out candidates.}
+\label{tab:rq2-conditions}
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\centering\arraybackslash}p{1.25cm}>{\centering\arraybackslash}p{1.25cm}>{\centering\arraybackslash}p{1.45cm}>{\centering\arraybackslash}p{1.35cm}>{\centering\arraybackslash}p{1.35cm}>{\centering\arraybackslash}p{1.45cm}>{\centering\arraybackslash}p{0.95cm}@{}}
+\toprule
+\textbf{Condition} & \textbf{Exact-set (\%)} & \textbf{Macro-F1} &
+\textbf{Alert precision (\%)} & \textbf{Alert recall (\%)} &
+\textbf{False alarms} & \textbf{Missed failures} & \textbf{J} \\
+\midrule
+Reference: always Correct & 72.4 & 0.21 & undefined & 0.0 & 0 & 343 & 0 \\
+Gemma 4 E4B base & 46.3 & 0.38 & 36.5 & \textbf{93.0} & 556 & \textbf{24} & 0.312 \\
+Accuracy-oriented & \textbf{78.1} & 0.53 & \textbf{65.6} & 72.3 & \textbf{130} & 95 & \textbf{0.579} \\
+Weighted Macro-F1 & 73.6 & \textbf{0.55} & 56.2 & 81.0 & 217 & 65 & 0.569 \\
+Balanced Macro-F1 & 64.1 & 0.36 & 46.1 & 69.7 & 279 & 104 & 0.387 \\
+Balanced accuracy & 68.1 & 0.38 & 50.9 & 69.1 & 229 & 106 & 0.437 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\parbox{\textwidth}{\footnotesize\textit{Note:} 900 reference-correct and 343 reference-failing candidates; J = alert recall minus false-alarm rate; bold = best observed value, not significance.}
+\end{table*}

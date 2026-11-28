@@ -1,0 +1,3 @@
+- insert:
+    - id: proseqa
+      name: '@local/proseqa'

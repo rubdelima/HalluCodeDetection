@@ -1,0 +1,103 @@
+% ============================================================================
+% 02_methodology.tex -- Methodology (Guide 23: 3 subsections)
+% ============================================================================
+
+\section{Methodology}\label{sec:methodology}
+
+\subsection{Research Design and Benchmark}\label{sec:design-benchmark}
+
+The study uses EvalPlus tasks from HumanEval+ and MBPP+
+\citep{chen2021humaneval,austin2021mbpp,liu2023evalplus,liu2024evalperf}. The corpus contains
+6,193 execution-verified candidates from 11 local generators and 563 tasks.
+A deterministic, task-grouped split assigns whole tasks to training,
+validation, and test; the test side has 113 tasks and 1,243 unique candidates
+(11 per task). All detector conditions are evaluated on those same 1,243
+candidates, so conditions are matched at the candidate level while tasks, not
+candidates, are the clustering unit. The 6,193-candidate corpus also supports
+rationale records and specialization training; those records never enter the
+held-out detector evaluation.
+
+Three conditions share the reference. RQ1 evaluates 14 general-purpose local
+SLMs (11 Ollama models and three Gemma base checkpoints) plus two hosted
+comparators. RQ2 compares one Gemma 4 E4B base with four specialized
+checkpoints. RQ3 evaluates compiler and Pyright diagnostics standalone, as
+retrospective combinations with fixed detector predictions, as added input to
+the same detector, and as feedback inside a revision protocol. The revision
+cohort is separate from the 1,243-candidate detection cohort; it uses newly
+generated candidates and is reported as a complementary evaluation, not as a
+detector comparison.
+
+A detector receives the task specification and the candidate code. It does not
+receive reference labels, expected outputs, test results, or teacher
+rationales. Candidate collection used temperature 1.0; teacher, detector,
+feedback, and revision inference used temperature 0.0. The detector reads the
+stored response as delivered, while the oracle evaluates the recovered
+candidate; this distinction is part of the measurement contract and is
+revisited in the threats to validity.
+
+\subsection{Reference Outcomes and Failure Taxonomy}\label{sec:design-taxonomy}
+
+Each candidate receives a set of top-level labels: Syntax Error, Runtime
+Error, Functional Error, or Correct. Labels describe
+observed failure manifestations under the available tests, not mutually
+exclusive root causes. Runtime and Functional can co-occur when different
+tests expose them. Correct requires that the candidate compiled, every
+available test passed, and no error was recorded; it is mutually exclusive
+with the error labels and means test-suite-relative success, not universal
+semantic correctness.
+
+Syntax is an archived composite. It includes responses that cannot be
+recovered as compilable code and responses that violate the delivery contract
+even when executable code can be recovered. Runtime includes exceptions and
+execution-process timeouts; the 30-second limit applies to each launched
+process, not to each test case. Functional means a completed test returned an
+output that differed from the expected result. These definitions were fixed before analysis and are preserved.
+
+Each label records an observed execution outcome, not the model's internal
+state, intent, or lack of knowledge; a detected failure is not automatically a
+hallucination under another taxonomy.
+
+Extraction recovers delivered code from fences, preambles, complete functions,
+or a body that must be adapted to the requested signature. It does not add
+indentation, close strings, insert statements, or rewrite logic. A response
+that cannot be recovered as compiling code receives the Syntax label, and a
+response that violates the delivery contract receives the Syntax parent label
+even when recovered code compiles. The detector nonetheless sees the stored
+response, which can include fences or prose; the oracle sees the recovered
+candidate. This historical rule is reported as a measurement limitation rather
+than as a claim that recovered Python cannot execute.
+
+
+
+\subsection{Evaluation and Statistical Analysis}\label{sec:design-statistics}
+
+Measures are computed per candidate and per detector. Exact-set accuracy
+requires the predicted set to equal the reference set. For each label, true positives (TP), false positives (FP), true negatives (TN),
+and false negatives (FN) define precision, recall, F1, and false-positive rate; macro-F1 is
+the unweighted mean over the four labels, with Correct treated as a positive
+label. Binary failure detection uses any error label as an alert. False alarms
+are alerts on the 900 reference-Correct candidates and missed failures are
+silent predictions on the 343 failing candidates. These endpoints are reported
+separately and are never summed into one score.
+
+Three stored judgments per candidate, the same program evaluated under its three rationale records, are aggregated as follows. RQ1 and RQ2
+use a per-label majority: a label is kept when at least two of the three
+responses contain it. The binary alert in the main tables is the presence of an
+error label in that majority set; direct majority of the three binary alerts is
+a separate historical convention used only where documented, and nine
+aggregates differ. RQ3 feedback preserves the historical whole-set majority for the
+before arm, where a candidate whose three label sets are all different has no
+majority and is excluded, and uses the stored single response for the after
+arm. The difference between the two rules is reported rather than hidden;
+restricting the feedback comparison to the first response leaves its
+conclusions unchanged (Section~\ref{sec:rq3-feedback}).
+
+Uncertainty is estimated with percentile 95\% bootstrap confidence intervals (CIs).
+For detector comparisons, tasks are resampled with replacement and all
+candidates of a sampled task are kept together; paired contrasts use the same
+resampled tasks. The RQ1 and RQ2 analyses use 10,000 draws. Feedback intervals
+additionally resample detector conditions. Resampling settings and seeds are
+recorded in the replication package. Undefined ratios (zero denominator) are
+tracked and are not treated as zero; historical self-detection and revision
+intervals retain their original provenance. Analyses are exploratory, and no
+multiplicity-adjusted inference is claimed.

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "pt_short",
+    "source": "samples/pt_short.txt",
+    "section": "amostra_pt",
+    "text": "A confiabilidade de um classificador de textos depende das condições de avaliação. Um resultado obtido em uma coleção conhecida não garante desempenho semelhante em documentos de outra língua, área ou processo de escrita. Na pesquisa científica, o emprego de terminologia padronizada e construções recorrentes pode provocar classificações incorretas. Por essa razão, uma avaliação útil precisa incluir documentos efetivamente escritos por pessoas, gerações recentes de modelos de linguagem e exemplos de textos revisados com apoio computacional. Além disso, é importante registrar os limiares de decisão, as versões dos modelos e o tratamento dado aos trechos mais curtos. Uma pontuação isolada não informa, por si só, a origem de um documento. O objetivo deste parágrafo é apenas verificar se a instalação consegue executar um modelo com entradas em português. Ele não representa uma amostra de calibração e não deve ser usado para validar a precisão de qualquer detector de inteligência artificial."
+  },
+  {
+    "id": "pt_one_sentence",
+    "source": "samples/pt_one_sentence.txt",
+    "section": "amostra_pt",
+    "text": "A metodologia apresentada não descreve como os resultados foram validados."
+  },
+  {
+    "id": "pt_ai_direction_control",
+    "source": "controles/pt_ai_direction_control.txt",
+    "section": "controle_direcao",
+    "text": "No cenário atual, é fundamental compreender que a inteligência artificial generativa representa uma transformação paradigmática na forma como produzimos conhecimento científico. Em primeiro lugar, cabe destacar que os modelos de linguagem de grande escala oferecem possibilidades sem precedentes para a automação de tarefas repetitivas. Além disso, é importante ressaltar que a adoção dessas tecnologias exige uma reflexão profunda sobre os limites éticos da pesquisa acadêmica. Por outro lado, não se pode ignorar que a dependência excessiva de ferramentas automatizadas pode comprometer a originalidade do pensamento crítico. Dessa forma, torna-se essencial estabelecer diretrizes claras que equilibrem inovação e responsabilidade. Em suma, o futuro da escrita científica depende de uma abordagem equilibrada, holística e multidimensional que integre os avanços tecnológicos aos valores humanos fundamentais."
+  }
+]

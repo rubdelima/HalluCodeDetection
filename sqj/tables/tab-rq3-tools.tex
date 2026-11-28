@@ -1,0 +1,31 @@
+\begin{table*}[tbp]
+\centering
+\caption{Static tools and offline combinations.}
+\label{tab:rq3-tools}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.9cm}rrrrr@{}}
+\toprule
+\textbf{Source or rule} & \textbf{TP} & \textbf{FP} & \textbf{FN} &
+\textbf{Precision} & \textbf{Recall} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Panel A: candidate level, 1,243 candidates}} \\
+Archived compilation vs Syntax & 17 & 0 & 0 & 1.000 & 1.000 \\
+Pyright vs Runtime & 7 & 20 & 72 & 0.259 & 0.089 \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Panel B: mean per detector, 20 conditions}} \\
+Detector only & 243.85 & 308.15 & 98.85 & 0.483 & 0.712 \\
+Tools only & 26.00 & 14.00 & 316.70 & 0.650 & 0.076 \\
+Detector OR tools & \textbf{247.30} & 314.45 & \textbf{95.40} & 0.479 & \textbf{0.722} \\
+Detector AND tools & 22.55 & \textbf{7.70} & 320.15 & \textbf{0.756} & 0.066 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\parbox{\textwidth}{\footnotesize\textit{Note:} Panel A is
+candidate level on 1,243 held-out candidates; compilation is the archived
+historical compilation signal on the extraction used in that run. Panel B
+reports means over 20
+detector conditions; precision is the mean of per-detector ratios. In Panel B,
+bold marks the best mean by direction: higher TP, precision and recall; lower FP
+and FN. Panel A rows have different targets and are not ranked; bold is not a
+significance test.}
+\end{table*}

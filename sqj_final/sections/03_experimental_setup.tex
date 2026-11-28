@@ -1,0 +1,125 @@
+% ============================================================================
+% 03_experimental_setup.tex -- Experimental Setup (Guide 23: 4 subsections)
+% ============================================================================
+
+\section{Experimental Setup}\label{sec:setup}
+
+\subsection{Models and Inference Configuration}\label{sec:models}
+
+Table~\ref{tab:models} lists the 20 detection conditions. The 14
+general-purpose detectors are the 11 local generators plus three Gemma base
+checkpoints; all are at most 35B parameters. The two hosted comparators are
+larger reference conditions and are not evidence of a causal model-size
+effect. Four specialized checkpoints share the Gemma 4 E4B base. Small
+language model (SLM) is an operational designation for the 14 local
+general-purpose detectors, not a universal property of small models.
+
+\input{tables/tab-models}
+
+
+Local models used 4-bit quantized weights, a setting evaluated for code
+generation in prior work \citep{giagnorio2026quantization}. Gemma base and
+specialized checkpoints were loaded from local weights; hosted models were
+accessed through their providers, and their precision was not controlled.
+Candidate collection used temperature 1.0; teacher, detector, feedback, and
+revision inference used 0.0, with internal reasoning modes disabled where the
+runtime exposed the option. Other decoding parameters were not varied.
+Quantization and backend differences are part of the evaluated conditions;
+they are not a controlled architecture or scale experiment.
+
+Language models served as research instruments: they generated candidate code,
+produced training rationales, and acted as detectors. Their identities and
+configurations are those in Table~\ref{tab:models}. No human participants were
+involved. The study's scientific model use is described here; editorial
+assistance, if any, is a separate declaration.
+
+\subsection{Dataset Construction and Detection}\label{sec:generation}
+
+Generation used HumanEval+ and MBPP+ task specifications
+\citep{chen2021humaneval,austin2021mbpp,liu2023evalplus,liu2024evalperf}. HumanEval+ prompts supplied the
+target signature and requested the body; MBPP+ requested a complete function.
+A system instruction asked for Python code without explanations, tests, or
+usage examples. Responses were stored as delivered. The oracle recovered a
+candidate through the extraction contract, compiled it, and executed the
+available tests under a 30-second limit per launched process. The resulting
+labels are the reference outcomes defined in Section~\ref{sec:design-taxonomy}.
+
+The task-grouped split assigns 366 tasks to training, 84 to validation, and
+113 to test (Table~\ref{tab:split}). Test tasks do not appear in training or
+validation, so alternative generations for the same task cannot leak across
+partitions. The 1,243 test candidates are the 11 generator outputs for each of
+the 113 test tasks. Detection used the specification and the stored response,
+three stored judgments per candidate at temperature 0.0, and the parsing rule
+described in Section~\ref{sec:design-statistics}. No reference label, test
+result, or rationale was shown to a detector.
+
+\input{tables/tab-split}
+
+\subsection{Specialized Detector Training}\label{sec:training}
+
+Teacher rationales were generated for each corpus candidate from the task, the
+candidate, and reference-derived evidence such as compiler messages, exception
+details, and failing inputs with expected and observed outputs; teachers did not
+receive the full test suite. Rationales are supervision text, not verified
+ground truth. Training examples pair a candidate and its task with the label and one of three rationales, so
+the model learns the decision together with an explanation.
+
+Adaptation used quantized low-rank adaptation (QLoRA), which applies low-rank
+adaptation (LoRA) adapters to 4-bit NormalFloat weights \citep{dettmers2023qlora,hu2022lora}. Optuna
+with Tree-structured Parzen Estimator sampling searched the space in
+Table~\ref{tab:training} \citep{akiba2019optuna}.
+
+\input{tables/tab-training}
+
+
+
+Of the 54 trials, 41 completed, 9 were pruned, 1 failed, and 3 remained marked
+running.
+
+Some configurations excluded Syntax from training, and some undersampled
+majority classes at ratios such as 1:1:1 and 3:3:1; these operations applied to
+training only and left validation and test unchanged. Training used causal
+language-model cross-entropy, with an optional class-token weighting that
+increased the loss on label names.
+
+Four checkpoints were selected for evaluation: an accuracy-oriented model, a
+weighted Macro-F1 model, and two balanced models selected for Macro-F1 and
+accuracy. All four have local trial and metric records: trial 15 (accuracy 0.6665),
+trial 28 (Macro-F1 0.5239), trial 17 (Macro-F1 0.4381), and trial 1 (accuracy
+0.6970). Validation selected
+configurations and the test partition was used once. No label-only or
+rationale-only arm was trained, so the comparison measures the bundled training
+procedure and does not attribute differences to rationales, weighting, or
+balancing alone.
+
+\subsection{Static Analysis and Tool-Assisted Revision}\label{sec:static}
+
+Static analysis ran Python compilation and Pyright on the
+candidate source used by the oracle. Compilation reports grammar failures in the normalized source; it does not
+execute imports or verify their availability. Pyright reports five fixed diagnostic groups: name and
+binding, call and argument, type consistency, attribute and index, and
+optional-value misuse. The identifiers and inclusion rules were fixed before
+the analysis and applied to all candidates. Compilation precedes Pyright, and
+Pyright runs only when compilation succeeds. The tools do not observe the
+reference tests; a clean report is not evidence that a candidate passes.
+
+The feedback condition compared the aggregated no-feedback baseline with one
+feedback judgment per detector-candidate pair. The no-feedback arm reduces three
+stored responses by whole-set majority; the feedback arm uses one response and
+adds a block with compiler and Pyright findings, with the instruction that
+diagnostics may be incomplete or incorrect. The prompt and schema were
+otherwise identical, and the temperature was the same. A retrospective
+single-response sensitivity analysis assessed aggregation. This is a paired
+comparison of one prompt block, not an ensemble and not a deployed validator.
+
+The revision protocol started from a fresh generation, compiled it, ran Pyright
+only after successful compilation, and gave the findings to the model. The
+model could submit or revise for at most five static-analysis rounds. In the
+single-agent protocol the generating model reviewed and replaced its code; in
+the dual-agent protocol a Developer generated and revised code while a separate
+Analyzer, with its own history, decided submit or revise. Four rounds could be
+applied; the fifth round either stopped before review (single-agent) or
+recorded a decision without a following revision (dual-agent). The reference
+tests were applied only after the final candidate and were never visible in the
+loop. Both revision cohorts are separate from the detection cohort and are
+reported as a complementary evaluation.

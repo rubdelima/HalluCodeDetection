@@ -11,28 +11,7 @@ agreement, macro-F1, alert precision and recall, false alarms, missed failures,
 and binary informedness (recall minus false-alarm rate). Selected paired
 differences are reported in the text.
 
-\begin{table*}[tbp]
-\centering
-\caption{Performance and alert risk of specialized detectors on 1,243 held-out candidates.}
-\label{tab:rq2-conditions}
-\footnotesize
-\setlength{\tabcolsep}{1.5pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\centering\arraybackslash}p{1.25cm}>{\centering\arraybackslash}p{1.25cm}>{\centering\arraybackslash}p{1.45cm}>{\centering\arraybackslash}p{1.35cm}>{\centering\arraybackslash}p{1.35cm}>{\centering\arraybackslash}p{1.45cm}>{\centering\arraybackslash}p{0.95cm}@{}}
-\toprule
-\textbf{Condition} & \textbf{Exact-set (\%)} & \textbf{Macro-F1} &
-\textbf{Alert precision (\%)} & \textbf{Alert recall (\%)} &
-\textbf{False alarms} & \textbf{Missed failures} & \textbf{J} \\
-\midrule
-Reference: always Correct & 72.4 & 0.21 & undefined & 0.0 & 0 & 343 & 0 \\
-Gemma 4 E4B base & 46.3 & 0.38 & 36.5 & \textbf{93.0} & 556 & \textbf{24} & 0.312 \\
-Accuracy-oriented & \textbf{78.1} & 0.53 & \textbf{65.6} & 72.3 & \textbf{130} & 95 & \textbf{0.579} \\
-Weighted Macro-F1 & 73.6 & \textbf{0.55} & 56.2 & 81.0 & 217 & 65 & 0.569 \\
-Balanced Macro-F1 & 64.1 & 0.36 & 46.1 & 69.7 & 279 & 104 & 0.387 \\
-Balanced accuracy & 68.1 & 0.38 & 50.9 & 69.1 & 229 & 106 & 0.437 \\
-\bottomrule
-\end{tabular}
-\par\smallskip\parbox{\textwidth}{\footnotesize\textit{Note:} 900 reference-correct and 343 reference-failing candidates; J = alert recall minus false-alarm rate; bold = best observed value, not significance.}
-\end{table*}
+\input{tables/tab-rq2-conditions}
 
 Specialization produces genuine gains, not only a change of errors. The
 accuracy-oriented checkpoint is 5.71 points above the always-Correct rule,
@@ -51,8 +30,8 @@ The gain has a cost. Recall falls from 319 to 248 of 343 for the
 accuracy-oriented checkpoint (-20.7 points, 95\% CI -29.8 to -12.5): missed
 failures
 rise from 24 to 95. All four checkpoints lose between 12.0 and 23.9 points of
-recall. The model that maximizes exact agreement is therefore not the one that
-intercepts the most failures, and a setting that cannot tolerate missed
+recall. The model that maximizes exact agreement is not the one that
+intercepts the most failures. A setting that cannot tolerate missed
 failures would prefer the base or the weighted checkpoint despite their lower
 precision.
 
@@ -67,28 +46,7 @@ Weighted Macro-F1, not the exact-set regression counts of 73 and 67; 60 and 39
 of those regressions also lose an alert. Corrections span 93 of the 113 tasks
 and all 11 generators.
 
-\begin{table*}[tbp]
-\centering
-\caption{Paired transitions against the base model.}
-\label{tab:rq2-transitions}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}rrrrrrrr@{}}
-\toprule
-\textbf{Checkpoint} & \textbf{Both} & \textbf{Corrected} & \textbf{Regressed} &
-\textbf{Both} & \textbf{New} & \textbf{Lost} & \textbf{False alarms} &
-\textbf{False alarms} \\
- & \textbf{right} & & & \textbf{wrong} & \textbf{alerts} & \textbf{alerts} &
-\textbf{added} & \textbf{removed} \\
-\midrule
-Accuracy-oriented & 502 & \textbf{469} & 73 & 199 & 5 & 76 & \textbf{7} & \textbf{433} \\
-Weighted Macro-F1 & 508 & 407 & \textbf{67} & 261 & 10 & \textbf{51} & 25 & 364 \\
-Balanced Macro-F1 & 476 & 321 & 99 & 347 & 6 & 86 & 13 & 290 \\
-Balanced accuracy & 473 & 373 & 102 & 295 & 11 & 93 & 13 & 340 \\
-\bottomrule
-\end{tabular}
-\par\smallskip\parbox{\textwidth}{\footnotesize\textit{Note:} Regressed counts exact-set regressions; Lost counts reference-failing candidates whose binary alert disappears. Of the regressed cases, 60 (accuracy-oriented) and 39 (weighted) also lose an alert. Bold = best by direction, not significance.}
-\end{table*}
+\input{tables/tab-rq2-transitions}
 
 Most of the net false-alarm reduction occurs among Functional-only predictions
 rather than Syntax-only predictions; the influence of response formatting
@@ -111,14 +69,14 @@ checkpoint (542); at ten, the base (796) because recall dominates. These are
 parametric illustrations from fixed predictions, not measured review costs.
 
 Training provenance bounds interpretation. All four checkpoints map to local
-trial records: accuracy 66.65; weighted Macro-F1 52.39 (accuracy 63.15);
-balanced Macro-F1 67.21 (Macro-F1 43.81); balanced accuracy 69.70 (Macro-F1
+trial records: accuracy 66.65, weighted Macro-F1 52.39 (accuracy 63.15),
+balanced Macro-F1 67.21 (Macro-F1 43.81), and balanced accuracy 69.70 (Macro-F1
 37.65). The comparison still bundles rationales, class
 weighting, balanced sampling, and checkpoint selection; no label-only or
 rationale-only arm was trained, so the RQ2 answer is about the procedure, not
 about one ingredient.
 
-The RQ2 answer is therefore positive but conditional. Specialization improves
+The RQ2 answer is positive but conditional. Specialization improves
 exact agreement, alert precision, and informedness on matched candidates, so
 the result is not a pure trade. It also reduces failure
 recall, and the best choice depends on whether a validation setting penalizes
