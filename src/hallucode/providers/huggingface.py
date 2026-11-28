@@ -13,6 +13,7 @@ from __future__ import annotations
 import gc
 import logging
 from pathlib import Path
+from typing import Any
 
 from .hf_loading import generation_settings, load_model, load_tokenizer
 from .hf_text import render_conversation
@@ -68,8 +69,9 @@ class HuggingFaceBackend:
         self._quantization = quantization
         self._local_files_only = local_files_only
         self._timeout_seconds = timeout_seconds
-        self._tokenizer = None
-        self._model = None
+        # Loaded lazily by ``_ensure_loaded``; the HF objects are third-party shapes.
+        self._tokenizer: Any = None
+        self._model: Any = None
 
     def __repr__(self) -> str:
         return f"HuggingFaceBackend(model_id={self.model_id!r})"

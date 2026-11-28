@@ -40,6 +40,13 @@ class RevisionState:
         """A frozen candidate exists; parse errors still reach the oracle."""
         return self.source is not None and self.status != STATUS_FAIL
 
+    @property
+    def candidate(self) -> CandidateSource:
+        """The frozen candidate; protocols read it only after ``start()``/``replace_candidate()``."""
+        if self.source is None:
+            raise RuntimeError("no candidate frozen in this revision state")
+        return self.source
+
 
 @dataclass(frozen=True)
 class RevisionServices:

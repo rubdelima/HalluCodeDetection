@@ -94,4 +94,10 @@ def build_objective(
 def best_result(records: list[TrialResult]) -> TrialResult | None:
     """Highest validation objective among COMPLETE rows; FAIL rows never win."""
     ranked = [row for row in records if row.state == COMPLETE and row.objective is not None]
-    return max(ranked, key=lambda row: row.objective) if ranked else None
+
+    def key(row: TrialResult) -> float:
+        objective = row.objective
+        assert objective is not None, "the filter above keeps only scored COMPLETE rows"
+        return objective
+
+    return max(ranked, key=key) if ranked else None

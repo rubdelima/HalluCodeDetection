@@ -4,13 +4,21 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import TypedDict
 
 from hallucode.config.training import TrainingConfig
 from hallucode.observability.events import TRAINING_STEP
 from hallucode.training.loss import make_compute_loss_func
 
 
-def precision_flags(name: str) -> dict[str, bool]:
+class PrecisionFlags(TypedDict):
+    """The two mutually exclusive TrainingArguments mixed-precision switches."""
+
+    bf16: bool
+    fp16: bool
+
+
+def precision_flags(name: str) -> PrecisionFlags:
     lowered = str(name).lower()
     if lowered in {"bfloat16", "bf16"}:
         return {"bf16": True, "fp16": False}

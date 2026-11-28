@@ -100,7 +100,7 @@ def run_rationales(
     if resume:
         repair_interrupted_tail(path)
     done = completed_keys(path, row_key) if resume and path.exists() else set()
-    counts = {"rows": 0, "skipped": 0, "failures": 0, "fallbacks": 0, "teachers": list(teachers)}
+    counters: dict[str, int] = {"rows": 0, "skipped": 0, "failures": 0, "fallbacks": 0}
     writer = JsonlWriter(path)
     try:
         for teacher in teachers:
@@ -109,13 +109,13 @@ def run_rationales(
                 for record in items:
                     key = (record.candidate.candidate_id, str(teacher))
                     if key in done:
-                        counts["skipped"] += 1
+                        counters["skipped"] += 1
                         continue
                     task = tasks.get(record.candidate.task_id)
                     if task is None:
                         session.emit("sample_failed", teacher=teacher,
                                      candidate_id=record.candidate.candidate_id, reason="missing_task")
-                        counts["failures"] += 1
+                        counters["failures"] += 1
                         continue
                     session.emit("request_started", model=teacher, candidate_id=record.candidate.candidate_id)
                     try:
@@ -128,7 +128,7 @@ def run_rationales(
                     except BackendError as exc:
                         writer.write(to_row(record, str(teacher), str(exc), frozenset(), (),
                                             status="backend_error", fallback=False))
-                        counts["failures"] += 1
+                        counters["failures"] += 1
                         session.emit("sample_failed", teacher=teacher,
                                      candidate_id=record.candidate.candidate_id, reason=f"backend_error: {exc}"[:120])
                         session.pump()
@@ -136,15 +136,15 @@ def run_rationales(
                     labels, explanations, status, fallback = parse(raw)
                     if fallback:
                         labels = frozenset({primary_label(record.reference)})
-                        counts["fallbacks"] += 1
+                        counters["fallbacks"] += 1
                     writer.write(to_row(record, str(teacher), raw, labels, explanations,
                                         status=status, fallback=fallback))
-                    counts["rows"] += 1
+                    counters["rows"] += 1
                     if status == STATUS_OK:
                         session.emit("record_saved", model=teacher, candidate_id=record.candidate.candidate_id,
                                      status=status)
                     else:
-                        counts["failures"] += 1
+                        counters["failures"] += 1
                         session.emit("sample_failed", teacher=teacher,
                                      candidate_id=record.candidate.candidate_id, reason=status)
                     session.pump()
@@ -152,7 +152,7 @@ def run_rationales(
                 close(backend)
     finally:
         writer.close()
-    return counts
+    return {**counters, "teachers": list(teachers)}
 
 
 def run(config, args, session) -> int:

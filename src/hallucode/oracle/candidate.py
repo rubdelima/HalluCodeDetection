@@ -80,7 +80,8 @@ def recover_code(response: str, entry_point: str | None = None, *, trim_prose: b
     except ImportError:  # the shared parser is owned by the inference front
         return _local_extract(response, entry_point, trim_prose)
     try:
-        return extract_code(response, trim_prose=trim_prose)
+        # The shared parser may be the origin build, which accepts this flag.
+        return extract_code(response, trim_prose=trim_prose)  # type: ignore[call-arg]
     except TypeError:  # parser without the completion-mode flag
         return extract_code(response)
 

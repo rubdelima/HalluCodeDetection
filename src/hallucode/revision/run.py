@@ -111,13 +111,13 @@ def run_revision(
     if resume:
         repair_interrupted_tail(path)
     done = completed_keys(path, row_key) if resume and path.exists() else set()
-    counts = {"rows": 0, "skipped": 0, "failed": 0, "parse_fallbacks": 0, "oracle_calls": 0, "output": str(path)}
+    counters: dict[str, int] = {"rows": 0, "skipped": 0, "failed": 0, "parse_fallbacks": 0, "oracle_calls": 0}
     if backend_factory is None:
         from hallucode.providers.registry import build_backend, close_backend
 
         root = config.project.root or Path.cwd()
 
-        def backend_factory(model_id):  # type: ignore[misc]
+        def backend_factory(model_id):
             return build_backend(model_id, config.models, project_root=root,
                                  temperature=config.revision.generation_temperature,
                                  max_tokens=config.generation.max_tokens)
@@ -157,30 +157,30 @@ def run_revision(
                 for task in selected:
                     key = (task.spec.task_id, model_id, protocol, generation_index)
                     if key in done:
-                        counts["skipped"] += 1
+                        counters["skipped"] += 1
                         continue
                     state = (run_single(task.spec, services) if protocol == SINGLE
                              else run_dual(task.spec, services))
                     outcome = None
                     if state.evaluable:
                         try:
-                            outcome = oracle(task, state.source,
+                            outcome = oracle(task, state.candidate,
                                              config.revision.oracle_timeout_seconds)
-                            counts["oracle_calls"] += 1
+                            counters["oracle_calls"] += 1
                         except Exception as exc:
                             fail(state, f"oracle: {type(exc).__name__}: {exc}")
                     result = freeze(state)
                     writer.write(to_row(result, outcome, generation_index=generation_index,
                                         error=state.error))
-                    counts["rows"] += 1
+                    counters["rows"] += 1
                     if result.status in (STATUS_OK, "parse_error"):
                         if result.status != STATUS_OK:
-                            counts["parse_fallbacks"] += 1
+                            counters["parse_fallbacks"] += 1
                         session.emit("record_saved", task_id=result.task_id, generator=model_id,
                                      protocol=protocol, cycles=result.cycles,
                                      status=result.status)
                     else:
-                        counts["failed"] += 1
+                        counters["failed"] += 1
                         session.emit("sample_failed", task_id=result.task_id, generator=model_id, status=result.status)
                     session.pump()
                     done.add(key)
@@ -188,7 +188,7 @@ def run_revision(
                 closer(backend)
     finally:
         writer.close()
-    return counts
+    return {**counters, "output": str(path)}
 
 
 def _cycle(session, state: RevisionState) -> None:

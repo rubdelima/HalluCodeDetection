@@ -88,7 +88,7 @@ def run_single(task: TaskSpec, services: RevisionServices) -> RevisionState:
                 rationale=text,
                 candidate_after=state.current_code if changed else None,
             )
-            source = state.source
+            source = state.candidate
             _notify(services, state)
         return finish(state, EXHAUSTED)
     except Exception as exc:

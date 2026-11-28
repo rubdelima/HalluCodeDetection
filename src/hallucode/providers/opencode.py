@@ -12,6 +12,7 @@ from __future__ import annotations
 import logging
 import os
 import uuid
+from typing import Any
 
 from .protocol import BackendError, ChatRequest, ChatResponse
 
@@ -82,7 +83,8 @@ class OpenCodeBackend:
         self._max_tokens = max_tokens
         self._timeout_seconds = timeout_seconds
         self._base_url = base_url
-        self._client = client
+        # httpx.Client lazily created, or a test double: only ``post``/``close`` are used.
+        self._client: Any = client
 
     def __repr__(self) -> str:
         return (

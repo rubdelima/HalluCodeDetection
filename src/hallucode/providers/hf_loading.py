@@ -15,7 +15,7 @@ pass ``local_files_only=True`` unless they have already provisioned the cache.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Protocol
 
 from .hf_quant import build_quantization_config, choose_dtype
 from .hf_text import repair_byte_level_metadata
@@ -30,6 +30,13 @@ _CLASS_ORDER: dict[str, tuple[str, ...]] = {
     GEMMA3: ("AutoModelForImageTextToText",),
     GENERIC: ("AutoModelForCausalLM",),
 }
+
+class AutoModelClass(Protocol):
+    """The single classmethod ``load_model`` needs from a resolved auto class."""
+
+    @classmethod
+    def from_pretrained(cls, path: str, **kwargs: Any) -> Any: ...
+
 
 _COMPUTE_DTYPES = {
     "bfloat16": "bfloat16",
@@ -51,7 +58,9 @@ def model_family(name: str) -> str:
     return GENERIC
 
 
-def resolve_model_class(family: str, transformers_module: Any | None = None) -> type:
+def resolve_model_class(
+    family: str, transformers_module: Any | None = None
+) -> type[AutoModelClass]:
     """Return the auto class compatible with ``family`` and this transformers."""
     if family not in _CLASS_ORDER:
         raise BackendError(

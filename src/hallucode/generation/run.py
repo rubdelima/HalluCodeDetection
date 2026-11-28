@@ -114,7 +114,7 @@ def run_generation(
     if resume:
         repair_interrupted_tail(path)
     done = completed_keys(path, row_key) if resume and path.exists() else set()
-    counts = {"rows": 0, "skipped": 0, "failures": 0, "correct": 0, "models": list(models)}
+    counters: dict[str, int] = {"rows": 0, "skipped": 0, "failures": 0, "correct": 0}
     writer = JsonlWriter(path)
     try:
         for model_id in models:
@@ -124,7 +124,7 @@ def run_generation(
                     spec = task.spec
                     key = (spec.task_id, str(model_id), 0)
                     if key in done:
-                        counts["skipped"] += 1
+                        counters["skipped"] += 1
                         continue
                     session.emit("request_started", model=model_id, task_id=spec.task_id)
                     candidate = Candidate(
@@ -156,19 +156,19 @@ def run_generation(
                         except OracleInfrastructureError as exc:
                             status, error = "infra_error", str(exc)
                     writer.write(to_row(candidate, source, reference, status=status, error=error))
-                    counts["rows"] += 1
+                    counters["rows"] += 1
                     if status == RECORD_STATUS_OK:
-                        counts["correct"] += int(bool(reference and reference.labels == {"correct"}))
+                        counters["correct"] += int(bool(reference and reference.labels == {"correct"}))
                         session.emit("record_saved", model=model_id, task_id=spec.task_id, status=status)
                     else:
-                        counts["failures"] += 1
+                        counters["failures"] += 1
                         session.emit("sample_failed", model=model_id, task_id=spec.task_id, kind=status)
                     session.pump()
             finally:
                 close(backend)
     finally:
         writer.close()
-    return counts
+    return {**counters, "models": list(models)}
 
 
 def run(config, args, session) -> int:

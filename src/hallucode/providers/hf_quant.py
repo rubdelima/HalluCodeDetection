@@ -24,7 +24,9 @@ _COMPUTE_DTYPES = {
 def choose_dtype(torch_module: Any | None = None):
     """Return the historical inference dtype for this machine."""
     if torch_module is None:
-        import torch as torch_module
+        import torch
+
+        torch_module = torch
     if torch_module.cuda.is_available():
         if torch_module.cuda.get_device_capability()[0] >= 8:
             return torch_module.bfloat16
@@ -73,7 +75,9 @@ def build_quantization_config(spec: Any | None, transformers_module: Any | None 
             kind="cuda_required",
         )
     if transformers_module is None:
-        import transformers as transformers_module
+        import transformers
+
+        transformers_module = transformers
     compute_dtype = getattr(torch, _COMPUTE_DTYPES[compute_name])
     return transformers_module.BitsAndBytesConfig(
         load_in_4bit=True,

@@ -38,7 +38,7 @@ revision,figures}`. Details of the contracts are in `docs/architecture.md`.
 PYTHONPATH=src <python> -m pytest tests --ignore=tests/integration -q   # 179 passed
 PYTHONPATH=src <python> -m compileall -q src tests analysis             # ok
 <venv>/ruff check src analysis tests                                    # All checks passed
-PYTHONPATH=src <python> -m mypy src/hallucode                           # see final note below
+PYTHONPATH=src <python> -m mypy src/hallucode                           # Success: no issues found in 104 source files
 ```
 
 Coverage highlights (all offline, no models):
@@ -80,6 +80,7 @@ Frozen-corpus reproduction on the packaged data (`data/processed`):
 | No UI | Every command above ran with `--no-ui`; logs were written per session under `runs/<name>/logs/` |
 | Resume | Generation/static/detection/search were each re-invoked; completed keys were reused, no duplicate rows |
 | Incompatible resume | Re-using the detection output directory with a different model was refused with the saved-vs-current configuration diff |
+| Exit codes | unknown model → `2`; missing local weights → `1` with a message that says weights are never downloaded implicitly; `130` is wired to the interrupt path |
 | Analyses | `python -m analysis.{rq1,rq2,static,feedback,revision}` and `analysis.figures` on the extracted corpus; outputs under `runs/analysis/` |
 
 ### Analysis headline numbers (reproduced from the frozen files)
@@ -147,9 +148,6 @@ the scientific target:
   (a merged copy would need ~13 GB on a full disk).
 - **Ollama models other than `gemma3:4b`** and **hosted MiMo**: present in the
   catalogue, not exercised. The hosted DeepSeek call was verified.
-- **`mypy`**: the strict configuration is part of the quality commands; the
-  remaining typing debt is listed in the repository's final report rather than
-  silently disabled. (Update this line after the type pass.)
 - **`uv sync` / `uv run`** in a fresh environment: not executable here for disk
   reasons (see above); the lockfile and extras are declared, and CI runs the CPU
   job.

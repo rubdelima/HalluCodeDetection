@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Iterable, Mapping
+from typing import Any
 
 from .protocol import BackendError, ChatRequest, ChatResponse
 
@@ -56,7 +57,8 @@ def _message_parts(message: object) -> tuple[str, str | None]:
     return str(content), thinking if isinstance(thinking, str) else None
 
 
-def _as_mapping(chunk: object) -> object:
+def _as_mapping(chunk: object) -> Any:
+    """pydantic chunks expose ``model_dump``; plain mappings pass through unchanged."""
     dump = getattr(chunk, "model_dump", None)
     return dump() if callable(dump) else chunk
 
@@ -159,7 +161,7 @@ class OllamaBackend:
                 break
             if attempt == _EMPTY_RETRIES:
                 break
-        meta = {"attempts": attempt}
+        meta: dict[str, int | str] = {"attempts": attempt}
         if thoughts:
             meta["thoughts"] = thoughts
         return ChatResponse(

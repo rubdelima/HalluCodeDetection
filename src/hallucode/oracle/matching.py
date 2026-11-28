@@ -73,7 +73,8 @@ def match(
             exact = exact or actual == 0
     if benchmark == "humaneval" and entry_point == "find_zero":
         try:
-            exact = poly(*args, actual) <= atol
+            coefficients, x = args
+            exact = poly(coefficients, x, actual) <= atol
         except Exception:
             exact = False
     effective_atol = atol

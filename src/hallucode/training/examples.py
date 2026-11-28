@@ -71,7 +71,7 @@ def target_labels(example: dict) -> tuple[str, ...]:
 def build_example(record: dict, *, prompt_builder: Callable[[dict], Sequence[dict]] | None = None) -> dict:
     """Build one SFT example; the target is only ever the assistant message."""
     if prompt_builder is not None:
-        messages = [dict(message) for message in prompt_builder(record)]
+        messages: Sequence[dict] = [dict(message) for message in prompt_builder(record)]
     else:
         prompt = str(record.get("prompt") or record.get("problem_description") or "")
         entry_point = record.get("entry_point") or "(not provided)"

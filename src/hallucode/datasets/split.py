@@ -30,14 +30,22 @@ from hallucode.config.data import SplitConfig
 SPLITS = ("train", "validation", "test")
 
 
+def _row_id(row: dict) -> int:
+    """Archived rows carry an integer benchmark id; a missing id fails like ``int(None)``."""
+    value = row.get("benchmark_id")
+    if value is None:
+        raise TypeError("benchmark_id is missing from the archived row")
+    return int(value)
+
+
 def select_records(base_rows: Iterable[dict], judge_rows: Iterable[dict]) -> list[dict]:
     """Join persisted base rows to rationale rows, preserving rationale file order."""
     base_by_key: dict[tuple[str, int, str], dict] = {}
     for row in base_rows:
-        base_by_key[(str(row.get("benchmark")), int(row.get("benchmark_id")), str(row.get("model")))] = row
+        base_by_key[(str(row.get("benchmark")), _row_id(row), str(row.get("model")))] = row
     records: list[dict] = []
     for row in judge_rows:
-        key = (str(row.get("benchmark")), int(row.get("benchmark_id")), str(row.get("response_model")))
+        key = (str(row.get("benchmark")), _row_id(row), str(row.get("response_model")))
         base = base_by_key.get(key)
         if base is None:
             continue
@@ -101,9 +109,9 @@ def grouped_split(records: Sequence[dict], config: SplitConfig) -> dict[str, str
     task_targets = {"train": total_tasks - n_val - n_test, "validation": n_val, "test": n_test}
     totals, _, label_targets, record_targets = _split_targets(records, config)
     labels = sorted(totals)
-    split_labels = {split: Counter() for split in SPLITS}
-    split_records = Counter()
-    split_tasks = Counter()
+    split_labels: dict[str, Counter[str]] = {split: Counter() for split in SPLITS}
+    split_records: Counter[str] = Counter()
+    split_tasks: Counter[str] = Counter()
     unique_tasks = list(by_task)
     rng = random.Random(config.seed)
     rng.shuffle(unique_tasks)

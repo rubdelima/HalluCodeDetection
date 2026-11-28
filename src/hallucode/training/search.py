@@ -6,7 +6,7 @@ import fcntl
 import json
 from itertools import product
 from pathlib import Path
-from typing import Self
+from typing import IO, Self
 
 from hallucode.config.training import TrainingConfig
 
@@ -104,7 +104,7 @@ class StudyLock:
 
     def __init__(self, path: Path):
         self.path = Path(str(path) + ".lock")
-        self._handle = None
+        self._handle: IO[str] | None = None
 
     def __enter__(self) -> Self:
         self.path.parent.mkdir(parents=True, exist_ok=True)

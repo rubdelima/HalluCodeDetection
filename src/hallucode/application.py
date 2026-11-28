@@ -112,6 +112,7 @@ def execute(options: Options) -> int:
         except Interrupted:
             session.finish("run_interrupted")
             return 130
-    if options.config.run.strict and getattr(session.state, "failed", 0):
+    failures = getattr(session.state, "failed", 0)
+    if options.config.run.strict and failures:
         return 1
     return int(code or 0)

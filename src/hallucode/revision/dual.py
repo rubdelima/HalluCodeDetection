@@ -106,7 +106,7 @@ def run_dual(task: TaskSpec, services: RevisionServices) -> RevisionState:
                 rationale=critique,
                 candidate_after=changed,
             )
-            source = state.source
+            source = state.candidate
             _notify(services, state)
         return finish(state, EXHAUSTED)
     except HistoryBudgetError as exc:

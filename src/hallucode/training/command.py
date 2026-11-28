@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from hallucode.config.load import RootConfig
+from hallucode.domain.judgments import Rationale
 from hallucode.domain.training import COMPLETE, TrialResult
 from hallucode.storage.jsonl import JsonlWriter, read_jsonl
 from hallucode.training import objective, retention, search
@@ -54,12 +55,12 @@ def _records_from_corpus(config: RootConfig) -> list[dict]:
     splits_payload = json.loads(Path(config.data.splits_file).read_text(encoding="utf-8"))
     splits = splits_payload.get("task_splits") or splits_payload.get("splits") or splits_payload
     tasks = {spec.task_id: spec for spec in (task_spec_from_row(row) for row in read_jsonl(config.data.tasks_file))}
-    rationales = {}
+    rationales: dict[str, Rationale] = {}
     for row in read_jsonl(config.data.rationales_file):
-        rationale = rationale_from_row(row)
-        current = rationales.get(rationale.candidate_id)
-        if current is None or (rationale.status == "ok" and current.status != "ok"):
-            rationales[rationale.candidate_id] = rationale
+        parsed = rationale_from_row(row)
+        current = rationales.get(parsed.candidate_id)
+        if current is None or (parsed.status == "ok" and current.status != "ok"):
+            rationales[parsed.candidate_id] = parsed
     records: list[dict] = []
     for row in read_jsonl(config.data.candidates_file):
         candidate = candidate_from_row(row)
