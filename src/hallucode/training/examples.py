@@ -102,17 +102,19 @@ def build_example(record: dict, *, prompt_builder: Callable[[dict], Sequence[dic
 
 
 def render_conversation(messages: Iterable[dict], tokenizer=None, *, add_generation_prompt: bool = False) -> str:
-    """Deterministic conversation rendering; the tokenizer chat template is used when present."""
-    messages = [dict(message) for message in messages]
-    if tokenizer is not None and hasattr(tokenizer, "apply_chat_template"):
-        try:
-            return tokenizer.apply_chat_template(
-                messages, tokenize=False, add_generation_prompt=add_generation_prompt
-            )
-        except (AttributeError, TypeError, ValueError):
-            pass
-    text = "".join(f"<|{m['role']}>\n{m.get('content', '')}\n" for m in messages)
-    return text + ("<|assistant|>\n" if add_generation_prompt else "")
+    """Render with the same function inference uses, so train and predict agree.
+
+    ``providers.hf_text.render_conversation`` is the single renderer: the
+    checkpoint's chat template when it has one, otherwise a deterministic
+    transcript ending in the shared response marker.
+    """
+    from hallucode.providers.hf_text import RESPONSE_MARKER
+    from hallucode.providers.hf_text import render_conversation as shared
+
+    text = shared(tokenizer, [dict(message) for message in messages])
+    if not add_generation_prompt and text.endswith(RESPONSE_MARKER):
+        return text[: -len(RESPONSE_MARKER)]
+    return text
 
 
 def render_prompt(example: dict, tokenizer=None) -> str:

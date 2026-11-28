@@ -73,7 +73,7 @@ Frozen-corpus reproduction on the packaged data (`data/processed`):
 | Feedback | `feedback` 2 candidates with a real compile+Pyright block supplied to the detector; condition `static_feedback` persisted |
 | Revision individual | `revise --config configs/smoke/07_single.yaml`: initial generation, tools, self-review, decision parsing fell back (`parse_error` recorded, not a run failure), 2 cycles, one final oracle evaluation |
 | Revision dual | `revise --config configs/smoke/07_dual.yaml`: Developer/Analyzer histories, Analyzer submitted on round 1, final candidate `correct` (1006/0) |
-| Training | `hallucode train --config configs/smoke/03_training.yaml`: 2 optimizer steps on the cached 6.7B base, losses 0.7582/0.7552 (finite), adapter + tokenizer saved, validation ran (accuracy 0.0 on two fixture rows — two steps do not learn) |
+| Training | `hallucode train --config configs/smoke/03_training.yaml`: 2 optimizer steps on the cached 6.7B base, losses 0.6487/0.6471 (finite), adapter + tokenizer saved, validation ran (accuracy 0.0 on two fixture rows — two steps do not learn) |
 | HF integration test | `pytest tests/integration/test_hf_training.py --live`: `..` (2 passed) — real-base adapter path asserting trainable LoRA params, ≥2 steps, changed adapter tensor, save/reload from disk and non-empty generation; plus the tiny-model `merged` path (merge → save → reload → generate) with no download |
 | Search | `hallucode train --config configs/smoke/03_search.yaml`: 1 real trial persisted in SQLite; a second invocation reopened the study with zero new training steps and one trial row (resume proven) |
 | Hosted backend | `pytest tests/integration/test_hosted.py --live` with the credential from the environment: one short request to `deepseek-v4.1-flash`, response persisted, key absent from output |
@@ -126,9 +126,9 @@ the scientific target:
    healthy tokenizers). Without it every generated program was unusable.
 6. **Chat-template fallback.** Base checkpoints have no chat template;
    `hf_text.render_conversation` renders a deterministic transcript with a
-   `### Response:` marker, and the SFT target uses the same renderer. This is
-   the one place where the smoke training format differs from an instruct
-   checkpoint's native template.
+   `### Response:` marker, and `training/examples.py` delegates to that same
+   function, so the SFT target and the inference prompt cannot drift. Instruct
+   checkpoints use their own native template in both directions.
 7. **Training smoke base.** Gemma 3/4 weights were not cached and could not be
    downloaded on a full disk, so the functional training profile uses the
    cached DeepSeek Coder 6.7B base. The scientific profiles still declare Gemma
@@ -148,6 +148,10 @@ the scientific target:
   (a merged copy would need ~13 GB on a full disk).
 - **Ollama models other than `gemma3:4b`** and **hosted MiMo**: present in the
   catalogue, not exercised. The hosted DeepSeek call was verified.
+- **`label_weighted` loss on a GPU run**: the weighted loss is unit-tested on
+  small tensors (shift, mask, class-token weights, normalisation); the real
+  2-step training smoke used the `standard` loss. The scientific profiles
+  declare the weighted condition.
 - **`uv sync` / `uv run`** in a fresh environment: not executable here for disk
   reasons (see above); the lockfile and extras are declared, and CI runs the CPU
   job.
