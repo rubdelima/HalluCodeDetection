@@ -6,7 +6,7 @@ run:
   seed: 42
   strict: true
   smoke: true
-  overwrite: true
+  overwrite: false
 ui:
   no_ui: true
   refresh_per_second: 4

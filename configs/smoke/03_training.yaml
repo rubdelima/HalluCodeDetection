@@ -1,5 +1,5 @@
 extends: base.yaml
-run: {name: smoke_training, output_dir: runs/smoke/training, smoke: true, strict: true, overwrite: true}
+run: {name: smoke_training, output_dir: runs/smoke/training, smoke: true, strict: true, overwrite: false}
 model_ids: [deepseek-ai/deepseek-coder-6.7b-base]
 data: {training_file: tests/fixtures/training.jsonl, split_field: split}
 training:

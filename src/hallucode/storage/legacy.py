@@ -11,8 +11,8 @@ import hashlib
 from pathlib import Path
 
 from hallucode.domain.candidates import CORRECT, Candidate, ReferenceOutcome, normalise_labels
-from hallucode.domain.judgments import Explanation, Prediction, Rationale, STATUS_OK
-from hallucode.domain.tasks import FULL, BODY, TaskSpec
+from hallucode.domain.judgments import STATUS_OK, Explanation, Prediction, Rationale
+from hallucode.domain.tasks import BODY, FULL, TaskSpec
 
 
 def candidate_id(benchmark: str, benchmark_id: int | str, generator: str, index: int = 0) -> str:
@@ -138,7 +138,17 @@ def detection_from_row(row: dict, sample_map: dict[int, dict]) -> Prediction:
 
 
 __all__ = [
-    "BODY", "FULL", "candidate_id", "candidate_from_row", "detection_from_row",
-    "levels_of", "primary_label", "rationale_from_row", "reference_from_row",
-    "sample_map_from_csv", "sha1", "task_id_of", "task_spec_from_row",
+    "BODY",
+    "FULL",
+    "candidate_from_row",
+    "candidate_id",
+    "detection_from_row",
+    "levels_of",
+    "primary_label",
+    "rationale_from_row",
+    "reference_from_row",
+    "sample_map_from_csv",
+    "sha1",
+    "task_id_of",
+    "task_spec_from_row",
 ]

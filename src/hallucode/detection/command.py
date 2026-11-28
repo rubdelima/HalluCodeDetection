@@ -22,7 +22,12 @@ def _stamp(config, models: tuple[str, ...], responses: int, with_feedback: bool)
 
 
 def _load(config, options):
-    from hallucode.datasets.records import load_candidate_records, load_public_tasks, load_task_splits, select_split
+    from hallucode.datasets.records import (
+        load_candidate_records,
+        load_public_tasks,
+        load_task_splits,
+        select_split,
+    )
 
     tasks = load_public_tasks(config.data)
     records = load_candidate_records(config.data)
@@ -30,8 +35,9 @@ def _load(config, options):
     selected = select_split(records, splits, config.detection.split)
     if config.detection.only_errors:
         selected = [record for record in selected if record.reference.has_error]
-    if options.limit:
-        selected = selected[: options.limit]
+    limit = config.detection.limit if options.limit is None else options.limit
+    if limit:
+        selected = selected[:limit]
     return tasks, selected
 
 
@@ -51,8 +57,8 @@ def _run(config, options, session, *, with_feedback: bool) -> int:
     write_json_atomic(state_path, stamp)
     feedback_for = None
     if with_feedback:
-        from hallucode.tools.feedback import build_feedback
         from hallucode.oracle.candidate import build_candidate
+        from hallucode.tools.feedback import build_feedback
 
         cache: dict[str, object] = {}
 
@@ -96,7 +102,6 @@ def _run(config, options, session, *, with_feedback: bool) -> int:
                 "exact_set_accuracy": row["exact_set_accuracy"], "macro_f1": row["macro_f1"]})
         finally:
             close_backend(backend)
-    session.state = type(session.state)(**{**session.state.__dict__, "message": f"detections: {len(summary)}"})
     return 0
 
 

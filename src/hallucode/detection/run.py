@@ -12,7 +12,6 @@ from hallucode.domain.diagnostics import StaticFeedback
 from hallucode.domain.judgments import (
     STATUS_BACKEND_ERROR,
     STATUS_EMPTY_RESPONSE,
-    STATUS_PARSE_ERROR,
     Prediction,
 )
 from hallucode.domain.tasks import TaskSpec
@@ -39,6 +38,7 @@ class DetectionService:
         task: TaskSpec,
         candidate: Candidate,
         feedback: StaticFeedback | None = None,
+        response_index: int | None = None,
     ) -> Prediction:
         request = build_request(
             task,
@@ -61,7 +61,7 @@ class DetectionService:
                 detector=self.detector_id,
                 candidate_id=candidate.candidate_id,
                 task_id=candidate.task_id,
-                response_index=candidate.response_index,
+                response_index=candidate.response_index if response_index is None else response_index,
                 status=STATUS_BACKEND_ERROR,
                 raw_response=str(exc),
                 condition=condition_name(feedback),
@@ -71,7 +71,7 @@ class DetectionService:
                 detector=self.detector_id,
                 candidate_id=candidate.candidate_id,
                 task_id=candidate.task_id,
-                response_index=candidate.response_index,
+                response_index=candidate.response_index if response_index is None else response_index,
                 status=STATUS_EMPTY_RESPONSE,
                 raw_response=response.text,
                 condition=condition_name(feedback),
@@ -81,7 +81,7 @@ class DetectionService:
             detector=self.detector_id,
             candidate_id=candidate.candidate_id,
             task_id=candidate.task_id,
-            response_index=candidate.response_index,
+            response_index=candidate.response_index if response_index is None else response_index,
             labels=labels,
             status=status,
             explanation=explanation,
@@ -140,12 +140,11 @@ def run_detection(
                 continue
             feedback = feedback_for(candidate, task) if feedback_for else None
             for index in range(responses_per_candidate):
-                candidate_index = Candidate(**{**candidate.__dict__, "response_index": index})
                 key = (service.detector_id, candidate.candidate_id, index, condition_name(feedback))
                 if key in done:
                     counts["skipped"] += 1
                     continue
-                prediction = service.predict(task, candidate_index, feedback)
+                prediction = service.predict(task, candidate, feedback, response_index=index)
                 writer.write(to_row(prediction, reference))
                 counts["rows"] += 1
                 counts["scored"] += 1

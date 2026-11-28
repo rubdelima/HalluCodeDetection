@@ -1,3 +1,3 @@
 extends: base.yaml
-run: {name: smoke_static, output_dir: runs/smoke/static, smoke: true, strict: true, overwrite: true}
+run: {name: smoke_static, output_dir: runs/smoke/static, smoke: true, strict: true, overwrite: false}
 static: {tools: [compile, pyright], limit: 3, timeout_seconds: 30, split: all, pyright_python_version: "3.12"}

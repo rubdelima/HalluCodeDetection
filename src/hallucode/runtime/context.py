@@ -6,9 +6,10 @@ import json
 import signal
 import sys
 import time
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Self
 
 from hallucode.config.common import RunConfig, UiConfig
 from hallucode.observability.events import EventQueue, event
@@ -37,7 +38,7 @@ class RunSession:
         self.interrupted = False
 
     # -- lifecycle ---------------------------------------------------------
-    def __enter__(self) -> "RunSession":
+    def __enter__(self) -> Self:
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
         from hallucode.observability.logging import open_logging
@@ -48,7 +49,12 @@ class RunSession:
         self.state = RunState(activity=self.run.name)
         if self._resolved_config:
             self.write_resolved_config()
-        self.emit("run_started", activity=self.run.name, output_dir=str(self.output_dir))
+        self.emit(
+            "run_started",
+            activity=self.run.name,
+            output_dir=str(self.output_dir),
+            log_path=str(self.log_path),
+        )
         return self
 
     def __exit__(self, exc_type, exc, tb) -> None:

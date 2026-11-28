@@ -84,7 +84,7 @@ class JsonlWriter:
             self._handle.close()
             self.closed = True
 
-    def __enter__(self) -> "JsonlWriter":
+    def __enter__(self) -> JsonlWriter:
         return self
 
     def __exit__(self, *exc_info) -> None:

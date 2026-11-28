@@ -24,7 +24,7 @@ class ChatRequest:
     stop: tuple[str, ...] = ()
 
     @classmethod
-    def of(cls, messages: list[Message] | tuple[Message, ...], **options) -> "ChatRequest":
+    def of(cls, messages: list[Message] | tuple[Message, ...], **options) -> ChatRequest:
         return cls(messages=tuple(messages), **options)
 
     def text(self) -> str:

@@ -80,6 +80,8 @@ def run_static(
                 session.emit("tools_finished", task_id=candidate.task_id, candidate_id=candidate.candidate_id,
                              tool=tool, status=result.status, findings=len(result.findings),
                              duration_s=result.duration_s)
+                session.emit("record_saved", task_id=candidate.task_id, candidate_id=candidate.candidate_id,
+                             tool=tool, status=result.status)
                 session.pump()
     finally:
         writer.close()

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from hallucode.domain.candidates import Candidate
 from hallucode.domain.diagnostics import StaticFeedback
 from hallucode.domain.tasks import TaskSpec
 from hallucode.prompts.detection import detection_messages

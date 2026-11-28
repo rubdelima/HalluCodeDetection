@@ -1,4 +1,4 @@
 extends: base.yaml
-run: {name: smoke_rationales, output_dir: runs/smoke/rationales, smoke: true, strict: true, overwrite: true}
+run: {name: smoke_rationales, output_dir: runs/smoke/rationales, smoke: true, strict: true, overwrite: false}
 model_ids: [gemma3:4b]
 rationales: {temperature: 0.0, max_tokens: 512, candidate_limit: 2}

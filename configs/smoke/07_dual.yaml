@@ -1,5 +1,5 @@
 extends: base.yaml
-run: {name: smoke_revision_dual, output_dir: runs/smoke/revision_dual, smoke: true, strict: true, overwrite: true}
+run: {name: smoke_revision_dual, output_dir: runs/smoke/revision_dual, smoke: true, strict: true, overwrite: false}
 model_ids: [gemma3:4b]
 revision:
   protocol: dual
