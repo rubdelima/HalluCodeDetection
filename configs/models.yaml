@@ -76,5 +76,6 @@ models:
     backend: huggingface
     model: deepseek-ai/deepseek-coder-6.7b-base
     display_name: Smoke adapter (DeepSeek Coder 6.7B)
-    adapter_path: runs/smoke/training/adapters/best
+    # produced by `hallucode train --config configs/smoke/03_training.yaml`
+    adapter_path: runs/smoke/training/training/adapters/trial_0000
     max_tokens: 256

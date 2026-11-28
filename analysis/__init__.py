@@ -8,4 +8,4 @@ the network.
 
 from __future__ import annotations
 
-__all__ = ["inputs", "cohorts", "bootstrap", "rq1", "rq2", "static", "feedback", "revision", "export"]
+__all__ = ["bootstrap", "cohorts", "export", "feedback", "inputs", "revision", "rq1", "rq2", "static"]

@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 
-from hallucode.storage.jsonl import JsonlError, JsonlWriter, load_jsonl, read_jsonl, write_json_atomic
+from hallucode.storage.jsonl import (
+    JsonlError,
+    JsonlWriter,
+    load_jsonl,
+    read_jsonl,
+    write_json_atomic,
+)
 from hallucode.storage.resume import (
     completed_keys,
     effective_records,

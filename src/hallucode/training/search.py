@@ -6,9 +6,9 @@ import fcntl
 import json
 from itertools import product
 from pathlib import Path
+from typing import Self
 
 from hallucode.config.training import TrainingConfig
-from hallucode.domain.training import COMPLETE, FAIL
 
 GRID_KEYS: tuple[str, ...] = (
     "lora_r",
@@ -106,7 +106,7 @@ class StudyLock:
         self.path = Path(str(path) + ".lock")
         self._handle = None
 
-    def __enter__(self) -> "StudyLock":
+    def __enter__(self) -> Self:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._handle = self.path.open("a+")
         try:
@@ -126,7 +126,7 @@ class StudyLock:
 
 def mark_orphans_failed(study) -> int:
     """Fail RUNNING trials left by a dead process; only an owner may call this."""
-    from optuna.trial import TrialState  # noqa: PLC0415
+    from optuna.trial import TrialState
 
     orphans = study.get_trials(deepcopy=False, states=(TrialState.RUNNING,))
     for trial in orphans:
@@ -135,7 +135,7 @@ def mark_orphans_failed(study) -> int:
 
 
 def _states(study) -> tuple[int, int, set[str]]:
-    from optuna.trial import TrialState  # noqa: PLC0415
+    from optuna.trial import TrialState
 
     trials = [t for t in study.get_trials(deepcopy=False) if t.state in (TrialState.COMPLETE, TrialState.FAIL)]
     used = {params_key(trial.params) for trial in trials}
@@ -145,11 +145,11 @@ def _states(study) -> tuple[int, int, set[str]]:
 
 def run_search(training: TrainingConfig, *, storage_path: Path, seed: int, objective) -> dict:
     """Run the objective over the finite space, persisting every trial and never repeating one."""
-    from optuna.trial import TrialState  # noqa: PLC0415
+    from optuna.trial import TrialState
 
     space = build_space(training)
     budget = int(training.search.trials)
-    import optuna  # noqa: PLC0415
+    import optuna
 
     with StudyLock(Path(storage_path)):
         Path(storage_path).parent.mkdir(parents=True, exist_ok=True)
@@ -182,7 +182,7 @@ def run_search(training: TrainingConfig, *, storage_path: Path, seed: int, objec
             streak = 0
             try:
                 value = objective(trial, params)
-            except Exception as exc:  # noqa: BLE001 - persisted as a FAIL trial
+            except Exception as exc:
                 trial.set_user_attr("error", f"{type(exc).__name__}: {exc}"[:2000])
                 study.tell(trial, state=TrialState.FAIL)
                 failed += 1

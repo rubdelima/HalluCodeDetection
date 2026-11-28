@@ -50,7 +50,7 @@ class RootConfig(StrictModel):
     analysis: AnalysisConfig = Field(default_factory=AnalysisConfig)
 
     @model_validator(mode="after")
-    def _validate_models(self) -> "RootConfig":
+    def _validate_models(self) -> RootConfig:
         unknown = [mid for mid in self.model_ids if mid not in self.models]
         if unknown:
             raise ValueError(f"model_ids select unknown models: {unknown}")
@@ -65,7 +65,7 @@ class RootConfig(StrictModel):
             raise ConfigError(f"unknown model ids {unknown}; known: {sorted(self.models)}")
         return selected
 
-    def with_paths(self, root: Path) -> "RootConfig":
+    def with_paths(self, root: Path) -> RootConfig:
         """Return a copy whose file paths are absolute against the project root."""
         data = self.data.model_copy(
             update={

@@ -115,18 +115,21 @@ def train_candidate(
             raise RuntimeError("no optimizer step produced a logged loss")
         if any(not math.isfinite(loss) for loss in losses):
             raise RuntimeError(f"non-finite training loss: {list(losses)}")
-        outcome = checkpoints.save_checkpoint(
-            model, prepared.tokenizer, prepared.base_ref, directory, fmt.name
-        )
-        session.emit(
-            CHECKPOINT_SAVED,
-            save_format=fmt.name,
-            adapter_path=str(outcome.adapter_path) if outcome.adapter_path else None,
-            merged_path=str(outcome.merged_path) if outcome.merged_path else None,
+        staged_format, staged_adapter = checkpoints.stage_adapter(
+            model, prepared.tokenizer, directory, fmt.name
         )
     finally:
         del trainer, model
         checkpoints.release()
+    outcome = checkpoints.commit_merged(
+        prepared.base_ref, staged_adapter, directory, staged_format
+    )
+    session.emit(
+        CHECKPOINT_SAVED,
+        save_format=outcome.save_format,
+        adapter_path=str(outcome.adapter_path) if outcome.adapter_path else None,
+        merged_path=str(outcome.merged_path) if outcome.merged_path else None,
+    )
 
     reloaded = None
     try:

@@ -181,5 +181,5 @@ class OllamaBackend:
         if callable(close):
             try:
                 close()
-            except Exception as exc:  # noqa: BLE001 - best effort close
+            except Exception as exc:
                 LOGGER.debug("client close failed: %s", exc)

@@ -32,7 +32,7 @@ class SearchConfig(StrictModel):
     grid: dict[str, tuple] = Field(default_factory=dict)
 
     @model_validator(mode="after")
-    def _objective(self) -> "SearchConfig":
+    def _objective(self) -> SearchConfig:
         if self.objective not in {"accuracy", "macro_f1", "macro_recall"}:
             raise ValueError("search.objective must be accuracy, macro_f1 or macro_recall")
         return self
@@ -60,7 +60,7 @@ class TrainingConfig(StrictModel):
     search: SearchConfig = Field(default_factory=SearchConfig)
 
     @model_validator(mode="after")
-    def _check(self) -> "TrainingConfig":
+    def _check(self) -> TrainingConfig:
         if self.mode not in {"single", "search"}:
             raise ValueError("training.mode must be `single` or `search`")
         if self.strategy not in {"qlora", "lora"}:

@@ -25,7 +25,7 @@ class ModelRef(StrictModel):
     base_model: str | None = None
 
     @model_validator(mode="after")
-    def _check_backend(self) -> "ModelRef":
+    def _check_backend(self) -> ModelRef:
         if self.backend not in BACKENDS:
             raise ValueError(f"unknown backend {self.backend!r}; expected one of {sorted(BACKENDS)}")
         if self.backend == "huggingface" and not (self.local_path or self.model):

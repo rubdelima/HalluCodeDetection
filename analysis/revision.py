@@ -14,9 +14,8 @@ import argparse
 import sys
 from collections import Counter
 
-from hallucode.domain.candidates import CORRECT
-
 from analysis import bootstrap, cohorts, export, inputs
+from hallucode.domain.candidates import CORRECT
 
 DRAWS = 2_000
 SEED = 20261124

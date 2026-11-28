@@ -5,13 +5,13 @@ from __future__ import annotations
 import pytest
 
 from hallucode.domain.candidates import CORRECT, FUNCTIONAL, RUNTIME, SYNTAX
-from hallucode.domain.revisions import FAILED
 from hallucode.domain.judgments import (
     STATUS_EMPTY_RESPONSE,
     STATUS_INVALID_LABELS,
     STATUS_OK,
     STATUS_PARSE_ERROR,
 )
+from hallucode.domain.revisions import FAILED
 from hallucode.parsing.code import extract_code
 from hallucode.parsing.judgments import parse_prediction, parse_rationale
 from hallucode.parsing.reviews import parse_review

@@ -8,12 +8,11 @@ files are not mutually sorted.
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import dataclass
 from collections.abc import Iterable, Sequence
-
-from hallucode.metrics.aggregation import majority_labels, majority_set
+from dataclasses import dataclass
 
 from analysis.inputs import CandidateRow, DetectionRow, FeedbackRow, RevisionRecord, SampleRow
+from hallucode.metrics.aggregation import majority_labels, majority_set
 
 MIN_VOTES = 2
 EXPECTED_VOTES = 3

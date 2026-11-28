@@ -5,14 +5,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from hallucode.config.experiments import ToolsConfig
 from hallucode.detection.run import DetectionService, run_detection, summarise
 from hallucode.domain.candidates import CORRECT, Candidate, ReferenceOutcome
 from hallucode.domain.judgments import STATUS_BACKEND_ERROR, STATUS_EMPTY_RESPONSE, STATUS_OK
 from hallucode.domain.tasks import BODY, TaskSpec
+from hallucode.oracle.candidate import build_candidate
 from hallucode.providers.protocol import BackendError, EmptyBackend
 from hallucode.tools.feedback import build_feedback
-from hallucode.config.experiments import ToolsConfig
-from hallucode.oracle.candidate import build_candidate
 
 
 class SessionStub:

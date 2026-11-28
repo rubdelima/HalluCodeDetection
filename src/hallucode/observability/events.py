@@ -33,8 +33,9 @@ class Event:
         return self.data.get(name, default)
 
 
-def event(kind: str, **data) -> Event:
-    return Event(kind=kind, data=data)
+def event(event_kind: str, /, **data) -> Event:
+    """Build an event. ``event_kind`` is positional-only so a payload may contain ``kind``."""
+    return Event(kind=event_kind, data=data)
 
 
 class EventQueue:

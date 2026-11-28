@@ -47,6 +47,6 @@ class Prediction:
     condition: str = "plain"
     meta: dict = field(default_factory=dict)
 
-    def validated(self) -> "Prediction":
+    def validated(self) -> Prediction:
         normalise_labels(self.labels)
         return self

@@ -69,9 +69,9 @@ def apply_sampling(records: Sequence[dict], *, load_size: float = 1.0, correct_s
     correct = [item for item in records if item.get("level") == "correct"]
     other = [item for item in records if item.get("level") != "correct"]
     rng.shuffle(correct)
-    selected = other + correct[: int(math.floor(len(correct) * correct_size))]
+    selected = other + correct[: math.floor(len(correct) * correct_size)]
     rng.shuffle(selected)
-    return selected[: max(1, int(math.ceil(len(selected) * load_size)))]
+    return selected[: max(1, math.ceil(len(selected) * load_size))]
 
 
 def _split_targets(records: Sequence[dict], config: SplitConfig) -> tuple[dict[str, int], dict[str, float], dict[str, dict[str, float]], dict[str, float]]:
@@ -93,8 +93,8 @@ def grouped_split(records: Sequence[dict], config: SplitConfig) -> dict[str, str
     total_tasks = len(by_task)
     if total_tasks == 0:
         return {}
-    n_test = max(1, int(round(total_tasks * config.test)))
-    n_val = max(1, int(round(total_tasks * config.validation)))
+    n_test = max(1, round(total_tasks * config.test))
+    n_val = max(1, round(total_tasks * config.validation))
     if n_test + n_val >= total_tasks:
         n_test = 1
         n_val = 1 if total_tasks > 2 else 0

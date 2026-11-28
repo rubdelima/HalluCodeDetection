@@ -12,10 +12,9 @@ from __future__ import annotations
 import argparse
 import sys
 
+from analysis import bootstrap, cohorts, export, inputs
 from hallucode.domain.candidates import ALL_LABELS, ERROR_LABELS
 from hallucode.metrics.multilabel import evaluate
-
-from analysis import bootstrap, cohorts, export, inputs
 
 CONDITIONS = {
     "base-e4b": "google/gemma-4-E4B-it",

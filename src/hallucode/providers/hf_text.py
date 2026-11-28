@@ -32,7 +32,7 @@ def repair_byte_level_metadata(tokenizer) -> bool:
         return False
     try:
         from tokenizers import decoders, pre_tokenizers
-    except Exception:  # noqa: BLE001 - tokenizers is an optional import here
+    except Exception:
         return False
     vocab = backend.get_vocab()
     sample = list(vocab)[:2000] + list(vocab)[-500:]

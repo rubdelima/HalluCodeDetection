@@ -6,16 +6,16 @@ import pytest
 
 from hallucode.domain.candidates import (
     FUNCTIONAL,
-    ReferenceOutcome,
     RUNTIME,
     SYNTAX,
+    ReferenceOutcome,
 )
 from hallucode.domain.diagnostics import STATUS_TOOL_OK, StaticFeedback, ToolFinding, ToolResult
 from hallucode.domain.tasks import BODY, FULL, HUMANEVAL, TaskSpec
 from hallucode.prompts.detection import detection_messages
 from hallucode.prompts.generation import generation_messages
 from hallucode.prompts.rationales import rationale_messages
-from hallucode.prompts.revision import revision_messages, review_messages
+from hallucode.prompts.revision import review_messages, revision_messages
 from hallucode.providers.protocol import Message
 
 SENTINEL_LABEL = "SENTINEL_LABEL"

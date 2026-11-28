@@ -25,7 +25,7 @@ SMOKE_ORDER = [
 def run_cli(*arguments: str) -> subprocess.CompletedProcess:
     env = dict(os.environ, PYTHONPATH=str(ROOT / "src"))
     return subprocess.run([sys.executable, "-m", "hallucode", *arguments],
-                          cwd=ROOT, capture_output=True, text=True, timeout=1800, env=env)
+                          cwd=ROOT, capture_output=True, text=True, timeout=1800, env=env, check=False)
 
 
 def test_each_smoke_package_is_isolated_and_rerunnable():

@@ -36,10 +36,8 @@ def _resolve(module_path: str, *names: str) -> Callable[..., Any]:
             return getattr(module, name)
     raise ImportError(f"{module_path} does not define any of {names}")
 
-
 def _forbidden(*_args: Any, **_kwargs: Any) -> tuple[Message, ...]:
     raise RuntimeError("single protocol never writes a developer replacement")
-
 
 def _complete(backend, attempts: int, backoff: float, max_tokens: int,
               context_tokens: int | None) -> Callable[[tuple[Message, ...], float], str]:
@@ -113,7 +111,7 @@ def run_revision(
     if resume:
         repair_interrupted_tail(path)
     done = completed_keys(path, row_key) if resume and path.exists() else set()
-    counts = {"rows": 0, "skipped": 0, "failed": 0, "oracle_calls": 0, "output": str(path)}
+    counts = {"rows": 0, "skipped": 0, "failed": 0, "parse_fallbacks": 0, "oracle_calls": 0, "output": str(path)}
     if backend_factory is None:
         from hallucode.providers.registry import build_backend, close_backend
 
@@ -169,19 +167,21 @@ def run_revision(
                             outcome = oracle(task, state.source,
                                              config.revision.oracle_timeout_seconds)
                             counts["oracle_calls"] += 1
-                        except Exception as exc:  # noqa: BLE001 - persist oracle failure
+                        except Exception as exc:
                             fail(state, f"oracle: {type(exc).__name__}: {exc}")
                     result = freeze(state)
                     writer.write(to_row(result, outcome, generation_index=generation_index,
                                         error=state.error))
                     counts["rows"] += 1
-                    if result.status == STATUS_OK:
+                    if result.status in (STATUS_OK, "parse_error"):
+                        if result.status != STATUS_OK:
+                            counts["parse_fallbacks"] += 1
                         session.emit("record_saved", task_id=result.task_id, generator=model_id,
-                                     protocol=protocol, cycles=result.cycles)
+                                     protocol=protocol, cycles=result.cycles,
+                                     status=result.status)
                     else:
                         counts["failed"] += 1
-                        session.emit("sample_failed", task_id=result.task_id, generator=model_id,
-                                     kind=result.status, error=(state.error or "")[:500])
+                        session.emit("sample_failed", task_id=result.task_id, generator=model_id, status=result.status)
                     session.pump()
                     done.add(key)
             finally:

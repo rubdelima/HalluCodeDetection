@@ -17,9 +17,8 @@ from collections import Counter
 
 import numpy as np
 
-from hallucode.domain.candidates import ERROR_LABELS
-
 from analysis import bootstrap, cohorts, export, inputs
+from hallucode.domain.candidates import ERROR_LABELS
 
 ATTEMPTED = 24_860
 EXPECTED_VALID = 24_835

@@ -9,7 +9,7 @@ ALL_LINEAR = "all-linear"
 
 def _provider() -> Any | None:
     try:
-        from hallucode.providers import hf_loading  # noqa: PLC0415
+        from hallucode.providers import hf_loading
     except ImportError:  # pragma: no cover - the provider is part of the package
         return None
     return hf_loading
@@ -17,7 +17,7 @@ def _provider() -> Any | None:
 
 def torch_dtype(name: str):
     """Map a configured precision name to a torch dtype."""
-    import torch  # noqa: PLC0415
+    import torch
 
     mapping = {
         "bfloat16": torch.bfloat16,
@@ -39,8 +39,7 @@ def quantization_config(spec):
     provider = _provider()
     if provider is not None and hasattr(provider, "build_quantization_config"):
         return provider.build_quantization_config(spec)
-    import torch  # noqa: PLC0415
-    from transformers import BitsAndBytesConfig  # noqa: PLC0415
+    from transformers import BitsAndBytesConfig
 
     return BitsAndBytesConfig(
         load_in_4bit=True,
@@ -52,7 +51,7 @@ def quantization_config(spec):
 
 def lora_config(spec, *, target_modules=None):
     """Build the ``LoraConfig`` from the training LoRA section."""
-    from peft import LoraConfig  # noqa: PLC0415
+    from peft import LoraConfig
 
     modules_to_save = list(getattr(spec, "modules_to_save", ()) or ())
     return LoraConfig(
@@ -97,7 +96,7 @@ def trainable_parameter_count(model) -> int:
 
 def apply_lora(model, training, *, spec=None):
     """Attach LoRA adapters and return ``(peft_model, trainable_parameter_count)``."""
-    from peft import get_peft_model, prepare_model_for_kbit_training  # noqa: PLC0415
+    from peft import get_peft_model, prepare_model_for_kbit_training
 
     spec = spec or training.lora
     quantized = training.strategy == "qlora" and int(training.quantization.bits) > 0
@@ -122,7 +121,7 @@ def load_tokenizer(ref: str, *, local_files_only: bool = True):
     provider = _provider()
     if provider is not None:
         return provider.load_tokenizer(ref, local_files_only=local_files_only)
-    from transformers import AutoTokenizer  # noqa: PLC0415
+    from transformers import AutoTokenizer
 
     return AutoTokenizer.from_pretrained(ref, local_files_only=local_files_only)
 
@@ -139,7 +138,7 @@ def load_base_model(ref: str, *, quantization=None, adapter_path: str | None = N
             local_files_only=True,
         )
     else:  # pragma: no cover - fallback for an isolated package layout
-        from transformers import AutoModelForCausalLM  # noqa: PLC0415
+        from transformers import AutoModelForCausalLM
 
         kwargs: dict[str, Any] = {"device_map": device_map, "local_files_only": True}
         built = quantization_config(quantization) if quantization is not None else None
@@ -147,7 +146,7 @@ def load_base_model(ref: str, *, quantization=None, adapter_path: str | None = N
             kwargs["quantization_config"] = built
         model = AutoModelForCausalLM.from_pretrained(ref, **kwargs)
         if adapter_path:
-            from peft import PeftModel  # noqa: PLC0415
+            from peft import PeftModel
 
             model = PeftModel.from_pretrained(model, adapter_path)
         model = model.eval()

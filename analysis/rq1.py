@@ -12,10 +12,9 @@ from __future__ import annotations
 import argparse
 import sys
 
+from analysis import bootstrap, cohorts, export, inputs
 from hallucode.domain.candidates import ALL_LABELS, CORRECT, ERROR_LABELS
 from hallucode.metrics.multilabel import evaluate
-
-from analysis import bootstrap, cohorts, export, inputs
 
 EXPECTED = {"candidates": 1243, "tasks": 113, "correct": 900, "error": 343, "functional": 272, "runtime": 79}
 BASE_COLUMNS = ("detector", "n_candidates", "n_tasks", "exact_correct", "exact_accuracy", "exact_accuracy_ci_low",

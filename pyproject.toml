@@ -50,6 +50,18 @@ addopts = "-q"
 line-length = 100
 target-version = "py312"
 
+[tool.ruff.lint]
+# Broad exception handling is deliberate at tool/backend/CLI boundaries: every
+# one of these sites either re-raises a typed error, records a status or runs in
+# a `finally` cleanup that must not mask a finished run.
+ignore = ["BLE001", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+# The oracle worker executes the candidate by design, inside a subprocess.
+"src/hallucode/oracle/worker.py" = ["S102"]
+# Tests assert by nature.
+"tests/**" = ["S101", "PLR2004"]
+
 [tool.mypy]
 python_version = "3.12"
 ignore_missing_imports = true

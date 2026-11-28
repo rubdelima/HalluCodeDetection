@@ -55,7 +55,7 @@ def load_task_splits(data) -> dict[str, str]:
     if isinstance(payload, dict) and isinstance(payload.get("splits"), dict):
         payload = payload["splits"]
     if not isinstance(payload, dict):
-        raise ValueError(f"{path}: expected a task_id -> split object")
+        raise TypeError(f"{path}: expected a task_id -> split object")
     return {str(task_id): str(split) for task_id, split in payload.items()}
 
 

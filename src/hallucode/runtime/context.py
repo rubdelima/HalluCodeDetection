@@ -94,13 +94,13 @@ class RunSession:
             return logging.getLogger(name)
         return self._log_handle.logger(name)
 
-    def emit(self, kind: str, **data) -> None:
-        item = event(kind, **data)
+    def emit(self, event_kind: str, **data) -> None:
+        item = event(event_kind, **data)
         self.events.emit(item)
         logger = self.logger()
-        logger.debug("%s %s", kind, data)
+        logger.debug("%s %s", event_kind, data)
         self._seen += 1
-        if self._seen % self._print_every == 0 or kind.startswith("run_"):
+        if self._seen % self._print_every == 0 or event_kind.startswith("run_"):
             self.pump()
 
     def pump(self) -> None:

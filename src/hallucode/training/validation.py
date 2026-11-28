@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from hallucode.domain.judgments import STATUS_OK
 from hallucode.metrics.multilabel import evaluate
 from hallucode.training.examples import target_labels
 
@@ -28,7 +29,7 @@ class ValidationReport:
 
 
 def default_parser() -> Callable[[str], tuple[frozenset[str], str | None, str]]:
-    from hallucode.parsing.judgments import parse_prediction  # noqa: PLC0415
+    from hallucode.parsing.judgments import parse_prediction
 
     return parse_prediction
 
@@ -57,7 +58,7 @@ def validate(
         text = generate(prompt_of(example)) or ""
         labels, _explanation, status = parser(text)
         parsed = frozenset(labels or ())
-        if not parsed or status != "ok":
+        if not parsed or status != STATUS_OK:
             empty += 1
         predictions.append(parsed)
     report = evaluate(references, predictions)

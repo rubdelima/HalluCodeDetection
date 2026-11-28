@@ -1,0 +1,5 @@
+# Same detector condition as 04_detection.yaml but with the locally trained
+# smoke adapter (HF base + PEFT adapter), in its own output directory.
+extends: 04_detection.yaml
+run: {name: smoke_detection_adapter, output_dir: runs/smoke/detection_adapter, smoke: true, strict: true, overwrite: false}
+model_ids: [trained/smoke-adapter]

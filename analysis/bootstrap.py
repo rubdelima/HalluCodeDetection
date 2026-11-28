@@ -27,7 +27,7 @@ class TaskIndex:
     codes: np.ndarray
 
     @classmethod
-    def of(cls, task_ids: Sequence[str]) -> "TaskIndex":
+    def of(cls, task_ids: Sequence[str]) -> TaskIndex:
         order = {task: code for code, task in enumerate(sorted(set(task_ids)))}
         return cls(tuple(sorted(order)), np.asarray([order[task] for task in task_ids], dtype=np.int64))
 

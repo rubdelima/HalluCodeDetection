@@ -44,7 +44,7 @@ def load_records(config: RootConfig) -> list[dict]:
 
 def _records_from_corpus(config: RootConfig) -> list[dict]:
     """Join candidates + rationales + task prompts, keeping train and validation only."""
-    from hallucode.storage.legacy import (  # noqa: PLC0415
+    from hallucode.storage.legacy import (
         candidate_from_row,
         rationale_from_row,
         reference_from_row,

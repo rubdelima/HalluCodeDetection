@@ -7,18 +7,17 @@ from collections.abc import Callable, Iterable, Sequence
 
 from hallucode.domain.candidates import CORRECT, FUNCTIONAL, RUNTIME, SYNTAX, normalise_labels
 
-PUBLIC_RULES = """You are an experienced code analyst, specializing in identifying and explaining possible code hallucinations.
+PUBLIC_RULES = """You are an experienced code analyst identifying code hallucinations.
 
-Given the problem description and the user's code, analyse whether the code contains any hallucinations. The types are:
-- syntax: the code has a Python syntax error, such as incorrect or incomplete code.
-- runtime: the code is compilable but fails when executed, such as an invalid call or undefined variable.
-- functional: the code is executable but deviates from what the task requested.
-- correct: the code is well-formed and has no functional errors.
+Levels (sequential: a lower level excludes a higher one):
+- syntax: Python syntax error, such as incorrect or incomplete code.
+- runtime: compiles but fails when executed, such as an invalid call or undefined variable.
+- functional: executable but deviates from what the task requested.
+- correct: well-formed with no functional error.
 
-Assume sequential levels: a lower level (syntax) excludes a higher one (functional).
-Return a JSON object with the field 'levels': a non-empty list of objects with keys
-'level' and 'explanation'. When the code is correct, return exactly one entry whose
-level is "correct". Do not mention specific test cases or specific inputs."""
+Return JSON with a non-empty "levels" list; each item has "level" and a general
+"explanation" (no specific test cases or inputs). When the code is correct,
+return exactly one entry with level "correct"."""
 
 
 def candidate_code(record: dict) -> str:

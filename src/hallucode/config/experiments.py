@@ -43,7 +43,7 @@ class ToolsConfig(StrictModel):
     extra_rules: tuple[str, ...] = ()
 
     @model_validator(mode="after")
-    def _known_tools(self) -> "ToolsConfig":
+    def _known_tools(self) -> ToolsConfig:
         unknown = set(self.enabled) - set(TOOL_NAMES)
         if unknown:
             raise ValueError(f"unknown tools: {sorted(unknown)}")
@@ -60,7 +60,7 @@ class StaticConfig(StrictModel):
     pyright_python_version: str = "3.12"
 
     @model_validator(mode="after")
-    def _known_tools(self) -> "StaticConfig":
+    def _known_tools(self) -> StaticConfig:
         unknown = set(self.tools) - set(TOOL_NAMES)
         if unknown:
             raise ValueError(f"unknown tools: {sorted(unknown)}")
@@ -77,7 +77,7 @@ class RevisionConfig(StrictModel):
     benchmarks: tuple[str, ...] = ("humaneval",)
 
     @model_validator(mode="after")
-    def _protocol(self) -> "RevisionConfig":
+    def _protocol(self) -> RevisionConfig:
         if self.protocol not in {"single", "dual"}:
             raise ValueError("revision.protocol must be `single` or `dual`")
         return self

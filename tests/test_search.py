@@ -3,16 +3,15 @@
 from __future__ import annotations
 
 import json
+import types
 from pathlib import Path
 
 import pytest
 
-from hallucode.config.load import RootConfig
 from hallucode.config.data import DataConfig
+from hallucode.config.load import RootConfig
 from hallucode.config.training import TrainingConfig
 from hallucode.domain.training import COMPLETE, FAIL, TrialResult
-import types
-
 from hallucode.storage.jsonl import read_jsonl
 from hallucode.training import command, objective, run, search
 
@@ -101,10 +100,9 @@ def test_orphan_running_is_failed_only_while_the_process_owns_the_study(tmp_path
     database = tmp_path / "owned.db"
     study = _open(database)
     trial = study.ask()
-    with search.StudyLock(database):
-        with pytest.raises(search.SearchError, match="owned by another"):
-            search.run_search(_training(2, {"lora_r": [4, 8]}), storage_path=database,
-                              seed=1, objective=_constant_objective([]))
+    with search.StudyLock(database), pytest.raises(search.SearchError, match="owned by another"):
+        search.run_search(_training(2, {"lora_r": [4, 8]}), storage_path=database,
+                          seed=1, objective=_constant_objective([]))
     assert _open(database).trials[0].state.name == "RUNNING"
     calls: list[dict] = []
     summary = search.run_search(_training(2, {"lora_r": [4, 8]}), storage_path=database,
@@ -194,6 +192,6 @@ def test_command_run_search_writes_paths_trials_and_retention(monkeypatch, tmp_p
     assert paths.study_db.exists() and paths.results.exists()
     rows = list(read_jsonl(paths.trials))
     assert [row["status"] for row in rows] == ["ok", "ok"]
-    result = list(read_jsonl(paths.results))[0]
+    result = next(iter(read_jsonl(paths.results)))
     assert result["objective_value"] == 0.8
     assert [p.name for p in paths.adapters.iterdir()] == [f"trial_{result['selected_trial']:04d}"]

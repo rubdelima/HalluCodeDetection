@@ -41,7 +41,7 @@ def run(config, options, session) -> int:
                      failed=summary["failed"], output=summary["output"])
         session.pump()
         return 0
-    except Exception as exc:  # noqa: BLE001 - CLI contract: operational failure is exit 1
+    except Exception as exc:
         print(f"error: {type(exc).__name__}: {exc}", file=sys.stderr)
         session.emit("sample_failed", kind=type(exc).__name__, error=str(exc)[:500])
         session.pump()

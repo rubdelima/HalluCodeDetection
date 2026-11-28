@@ -16,7 +16,7 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402  (backend must be selected first)
+import matplotlib.pyplot as plt
 
 WIDTH = 3.4
 

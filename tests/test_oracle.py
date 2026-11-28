@@ -1,14 +1,20 @@
 """Oracle, adaptation, resume and rationale-fallback tests (no network, no models)."""
-
 from __future__ import annotations
 
 import json
 
 import pytest
+from oracle_helpers import make_oracle_task, make_task
 
 from hallucode.config.load import RootConfig
-from hallucode.domain.candidates import FUNCTIONAL, RUNTIME, Candidate, CandidateRecord, ReferenceOutcome
-from hallucode.domain.tasks import BODY, FULL, OracleTask, TaskSpec
+from hallucode.domain.candidates import (
+    FUNCTIONAL,
+    RUNTIME,
+    Candidate,
+    CandidateRecord,
+    ReferenceOutcome,
+)
+from hallucode.domain.tasks import FULL
 from hallucode.oracle.candidate import adapt_to_signature, build_candidate, recover_code
 from hallucode.oracle.matching import allclose, match
 from hallucode.oracle.runner import OracleInfrastructureError, evaluate
@@ -37,25 +43,13 @@ class _Session:
         pass
 
 
-def _task(**overrides) -> TaskSpec:
-    values = dict(task_id="HumanEval/0", benchmark="humaneval", entry_point="add",
-                  prompt='def add(a, b):\n    """Return the sum."""\n',
-                  signature="def add(a, b):", completion_mode=BODY)
-    return TaskSpec(**{**values, **overrides})
-
-
-def _oracle_task(**overrides) -> OracleTask:
-    values = dict(spec=_task(), test_code="def check(candidate):\n    assert candidate(1, 2) == 3\n",
-                  base_input=((1, 2),), plus_input=((0, 0), (3, 4)), atol=0.0,
-                  canonical_solution='def add(a, b):\n    """Return the sum."""\n    return a + b\n')
-    return OracleTask(**{**values, **overrides})
 
 
 def test_adaptation_handles_recovery_empty_body_indentation_full_functions_and_repeats():
     response = "Here is my solution:\n```python\ndef add(a, b):\n    return a + b\n```\nDone."
     assert recover_code(response).startswith("def add(a, b):") and "Here is" not in recover_code(response)
     assert recover_code("   ") == ""
-    task = _task()
+    task = make_task()
     empty = adapt_to_signature(task, "   ")
     assert empty.endswith("    pass") and empty.startswith('def add(a, b):\n    """Return the sum."""')
     indented = adapt_to_signature(task, "    result = a + b\n    return result")
@@ -64,11 +58,11 @@ def test_adaptation_handles_recovery_empty_body_indentation_full_functions_and_r
     assert adapt_to_signature(task, indented) == indented
     complete = "def add(a, b):\n    return a + b\n"
     assert adapt_to_signature(task, complete) == complete.strip("\n")
-    full = _task(task_id="Mbpp/2", benchmark="mbpp", prompt="Write double(x).",
+    full = make_task(task_id="Mbpp/2", benchmark="mbpp", prompt="Write double(x).",
                  entry_point="double", signature="def double(x):", completion_mode=FULL)
     once = adapt_to_signature(full, "return 2 * x")
     assert once == "def double(x):\n    return 2 * x" and adapt_to_signature(full, once) == once
-    bare = _task(task_id="Mbpp/3", benchmark="mbpp", prompt="Write double(x).",
+    bare = make_task(task_id="Mbpp/3", benchmark="mbpp", prompt="Write double(x).",
                  entry_point="double", signature="", completion_mode=FULL)
     assert adapt_to_signature(bare, complete.replace("add", "double")) == complete.replace("add", "double").strip("\n")
 
@@ -105,19 +99,19 @@ def test_worker_codec_preserves_tuples_lists_sets_and_special_floats():
     ],
 )
 def test_real_subprocess_oracle_states(response, labels, stage):
-    task = _oracle_task()
+    task = make_oracle_task()
     outcome = evaluate(task, build_candidate(task.spec, response), timeout_seconds=5.0)
     assert set(outcome.labels) == labels and outcome.failure_stage == stage
     assert (outcome.base_passed and outcome.plus_passed) is (labels == {"correct"})
 
 
 def test_timeout_and_broken_canonical_solution_are_distinct_states():
-    task = _oracle_task()
+    task = make_oracle_task()
     source = build_candidate(task.spec, "def add(a, b):\n    while True:\n        pass\n")
     outcome = evaluate(task, source, timeout_seconds=1.0)
     assert outcome.labels == {RUNTIME}
     assert (outcome.exception_type, outcome.failure_stage) == ("Timeout", "runtime")
-    broken = _oracle_task(canonical_solution="def add(:\n")
+    broken = make_oracle_task(canonical_solution="def add(:\n")
     with pytest.raises(OracleInfrastructureError):
         evaluate(broken, build_candidate(broken.spec, "return a + b"), timeout_seconds=5.0)
 
@@ -127,9 +121,9 @@ def test_generation_persists_rows_and_resume_skips_completed_keys(tmp_path):
     from hallucode.providers.protocol import EmptyBackend
 
     tasks = {
-        "HumanEval/0": _oracle_task(),
-        "HumanEval/1": _oracle_task(
-            spec=_task(task_id="HumanEval/1", entry_point="mul", signature="def mul(a):",
+        "HumanEval/0": make_oracle_task(),
+        "HumanEval/1": make_oracle_task(
+            spec=make_task(task_id="HumanEval/1", entry_point="mul", signature="def mul(a):",
                        prompt='def mul(a):\n    """Double a."""\n'),
             test_code="", base_input=((2,),), plus_input=((3,),),
             canonical_solution='def mul(a):\n    """Double a."""\n    return 2 * a\n'),
@@ -143,7 +137,7 @@ def test_generation_persists_rows_and_resume_skips_completed_keys(tmp_path):
         return backend
 
     output = tmp_path / "results.jsonl"
-    kwargs = dict(backend_factory=factory, output_path=output)
+    kwargs = {"backend_factory": factory, "output_path": output}
     first = run_generation(RootConfig(), tasks, ["empty"], _Session(), **kwargs)
     rows = [json.loads(line) for line in output.read_text().splitlines() if line.strip()]
     assert first == {"rows": 2, "skipped": 0, "failures": 0, "correct": 2, "models": ["empty"]}
@@ -164,7 +158,7 @@ def test_rationale_fallback_attaches_primary_label(tmp_path):
     record = CandidateRecord(candidate, candidate.response, ReferenceOutcome(frozenset({FUNCTIONAL})))
     output = tmp_path / "rationales.jsonl"
     counts = run_rationales(
-        RootConfig(), [record], {"HumanEval/0": _task()}, ["teacher"], _Session(),
+        RootConfig(), [record], {"HumanEval/0": make_task()}, ["teacher"], _Session(),
         backend_factory=lambda teacher: EmptyBackend(["This looks fine, no JSON here."]),
         output_path=output,
     )
@@ -190,7 +184,7 @@ def test_rationale_resume_skips_completed_candidate_teacher(tmp_path):
         return backend
 
     output = tmp_path / "rationales.jsonl"
-    args = (RootConfig(), [record], {"HumanEval/0": _task()}, ["teacher"], _Session())
+    args = (RootConfig(), [record], {"HumanEval/0": make_task()}, ["teacher"], _Session())
     first = run_rationales(*args, backend_factory=factory, output_path=output)
     second = run_rationales(*args, backend_factory=factory, output_path=output)
     row = json.loads(output.read_text().splitlines()[0])

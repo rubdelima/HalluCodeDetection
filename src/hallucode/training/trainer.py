@@ -23,7 +23,7 @@ def precision_flags(name: str) -> dict[str, bool]:
 
 def sft_config(training: TrainingConfig, *, output_dir: Path | str, seed: int):
     """Build the SFTConfig. No training hyperparameter is hard-coded here."""
-    from trl import SFTConfig  # noqa: PLC0415
+    from trl import SFTConfig
 
     return SFTConfig(
         output_dir=str(output_dir),
@@ -78,7 +78,7 @@ class StepRecorder:
 
 
 def _callback(recorder: StepRecorder):
-    from transformers import TrainerCallback  # noqa: PLC0415
+    from transformers import TrainerCallback
 
     class TrainingStepCallback(TrainerCallback):
         def on_log(self, args, state, control, logs=None, **kwargs):
@@ -98,8 +98,8 @@ def get_trainer(
     emit: Callable[..., None] | None = None,
 ):
     """Build the trainer. Returns ``(trainer, recorder)``; the dataset is already tokenized."""
-    from datasets import Dataset  # noqa: PLC0415
-    from trl import SFTTrainer  # noqa: PLC0415
+    from datasets import Dataset
+    from trl import SFTTrainer
 
     recorder = StepRecorder(emit)
     loss_func = make_compute_loss_func(

@@ -148,5 +148,5 @@ class HuggingFaceBackend:
 
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
-        except Exception as exc:  # noqa: BLE001 - freeing is best effort
+        except Exception as exc:
             LOGGER.debug("cuda cache cleanup failed: %s", exc)

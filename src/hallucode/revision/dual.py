@@ -111,5 +111,5 @@ def run_dual(task: TaskSpec, services: RevisionServices) -> RevisionState:
         return finish(state, EXHAUSTED)
     except HistoryBudgetError as exc:
         return fail(state, str(exc))
-    except Exception as exc:  # noqa: BLE001 - the runner persists terminal failures
+    except Exception as exc:
         return fail(state, f"{type(exc).__name__}: {exc}")

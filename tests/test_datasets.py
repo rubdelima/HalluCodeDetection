@@ -16,12 +16,27 @@ import pytest
 from hallucode.config.data import BalanceConfig, DataConfig, SplitConfig
 from hallucode.datasets.balance import balance_train, primary_label
 from hallucode.datasets.records import (
-    load_candidate_records, load_public_tasks, load_rationales, load_task_splits, select_split,
+    load_candidate_records,
+    load_public_tasks,
+    load_rationales,
+    load_task_splits,
+    select_split,
 )
 from hallucode.datasets.split import apply_sampling, grouped_split, split_tasks
-from hallucode.datasets.views import expanded_view, per_teacher_views, sample_index_map, unique_candidates
+from hallucode.datasets.views import (
+    expanded_view,
+    per_teacher_views,
+    sample_index_map,
+    unique_candidates,
+)
 from hallucode.domain.candidates import (
-    CORRECT, FUNCTIONAL, RUNTIME, SYNTAX, Candidate, CandidateRecord, ReferenceOutcome,
+    CORRECT,
+    FUNCTIONAL,
+    RUNTIME,
+    SYNTAX,
+    Candidate,
+    CandidateRecord,
+    ReferenceOutcome,
 )
 
 

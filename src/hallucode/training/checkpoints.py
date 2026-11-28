@@ -51,7 +51,7 @@ def save_adapter(model, tokenizer, directory: Path | str) -> Path:
 
 def merge_adapter(base_ref: str, adapter_path: Path | str, merged_path: Path | str) -> Path:
     """Merge the adapter into a fresh base and write the merged checkpoint to its own directory."""
-    from peft import PeftModel  # noqa: PLC0415
+    from peft import PeftModel
 
     target = Path(merged_path)
     target.mkdir(parents=True, exist_ok=True)
@@ -71,29 +71,35 @@ def merge_adapter(base_ref: str, adapter_path: Path | str, merged_path: Path | s
     return target
 
 
-def save_checkpoint(
-    model,
-    tokenizer,
-    base_ref: str,
-    directory: Path | str,
-    save_format: str,
-) -> SaveOutcome:
-    """Write exactly what ``save_format`` asks for: adapter, merged or both."""
+def stage_adapter(model, tokenizer, directory: Path | str, save_format: str) -> tuple[SaveFormat, Path]:
+    """Write the trained adapter before any model is released.
+
+    ``merged``-only profiles stage into a temporary sibling that
+    :func:`commit_merged` removes, so the final tree honours the format exactly.
+    """
     fmt = parse_save_format(save_format)
-    target = Path(directory)
-    if not fmt.merged:
-        return SaveOutcome(fmt.name, adapter_path=save_adapter(model, tokenizer, target))
-    if not fmt.adapter:
-        temporary = target.with_name(f"{target.name}__adapter_tmp")
-        try:
-            saved = save_adapter(model, tokenizer, temporary)
-            merged = merge_adapter(base_ref, saved, target.with_name(f"{target.name}__merged"))
-        finally:
-            shutil.rmtree(temporary, ignore_errors=True)
-        return SaveOutcome(fmt.name, merged_path=merged)
-    saved = save_adapter(model, tokenizer, target)
-    merged = merge_adapter(base_ref, saved, target.with_name(f"{target.name}__merged"))
-    return SaveOutcome(fmt.name, adapter_path=saved, merged_path=merged)
+    target = Path(directory) if fmt.adapter else Path(f"{directory}__adapter_tmp")
+    return fmt, save_adapter(model, tokenizer, target)
+
+
+def commit_merged(base_ref: str, adapter_path: Path | str, directory: Path | str, fmt: SaveFormat) -> SaveOutcome:
+    """Merge a staged adapter into its own directory; call after the trainer is released."""
+    merged = None
+    if fmt.merged:
+        merged = merge_adapter(base_ref, adapter_path, Path(f"{directory}__merged"))
+        if not fmt.adapter:
+            shutil.rmtree(Path(adapter_path), ignore_errors=True)
+    return SaveOutcome(
+        fmt.name,
+        adapter_path=Path(adapter_path) if fmt.adapter else None,
+        merged_path=merged,
+    )
+
+
+def save_checkpoint(model, tokenizer, base_ref: str, directory: Path | str, save_format: str) -> SaveOutcome:
+    """Save exactly what ``save_format`` asks for: adapter, merged or both."""
+    fmt, staged = stage_adapter(model, tokenizer, directory, save_format)
+    return commit_merged(base_ref, staged, directory, fmt)
 
 
 def load_checkpoint(
@@ -119,7 +125,7 @@ def load_checkpoint(
 
 def generate_text(model, tokenizer, prompt: str, *, max_new_tokens: int = 64) -> str:
     """Deterministic greedy generation for one prompt."""
-    import torch  # noqa: PLC0415
+    import torch
 
     encoded = tokenizer(prompt, return_tensors="pt")
     device = getattr(model, "device", None)
@@ -161,7 +167,7 @@ def release(*objects) -> None:
     del objects
     gc.collect()
     try:
-        import torch  # noqa: PLC0415
+        import torch
 
         if torch.cuda.is_available():
             torch.cuda.empty_cache()

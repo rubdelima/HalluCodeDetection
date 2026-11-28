@@ -175,5 +175,5 @@ class OpenCodeBackend:
         if client is not None and callable(getattr(client, "close", None)):
             try:
                 client.close()
-            except Exception as exc:  # noqa: BLE001 - best effort close
+            except Exception as exc:
                 LOGGER.debug("client close failed: %s", exc)

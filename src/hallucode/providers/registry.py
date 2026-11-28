@@ -120,10 +120,15 @@ def build_backend(
             kind="unsupported_option",
         )
     adapter = _adapter_class(ref.backend)
+    supported = _SUPPORTED[ref.backend]
     options = {
-        "temperature": _effective(temperature, ref.temperature),
-        "max_tokens": _effective(max_tokens, ref.max_tokens),
-        "context_tokens": _effective(context_tokens, ref.context_tokens),
+        name: value
+        for name, value in {
+            "temperature": _effective(temperature, ref.temperature),
+            "max_tokens": _effective(max_tokens, ref.max_tokens),
+            "context_tokens": _effective(context_tokens, ref.context_tokens),
+        }.items()
+        if name in supported
     }
 
     if ref.backend == "ollama":
@@ -165,5 +170,5 @@ def close_backend(backend: ChatBackend) -> None:
     """Close ``backend`` and never raise; used from ``finally`` blocks."""
     try:
         backend.close()
-    except Exception as exc:  # noqa: BLE001 - finally blocks must not raise
+    except Exception as exc:
         LOGGER.debug("closing backend %s failed: %s", getattr(backend, "model_id", "?"), exc)

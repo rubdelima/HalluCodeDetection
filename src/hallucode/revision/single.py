@@ -64,6 +64,7 @@ def run_single(task: TaskSpec, services: RevisionServices) -> RevisionState:
             if decision == FAILED:
                 # Historical single policy: a code-only answer is a revision;
                 # an answer without usable code submits the current candidate.
+                # The fallback status is persisted and remains retryable.
                 state.status = STATUS_PARSE_ERROR
                 decision = REVISE if (replacement or "").strip() else SUBMIT
             if decision == SUBMIT:
@@ -90,5 +91,5 @@ def run_single(task: TaskSpec, services: RevisionServices) -> RevisionState:
             source = state.source
             _notify(services, state)
         return finish(state, EXHAUSTED)
-    except Exception as exc:  # noqa: BLE001 - the runner persists terminal failures
+    except Exception as exc:
         return fail(state, f"{type(exc).__name__}: {exc}")

@@ -59,7 +59,7 @@ def build_objective(
         try:
             payload = run_trial(trial_id, dict(params))
             value = metric_value(payload["metrics"], target)
-        except Exception as exc:  # noqa: BLE001 - converted into a persisted FAIL trial
+        except Exception as exc:
             result = TrialResult(
                 trial_id=trial_id,
                 params=dict(params),

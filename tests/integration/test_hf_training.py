@@ -8,7 +8,6 @@ merged with ``merge_and_unload``, saved to its own directory, reloaded and used 
 from __future__ import annotations
 
 import math
-import types
 from pathlib import Path
 
 import pytest
@@ -87,16 +86,16 @@ def test_real_base_two_step_qlora_save_reload_and_generate(monkeypatch, tmp_path
     )
     try:
         report = validation.validate(
-            lambda text: checkpoints.generate_text(reloaded, tokenizer, text, max_new_tokens=16),
+            lambda text: checkpoints.generate_text(reloaded, tokenizer, text, max_new_tokens=16),  # noqa: F821
             prepared.validation,
-            prompt_of=lambda example: examples.render_prompt(example, tokenizer),
+            prompt_of=lambda example: examples.render_prompt(example, tokenizer),  # noqa: F821
             limit=2,
         )
         assert report.rows >= 1
         generated = checkpoints.generate_text(reloaded, tokenizer, prompt, max_new_tokens=16)
         assert isinstance(generated, str) and generated.strip(), "reloaded adapter generated nothing"
     finally:
-        del reloaded, tokenizer
+        del reloaded, tokenizer  # frees the two model objects before releasing the GPU
         checkpoints.release()
 
 

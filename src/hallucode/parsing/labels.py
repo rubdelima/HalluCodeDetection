@@ -46,9 +46,8 @@ def _close_truncated_json(text: str) -> str | None:
             in_string = True
         elif char in "{[":
             stack.append("}" if char == "{" else "]")
-        elif char in "}]":
-            if stack and stack[-1] == char:
-                stack.pop()
+        elif char in "}]" and stack and stack[-1] == char:
+            stack.pop()
     if in_string:
         text += '"'
     if not stack:

@@ -58,7 +58,7 @@ def run_bounded[T, R](
             index, item = pending.pop(future)
             try:
                 value: Any = future.result()
-            except Exception as error:  # noqa: BLE001 - item isolation is the contract
+            except Exception as error:
                 results[index] = (item, error)
                 _emit(on_event, ev.SAMPLE_FAILED, unit=_unit(item), error_type=type(error).__name__)
             else:

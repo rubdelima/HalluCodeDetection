@@ -31,7 +31,7 @@ def encode(value: Any) -> Any:
     if value is None or isinstance(value, (bool, int, str)):
         return value
     if isinstance(value, float):
-        if value != value:
+        if value != value:  # noqa: PLR0124 - NaN detection
             return {"__float__": "nan"}
         return {"__float__": "inf" if value > 0 else "-inf"} if value in (float("inf"), float("-inf")) else value
     if isinstance(value, (tuple, list, set, frozenset)):

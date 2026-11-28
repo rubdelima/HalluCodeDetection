@@ -9,7 +9,6 @@ import pytest
 from hallucode.providers import hf_loading
 from hallucode.providers.protocol import BackendError
 
-
 FAKE_TRANSFORMERS = SimpleNamespace(
     __version__="5.8.1",
     AutoModelForMultimodalLM=object(),
