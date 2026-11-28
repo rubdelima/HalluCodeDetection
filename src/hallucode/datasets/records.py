@@ -31,7 +31,10 @@ def _rows(path: str | Path | None) -> list[dict]:
         return []
     file_path = Path(path)
     if not file_path.exists():
-        return []
+        raise FileNotFoundError(
+            f"input file not found: {file_path}. Extract the packages first: "
+            "mkdir -p data/processed && for f in data/raw/*.tar.gz; do tar -xzf \"$f\" -C data/processed; done"
+        )
     return list(read_jsonl(file_path, allow_incomplete_tail=True))
 
 
