@@ -1,0 +1,5 @@
+# Teacher rationales: three frozen teachers, deterministic decoding.
+extends: ../base.yaml
+run: {name: rationales, output_dir: runs/experiments/rationales}
+model_ids: ["muse-glimmer:30b", "qwen3.8:27b", "ornith-1.5:35b"]
+rationales: {temperature: 0.0, max_tokens: 1024, candidate_limit: null}

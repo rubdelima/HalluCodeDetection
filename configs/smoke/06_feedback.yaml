@@ -1,0 +1,5 @@
+extends: base.yaml
+run: {name: smoke_feedback, output_dir: runs/smoke/feedback, smoke: true, strict: true, overwrite: true}
+model_ids: [gemma3:4b]
+detection: {responses_per_candidate: 1, temperature: 0.0, max_tokens: 512, limit: 2, split: test, with_feedback: true}
+tools: {enabled: [compile, pyright], pyright_after_compile: true, timeout_seconds: 30}

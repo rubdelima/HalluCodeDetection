@@ -1,0 +1,4 @@
+{"candidate_id": "humaneval:0:model-a", "teacher": "judge-x", "status": "ok", "labels": ["correct"], "explanations": [{"level": "correct", "explanation": "Adds the two arguments."}]}
+{"candidate_id": "humaneval:0:model-a", "teacher": "judge-y", "status": "ok", "labels": ["correct"], "explanations": [{"level": "correct", "explanation": "Return value matches the docstring."}]}
+{"candidate_id": "humaneval:1:model-a", "teacher": "judge-x", "status": "ok", "labels": ["functional"], "explanations": [{"level": "functional", "explanation": "Always returns True."}]}
+{"candidate_id": "humaneval:1:model-a", "teacher": "judge-y", "status": "parse_error", "labels": ["functional"], "explanations": [], "fallback": true}

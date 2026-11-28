@@ -1,0 +1,19 @@
+# One judgement per unique original candidate, with compile/Pyright feedback.
+extends: ../base.yaml
+run: {name: detection_feedback, output_dir: runs/experiments/detection_feedback}
+model_ids:
+  - "gpt-oss:20b"
+  - "gemma3:4b"
+  - "qwen2.5-coder:7b"
+  - "gemma4:31b"
+  - "muse-glimmer:30b"
+  - "qwen3.8:27b"
+  - "devstral-small-2:24b"
+  - "qwen2.5-coder:32b"
+  - "qwen3-coder:30b"
+  - "glm-4.7-flash:latest"
+  - "ornith-1.5:35b"
+  - "deepseek-v4.1-flash"
+  - "mimo-v2.6-flash"
+detection: {responses_per_candidate: 1, temperature: 0.0, max_tokens: 1024, split: test, with_feedback: true}
+tools: {enabled: [compile, pyright], pyright_after_compile: true, timeout_seconds: 60, pyright_python_version: "3.12"}

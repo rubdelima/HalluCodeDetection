@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hallucode"
+version = "0.1.0"
+description = "Hallucination detection and revision experiments for generated code"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+  "pyyaml>=6.0",
+  "pydantic>=2.6",
+  "rich>=13.7",
+  "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+ollama = ["ollama>=0.4"]
+hf = ["torch>=2.2", "transformers>=4.45"]
+training = [
+  "torch>=2.2", "transformers>=4.45", "peft>=0.12", "trl>=0.9",
+  "accelerate>=0.30", "bitsandbytes>=0.43", "datasets>=2.19", "optuna>=3.6",
+]
+oracle = ["evalplus>=0.3"]
+tools = ["pyright>=1.1"]
+tools-extra = ["ruff>=0.5", "pylint>=3.2", "semgrep>=1.7", "crosshair-tool>=0.0.80"]
+analysis = ["scipy>=1.13", "pandas>=2.2", "matplotlib>=3.8"]
+
+[dependency-groups]
+dev = ["pytest>=8.2", "pytest-timeout>=2.3", "ruff>=0.5", "mypy>=1.10"]
+
+[project.scripts]
+hallucode = "hallucode.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "integration: needs a real local backend, tool or model",
+  "training: needs the HF training stack",
+  "slow: long running",
+]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+warn_unused_ignores = true

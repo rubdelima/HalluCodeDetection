@@ -1,0 +1,20 @@
+{
+  "pyright": {
+    "generalDiagnostics": [
+      {"file": "/tmp/c.py", "severity": "error", "message": "\"missing_name\" is not defined", "rule": "reportUndefinedVariable", "range": {"start": {"line": 0, "character": 11}}},
+      {"file": "/tmp/c.py", "severity": "error", "message": "Import \"numpy\" could not be resolved", "rule": "reportMissingImports", "range": {"start": {"line": 1, "character": 0}}},
+      {"file": "/tmp/c.py", "severity": "error", "message": "Expected expression", "range": {"start": {"line": 2, "character": 4}}}
+    ]
+  },
+  "ruff": [
+    {"code": "F821", "message": "Undefined name `missing`", "location": {"row": 2, "column": 12}},
+    {"code": "E501", "message": "Line too long", "location": {"row": 3, "column": 1}},
+    {"code": "E999", "message": "SyntaxError: invalid syntax", "location": {"row": 4, "column": 1}}
+  ],
+  "pylint": [
+    {"message-id": "E0602", "message": "Undefined variable 'missing'", "line": 2},
+    {"message-id": "C0114", "message": "Missing module docstring", "line": 1}
+  ],
+  "semgrep": {"results": [{"check_id": "hallucode-undefined-name", "start": {"line": 5}}]},
+  "crosshair": "candidate.py:7: error: NameError: name 'missing' is not defined\nno errors\n"
+}

@@ -1,0 +1,25 @@
+extends: base.yaml
+run: {name: smoke_search, output_dir: runs/smoke/search, smoke: true, strict: true, overwrite: false}
+model_ids: [deepseek-ai/deepseek-coder-6.7b-base]
+data: {training_file: tests/fixtures/training.jsonl, split_field: split}
+training:
+  mode: search
+  strategy: qlora
+  base_model: deepseek-ai/deepseek-coder-6.7b-base
+  max_steps: 1
+  epochs: 1
+  max_seq_length: 256
+  batch_size: 1
+  gradient_accumulation_steps: 1
+  learning_rate: 0.0001
+  loss: standard
+  save_format: adapter
+  validation_limit: 1
+  quantization: {bits: 4, type: nf4, double_quant: true, compute_dtype: bfloat16}
+  lora: {r: 4, alpha: 8, dropout: 0.0, bias: none, target_modules: [q_proj, v_proj], modules_to_save: []}
+  search:
+    trials: 1
+    study_name: smoke_search
+    objective: accuracy
+    max_saved_models: 1
+    grid: {lora_r: [4], learning_rate: [0.0001]}

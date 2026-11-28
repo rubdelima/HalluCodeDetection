@@ -1,0 +1,12 @@
+# Token-weighted causal loss: class-name tokens get weight 3.0.
+extends: 03_training.yaml
+run: {name: training_weighted, output_dir: runs/experiments/training_weighted}
+training:
+  loss: label_weighted
+  label_weight: 3.0
+  search:
+    trials: 10
+    study_name: macro_f1_weighted
+    objective: macro_f1
+    max_saved_models: 5
+    grid: {lora_r: [8, 16, 32], lora_alpha: [16, 32, 64], lora_dropout: [0.05, 0.1]}

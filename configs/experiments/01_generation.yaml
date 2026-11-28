@@ -1,0 +1,20 @@
+# Scientific condition of the frozen collection: local generators, temperature 1.0.
+# Model outputs are not redistributed; this YAML only declares the condition.
+extends: ../base.yaml
+run: {name: generation_original, output_dir: runs/experiments/generation_original}
+model_ids:
+  - "gpt-oss:20b"
+  - "gemma3:4b"
+  - "qwen2.5-coder:7b"
+  - "gemma4:31b"
+  - "muse-glimmer:30b"
+  - "qwen3.8:27b"
+  - "devstral-small-2:24b"
+  - "qwen2.5-coder:32b"
+  - "qwen3-coder:30b"
+  - "glm-4.7-flash:latest"
+  - "ornith-1.5:35b"
+generation:
+  temperature: 1.0
+  max_tokens: 2048
+  benchmarks: [humaneval, mbpp]

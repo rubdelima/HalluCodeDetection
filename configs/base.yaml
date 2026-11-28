@@ -1,0 +1,125 @@
+# Shared defaults. Activity files extend this file; lists replace lists.
+extends: models.yaml
+project:
+  benchmark_version: evalplus-human-eval-plus/mbpp-plus
+run:
+  name: base
+  output_dir: runs/base
+  seed: 42
+  strict: false
+  smoke: false
+  overwrite: false
+ui:
+  no_ui: false
+  refresh_per_second: 8
+  log_level: INFO
+resources:
+  local_concurrency: 4
+  tool_concurrency: 2
+  hosted_concurrency: 8
+  retry_attempts: 3
+  retry_backoff_seconds: 2.0
+model_ids: []
+data:
+  tasks_file: data/processed/original/tasks.jsonl
+  candidates_file: data/processed/original/candidates.jsonl
+  rationales_file: data/processed/original/rationales.jsonl
+  splits_file: data/processed/original/task_splits.json
+  sample_indices_file: data/processed/original/sample_indices.csv
+  # null = build SFT examples from original/candidates.jsonl + rationales + train split
+  training_file: null
+  trials_file: data/processed/training/trials.jsonl
+  detection_file: data/processed/detection/judgments.jsonl
+  static_file: data/processed/static/diagnostics.jsonl
+  feedback_local_file: data/processed/feedback/local.jsonl
+  feedback_hosted_file: data/processed/feedback/hosted.jsonl
+  revision_single_file: data/processed/revision/single.jsonl
+  revision_dual_file: data/processed/revision/dual.jsonl
+  revision_outcomes_file: data/processed/revision/initial_outcomes.csv
+  split:
+    seed: 42
+    train: 0.65
+    validation: 0.15
+    test: 0.20
+    group_field: task_id
+  balance:
+    enabled: false
+    ratios: [1, 3, 3]
+    exclude_syntax: true
+  responses_per_candidate: 3
+  split_field: split
+generation:
+  temperature: 0.2
+  max_tokens: 2048
+  benchmarks: [humaneval, mbpp]
+  task_ids: []
+  task_limit: null
+  overwrite: false
+rationales:
+  temperature: 0.0
+  max_tokens: 1024
+  candidate_limit: null
+detection:
+  responses_per_candidate: 3
+  temperature: 0.0
+  max_tokens: 1024
+  limit: null
+  only_errors: false
+  split: test
+  with_feedback: false
+static:
+  tools: [compile, pyright, ruff, pylint, semgrep, crosshair]
+  limit: null
+  timeout_seconds: 60
+  split: all
+  pyright_python_version: "3.12"
+tools:
+  enabled: [compile, pyright]
+  pyright_after_compile: true
+  timeout_seconds: 60
+  pyright_python_version: "3.12"
+  extra_rules: []
+revision:
+  protocol: single
+  task_limit: null
+  max_rounds: 5
+  generation_temperature: 0.2
+  review_temperature: 0.0
+  oracle_timeout_seconds: 60
+  benchmarks: [humaneval]
+training:
+  mode: single
+  strategy: qlora
+  base_model: google/gemma-4-E4B-it
+  max_steps: -1
+  epochs: 4
+  max_seq_length: 2048
+  batch_size: 1
+  gradient_accumulation_steps: 4
+  gradient_checkpointing: true
+  learning_rate: 0.0001
+  precision: bfloat16
+  loss: standard
+  label_weight: 3.0
+  optimizer: paged_adamw_8bit
+  save_format: adapter
+  validation_limit: null
+  quantization: {bits: 4, type: nf4, double_quant: true, compute_dtype: bfloat16}
+  lora:
+    r: 16
+    alpha: 32
+    dropout: 0.1
+    bias: none
+    target_modules: [all-linear]
+    modules_to_save: [lm_head, embed_tokens]
+  search:
+    trials: 4
+    study_name: search
+    objective: macro_f1
+    max_saved_models: 1
+    grid: {}
+analysis:
+  input_dir: data/processed
+  output_dir: runs/analysis
+  draws: 10000
+  seed: 42

@@ -1,0 +1,82 @@
+# Functional verification profile: short, local, isolated output directories.
+extends: ../base.yaml
+run:
+  name: smoke_base
+  output_dir: runs/smoke/base
+  seed: 42
+  strict: true
+  smoke: true
+  overwrite: true
+ui:
+  no_ui: true
+  refresh_per_second: 4
+  log_level: INFO
+resources:
+  local_concurrency: 1
+  tool_concurrency: 1
+  hosted_concurrency: 1
+  retry_attempts: 2
+  retry_backoff_seconds: 0.5
+model_ids: [gemma3:4b]
+data:
+  training_file: tests/fixtures/training.jsonl
+generation:
+  temperature: 0.0
+  max_tokens: 512
+  task_ids: [HumanEval/0, Mbpp/2]
+rationales:
+  temperature: 0.0
+  max_tokens: 512
+  candidate_limit: 2
+detection:
+  responses_per_candidate: 1
+  temperature: 0.0
+  max_tokens: 512
+  limit: 2
+  only_errors: false
+  split: test
+static:
+  tools: [compile, pyright]
+  limit: 2
+  timeout_seconds: 30
+  split: all
+tools:
+  enabled: [compile, pyright]
+  pyright_after_compile: true
+  timeout_seconds: 30
+revision:
+  protocol: single
+  task_limit: 1
+  max_rounds: 2
+  generation_temperature: 0.0
+  review_temperature: 0.0
+  oracle_timeout_seconds: 30
+  benchmarks: [humaneval]
+training:
+  mode: single
+  strategy: qlora
+  base_model: deepseek-ai/deepseek-coder-6.7b-base
+  max_steps: 2
+  epochs: 1
+  max_seq_length: 256
+  batch_size: 1
+  gradient_accumulation_steps: 1
+  gradient_checkpointing: true
+  learning_rate: 0.0001
+  loss: standard
+  save_format: adapter
+  validation_limit: 2
+  quantization: {bits: 4, type: nf4, double_quant: true, compute_dtype: bfloat16}
+  lora:
+    r: 4
+    alpha: 8
+    dropout: 0.0
+    bias: none
+    target_modules: [q_proj, v_proj]
+    modules_to_save: []
+  search:
+    trials: 1
+    study_name: smoke_search
+    objective: accuracy
+    max_saved_models: 1
+    grid: {}

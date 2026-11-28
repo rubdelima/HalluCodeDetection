@@ -1,0 +1,5 @@
+# Hosted no-tool generation baselines, isolated from the frozen local corpus.
+extends: ../base.yaml
+run: {name: generation_hosted, output_dir: runs/experiments/generation_hosted}
+model_ids: ["deepseek-v4.1-flash", "mimo-v2.6-flash"]
+generation: {temperature: 0.0, max_tokens: 2048, benchmarks: [humaneval, mbpp]}

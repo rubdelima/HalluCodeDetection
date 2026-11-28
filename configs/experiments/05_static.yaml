@@ -1,0 +1,9 @@
+# Six static tools over the reconstructed candidate sources. Pyright target 3.13,
+# as in the frozen diagnostics; the smoke profile uses the interpreter's 3.12.
+extends: ../base.yaml
+run: {name: static_tools, output_dir: runs/experiments/static_tools}
+static:
+  tools: [compile, pyright, ruff, pylint, semgrep, crosshair]
+  split: all
+  timeout_seconds: 60
+  pyright_python_version: "3.13"

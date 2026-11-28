@@ -1,0 +1,11 @@
+extends: base.yaml
+run: {name: smoke_revision_single, output_dir: runs/smoke/revision_single, smoke: true, strict: true, overwrite: true}
+model_ids: [gemma3:4b]
+revision:
+  protocol: single
+  task_limit: 1
+  max_rounds: 2
+  generation_temperature: 0.0
+  review_temperature: 0.0
+  oracle_timeout_seconds: 30
+  benchmarks: [humaneval]

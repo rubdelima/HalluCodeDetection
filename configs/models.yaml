@@ -1,0 +1,80 @@
+# Stable public IDs -> one backend reference. No weights, no secrets.
+# IDs of conditions that already exist in the frozen corpus keep their historical
+# spelling so analysis can join a new run with the stored rows without a lookup table.
+models:
+  # --- local generators/detectors (Ollama) ---
+  "gpt-oss:20b": {backend: ollama, model: "gpt-oss:20b", display_name: "GPT-OSS 20B", context_tokens: 32768, max_tokens: 2048}
+  "gemma3:4b": {backend: ollama, model: "gemma3:4b", display_name: "Gemma 3 4B", context_tokens: 8192, max_tokens: 2048}
+  "qwen2.5-coder:7b": {backend: ollama, model: "qwen2.5-coder:7b", display_name: "Qwen 2.5 Coder 7B", context_tokens: 8192, max_tokens: 2048}
+  "gemma4:31b": {backend: ollama, model: "gemma4:31b", display_name: "Gemma 4 31B", context_tokens: 8192, max_tokens: 2048}
+  "gemma4:e2b": {backend: ollama, model: "gemma4:e2b", display_name: "Gemma 4 E2B", context_tokens: 8192, max_tokens: 2048}
+  "gemma4:e4b": {backend: ollama, model: "gemma4:e4b", display_name: "Gemma 4 E4B", context_tokens: 8192, max_tokens: 2048}
+  "muse-glimmer:30b": {backend: ollama, model: "muse-glimmer:30b", display_name: "Muse Glimmer 30B", context_tokens: 16384, max_tokens: 2048}
+  "qwen3.8:27b": {backend: ollama, model: "qwen3.8:27b", display_name: "Qwen 3.8 27B", context_tokens: 16384, max_tokens: 2048}
+  "devstral-small-2:24b": {backend: ollama, model: "devstral-small-2:24b", display_name: "Devstral Small 2 24B", context_tokens: 16384, max_tokens: 2048}
+  "qwen2.5-coder:32b": {backend: ollama, model: "qwen2.5-coder:32b", display_name: "Qwen 2.5 Coder 32B", context_tokens: 8192, max_tokens: 2048}
+  "qwen3-coder:30b": {backend: ollama, model: "qwen3-coder:30b", display_name: "Qwen 3 Coder 30B", context_tokens: 8192, max_tokens: 2048}
+  "glm-4.7-flash:latest": {backend: ollama, model: "glm-4.7-flash:latest", display_name: "GLM 4.7 Flash", context_tokens: 8192, max_tokens: 2048}
+  "ornith-1.5:35b": {backend: ollama, model: "ornith-1.5:35b", display_name: "Ornith 1.5 35B", context_tokens: 16384, max_tokens: 2048}
+
+  # --- hosted baselines (OpenCode Go) ---
+  "deepseek-v4.1-flash":
+    backend: opencode
+    model: deepseek-v4.1-flash
+    display_name: DeepSeek V4.1 Flash
+    api_key_env: OPENCODE_GO_API_KEY
+    reasoning_effort: none
+    max_tokens: 2048
+  "mimo-v2.6-flash":
+    backend: opencode
+    model: mimo-v2.6-flash
+    display_name: MiMo-V2.6 Flash
+    api_key_env: OPENCODE_GO_API_KEY
+    reasoning_effort: none
+    max_tokens: 2048
+  "mimo-v2.5":
+    backend: opencode
+    model: mimo-v2.5
+    display_name: MiMo-V2.5 (retired by the provider)
+    api_key_env: OPENCODE_GO_API_KEY
+    reasoning_effort: none
+    max_tokens: 2048
+
+  # --- Hugging Face bases ---
+  # local_path is optional: without it the model must already exist in the HF cache.
+  "google/gemma-4-E4B-it": {backend: huggingface, model: google/gemma-4-E4B-it, display_name: "Gemma 4 E4B IT", max_tokens: 512}
+  "google/gemma-4-E2B-it": {backend: huggingface, model: google/gemma-4-E2B-it, display_name: "Gemma 4 E2B IT", max_tokens: 512}
+  "google/gemma-3-4b-it": {backend: huggingface, model: google/gemma-3-4b-it, display_name: "Gemma 3 4B IT", max_tokens: 512}
+  "deepseek-ai/deepseek-coder-6.7b-base": {backend: huggingface, model: deepseek-ai/deepseek-coder-6.7b-base, display_name: "DeepSeek Coder 6.7B Base", max_tokens: 512}
+
+  # --- trained adapters (weights are not shipped; local_path points at models/) ---
+  trained/gemma-4-e4b-best:
+    backend: huggingface
+    model: google/gemma-4-E4B-it
+    display_name: Gemma 4 E4B best (accuracy search)
+    local_path: models/trained/gemma-4-e4b-best
+    max_tokens: 512
+  trained/gemma-4-e4b-weighted-macro-f1-best:
+    backend: huggingface
+    model: google/gemma-4-E4B-it
+    display_name: Gemma 4 E4B best (weighted Macro-F1)
+    local_path: models/trained/gemma-4-e4b-weighted-macro-f1-best
+    max_tokens: 512
+  trained/gemma-4-e4b-balanced-macro-f1-best:
+    backend: huggingface
+    model: google/gemma-4-E4B-it
+    display_name: Gemma 4 E4B balanced (Macro-F1)
+    local_path: models/trained/gemma-4-e4b-balanced-macro-f1-best
+    max_tokens: 512
+  trained/gemma-4-e4b-balanced-accuracy-retrained:
+    backend: huggingface
+    model: google/gemma-4-E4B-it
+    display_name: Gemma 4 E4B balanced (Accuracy retrain)
+    local_path: models/trained/gemma-4-e4b-balanced-accuracy-retrained
+    max_tokens: 512
+  trained/smoke-adapter:
+    backend: huggingface
+    model: deepseek-ai/deepseek-coder-6.7b-base
+    display_name: Smoke adapter (DeepSeek Coder 6.7B)
+    adapter_path: runs/smoke/training/adapters/best
+    max_tokens: 256

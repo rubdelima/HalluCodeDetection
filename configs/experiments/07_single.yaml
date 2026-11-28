@@ -1,0 +1,22 @@
+# Individual protocol: the generator self-reviews with compile/Pyright feedback.
+extends: ../base.yaml
+run: {name: revision_single, output_dir: runs/experiments/revision_single}
+model_ids:
+  - "gpt-oss:20b"
+  - "gemma3:4b"
+  - "qwen2.5-coder:7b"
+  - "gemma4:31b"
+  - "muse-glimmer:30b"
+  - "qwen3.8:27b"
+  - "devstral-small-2:24b"
+  - "qwen2.5-coder:32b"
+  - "qwen3-coder:30b"
+  - "glm-4.7-flash:latest"
+  - "ornith-1.5:35b"
+revision:
+  protocol: single
+  max_rounds: 5
+  generation_temperature: 0.0
+  review_temperature: 0.0
+  oracle_timeout_seconds: 300
+  benchmarks: [humaneval, mbpp]

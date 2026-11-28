@@ -1,0 +1,4 @@
+{"task_id": "HumanEval/0", "benchmark": "humaneval", "entry_point": "add", "signature": "def add(a, b):", "completion_mode": "body", "prompt": "def add(a, b):\n    \"\"\"Return the sum of two integers.\"\"\"\n"}
+{"task_id": "HumanEval/1", "benchmark": "humaneval", "entry_point": "is_even", "signature": "def is_even(n):", "completion_mode": "body", "prompt": "def is_even(n):\n    \"\"\"Return True when n is even.\"\"\"\n"}
+{"task_id": "Mbpp/2", "benchmark": "mbpp", "entry_point": "double", "signature": "def double(x):", "completion_mode": "full", "prompt": "Write a function double(x) that returns twice x."}
+{"task_id": "Mbpp/3", "benchmark": "mbpp", "entry_point": "first_char", "signature": "def first_char(text):", "completion_mode": "full", "prompt": "Write a function first_char(text) returning the first character."}

@@ -1,0 +1,16 @@
+# Isolated repeat of the highest-observed validation-Accuracy candidate.
+extends: 03_training.yaml
+run: {name: training_accuracy_retrain, output_dir: runs/experiments/training_accuracy_retrain}
+model_ids: ["google/gemma-4-E4B-it"]
+training:
+  mode: search
+  loss: standard
+  learning_rate: 0.0001
+  search:
+    trials: 1
+    study_name: accuracy_retrain
+    objective: accuracy
+    max_saved_models: 1
+    grid: {lora_r: [16], lora_alpha: [32], lora_dropout: [0.1]}
+data:
+  balance: {enabled: true, ratios: [1, 3, 3], exclude_syntax: true}

@@ -1,0 +1,16 @@
+# Specialisation: standard causal SFT, natural training distribution.
+extends: ../base.yaml
+run: {name: training_standard, output_dir: runs/experiments/training_standard}
+model_ids: ["google/gemma-4-E4B-it"]
+training:
+  mode: single
+  strategy: qlora
+  base_model: google/gemma-4-E4B-it
+  max_steps: -1
+  epochs: 4
+  max_seq_length: 2048
+  batch_size: 1
+  gradient_accumulation_steps: 4
+  loss: standard
+  save_format: both
+  lora: {r: 16, alpha: 32, dropout: 0.1, bias: all, target_modules: [all-linear], modules_to_save: [lm_head, embed_tokens]}

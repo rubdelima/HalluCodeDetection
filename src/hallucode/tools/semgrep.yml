@@ -1,0 +1,10 @@
+rules:
+  - id: hallucode-undefined-name
+    languages: [python]
+    severity: ERROR
+    message: reference to a name that may be undefined at runtime
+    patterns:
+      - pattern: $FUNC(...)
+      - pattern-not-inside: |
+          def $FUNC(...):
+              ...
