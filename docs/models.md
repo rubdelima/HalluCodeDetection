@@ -51,16 +51,30 @@ training run used to prove save/reload/inference.
   permanent.
 - **Hugging Face**: generation is deterministic (`do_sample=False`), so the
   configured temperature is effectively unused — the same historical behaviour
-  the original implementation had. Quantisation and adapter loading are
-  centralised in `providers/hf_loading.py`. Weights must already exist in the
-  HF cache or at `local_path`; nothing is downloaded implicitly by the CLI.
+  the original implementation had. Loading is centralised in
+  `providers/hf_loading.py` (model family/class, tokenizer, adapter) and
+  `providers/hf_quant.py` (dtype, 4-bit BitsAndBytes). Inference through this
+  backend is **unquantized** unless a caller passes a quantization spec; training
+  uses QLoRA 4-bit. Weights must already exist in the HF cache or at
+  `local_path`; nothing is downloaded implicitly by the CLI.
+- **Tokenizer metadata repair**: `providers/hf_text.py` detects a byte-level
+  vocabulary paired with a non-byte-level decoder/pre-tokenizer (the cached
+  `deepseek-coder-6.7b-base` snapshot has this defect under transformers 5) and
+  restores the byte-level pair once at load. Healthy tokenizers are untouched;
+  without the repair, spaces and newlines vanish from every decoded program.
+- **Chat templates**: instruct checkpoints use their own template; base
+  checkpoints get a deterministic `### Response:` transcript from
+  `hf_text.render_conversation`, the same renderer used for SFT targets.
 - **OpenCode Go**: OpenAI-compatible Chat Completions over HTTPS. The key is
   read only from the environment variable named in the catalogue
   (`OPENCODE_GO_API_KEY`) and is never logged. 408/429/5xx/timeouts are
   transient; authentication errors are permanent.
 
-## Not verified here
+## What was executed here
 
-The hosted backend and the Gemma family were not executed in the environment
-where this repository was validated (no credential, and the weights were not
-cached while the disk was full). See `docs/implementation.md`.
+Local Ollama (`gemma3:4b`) generation, rationales, detection and both revision
+protocols; one Hugging Face base+adapter detection; a 2-step QLoRA training with
+save/reload/generate; one real Optuna trial; and one hosted request to
+DeepSeek V4.1 Flash. The Gemma 3/4 weights and the four retained Gemma adapters
+were not available on this machine (not cached, disk full), so they are
+catalogued and documented but **not executed**. See `docs/implementation.md`.

@@ -42,7 +42,11 @@ runs write the compact schema (`status`, `predicted_labels`, `candidate_id`,
 - `original/sample_indices.csv` — 3,729 rows, the historical mapping
   `sample_index -> task_id, candidate_sha, generator, expected_levels,
   judge_model` for the rationale-expanded test view (3 rows per candidate).
-  `sample_index` is a position in that repeated view, never a task index.
+  `sample_index` is a position in that repeated view, never a task index. The
+  order is the *sampled* one (`split.select_records` → `apply_sampling`), not the
+  raw rationale-file order; consuming this CSV directly is the supported way to
+  resolve a stored `sample_index`, and rebuilding the view without the sampling
+  step produces a different permutation.
 
 ## 02_rationales
 

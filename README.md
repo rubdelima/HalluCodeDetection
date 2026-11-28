@@ -29,6 +29,19 @@ uv sync --group dev                         # pytest, ruff, mypy
 `--help`, `import hallucode`, reading JSONL and the analyses never load Torch,
 TRL, bitsandbytes or EvalPlus.
 
+### Running without a second environment
+
+If the machine cannot host another virtualenv (for example a nearly full disk),
+use an existing environment that already satisfies the extras and put the
+package on the path:
+
+```bash
+PYTHONPATH=src python -m hallucode --help
+PYTHONPATH=src uv run --no-project --python /path/to/python -m hallucode --help
+```
+
+Both were exercised during validation; see `docs/implementation.md`.
+
 ## Data
 
 ```bash
