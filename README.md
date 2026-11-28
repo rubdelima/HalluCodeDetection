@@ -110,3 +110,26 @@ frozen data or the scientific output directories.
 - [docs/experiments.md](docs/experiments.md) — every YAML and how smoke differs.
 - [docs/results.md](docs/results.md) — where the manuscript's results live.
 - [docs/implementation.md](docs/implementation.md) — what was executed and what is not tested.
+
+## Commands verified in the validation environment
+
+These exact smoke commands were executed end to end (see
+`docs/implementation.md` for the evidence and the external limitations):
+
+```bash
+PYTHONPATH=src python -m hallucode generate   --config configs/smoke/01_generation.yaml  --no-ui
+PYTHONPATH=src python -m hallucode rationalize --config configs/smoke/02_rationales.yaml --no-ui
+PYTHONPATH=src python -m hallucode static     --config configs/smoke/05_static.yaml      --no-ui
+PYTHONPATH=src python -m hallucode detect     --config configs/smoke/04_detection.yaml   --no-ui
+PYTHONPATH=src python -m hallucode feedback   --config configs/smoke/06_feedback.yaml    --no-ui
+PYTHONPATH=src python -m hallucode revise     --config configs/smoke/07_single.yaml      --no-ui
+PYTHONPATH=src python -m hallucode revise     --config configs/smoke/07_dual.yaml        --no-ui
+PYTHONPATH=src python -m hallucode train      --config configs/smoke/03_training.yaml    --no-ui
+PYTHONPATH=src python -m hallucode train      --config configs/smoke/03_search.yaml      --no-ui
+PYTHONPATH=src python -m hallucode detect     --config configs/smoke/04_detection_adapter.yaml --no-ui
+PYTHONPATH=src python -m analysis.rq1         --input data/processed --output runs/analysis/rq1
+```
+
+Re-running any of them reuses completed rows instead of calling the model again.
+The scientific profiles in `configs/experiments/` describe the full study and
+require the model inventory listed in `docs/models.md`.
