@@ -9,7 +9,9 @@ Developer/Analyzer pair).
 The frozen experimental data ships as compressed files under `data/raw/`; no
 model weight, adapter, checkpoint or secret is distributed here. The manuscript
 is intentionally not part of this repository — `docs/results.md` maps its
-results to the operations, files and metrics below.
+results to the operations, files and metrics below. The original study branch
+(manuscript and editorial material) remains available as the `evalplus` branch,
+untouched.
 
 ## Install
 
